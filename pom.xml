@@ -40,6 +40,10 @@
 			<name>José Javier Morán Corbacho</name>
 			<email>josmorcor3@alum.us.es</email>
 		</developer>
+		<developer>
+			<name>Beatriz Gutiérrez Arazo</name>
+			<email>beagutara@alum.us.es</email>
+		</developer>
 	</developers>
 
 	<dependencies>
