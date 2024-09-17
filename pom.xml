@@ -40,6 +40,11 @@
 			<name>José Javier Morán Corbacho</name>
 			<email>josmorcor3@alum.us.es</email>
 		</developer>
+		<developer>
+			<name>Francisco Fernández Noguerol</name>
+			<email>frafernog@alum.us.es</email>
+			<id>FranciscoFernandezN</id>
+		</developer>
 	</developers>
 
 	<dependencies>
