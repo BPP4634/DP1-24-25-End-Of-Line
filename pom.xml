@@ -45,6 +45,14 @@
 			<email>frafernog@alum.us.es</email>
 			<id>FranciscoFernandezN</id>
 		</developer>
+		<developer>
+			<name>Beatriz Gutiérrez Arazo</name>
+			<email>beagutara@alum.us.es</email>
+		</developer>
+		<developer>
+			<name>Manuel Alcaraz Zambrano</name>
+			<email>manalczam@alum.us.es</email>
+		</developer>
 	</developers>
 
 	<dependencies>
