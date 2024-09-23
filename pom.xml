@@ -58,6 +58,10 @@
 			<name>Manuel Alcaraz Zambrano</name>
 			<email>manalczam@alum.us.es</email>
 		</developer>
+		<developer>
+			<name>Esteban Gómez Navarro</name>
+			<email>estgomnav@alum.us.es</email>
+		</developer>
 	</developers>
 
 	<dependencies>
