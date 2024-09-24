@@ -11,7 +11,7 @@
 		<artifactId>spring-boot-starter-parent</artifactId>
 		<version>3.3.3</version>
 	</parent>
-	<name>Way too blocked!</name>
+	<name>End Of Line</name>
 
 	<properties>
 
@@ -61,7 +61,6 @@
 		<developer>
 			<name>Esteban Gómez Navarro</name>
 			<email>estgomnav@alum.us.es</email>
-			<id>estegen</id>
 		</developer>
 	</developers>
 
