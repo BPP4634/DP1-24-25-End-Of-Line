@@ -32,7 +32,6 @@ class UserServiceTests {
 	@Autowired
 	private AuthoritiesService authService;
 
-
 	@Test
 	@WithMockUser(username = "player1", password = "0wn3r")
 	void shouldFindCurrentUser() {
@@ -54,7 +53,7 @@ class UserServiceTests {
 	@Test
 	void shouldFindAllUsers() {
 		List<User> users = (List<User>) this.userService.findAll();
-		assertEquals(11, users.size());
+		assertEquals(17, users.size());
 	}
 
 	@Test
@@ -66,11 +65,11 @@ class UserServiceTests {
 	@Test
 	void shouldFindUsersByAuthority() {
 		List<User> owners = (List<User>) this.userService.findAllByAuthority("PLAYER");
-		assertEquals(10, owners.size());
+		assertEquals(16, owners.size());
 
 		List<User> admins = (List<User>) this.userService.findAllByAuthority("ADMIN");
 		assertEquals(1, admins.size());
-		
+
 		List<User> vets = (List<User>) this.userService.findAllByAuthority("VET");
 		assertEquals(0, vets.size());
 	}
@@ -78,7 +77,7 @@ class UserServiceTests {
 	@Test
 	void shouldNotFindUserByIncorrectUsername() {
 		assertThrows(ResourceNotFoundException.class, () -> this.userService.findUser("usernotexists"));
-	}		
+	}
 
 	@Test
 	void shouldFindSingleUser() {
@@ -105,7 +104,7 @@ class UserServiceTests {
 	@Transactional
 	void shouldUpdateUser() {
 		int idToUpdate = 1;
-		String newName="Change";
+		String newName = "Change";
 		User user = this.userService.findUser(idToUpdate);
 		user.setUsername(newName);
 		userService.updateUser(user, idToUpdate);
@@ -130,58 +129,55 @@ class UserServiceTests {
 		int finalCount = ((Collection<User>) this.userService.findAll()).size();
 		assertEquals(count + 1, finalCount);
 	}
-		
 
-//	@Test
-//	@Transactional
-//	void shouldDeleteUserWithOwner() {
-//		Integer firstCount = ((Collection<User>) userService.findAll()).size();
-//		User user = new User();
-//		user.setUsername("Sam");
-//		user.setPassword("password");
-//		Authorities auth = authService.findByAuthority("OWNER");
-//		user.setAuthority(auth);
-//		Owner owner = new Owner();
-//		owner.setAddress("Test");
-//		owner.setFirstName("Test");
-//		owner.setLastName("Test");
-//		owner.setPlan(PricingPlan.BASIC);
-//		owner.setTelephone("999999999");
-//		owner.setUser(user);
-//		owner.setCity("Test");
-//		this.ownerService.saveOwner(owner);
-//
-//		Integer secondCount = ((Collection<User>) userService.findAll()).size();
-//		assertEquals(firstCount + 1, secondCount);
-//		userService.deleteUser(user.getId());
-//		Integer lastCount = ((Collection<User>) userService.findAll()).size();
-//		assertEquals(firstCount, lastCount);
-//	}
+	// @Test
+	// @Transactional
+	// void shouldDeleteUserWithOwner() {
+	// Integer firstCount = ((Collection<User>) userService.findAll()).size();
+	// User user = new User();
+	// user.setUsername("Sam");
+	// user.setPassword("password");
+	// Authorities auth = authService.findByAuthority("OWNER");
+	// user.setAuthority(auth);
+	// Owner owner = new Owner();
+	// owner.setAddress("Test");
+	// owner.setFirstName("Test");
+	// owner.setLastName("Test");
+	// owner.setPlan(PricingPlan.BASIC);
+	// owner.setTelephone("999999999");
+	// owner.setUser(user);
+	// owner.setCity("Test");
+	// this.ownerService.saveOwner(owner);
+	//
+	// Integer secondCount = ((Collection<User>) userService.findAll()).size();
+	// assertEquals(firstCount + 1, secondCount);
+	// userService.deleteUser(user.getId());
+	// Integer lastCount = ((Collection<User>) userService.findAll()).size();
+	// assertEquals(firstCount, lastCount);
+	// }
 
-	
-
-//	@Test
-//	@Transactional
-//	void shouldDeleteUserWithVet() {
-//		Integer firstCount = ((Collection<User>) userService.findAll()).size();
-//		User user = new User();
-//		user.setUsername("Sam");
-//		user.setPassword("password");
-//		Authorities auth = authService.findByAuthority("VET");
-//		user.setAuthority(auth);
-//		userService.saveUser(user);
-//		Vet vet = new Vet();
-//		vet.setFirstName("Test");
-//		vet.setLastName("Test");
-//		vet.setUser(user);
-//		vet.setCity("Test");
-//		this.vetService.saveVet(vet);
-//
-//		Integer secondCount = ((Collection<User>) userService.findAll()).size();
-//		assertEquals(firstCount + 1, secondCount);
-//		userService.deleteUser(user.getId());
-//		Integer lastCount = ((Collection<User>) userService.findAll()).size();
-//		assertEquals(firstCount, lastCount);
-//	}
+	// @Test
+	// @Transactional
+	// void shouldDeleteUserWithVet() {
+	// Integer firstCount = ((Collection<User>) userService.findAll()).size();
+	// User user = new User();
+	// user.setUsername("Sam");
+	// user.setPassword("password");
+	// Authorities auth = authService.findByAuthority("VET");
+	// user.setAuthority(auth);
+	// userService.saveUser(user);
+	// Vet vet = new Vet();
+	// vet.setFirstName("Test");
+	// vet.setLastName("Test");
+	// vet.setUser(user);
+	// vet.setCity("Test");
+	// this.vetService.saveVet(vet);
+	//
+	// Integer secondCount = ((Collection<User>) userService.findAll()).size();
+	// assertEquals(firstCount + 1, secondCount);
+	// userService.deleteUser(user.getId());
+	// Integer lastCount = ((Collection<User>) userService.findAll()).size();
+	// assertEquals(firstCount, lastCount);
+	// }
 
 }
