@@ -71,7 +71,7 @@ classDiagram
         ultimaFicha
     }
 
-    Tablero *--* Partida
+    Tablero --* Partida
 
     class Ficha {
         x
