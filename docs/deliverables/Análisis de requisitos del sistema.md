@@ -57,7 +57,7 @@ classDiagram
     }
 
     class Player {
-        matchesWinned
+        matchesWon
     }
 
     Player "1..8" -- "*" Match : playerOf
