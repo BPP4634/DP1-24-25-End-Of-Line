@@ -46,41 +46,43 @@ classDiagram
         password
     }
 
-    class Authority {
-        authority
+    class Match {
+        matchName
+        startDate
+        endDate
+        winner
+        status
+        maxPlayers
+        gamemode
     }
 
-    User "*" --> "1..*" Authority
-
-    class Partida {
-        creador
-        fechaInicio
-        fechaFin
-        ganador
+    class Player {
+        matchesWinned
     }
 
-    class Jugador {
-        energia
+    class Creator {
     }
 
-    Jugador "1..8" --* Partida
-    Jugador "*" --* User
+    Player "1..8" -- "*" Match
+    Player --|> User
+    Creator --|> Player
+    Creator "1" -- "1..*" Match
 
-    class Tablero {
-        tamaño
-        ultimaFicha
+    class Board {
+        size
     }
 
-    Tablero --* Partida
+    Board "1" -- "1" Match
 
-    class Ficha {
+    class Piece {
         x
         y
-        entrada
-        salidas
+        value
+        inputs
+        outputs
     }
 
-    Tablero *-- "*" Ficha
+    Board "1" -- "*" Piece
 ```
 _Si vuestro diagrama se vuelve demasiado complejo, siempre podéis crear varios diagramas para ilustrar todos los conceptos del dominio. Por ejemplo podríais crear un diagrama para cada uno de los módulos que quereis abordar. La única limitación es que hay que ser coherente entre unos diagramas y otros si nos referimos a las mismas clases_
 
