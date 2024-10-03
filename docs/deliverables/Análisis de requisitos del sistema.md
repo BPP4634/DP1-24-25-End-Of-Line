@@ -60,13 +60,9 @@ classDiagram
         matchesWinned
     }
 
-    class Creator {
-    }
-
-    Player "1..8" -- "*" Match
+    Player "1..8" -- "*" Match : playerOf
     Player --|> User
-    Creator --|> Player
-    Creator "1" -- "1..*" Match
+    Player "1" -- "*" Match : creatorOf
 
     class Board {
         size
