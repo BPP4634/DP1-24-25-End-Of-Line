@@ -40,23 +40,47 @@ Ej:
 
 ```mermaid
 classDiagram
-    note "From Duck till Zebra"
-    Animal <|-- Duck
-    note for Duck "can fly\ncan swim\ncan dive\ncan help in debugging"
-    Animal <|-- Fish
-    Animal <|-- Zebra
-    Animal : age
-    Animal : gender
-    class Duck{
-        beakColor        
+
+    class User {
+        username
+        password
     }
-    class Fish{
-       sizeInFeet
+
+    class Authority {
+        authority
     }
-    class Zebra{
-        is_wild
-        
+
+    User "*" --> "1..*" Authority
+
+    class Partida {
+        creador
+        fechaInicio
+        fechaFin
+        ganador
     }
+
+    class Jugador {
+        energia
+    }
+
+    Jugador "1..8" --* Partida
+    Jugador "*" --* User
+
+    class Tablero {
+        tamaño
+        ultimaFicha
+    }
+
+    Tablero --* Partida
+
+    class Ficha {
+        x
+        y
+        entrada
+        salidas
+    }
+
+    Tablero *-- "*" Ficha
 ```
 _Si vuestro diagrama se vuelve demasiado complejo, siempre podéis crear varios diagramas para ilustrar todos los conceptos del dominio. Por ejemplo podríais crear un diagrama para cada uno de los módulos que quereis abordar. La única limitación es que hay que ser coherente entre unos diagramas y otros si nos referimos a las mismas clases_
 

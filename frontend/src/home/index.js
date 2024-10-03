@@ -41,7 +41,7 @@ export default function Home() {
                     style={{ textDecoration: "none" }}
                     onClick={buttonClick}>
                     Yes
-                </Button>
+                </Button>           
             </div>
         </div>
     );
