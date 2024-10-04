@@ -3,11 +3,16 @@ package es.us.dp1.lx_xy_24_25.your_game_name.user;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
 
 import es.us.dp1.lx_xy_24_25.your_game_name.model.BaseEntity;
+
+import java.util.Set;
+
+import es.us.dp1.lx_xy_24_25.your_game_name.match.Match;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -15,7 +20,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @Entity
-@Table(name = "appusers")
+@Table(name = "appuser")
 public class User extends BaseEntity {
 
 	@Column(unique = true)
@@ -40,5 +45,11 @@ public class User extends BaseEntity {
 		}
 		return cond;
 	}
+
+	@Column(columnDefinition = "integer default 0")
+	Integer matchesWon = 0;
+
+	@ManyToMany
+	Set<Match> matchesPlayed;
 
 }
