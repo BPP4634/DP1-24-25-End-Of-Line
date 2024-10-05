@@ -87,15 +87,24 @@ _Puede usar la herramienta de modelado que desee para generar sus diagramas de c
 _Si deseais usar esta herramienta para generar vuestro(s) diagramas con esta herramienta os proporcionamos un [enlace a la documentación oficial de la sintaxis de diagramas de clases de _ermaid](https://mermaid.js.org/syntax/classDiagram.html)_
 
 ## Reglas de Negocio
-### R-< X > < Nombre Regla de negocio >
-_< Descripción de la restricción a imponer >_
 
-_Ej:_ 
-### R1 – Diagnósticos imposibles
-El diagnóstico debe estar asociado a una enfermedad que es compatible con el tipo de mascota de su visita relacionada. Por ejemplo, no podemos establecer como enfermedad diagnosticada una otitis cuando la visita está asociada a una mascota que es un pez, porque éstos no tienen orejas ni oídos (y por tanto no será uno de los tipos de mascota asociados a la enfermedad otitis en el vademecum).
+### R1 – _Login_ obligatorio
+Es necesario iniciar sesión para jugar.
 
-…
+### R2 – Mínimo dos jugadores en multijugador
+Cuando se trata de crear una partida en multijugador, debe de haberse unido al menos otro jugador para empezarla. También, si durante una partida ya empezada hay dos jugadores y uno de ellos se sale, la partida terminaría como victoria para el contrario.
 
-_Muchas de las reglas del juego se transformarán en nuestro caso en reglas de negocio, por ejemplo, “la carta X solo podrá jugarse en la ronda Y si en la ronda anterior se jugó la carta Z”, o “en caso de que un jugador quede eliminado el turno cambia de sentido”_
+### R3 – Solo se puede entrar en partidas sin empezar e incompletas
+Si en la lista de partidas hay alguna que haya empezado y/o cuyo número de jugadores haya llegado al máximo, el jugador no podrá unirse a dicha partida.
 
+### R4 – No hay partida sin su creador
+Si el creador de la partida se sale de la partida, la partida termina.
 
+### R5 – Tiempo límite
+Cada turno no puede durar más de un tiempo límite (1 minuto). Si el jugador no ha actuado en ese tiempo, perderá automáticamente la partida.
+
+### R6 - Colocación de cartas
+En el primer turno, cada jugador colocará una sola carta. Durante el resto de la partida, colocarán dos por turno. Una vez colocadas, el jugador no podrá cambiarlas de lugar y terminará su turno. Además, las cartas no pueden ser colocadas en cualquier lugar: deben de continuar el camino del propio jugador.
+
+### R7 – Energía límite
+Cada partida comienza con 3 contadores de energía para cada jugador. Cada vez que se usa un _power-up_, desciende en 1 el número de contadores. Si se gastan los 3 contadores, no podrá usarse ningún _power-up_ durante el resto de la partida.
