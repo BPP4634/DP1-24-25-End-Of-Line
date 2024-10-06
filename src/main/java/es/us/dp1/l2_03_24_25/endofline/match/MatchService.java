@@ -11,8 +11,8 @@ public class MatchService {
     private MatchRepository matchRepository;
 
     @Transactional(readOnly = true)
-    public Iterable<Match> findAll() {
-        return matchRepository.findAll();
+    public Iterable<MatchWithUsername> findAllWithUsername() {
+        return matchRepository.findAllWithUsername();
     }
 
 }

@@ -17,11 +17,11 @@ import es.us.dp1.l2_03_24_25.endofline.user.User;
 @Getter
 @Setter
 @Entity
-@Table(name = "match")
+@Table(name = "matches")
 public class Match extends BaseEntity {
 
     @Column(nullable = false)
-    String matchName;
+    String name;
 
     // El startDate debería de autocrearse con la fecha actual, pero no sé hacerlo
     @Column(insertable = false)
@@ -42,7 +42,7 @@ public class Match extends BaseEntity {
 
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
-    MatchGamemode gamemode;
+    MatchGameMode gamemode;
 
     @ManyToOne(optional = false)
     User creator;

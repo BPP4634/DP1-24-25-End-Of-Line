@@ -22,8 +22,8 @@ class MatchRestController {
     private MatchService matchService;
 
     @GetMapping
-    public ResponseEntity<List<Match>> findAll() {
-        List<Match> res = (List<Match>) matchService.findAll();
+    public ResponseEntity<List<MatchWithUsername>> findAll() {
+        var res = (List<MatchWithUsername>) matchService.findAllWithUsername();
         return new ResponseEntity<>(res, HttpStatus.OK);
     }
 }
