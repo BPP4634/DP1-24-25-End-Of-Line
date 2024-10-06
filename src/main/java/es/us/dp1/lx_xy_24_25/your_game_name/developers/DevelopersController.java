@@ -12,10 +12,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import es.us.dp1.lx_xy_24_25.your_game_name.model.Person;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
 @RequestMapping("api/v1/developers")
+@Tag(name = "Developers")
 public class DevelopersController {
     List<Developer> developers;
 
@@ -30,7 +31,6 @@ public class DevelopersController {
         MavenXpp3Reader reader = new MavenXpp3Reader();
         try {
             Model model = reader.read(new FileReader("pom.xml"));
-            Person p = null;
             developers = model.getDevelopers();
         } catch (IOException | XmlPullParserException e) {
             // TODO Auto-generated catch block

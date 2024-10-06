@@ -12,7 +12,6 @@ import javax.sql.DataSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -43,38 +42,38 @@ public class SecurityConfiguration {
 	DataSource dataSource;
 
 	private static final String ADMIN = "ADMIN";
-	private static final String CLINIC_OWNER = "CLINIC_OWNER";
-	
 
 	@Bean
 	protected SecurityFilterChain configure(HttpSecurity http) throws Exception {
-		
+
 		http
-			.cors(withDefaults())		
-			.csrf(AbstractHttpConfigurer::disable)		
-			.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))			
-			.headers((headers) -> headers.frameOptions((frameOptions) -> frameOptions.disable()))
-			.exceptionHandling((exepciontHandling) -> exepciontHandling.authenticationEntryPoint(unauthorizedHandler))			
-			
-			.authorizeHttpRequests(authorizeRequests ->	authorizeRequests
-			.requestMatchers(AntPathRequestMatcher.antMatcher("/api/v1/developers")).permitAll()
-			.requestMatchers(AntPathRequestMatcher.antMatcher("/resources/**")).permitAll()
-			.requestMatchers(AntPathRequestMatcher.antMatcher("/webjars/**")).permitAll() 
-			.requestMatchers(AntPathRequestMatcher.antMatcher("/static/**")).permitAll() 
-			.requestMatchers(AntPathRequestMatcher.antMatcher("/swagger-resources/**")).permitAll()						
-			.requestMatchers(AntPathRequestMatcher.antMatcher("/")).permitAll()
-			.requestMatchers(AntPathRequestMatcher.antMatcher("/oups")).permitAll()
-			.requestMatchers(AntPathRequestMatcher.antMatcher("/api/v1/auth/**")).permitAll()
-			.requestMatchers(AntPathRequestMatcher.antMatcher("/v3/api-docs/**")).permitAll()
-			.requestMatchers(AntPathRequestMatcher.antMatcher("/swagger-ui.html")).permitAll()
-			.requestMatchers(AntPathRequestMatcher.antMatcher("/swagger-ui/**")).permitAll()												
-			.requestMatchers(AntPathRequestMatcher.antMatcher("/api/v1/developers")).permitAll()												
-			.requestMatchers(AntPathRequestMatcher.antMatcher("/api/v1/plan")).permitAll()
-			.requestMatchers(AntPathRequestMatcher.antMatcher("/api/v1/users/**")).hasAuthority(ADMIN)
-			.requestMatchers(AntPathRequestMatcher.antMatcher("/h2-console/**")).permitAll()
-			.anyRequest().authenticated())					
-			
-			.addFilterBefore(authenticationJwtTokenFilter(), UsernamePasswordAuthenticationFilter.class);		
+				.cors(withDefaults())
+				.csrf(AbstractHttpConfigurer::disable)
+				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+				.headers((headers) -> headers.frameOptions((frameOptions) -> frameOptions.disable()))
+				.exceptionHandling(
+						(exepciontHandling) -> exepciontHandling.authenticationEntryPoint(unauthorizedHandler))
+
+				.authorizeHttpRequests(authorizeRequests -> authorizeRequests
+						.requestMatchers(AntPathRequestMatcher.antMatcher("/api/v1/developers")).permitAll()
+						.requestMatchers(AntPathRequestMatcher.antMatcher("/resources/**")).permitAll()
+						.requestMatchers(AntPathRequestMatcher.antMatcher("/webjars/**")).permitAll()
+						.requestMatchers(AntPathRequestMatcher.antMatcher("/static/**")).permitAll()
+						.requestMatchers(AntPathRequestMatcher.antMatcher("/swagger-resources/**")).permitAll()
+						.requestMatchers(AntPathRequestMatcher.antMatcher("/")).permitAll()
+						.requestMatchers(AntPathRequestMatcher.antMatcher("/oups")).permitAll()
+						.requestMatchers(AntPathRequestMatcher.antMatcher("/api/v1/auth/**")).permitAll()
+						.requestMatchers(AntPathRequestMatcher.antMatcher("/v3/api-docs/**")).permitAll()
+						.requestMatchers(AntPathRequestMatcher.antMatcher("/swagger-ui.html")).permitAll()
+						.requestMatchers(AntPathRequestMatcher.antMatcher("/swagger-ui/**")).permitAll()
+						.requestMatchers(AntPathRequestMatcher.antMatcher("/api/v1/developers")).permitAll()
+						.requestMatchers(AntPathRequestMatcher.antMatcher("/api/v1/plan")).permitAll()
+						.requestMatchers(AntPathRequestMatcher.antMatcher("/api/v1/users/**")).hasAuthority(ADMIN)
+						.requestMatchers(AntPathRequestMatcher.antMatcher("/api/v1/matches/**")).permitAll()
+						.requestMatchers(AntPathRequestMatcher.antMatcher("/h2-console/**")).permitAll()
+						.anyRequest().authenticated())
+
+				.addFilterBefore(authenticationJwtTokenFilter(), UsernamePasswordAuthenticationFilter.class);
 		return http.build();
 	}
 
@@ -84,16 +83,13 @@ public class SecurityConfiguration {
 	}
 
 	@Bean
-	public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception{
+	public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
 		return config.getAuthenticationManager();
-	}	
-
+	}
 
 	@Bean
 	public PasswordEncoder passwordEncoder() {
 		return new BCryptPasswordEncoder();
 	}
-	
-	
-	
+
 }
