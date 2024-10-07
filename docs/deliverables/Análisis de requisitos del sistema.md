@@ -4,9 +4,10 @@ _Esta es una plantilla que sirve como guía para realizar este entregable. Por f
 
 ## Introducción
 
-_En esta sección debes describir de manera general cual es la funcionalidad del proyecto a rasgos generales. ¿Qué valor puede aportar? ¿Qué objetivos pretendemos alcanzar con su implementación? ¿Cuántos jugadores pueden intervenir en una partida como máximo y como mínimo? ¿Cómo se desarrolla normalmente una partida?¿Cuánto suelen durar?¿Cuando termina la partida?¿Cuantos puntos gana cada jugador o cual es el criterio para elegir al vencedor?_
+Nuestro juego End of Line es un gran pasatiempo para el entretenimiento de 1 o más personas. Pueden jugar de 1 a 8 jugadores para ser exactos, y dependiendo de esto tendrá una duración u otra: cuantos menos jugadores menos será el tiempo de juego, especulamos que aproximadamente sea la partida de 4 a 5 minutos si son 2 personas, y aumenta más o menos de 1 a 2 minutos su duración por cada persona que se vaya sumando.
+Este juego es una competición entre jugadores constante, cada uno estará intentando bloquear el camino de otro mientras que vigila que cualquier otro no le esté tratando de bloquear al mismo tiempo. La partida finalmente acabará cuando haya una sola línea sin ser cerrada en pie (o se acabe el tablero en caso de jugar en solitario), el cual será el ganador de la partida.
 
-[Enlace al vídeo de explicación de las reglas del juego / partida jugada por el grupo](http://youtube.com)
+[Enlace al vídeo de explicación de las reglas del juego / partida jugada por el grupo]([http://youtube.com](https://youtu.be/hSw0Kfh81pg?si=Gb7KEmOeEQ9k8RRy))
 
 ## Tipos de Usuarios / Roles
 
