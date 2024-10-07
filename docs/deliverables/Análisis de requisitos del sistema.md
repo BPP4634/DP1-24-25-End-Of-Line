@@ -1,6 +1,6 @@
 # Documento de análisis de requisitos del sistema
 
-_Esta es una plantilla que sirve como guía para realizar este entregable. Por favor, mantén las mismas secciones y los contenidos que se indican para poder hacer su revisión más ágil._ 
+
 
 ## Introducción
 
@@ -8,6 +8,7 @@ Nuestro juego End of Line es un gran pasatiempo para el entretenimiento de 1 o m
 Este juego es una competición entre jugadores constante, cada uno estará intentando bloquear el camino de otro mientras que vigila que cualquier otro no le esté tratando de bloquear al mismo tiempo. La partida finalmente acabará cuando haya una sola línea sin ser cerrada en pie (o se acabe el tablero en caso de jugar en solitario), el cual será el ganador de la partida.
 
 [Enlace al vídeo de explicación de las reglas del juego / partida jugada por el grupo]([http://youtube.com](https://youtu.be/hSw0Kfh81pg?si=Gb7KEmOeEQ9k8RRy))
+
 
 ## Tipos de Usuarios / Roles
 
@@ -18,13 +19,10 @@ _Jugador: Persona que se une a una partida de su elección._
 _Administrador: Persona con acceso total del juego y con la capacidad de modificar los distintos aspectos de este._
 
 
-
-
 ## Historias de Usuario
 
 A continuación se definen  todas las historias de usuario a implementar:
-_Os recomentamos usar la siguiente plantilla de contenidos que usa un formato tabular:_
- ### HU-(ISSUE#ID): Nombre ([Enlace a la Issue asociada a la historia de usuario]()
+ ### HU-(ISSUE#ID): Nombre ([Enlace a la Issue asociada a la historia de usuario]())
 |Descripción de la historia siguiendo el esquema:  "Como <rol> quiero que el sistema <funcionalidad>  para poder <objetivo/beneficio>."| 
 |-----|
 |Mockups (prototipos en formato imagen de baja fidelidad) de la interfaz de usuario del sistema|
@@ -47,10 +45,6 @@ HU-(ISSUE#44) | Controlar partidas | https://github.com/gii-is-DP1/DP1-2024-2025
 
 
 ## Diagrama conceptual del sistema
-_En esta sección debe proporcionar un diagrama UML de clases que describa el modelo de datos a implementar en la aplicación. Este diagrama estará anotado con las restricciones simples (de formato/patrón, unicidad, obligatoriedad, o valores máximos y mínimos) de los datos a gestionar por la aplicación. _
-
-_Recuerde que este es un diagrama conceptual, y por tanto no se incluyen los tipos de los atributos, ni clases específicas de librerías o frameworks, solamente los conceptos del dominio/juego que pretendemos implementar_
-Ej:
 
 ```mermaid
 classDiagram
@@ -116,11 +110,7 @@ classDiagram
 
     Card "1..n" -- "1" Hand
 ```
-_Si vuestro diagrama se vuelve demasiado complejo, siempre podéis crear varios diagramas para ilustrar todos los conceptos del dominio. Por ejemplo podríais crear un diagrama para cada uno de los módulos que quereis abordar. La única limitación es que hay que ser coherente entre unos diagramas y otros si nos referimos a las mismas clases_
 
-_Puede usar la herramienta de modelado que desee para generar sus diagramas de clases. Para crear el diagrama anterior nosotros hemos usado un lenguaje textual y librería para la generación de diagramas llamada Mermaid_
-
-_Si deseais usar esta herramienta para generar vuestro(s) diagramas con esta herramienta os proporcionamos un [enlace a la documentación oficial de la sintaxis de diagramas de clases de _ermaid](https://mermaid.js.org/syntax/classDiagram.html)_
 
 ## Reglas de Negocio
 
