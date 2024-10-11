@@ -14,6 +14,9 @@ import UserListAdmin from "./admin/users/UserListAdmin";
 import UserEditAdmin from "./admin/users/UserEditAdmin";
 import SwaggerDocs from "./public/swagger";
 import Dashboard from "./dashboard";
+import DeveloperList from "./developers";
+import AchievementList from "./achievements/achievementList";
+import AchievementEdit from "./achievements/achievementEdit";
 
 function ErrorFallback({ error, resetErrorBoundary }) {
   return (
@@ -53,7 +56,10 @@ function App() {
     if (role === "PLAYER") {
       ownerRoutes = (
         <>
-          
+          <Route path="/achievements/" exact={true} element={<PrivateRoute><AchievementList
+          /></PrivateRoute>} />
+          <Route path="/achievements/:achievementId" exact={true} element={<PrivateRoute><AchievementEdit
+          /></PrivateRoute>} />
         </>)
     }    
   })
@@ -62,6 +68,7 @@ function App() {
       <>        
         <Route path="/register" element={<Register />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/developers" element={<DeveloperList />} />
       </>
     )
   } else {
@@ -70,6 +77,7 @@ function App() {
         {<Route path="/dashboard" element={<PrivateRoute><Dashboard/></PrivateRoute>} />}        
         <Route path="/logout" element={<Logout />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/developers" element={<DeveloperList />} />
       </>
     )
   }
