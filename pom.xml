@@ -37,28 +37,32 @@
 
 	<developers>
 		<developer>
+			<id>MJBM</id>
 			<name>Manuel Jesús Benito Merchán</name>
 			<email>manbenmer1@alum.us.es</email>
-			<id>IlloManue</id>
 		</developer>
 		<developer>
+			<id>JJMC</id>
 			<name>José Javier Morán Corbacho</name>
 			<email>josmorcor3@alum.us.es</email>
 		</developer>
 		<developer>
+			<id>FFN</id>
 			<name>Francisco Fernández Noguerol</name>
 			<email>frafernog@alum.us.es</email>
-			<id>FranciscoFernandezN</id>
 		</developer>
 		<developer>
+			<id>BGA</id>
 			<name>Beatriz Gutiérrez Arazo</name>
 			<email>beagutara@alum.us.es</email>
 		</developer>
 		<developer>
+			<id>MAZ</id>
 			<name>Manuel Alcaraz Zambrano</name>
 			<email>manalczam@alum.us.es</email>
 		</developer>
 		<developer>
+			<id>EGN</id>
 			<name>Esteban Gómez Navarro</name>
 			<email>estgomnav@alum.us.es</email>
 		</developer>

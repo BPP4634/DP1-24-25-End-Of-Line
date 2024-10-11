@@ -126,6 +126,9 @@ Si en la lista de partidas hay alguna que haya empezado y/o cuyo número de juga
 ### R4 – No hay partida sin su creador
 Si el creador de la partida se sale de la partida, la partida termina.
 
+### R4 – No más de una partida simultánea
+Un jugador no puede estar jugando en dos partidas distintas al mismo tiempo.
+
 ### R5 – Tiempo límite
 Cada turno no puede durar más de un tiempo límite (1 minuto). Si el jugador no ha actuado en ese tiempo, perderá automáticamente la partida.
 
