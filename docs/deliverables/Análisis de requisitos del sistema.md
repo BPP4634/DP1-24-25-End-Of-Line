@@ -126,14 +126,14 @@ Si en la lista de partidas hay alguna que haya empezado y/o cuyo número de juga
 ### R4 – No hay partida sin su creador
 Si el creador de la partida se sale de la partida, la partida termina.
 
-### R4 – No más de una partida simultánea
+### R5 – No más de una partida simultánea
 Un jugador no puede estar jugando en dos partidas distintas al mismo tiempo.
 
-### R5 – Tiempo límite
+### R6 – Tiempo límite
 Cada turno no puede durar más de un tiempo límite (1 minuto). Si el jugador no ha actuado en ese tiempo, perderá automáticamente la partida.
 
-### R6 - Colocación de cartas
+### R7 - Colocación de cartas
 En el primer turno, cada jugador colocará una sola carta. Durante el resto de la partida, colocarán dos por turno. Una vez colocadas, el jugador no podrá cambiarlas de lugar y terminará su turno. Además, las cartas no pueden ser colocadas en cualquier lugar: deben de continuar el camino del propio jugador.
 
-### R7 – Energía límite
+### R8 – Energía límite
 Cada partida comienza con 3 contadores de energía para cada jugador. Cada vez que se usa un _power-up_, desciende en 1 el número de contadores. Si se gastan los 3 contadores, no podrá usarse ningún _power-up_ durante el resto de la partida.
