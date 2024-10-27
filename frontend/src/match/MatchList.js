@@ -4,12 +4,16 @@ import tokenService from "../services/token.service";
 import "../static/css/admin/adminPage.css";
 import getErrorModal from "../util/getErrorModal";
 import useFetchState from "../util/useFetchState";
+import { useNavigate } from "react-router-dom";
 
+//const [buttonPressed, setButtonPressed] = useState(false);
 const jwt = tokenService.getLocalAccessToken();
+
 
 export default function UserListAdmin() {
     const [message, setMessage] = useState(null);
     const [visible, setVisible] = useState(false);
+    //const [matchId, setMatchId] = useState(null);
     const [matches] = useFetchState(
         [],
         '/api/v1/matches',
@@ -17,14 +21,15 @@ export default function UserListAdmin() {
         setMessage,
         setVisible,
     );
+    const navigate = useNavigate();
 
-    function handleClick(match) {
-        console.log('Has pulsado el botón')
+    const handleClick = (match) => {
+        navigate("/sala/"+match);
     }
 
     const matchesList = matches.map(match => {
         return (
-            <tr onClick={handleClick(match)} style={{ cursor: match.status === 'Esperando' ? 'pointer' : 'not-allowed' }}>
+            <tr onClick={function() {handleClick(match.id);}} style={{ cursor: match.status === 'ESPERANDO' ? 'pointer' : 'not-allowed' }}>
                 <td className='text-center'>{match.name}</td>
                 <td className='text-center'>{match.creator.username}</td>
                 <td className='text-center'>{match.gamemode}</td>
