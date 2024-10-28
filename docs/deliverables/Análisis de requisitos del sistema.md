@@ -46,70 +46,7 @@ HU-(ISSUE#44) | Controlar partidas | https://github.com/gii-is-DP1/DP1-2024-2025
 
 ## Diagrama conceptual del sistema
 
-```mermaid
-classDiagram
 
-    class User {
-        id
-        username
-        password
-    }
-
-    class Authority {
-        id
-        authority
-    }
-
-    Authority "1" -- "0..n" User
-
-    class Match {
-        id
-        matchName
-        startDate
-        endDate
-        status
-        gamemode
-    }
-
-    Match "0..n" -- "1" Board
-
-    class Player {
-        matchesWon
-    }
-
-    Player "1..8" -- "1" Match : playerOf
-    User <|-- Player
-    Player "1" -- "0..n" Match : winnerOf
-    Player "1" -- "0..n" Match : creatorOf
-
-    class Board {
-        id
-        size
-    }
-
-    class Turn {
-        id
-        energy
-    }
-
-    Turn "0..n" -- "1" Match
-    Turn "0..n" -- "1" Player
-
-    class Hand {
-        id
-    }
-
-    Hand "1" -- "1" Turn
-
-    class Card {
-        id
-        value
-        input
-        outputs
-    }
-
-    Card "1..n" -- "1" Hand
-```
 
 
 ## Reglas de Negocio
