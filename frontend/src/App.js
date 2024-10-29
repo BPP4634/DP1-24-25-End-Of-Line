@@ -76,8 +76,8 @@ function App() {
     userRoutes = (
       <>
         {<Route path="/dashboard" element={<PrivateRoute><Dashboard/></PrivateRoute>} />}       
-        {<Route path="/sala" exact={true}  element={<PrivateRoute><Sala/></PrivateRoute>} />}    
-        <Route path="/sala/:salaid" exact={true} element={<PrivateRoute><Sala /></PrivateRoute>} />  
+        {<Route path="/lobby" exact={true}  element={<PrivateRoute><Sala/></PrivateRoute>} />}    
+        <Route path="/lobby/:lobbyid" exact={true} element={<PrivateRoute><Sala /></PrivateRoute>} />  
         <Route path="/logout" element={<Logout />} />
         <Route path="/login" element={<Login />} />
         <Route path="/developers" element={<DeveloperList />} />

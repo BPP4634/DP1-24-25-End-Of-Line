@@ -29,3 +29,5 @@ INSERT INTO achievement(id,name,description,threshold,metric) VALUES (5,'Experto
 INSERT INTO achievement(id,name,description,threshold,badge_image,metric) VALUES (6,'Gotta go fast!','Termina una partida en menos de 5 minutos',15.0,'https://cdn-icons-png.flaticon.com/256/11104/11104141.png','TOTAL_PLAY_TIME');
 INSERT INTO achievement(id,name,description,threshold,badge_image,metric) VALUES (7,'AFK','Permanece en la pantalla de elegir partida durante 10 minutos',0.1,'https://cdn-icons-png.flaticon.com/256/10097/10097645.png','TOTAL_PLAY_TIME');
 INSERT INTO achievement(id,name,description,threshold,badge_image,metric) VALUES (8,'El ojo que todo lo ve','Visualiza una partida como espectador',5.0,'https://cdn-icons-png.flaticon.com/256/17727/17727734.png','SPECTATOR');
+
+INSERT INTO matches(creator_id,id,max_players,end_date,start_date,name,gamemode,status) VALUES (1,2,6,'2024-10-08','2024-10-07','UwU','BATTLEROYALE','ESPERANDO');
