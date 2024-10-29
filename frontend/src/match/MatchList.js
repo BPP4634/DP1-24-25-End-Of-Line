@@ -24,12 +24,12 @@ export default function UserListAdmin() {
     const navigate = useNavigate();
 
     const handleClick = (match) => {
-        navigate("/sala/"+match);
+        navigate("/lobby/"+match);
     }
 
     const matchesList = matches.map(match => {
         return (
-            <tr onClick={function() {handleClick(match.id);}} style={{ cursor: match.status === 'ESPERANDO' ? 'pointer' : 'not-allowed' }}>
+            <tr onClick={function() { if (match.status === 'ESPERANDO') handleClick(match.id);}} style={{ cursor: match.status === 'ESPERANDO' ? 'pointer' : 'not-allowed' }}>
                 <td className='text-center'>{match.name}</td>
                 <td className='text-center'>{match.creator.username}</td>
                 <td className='text-center'>{match.gamemode}</td>
