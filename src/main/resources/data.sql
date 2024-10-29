@@ -21,6 +21,11 @@ INSERT INTO appuser(id,username,password,authority) VALUES (17,'bbp9011', '$2a$1
 INSERT INTO appuser(id,username,password,authority) VALUES (18,'mqv0326', '$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e', 2);
 INSERT INTO appuser(id,username,password,authority) VALUES (19,'cks4123', '$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e', 2);
 
-INSERT INTO achievement(id,name,description,threshold,badge_image,metric) VALUES (1,'Experiencia basica','Si juegas 10 partidas o mas',10.0,'https://cdn-icons-png.flaticon.com/512/5243/5243423.png','GAMES_PLAYED');
-INSERT INTO achievement(id,name,description,threshold,badge_image,metric) VALUES (2,'Explorador','Si juegas 25 partidas o mas',25.0,'https://cdn-icons-png.flaticon.com/512/603/603855.png','GAMES_PLAYED');
-INSERT INTO achievement(id,name,description,threshold,metric) VALUES (3,'Experto','Si ganas 20 partidas o mas',20.0,'VICTORIES');
+INSERT INTO achievement(id,name,description,threshold,badge_image,metric) VALUES (1,'Experiencia basica','Juega 10 partidas o mas',10.0,'https://cdn-icons-png.flaticon.com/512/5243/5243423.png','GAMES_PLAYED');
+INSERT INTO achievement(id,name,description,threshold,badge_image,metric) VALUES (2,'Explorador','Juega 25 partidas o mas',25.0,'https://cdn-icons-png.flaticon.com/512/603/603855.png','GAMES_PLAYED');
+INSERT INTO achievement(id,name,description,threshold,badge_image,metric) VALUES (3,'El as del juego','Gana en una partida de un solo jugador',10.0,'https://cdn-icons-png.flaticon.com/256/12425/12425552.png','VICTORIES');
+INSERT INTO achievement(id,name,description,threshold,badge_image,metric) VALUES (4,'El rey del tablero','Gana en una partida en multijugador',10.0,'https://cdn-icons-png.flaticon.com/256/5093/5093939.png','VICTORIES');
+INSERT INTO achievement(id,name,description,threshold,metric) VALUES (5,'Experto','Gana 20 partidas o mas',20.0,'VICTORIES');
+INSERT INTO achievement(id,name,description,threshold,badge_image,metric) VALUES (6,'Gotta go fast!','Termina una partida en menos de 5 minutos',15.0,'https://cdn-icons-png.flaticon.com/256/11104/11104141.png','TOTAL_PLAY_TIME');
+INSERT INTO achievement(id,name,description,threshold,badge_image,metric) VALUES (7,'AFK','Permanece en la pantalla de elegir partida durante 10 minutos',0.1,'https://cdn-icons-png.flaticon.com/256/10097/10097645.png','TOTAL_PLAY_TIME');
+INSERT INTO achievement(id,name,description,threshold,badge_image,metric) VALUES (8,'El ojo que todo lo ve','Visualiza una partida como espectador',5.0,'https://cdn-icons-png.flaticon.com/256/17727/17727734.png','SPECTATOR');

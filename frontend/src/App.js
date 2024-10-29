@@ -17,6 +17,7 @@ import Dashboard from "./dashboard";
 import DeveloperList from "./developers";
 import AchievementList from "./achievements/achievementList";
 import AchievementEdit from "./achievements/achievementEdit";
+import Sala from "./sala";
 
 function ErrorFallback({ error, resetErrorBoundary }) {
   return (
@@ -74,7 +75,9 @@ function App() {
   } else {
     userRoutes = (
       <>
-        {<Route path="/dashboard" element={<PrivateRoute><Dashboard/></PrivateRoute>} />}        
+        {<Route path="/dashboard" element={<PrivateRoute><Dashboard/></PrivateRoute>} />}       
+        {<Route path="/sala" exact={true}  element={<PrivateRoute><Sala/></PrivateRoute>} />}    
+        <Route path="/sala/:salaid" exact={true} element={<PrivateRoute><Sala /></PrivateRoute>} />  
         <Route path="/logout" element={<Logout />} />
         <Route path="/login" element={<Login />} />
         <Route path="/developers" element={<DeveloperList />} />
