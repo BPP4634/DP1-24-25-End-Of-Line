@@ -1,6 +1,6 @@
 import '../App.css';
 import '../static/css/home/home.css';
-import { ReactComponent as Card } from '../cards/j4/yellow/CEn.svg';
+import { ReactComponent as Card } from '../cards/j8/white/CEn.svg';
 
 
 export default function Home() {
