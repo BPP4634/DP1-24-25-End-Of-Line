@@ -37,7 +37,7 @@ export default function Home() {
                 <h3>---</h3>
                 <img src={logo} />
                 <h3>Do you want to play?</h3>
-                <Button outline color="success" className="btm sm"
+                <Button outline color="success"
                     style={{ textDecoration: "none" }}
                     onClick={buttonClick}>
                     Yes
