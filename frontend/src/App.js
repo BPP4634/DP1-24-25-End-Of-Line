@@ -18,6 +18,7 @@ import DeveloperList from "./developers";
 import AchievementList from "./achievements/achievementList";
 import AchievementEdit from "./achievements/achievementEdit";
 import Sala from "./sala";
+import CreateMatch from "./match/CreateMatch";
 
 function ErrorFallback({ error, resetErrorBoundary }) {
   return (
@@ -77,6 +78,7 @@ function App() {
       <>
         {<Route path="/dashboard" element={<PrivateRoute><Dashboard/></PrivateRoute>} />}       
         {<Route path="/lobby" exact={true}  element={<PrivateRoute><Sala/></PrivateRoute>} />}    
+        {<Route path="/create" exact={true}  element={<PrivateRoute><CreateMatch/></PrivateRoute>} />} 
         <Route path="/lobby/:lobbyid" exact={true} element={<PrivateRoute><Sala /></PrivateRoute>} />  
         <Route path="/logout" element={<Logout />} />
         <Route path="/login" element={<Login />} />
