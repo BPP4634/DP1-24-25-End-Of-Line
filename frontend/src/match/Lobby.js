@@ -1,6 +1,6 @@
 import '../App.css';
 import '../static/css/home/home.css';
-import logo from '../static/images/end_of_line_logo.png';
+import { ReactComponent as Card } from '../cards/j8/white/CEn.svg';
 
 
 export default function Home() {
@@ -10,7 +10,7 @@ export default function Home() {
             <div className="hero-div">
                 <h1>Lobby</h1>
                 <h3>---</h3>
-                <img src={logo} />
+                <Card />
                 <h3>(Work in progress, please wait!)</h3>
             </div>
         </div>
