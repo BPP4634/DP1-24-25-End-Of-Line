@@ -4,8 +4,10 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotEmpty;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -13,6 +15,8 @@ import java.util.Date;
 
 import es.us.dp1.l2_03_24_25.endofline.model.BaseEntity;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
+
+import java.util.Set;
 
 @Getter
 @Setter
@@ -23,15 +27,15 @@ public class Match extends BaseEntity {
     @Column(nullable = false)
     String name;
 
-    // El startDate debería de autocrearse con la fecha actual, pero no sé hacerlo
-    @Column(insertable = false)
+    @Column(nullable = false)
     Date startDate;
 
     @Column(insertable = false)
     Date endDate;
 
-    @Column(insertable = false)
-    String winner;
+    @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
+    MatchGameMode gamemode;
 
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
@@ -40,11 +44,19 @@ public class Match extends BaseEntity {
     @Column(nullable = false)
     Integer maxPlayers;
 
-    @Column(nullable = false)
+    @Column(insertable = false)
     @Enumerated(EnumType.STRING)
-    MatchGameMode gamemode;
+    BoardSize boardSize;
+
+    @ManyToOne
+    User winner;
 
     @ManyToOne(optional = false)
     User creator;
 
+    @ManyToMany
+    Set<User> players;
+
+    @ManyToMany
+    Set<User> losers;    
 }

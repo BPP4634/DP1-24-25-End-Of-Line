@@ -1,6 +1,7 @@
 import { formValidators } from "../../validators/formValidators";
 
 export const createMatchForm = [
+  //TODO: añadir más validadores
     {
       tag: "Name",
       name: "name",
@@ -10,19 +11,20 @@ export const createMatchForm = [
       validators: [formValidators.notEmptyValidator],
     },
     {
-      tag: "Number of Players",
-      name: "players",
+      tag: "Maximum number of Players",
+      name: "maxPlayers",
       type: "text",
-      defaultValue: "",
+      defaultValue: "8",
       isRequired: true,
       validators: [formValidators.notEmptyValidator],
     },
+    
     {
       tag: "Game Mode",
       name: "gameMode",
       type: "select",
       values: ["Battle Royale", "Cooperativo"],
-      defaultValue: "None",
+      defaultValue: "Cooperativo",
       isRequired: true,
       validators: [formValidators.notEmptyValidator, formValidators.notNoneTypeValidator],
     },

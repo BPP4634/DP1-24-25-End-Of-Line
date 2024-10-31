@@ -3,14 +3,10 @@ package es.us.dp1.l2_03_24_25.endofline.user;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
 
-import java.util.Set;
-
-import es.us.dp1.l2_03_24_25.endofline.match.Match;
 import es.us.dp1.l2_03_24_25.endofline.model.BaseEntity;
 import lombok.Getter;
 import lombok.Setter;
@@ -46,8 +42,5 @@ public class User extends BaseEntity {
 
 	@Column(columnDefinition = "integer default 0")
 	Integer matchesWon = 0;
-
-	@ManyToMany
-	Set<Match> matchesPlayed;
 
 }
