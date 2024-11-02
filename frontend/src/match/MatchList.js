@@ -22,38 +22,45 @@ export default function UserListAdmin() {
         setVisible,
     );
     const navigate = useNavigate();
+    const [alerts,] = useState([]);
 
     const handleClick = (match) => {
         navigate("/lobby/"+match);
     }
 
     const matchesList = matches.map(match => {
+        const playersList = match.players.map(p => p.username).join(", ");
+        const numPlayers = match.players ? match.players.length : 0;
+
         return (
             <tr onClick={function() { if (match.status === 'ESPERANDO') handleClick(match.id);}} style={{ cursor: match.status === 'ESPERANDO' ? 'pointer' : 'not-allowed' }}>
                 <td className='text-center'>{match.name}</td>
                 <td className='text-center'>{match.creator.username}</td>
                 <td className='text-center'>{match.gamemode}</td>
                 <td className='text-center'>{match.status}</td>
-                <td className='text-center'>{/* TODO: {actualPlayers}/{match.maxPlayers} */}</td>
+                <td className="text-center">{playersList}</td>
+                <td className='text-center'>{numPlayers}/{match.maxPlayers}</td>
             </tr>
-        )
-    })
+        );
+    });
 
-    const modal = getErrorModal(setVisible, visible, message)
+    const modal = getErrorModal(setVisible, visible, message);
 
     return (
         <div>
             <div className='match-page-container'>
-                <h1 className='text-center'>Partidas</h1>
+                <h1 className='text-center'>Matches</h1>
+                {alerts.map((a) => a.alert)}
                 {modal}
                 <Table hover>
                     <thead>
                         <tr>
-                            <th className='text-center'>Nombre de sala</th>
-                            <th className='text-center'>Creador</th>
-                            <th className='text-center'>Modo de juego</th>
-                            <th className='text-center'>Estado</th>
-                            <th className='text-center'>Jugadores</th>
+                            <th className='text-center'>Match name</th>
+                            <th className='text-center'>Creator</th>
+                            <th className='text-center'>Game mode</th>
+                            <th className='text-center'>State</th>
+                            <th className='text-center'>In match</th>
+                            <th className="text-center">Players</th>
                             <th></th>
                         </tr>
                     </thead>

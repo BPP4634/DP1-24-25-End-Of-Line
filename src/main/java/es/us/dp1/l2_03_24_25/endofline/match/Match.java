@@ -7,41 +7,40 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-import jakarta.validation.constraints.NotEmpty;
+import jakarta.persistence.Transient;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
 import java.util.Date;
+import java.util.List;
 
-import es.us.dp1.l2_03_24_25.endofline.model.BaseEntity;
+import es.us.dp1.l2_03_24_25.endofline.model.NamedEntity;
+import es.us.dp1.l2_03_24_25.endofline.player.Player;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
 
-import java.util.Set;
+import org.hibernate.annotations.CreationTimestamp;
 
 @Getter
 @Setter
 @Entity
 @Table(name = "matches")
-public class Match extends BaseEntity {
+public class Match extends NamedEntity {
 
-    @Column(nullable = false)
-    String name;
-
-    @Column(nullable = false)
+    @CreationTimestamp
     Date startDate;
 
     @Column(insertable = false)
     Date endDate;
 
-    @Column(nullable = false)
+    @NotNull
     @Enumerated(EnumType.STRING)
     MatchGameMode gamemode;
 
-    @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     MatchStatus status;
 
-    @Column(nullable = false)
+    @NotNull
     Integer maxPlayers;
 
     @Column(insertable = false)
@@ -49,14 +48,24 @@ public class Match extends BaseEntity {
     BoardSize boardSize;
 
     @ManyToOne
-    User winner;
+    Player winner;
 
     @ManyToOne(optional = false)
     User creator;
 
     @ManyToMany
-    Set<User> players;
+    List<User> players;
 
     @ManyToMany
-    Set<User> losers;    
+    List<User> losers;  
+    
+    /*
+    
+    javi -> he intentado sacar esto para el frontend pero no sé por qué no me deja, y en el frontend lo he obtenido directamente de la lista players
+
+    @Transient
+    public Integer numPlayers(List<User> players) {
+        return players.size();
+    }
+     */
 }
