@@ -1,6 +1,6 @@
 package es.us.dp1.l2_03_24_25.endofline.match;
 
-import java.util.Date;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,8 +32,8 @@ class MatchRestController {
     private UserService userService;
 
     @GetMapping
-    public ResponseEntity<List<MatchWithUsername>> findAll() {
-        var res = (List<MatchWithUsername>) matchService.findAllWithUsername();
+    public ResponseEntity<List<Match>> findAll() {
+        var res = (List<Match>) matchService.findAllWithUsername();
         return new ResponseEntity<>(res, HttpStatus.OK);
     }
 
@@ -44,11 +44,11 @@ class MatchRestController {
         //controlar también que solo cree partida alguien que no tenga ya una partida creada y eso
 
         User creator = userService.findCurrentUser();
-        Date actualDate = new Date();
         MatchStatus matchStatus = MatchStatus.ESPERANDO;
 
         match.setCreator(creator);
-        match.setStartDate(actualDate);
+        match.setPlayers(new ArrayList<>());
+        match.getPlayers().add(creator);
         match.setStatus(matchStatus);
         
 
