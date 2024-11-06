@@ -28,7 +28,7 @@ import org.hibernate.annotations.CreationTimestamp;
 @Table(name = "matches")
 public class Match extends NamedEntity {
 
-    @NotNull
+    // @NotNull si se pone da fallo
     @CreationTimestamp
     Date startDate;
 
@@ -52,7 +52,7 @@ public class Match extends NamedEntity {
     @ManyToOne
     User winner;
 
-    @NotNull
+    // @NotNull si se pone da fallo
     @ManyToOne
     User creator;
 
