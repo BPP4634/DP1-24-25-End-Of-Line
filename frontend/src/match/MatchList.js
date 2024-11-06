@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Table } from "reactstrap";
+import { Table, Button, ButtonGroup } from "reactstrap";
 import tokenService from "../services/token.service";
 import "../static/css/admin/adminPage.css";
 import getErrorModal from "../util/getErrorModal";
 import useFetchState from "../util/useFetchState";
 import { useNavigate } from "react-router-dom";
+import deleteFromList from "./../util/deleteFromList";
 
 //const [buttonPressed, setButtonPressed] = useState(false);
 const jwt = tokenService.getLocalAccessToken();
@@ -14,7 +15,7 @@ export default function UserListAdmin() {
     const [message, setMessage] = useState(null);
     const [visible, setVisible] = useState(false);
     //const [matchId, setMatchId] = useState(null);
-    const [matches] = useFetchState(
+    const [matches, setMatches] = useFetchState(
         [],
         '/api/v1/matches',
         jwt,
@@ -22,10 +23,10 @@ export default function UserListAdmin() {
         setVisible,
     );
     const navigate = useNavigate();
-    const [alerts,] = useState([]);
+    const [alerts, setAlerts] = useState([]);
 
     const handleClick = (match) => {
-        navigate("/lobby/"+match);
+        navigate("/lobby/" + match);
     }
 
     const matchesList = matches.map(match => {
@@ -33,13 +34,37 @@ export default function UserListAdmin() {
         const numPlayers = match.players ? match.players.length : 0;
 
         return (
-            <tr onClick={function() { if (match.status === 'ESPERANDO') handleClick(match.id);}} style={{ cursor: match.status === 'ESPERANDO' ? 'pointer' : 'not-allowed' }}>
+            <tr>
                 <td className='text-center'>{match.name}</td>
                 <td className='text-center'>{match.creator.username}</td>
                 <td className='text-center'>{match.gamemode}</td>
                 <td className='text-center'>{match.status}</td>
                 <td className="text-center">{playersList}</td>
                 <td className='text-center'>{numPlayers}/{match.maxPlayers}</td>
+                <td className="text-center">
+                    <ButtonGroup>
+                        <Button
+                            size="sm"
+                            color="primary"
+                            onClick={function () { if (match.status === 'ESPERANDO') handleClick(match.id); }} style={{ cursor: match.status === 'ESPERANDO' ? 'pointer' : 'not-allowed' }}
+                        >Join</Button>
+                        <Button
+                            size="sm"
+                            color="danger"
+                            onClick={() =>
+                                deleteFromList(
+                                    `/api/v1/matches/${match.id}`,
+                                    match.id,
+                                    [matches, setMatches],
+                                    [alerts, setAlerts],
+                                    { modal },
+                                    setMessage,
+                                    setVisible
+                                )}>
+                            Delete
+                        </Button>
+                    </ButtonGroup>
+                </td>
             </tr>
         );
     });
@@ -61,6 +86,7 @@ export default function UserListAdmin() {
                             <th className='text-center'>State</th>
                             <th className='text-center'>In match</th>
                             <th className="text-center">Players</th>
+                            <th className="text-center">Actions</th>
                             <th></th>
                         </tr>
                     </thead>

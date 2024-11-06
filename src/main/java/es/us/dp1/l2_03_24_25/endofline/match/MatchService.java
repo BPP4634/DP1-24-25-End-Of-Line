@@ -7,24 +7,37 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
+
 @Service
 public class MatchService {
-    MatchRepository mr;
+    MatchRepository matchRepository;
 
     @Autowired
-    public MatchService(MatchRepository mr) {
-        this.mr = mr;
+    public MatchService(MatchRepository matchRepository) {
+        this.matchRepository = matchRepository;
     }
 
     @Transactional(readOnly = true)
     public List<Match> findAllWithUsername() {
-        return mr.findAll();
+        return matchRepository.findAll();
+    }
+
+    @Transactional(readOnly = true)
+    public Match findMatchById(Integer id) throws DataAccessException {
+        return matchRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Match", "ID", id));
     }
 
     @Transactional
     public Match saveMatch(Match match) throws DataAccessException {
-        mr.save(match);
+        matchRepository.save(match);
         return match;
+    }
+
+    @Transactional
+    public void deleteMatch(Integer id) throws DataAccessException {
+        Match toDelete = findMatchById(id);
+        matchRepository.delete(toDelete);
     }
 
 }
