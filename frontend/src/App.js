@@ -52,22 +52,22 @@ function App() {
       adminRoutes = (
         <>
           <Route path="/users" exact={true} element={<PrivateRoute><UserListAdmin /></PrivateRoute>} />
-          <Route path="/users/:username" exact={true} element={<PrivateRoute><UserEditAdmin /></PrivateRoute>} />          
-        </>)
-    }
-    if (role === "PLAYER") {
-      ownerRoutes = (
-        <>
+          <Route path="/users/:username" exact={true} element={<PrivateRoute><UserEditAdmin /></PrivateRoute>} />
           <Route path="/achievements/" exact={true} element={<PrivateRoute><AchievementList
           /></PrivateRoute>} />
           <Route path="/achievements/:achievementId" exact={true} element={<PrivateRoute><AchievementEdit
           /></PrivateRoute>} />
         </>)
-    }    
+    }
+    if (role === "PLAYER") {
+      ownerRoutes = (
+        <>
+        </>)
+    }
   })
   if (!jwt) {
     publicRoutes = (
-      <>        
+      <>
         <Route path="/register" element={<Register />} />
         <Route path="/login" element={<Login />} />
         <Route path="/developers" element={<DeveloperList />} />
@@ -76,10 +76,10 @@ function App() {
   } else {
     userRoutes = (
       <>
-        {<Route path="/dashboard" element={<PrivateRoute><Dashboard/></PrivateRoute>} />}       
-        {<Route path="/lobby" exact={true}  element={<PrivateRoute><Sala/></PrivateRoute>} />}    
-        {<Route path="/create" exact={true}  element={<PrivateRoute><CreateMatch/></PrivateRoute>} />} 
-        <Route path="/lobby/:lobbyid" exact={true} element={<PrivateRoute><Sala /></PrivateRoute>} />  
+        {<Route path="/dashboard" element={<PrivateRoute><Dashboard /></PrivateRoute>} />}
+        {<Route path="/lobby" exact={true} element={<PrivateRoute><Sala /></PrivateRoute>} />}
+        {<Route path="/create" exact={true} element={<PrivateRoute><CreateMatch /></PrivateRoute>} />}
+        <Route path="/lobby/:lobbyid" exact={true} element={<PrivateRoute><Sala /></PrivateRoute>} />
         <Route path="/logout" element={<Logout />} />
         <Route path="/login" element={<Login />} />
         <Route path="/developers" element={<DeveloperList />} />
