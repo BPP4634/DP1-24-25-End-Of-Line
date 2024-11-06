@@ -41,6 +41,9 @@ function AppNavbar() {
         if (role === "PLAYER") {
             ownerLinks = (
                 <>
+                    <NavItem>
+                        <NavLink style={{ color: "white" }} tag={Link} to="/achievements">Achievements</NavLink>
+                    </NavItem>
                 </>
             )
         }

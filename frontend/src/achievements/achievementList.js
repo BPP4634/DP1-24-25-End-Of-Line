@@ -7,9 +7,12 @@ import { Link } from "react-router-dom";
 import deleteFromList from "./../util/deleteFromList";
 import { useState } from "react";
 import getErrorModal from "./../util/getErrorModal";
-const imgnotfound = "https://cdn-icons-png.flaticon.com/512/5778/5778223.png";
-const jwt = tokenService.getLocalAccessToken();
+import jwt_decode from "jwt-decode";
+
+
 export default function AchievementList() {
+    const imgnotfound = "https://cdn-icons-png.flaticon.com/512/5778/5778223.png";
+    const jwt = tokenService.getLocalAccessToken();
     const [message, setMessage] = useState(null);
     const [visible, setVisible] = useState(false);
     const [alerts, setAlerts] = useState([]);
@@ -18,6 +21,10 @@ export default function AchievementList() {
         `/api/v1/achievements`,
         jwt
     );
+
+    const roles = jwt_decode(jwt).authorities;
+    const isAdmin = roles.includes("ADMIN");
+
     const achievementList =
         achievements.map((a) => {
             return (
@@ -30,7 +37,7 @@ export default function AchievementList() {
                     </td>
                     <td className="text-center"> {a.threshold} </td>
                     <td className="text-center"> {a.metric} </td>
-                    <td className="text-center">
+                    {isAdmin && <td className="text-center">
                         <Button outline color="warning" >
                             <Link
                                 to={`/achievements/` + a.id} className="btn sm"
@@ -49,7 +56,7 @@ export default function AchievementList() {
                                 )}>
                             Delete
                         </Button>
-                    </td>
+                    </td>}
 
 
                 </tr>
@@ -69,16 +76,16 @@ export default function AchievementList() {
                                 <th className="text-center">Image</th>
                                 <th className="text-center">Threshold</th>
                                 <th className="text-center">Metric</th>
-                                <th className="text-center">Actions</th>
+                                {isAdmin && <th className="text-center">Actions</th>}
                             </tr>
                         </thead>
                         <tbody>{achievementList}</tbody>
                     </Table>
-                    <Button outline color="success" >
+                    {isAdmin && <Button outline color="success" >
                         <Link
                             to={`/achievements/new`} className="btn sm"
                             style={{ textDecoration: "none" }}>Create achievement</Link>
-                    </Button>
+                    </Button>}
                 </div>
             </div>
         </div>

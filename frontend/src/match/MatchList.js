@@ -6,6 +6,7 @@ import getErrorModal from "../util/getErrorModal";
 import useFetchState from "../util/useFetchState";
 import { useNavigate } from "react-router-dom";
 import deleteFromList from "./../util/deleteFromList";
+import jwt_decode from "jwt-decode";
 
 //const [buttonPressed, setButtonPressed] = useState(false);
 const jwt = tokenService.getLocalAccessToken();
@@ -29,6 +30,9 @@ export default function UserListAdmin() {
         navigate("/lobby/" + match);
     }
 
+    const roles = jwt_decode(jwt).authorities;
+    const isAdmin = roles.includes("ADMIN");
+
     const matchesList = matches.map(match => {
         const playersList = match.players.map(p => p.username).join(", ");
         const numPlayers = match.players ? match.players.length : 0;
@@ -41,7 +45,7 @@ export default function UserListAdmin() {
                 <td className='text-center'>{match.status}</td>
                 <td className="text-center">{playersList}</td>
                 <td className='text-center'>{numPlayers}/{match.maxPlayers}</td>
-                <td className="text-center">
+                {isAdmin && <td className="text-center">
                     <ButtonGroup>
                         <Button
                             size="sm"
@@ -64,7 +68,7 @@ export default function UserListAdmin() {
                             Delete
                         </Button>
                     </ButtonGroup>
-                </td>
+                </td>}
             </tr>
         );
     });
@@ -86,8 +90,7 @@ export default function UserListAdmin() {
                             <th className='text-center'>State</th>
                             <th className='text-center'>In match</th>
                             <th className="text-center">Players</th>
-                            <th className="text-center">Actions</th>
-                            <th></th>
+                            {isAdmin && <th className="text-center">Actions</th>}
                         </tr>
                     </thead>
                     <tbody>{matchesList}</tbody>
