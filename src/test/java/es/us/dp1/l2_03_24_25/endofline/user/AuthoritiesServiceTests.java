@@ -15,8 +15,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 
 import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
-import es.us.dp1.l2_03_24_25.endofline.user.Authorities;
-import es.us.dp1.l2_03_24_25.endofline.user.AuthoritiesService;
 
 //@DataJpaTest(includeFilters = @ComponentScan.Filter(Service.class))
 @SpringBootTest

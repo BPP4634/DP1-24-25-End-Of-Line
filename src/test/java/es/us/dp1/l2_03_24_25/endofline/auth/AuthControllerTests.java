@@ -30,8 +30,6 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import es.us.dp1.l2_03_24_25.endofline.auth.AuthController;
-import es.us.dp1.l2_03_24_25.endofline.auth.AuthService;
 import es.us.dp1.l2_03_24_25.endofline.auth.payload.request.LoginRequest;
 import es.us.dp1.l2_03_24_25.endofline.auth.payload.request.SignupRequest;
 import es.us.dp1.l2_03_24_25.endofline.configuration.jwt.JwtUtils;

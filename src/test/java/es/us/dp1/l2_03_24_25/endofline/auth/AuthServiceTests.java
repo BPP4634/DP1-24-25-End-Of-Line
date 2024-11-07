@@ -9,7 +9,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 
-import es.us.dp1.l2_03_24_25.endofline.auth.AuthService;
 import es.us.dp1.l2_03_24_25.endofline.auth.payload.request.SignupRequest;
 import es.us.dp1.l2_03_24_25.endofline.user.AuthoritiesService;
 import es.us.dp1.l2_03_24_25.endofline.user.User;

@@ -34,11 +34,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import es.us.dp1.l2_03_24_25.endofline.configuration.SecurityConfiguration;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.AccessDeniedException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
-import es.us.dp1.l2_03_24_25.endofline.user.Authorities;
-import es.us.dp1.l2_03_24_25.endofline.user.AuthoritiesService;
-import es.us.dp1.l2_03_24_25.endofline.user.User;
-import es.us.dp1.l2_03_24_25.endofline.user.UserRestController;
-import es.us.dp1.l2_03_24_25.endofline.user.UserService;
 
 /**
  * Test class for the {@link VetController}

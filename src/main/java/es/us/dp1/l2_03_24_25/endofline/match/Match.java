@@ -8,7 +8,6 @@ import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
@@ -60,18 +59,19 @@ public class Match extends NamedEntity {
     List<User> players;
 
     @ManyToMany
-    List<User> losers; 
+    List<User> losers;
 
     @OneToMany
     List<Turn> turnFrom;
-    
-    /*
-    
-    javi -> he intentado sacar esto para el frontend pero no sé por qué no me deja, y en el frontend lo he obtenido directamente de la lista players
 
-    @Transient
-    public Integer numPlayers(List<User> players) {
-        return players.size();
-    }
+    /*
+     * 
+     * javi -> he intentado sacar esto para el frontend pero no sé por qué no me
+     * deja, y en el frontend lo he obtenido directamente de la lista players
+     * 
+     * @Transient
+     * public Integer numPlayers(List<User> players) {
+     * return players.size();
+     * }
      */
 }
