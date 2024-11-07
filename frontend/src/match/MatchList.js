@@ -45,14 +45,14 @@ export default function UserListAdmin() {
                 <td className='text-center'>{match.status}</td>
                 <td className="text-center">{playersList}</td>
                 <td className='text-center'>{numPlayers}/{match.maxPlayers}</td>
-                {isAdmin && <td className="text-center">
+                <td className="text-center">
                     <ButtonGroup>
                         <Button
                             size="sm"
                             color="primary"
                             onClick={function () { if (match.status === 'ESPERANDO') handleClick(match.id); }} style={{ cursor: match.status === 'ESPERANDO' ? 'pointer' : 'not-allowed' }}
                         >Join</Button>
-                        <Button
+                        {isAdmin && <Button
                             size="sm"
                             color="danger"
                             onClick={() =>
@@ -66,9 +66,9 @@ export default function UserListAdmin() {
                                     setVisible
                                 )}>
                             Delete
-                        </Button>
+                        </Button>}
                     </ButtonGroup>
-                </td>}
+                </td>
             </tr>
         );
     });
@@ -90,7 +90,7 @@ export default function UserListAdmin() {
                             <th className='text-center'>State</th>
                             <th className='text-center'>In match</th>
                             <th className="text-center">Players</th>
-                            {isAdmin && <th className="text-center">Actions</th>}
+                            <th className="text-center">Actions</th>
                         </tr>
                     </thead>
                     <tbody>{matchesList}</tbody>
