@@ -15,7 +15,6 @@ const jwt = tokenService.getLocalAccessToken();
 export default function UserListAdmin() {
     const [message, setMessage] = useState(null);
     const [visible, setVisible] = useState(false);
-    //const [matchId, setMatchId] = useState(null);
     const [matches, setMatches] = useFetchState(
         [],
         '/api/v1/matches',
@@ -34,17 +33,16 @@ export default function UserListAdmin() {
     const isAdmin = roles.includes("ADMIN");
 
     const matchesList = matches.map(match => {
-        const playersList = match.players.map(p => p.username).join(", ");
-        const numPlayers = match.players ? match.players.length : 0;
+        const playersList = match.players.join(", ");
 
         return (
             <tr>
                 <td className='text-center'>{match.name}</td>
-                <td className='text-center'>{match.creator.username}</td>
-                <td className='text-center'>{match.gamemode}</td>
+                <td className='text-center'>{match.creator}</td>
+                <td className='text-center'>{match.mode}</td>
                 <td className='text-center'>{match.status}</td>
                 <td className="text-center">{playersList}</td>
-                <td className='text-center'>{numPlayers}/{match.maxPlayers}</td>
+                <td className='text-center'>{match.players.length}/{match.maxPlayers}</td>
                 <td className="text-center">
                     <ButtonGroup>
                         <Button
