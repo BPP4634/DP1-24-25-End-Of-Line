@@ -11,6 +11,7 @@ import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
 
 @Service
 public class MatchService {
+
     MatchRepository matchRepository;
 
     @Autowired
@@ -19,8 +20,8 @@ public class MatchService {
     }
 
     @Transactional(readOnly = true)
-    public List<Match> findAllWithUsername() {
-        return matchRepository.findAll();
+    public List<Match> findAll() {
+        return (List<Match>) matchRepository.findAll();
     }
 
     @Transactional(readOnly = true)
@@ -30,8 +31,7 @@ public class MatchService {
 
     @Transactional
     public Match saveMatch(Match match) throws DataAccessException {
-        matchRepository.save(match);
-        return match;
+        return matchRepository.save(match);
     }
 
     @Transactional

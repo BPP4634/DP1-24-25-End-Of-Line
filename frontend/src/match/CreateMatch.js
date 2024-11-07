@@ -1,23 +1,24 @@
-import React, {useState} from "react"
-import "../static/css/match/match.css";
-import FormGenerator from "../components/formGenerator/formGenerator";
-import { createMatchForm } from "./form/createMatchForm";
-import tokenService from "../services/token.service";
-import { useNavigate } from 'react-router-dom';
+import React, { useState } from "react"
+import { Alert } from "reactstrap"
+import "../static/css/match/match.css"
+import FormGenerator from "../components/formGenerator/formGenerator"
+import { createMatchForm } from "./form/createMatchForm"
+import tokenService from "../services/token.service"
+import { useNavigate } from 'react-router-dom'
 
 
 export default function CreateMatch() {
     const [message, setMessage] = useState(null)
-    const loginFormRef = React.createRef();  
+    const createMatchFormRef = React.createRef();
     const jwt = tokenService.getLocalAccessToken();
     const navigate = useNavigate();
 
-    async function handleSubmit({ values }){
+    async function handleSubmit({ values }) {
         const reqBody = values;
-        reqBody.gamemode = reqBody.gamemode === "Battle Royale"? "BATTLEROYALE" : "COOPERATIVO";
+        reqBody.mode = reqBody.mode === "Battle Royale" ? "battleroyale" : "cooperativo";
         setMessage(null);
         await fetch("/api/v1/matches", {
-            headers: { 
+            headers: {
                 "Content-Type": "application/json",
                 Authorization: `Bearer ${jwt}`,
                 Accept: "application/json"
@@ -40,19 +41,22 @@ export default function CreateMatch() {
         });
     }
 
-    return (
+    return <>
+        {message ? (
+            <Alert color="primary">{message}</Alert>
+        ) : (
+            <></>
+        )}
         <div className="create-match-page-container">
-            <div className="create-match-form-container">
-                <h2 className="text-center">New Match</h2>
-                <FormGenerator
-                    ref={loginFormRef}
-                    inputs={createMatchForm}
-                    onSubmit={handleSubmit}
-                    buttonText="Create match"
-                    listenEnterKey
-                    buttonClassName="auth-button"
-                />
-            </div>
+            <h2 className="text-center">New Match</h2>
+            <FormGenerator
+                ref={createMatchFormRef}
+                inputs={createMatchForm}
+                onSubmit={handleSubmit}
+                buttonText="Create match"
+                listenEnterKey
+                buttonClassName="auth-button"
+            />
         </div>
-    );
+    </>
 }

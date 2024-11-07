@@ -14,7 +14,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @Entity
-@Table(name = "appuser")
+@Table(name = "appusers")
 public class User extends BaseEntity {
 
 	@Column(unique = true)

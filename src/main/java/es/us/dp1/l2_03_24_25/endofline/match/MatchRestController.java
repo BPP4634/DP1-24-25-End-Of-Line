@@ -1,6 +1,6 @@
 package es.us.dp1.l2_03_24_25.endofline.match;
 
-import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.us.dp1.l2_03_24_25.endofline.auth.payload.response.MessageResponse;
+import es.us.dp1.l2_03_24_25.endofline.match.payload.CreateMatch;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
 import es.us.dp1.l2_03_24_25.endofline.user.UserService;
 import es.us.dp1.l2_03_24_25.endofline.util.RestPreconditions;
@@ -36,28 +37,32 @@ class MatchRestController {
     private UserService userService;
 
     @GetMapping
-    public ResponseEntity<List<Match>> findAll() {
-        var res = (List<Match>) matchService.findAllWithUsername();
-        return new ResponseEntity<>(res, HttpStatus.OK);
+    public ResponseEntity<List<MatchDTO>> findAll() {
+        List<MatchDTO> matches = matchService.findAll().stream().map(MatchDTO::new).toList(); // TODO: mostrar solo los
+                                                                                              // que están esperando
+        return new ResponseEntity<>(matches, HttpStatus.OK);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ResponseEntity<Match> create(@RequestBody @Valid Match match) {
-        //TODO: debería controlar que el usuario esté logueado, debe lanzar una excepción o algo así
-        //controlar también que solo cree partida alguien que no tenga ya una partida creada y eso
+    public ResponseEntity<Match> create(@RequestBody @Valid CreateMatch match) {
+        // TODO: debería controlar que el usuario esté logueado, debe lanzar una
+        // excepción o algo así
+        // controlar también que solo cree partida alguien que no tenga ya una partida
+        // creada y eso
 
         User creator = userService.findCurrentUser();
-        MatchStatus matchStatus = MatchStatus.ESPERANDO;
 
-        match.setCreator(creator);
-        match.setPlayers(new ArrayList<>());
-        match.getPlayers().add(creator);
-        match.setStatus(matchStatus);
-        
+        Match m = new Match();
+        m.setName(match.getName());
+        m.setStartDate(new Date());
+        m.setMode(match.getMode());
+        m.setCreator(creator);
+        m.setPlayers(List.of(creator));
+        m.setMaxPlayers(match.getMaxPlayers());
+        m = matchService.saveMatch(m);
 
-        Match savedMatch = matchService.saveMatch(match);
-        return new ResponseEntity<>(savedMatch, HttpStatus.CREATED);
+        return new ResponseEntity<>(m, HttpStatus.CREATED);
     }
 
     @DeleteMapping(value = "{matchId}")
@@ -67,7 +72,5 @@ class MatchRestController {
         matchService.deleteMatch(id);
         return new ResponseEntity<>(new MessageResponse("Match delete!"), HttpStatus.OK);
     }
-
-
 
 }

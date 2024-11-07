@@ -12,8 +12,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 
-import es.us.dp1.l2_03_24_25.endofline.model.Person;
-
 /**
  * @author Michael Isvy Simple test to make sure that Bean Validation is working
  *         (useful
