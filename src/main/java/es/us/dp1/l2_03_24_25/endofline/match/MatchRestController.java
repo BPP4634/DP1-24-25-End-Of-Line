@@ -10,13 +10,13 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.us.dp1.l2_03_24_25.endofline.auth.payload.response.MessageResponse;
-import es.us.dp1.l2_03_24_25.endofline.match.payload.CreateMatch;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
 import es.us.dp1.l2_03_24_25.endofline.user.UserService;
 import es.us.dp1.l2_03_24_25.endofline.util.RestPreconditions;
@@ -43,9 +43,27 @@ class MatchRestController {
         return new ResponseEntity<>(matches, HttpStatus.OK);
     }
 
+    @PutMapping(value = "/join/{matchId}")
+    public ResponseEntity<Match> addNewPlayer(@PathVariable("matchId") Integer matchId) {
+        Match matchToJoin = matchService.findMatchById(matchId);
+        User playerToJoin = userService.findCurrentUser();
+        Match matchUpdated = matchService.addNewPlayer(matchToJoin, playerToJoin);
+        return new ResponseEntity<>(matchUpdated, HttpStatus.OK);
+    }
+
+    @GetMapping(value = "/actual")
+    public ResponseEntity<List<Match>> findMatchPlaying() {
+        User actualPlayer = userService.findCurrentUser();
+        List<Match> matchPlaying = matchService.findCurrentMatchOfPlayer(actualPlayer);
+        //TODO: linea a quitar para cuando el método del repositorio se haga
+        matchPlaying = List.of();
+        return new ResponseEntity<>(matchPlaying, HttpStatus.OK);
+    }
+
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ResponseEntity<Match> create(@RequestBody @Valid CreateMatch match) {
+    public ResponseEntity<Match> create(@RequestBody @Valid MatchDTO match) {
         // TODO: debería controlar que el usuario esté logueado, debe lanzar una
         // excepción o algo así
         // controlar también que solo cree partida alguien que no tenga ya una partida
@@ -55,7 +73,6 @@ class MatchRestController {
 
         Match m = new Match();
         m.setName(match.getName());
-        m.setStartDate(new Date());
         m.setMode(match.getMode());
         m.setCreator(creator);
         m.setPlayers(List.of(creator));

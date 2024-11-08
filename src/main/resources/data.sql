@@ -31,6 +31,18 @@ INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUE
 INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (8,'El ojo que todo lo ve','Visualiza una partida como espectador',5.0,'https://cdn-icons-png.flaticon.com/256/17727/17727734.png','SPECTATOR');
 
 INSERT INTO matches(id,creator_id,max_players,winner_id,end_date,start_date,name,mode)
-    VALUES (1,4,3,null,null,'2024-11-07','partida de prueba 1','BATTLEROYALE');
+    VALUES (1,4,3,null,null,'2024-11-07','Partida empezada','BATTLEROYALE');
+
+INSERT INTO matches(id,creator_id,max_players,winner_id,end_date,start_date,name,mode)
+    VALUES (2,4,3,null,null, null,'Partida esperando','COOPERATIVO');
+
+INSERT INTO matches(id,creator_id,max_players,winner_id,end_date,start_date,name,mode)
+    VALUES (3,1,1,null,null, null,'Partida completa esperando','COOPERATIVO');
+
+INSERT INTO matches(id,creator_id,max_players,winner_id,end_date,start_date,name,mode)
+    VALUES (4,4,3,null,'2024-11-08', '2024-11-07','Partida terminada','COOPERATIVO');
 
 INSERT INTO matches_players(match_id,players_id) VALUES (1,4);
+INSERT INTO matches_players(match_id,players_id) VALUES (2,4);
+INSERT INTO matches_players(match_id,players_id) VALUES (3,1);
+INSERT INTO matches_players(match_id,players_id) VALUES (4,4);

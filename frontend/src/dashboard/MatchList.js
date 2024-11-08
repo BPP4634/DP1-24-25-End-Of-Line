@@ -5,7 +5,7 @@ import "../static/css/admin/adminPage.css";
 import getErrorModal from "../util/getErrorModal";
 import useFetchState from "../util/useFetchState";
 import { useNavigate } from "react-router-dom";
-import deleteFromList from "./../util/deleteFromList";
+import deleteFromList from "../util/deleteFromList";
 import jwt_decode from "jwt-decode";
 
 //const [buttonPressed, setButtonPressed] = useState(false);
@@ -25,8 +25,35 @@ export default function UserListAdmin() {
     const navigate = useNavigate();
     const [alerts, setAlerts] = useState([]);
 
-    const handleClick = (match) => {
-        navigate("/lobby/" + match);
+
+    async function handleClickJoin(matchId){
+        
+        setMessage(null);
+        await fetch("/api/v1/matches/join/" + matchId, {
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${jwt}`,
+                Accept: "application/json"
+            },
+            method: "PUT"
+        }).then(function (response) {
+            if (response.status === 200) {
+                const matchJSON = response.json();
+                matchJSON.then((matchCreated) => {
+                    navigate("/lobby/" + matchCreated.id)
+                })
+                return matchJSON;
+            } else {
+                //TODO: hay que hacer que los errores se muestren por pantalla
+                return Promise.reject("Invalid join to match")
+            }
+        }).catch((error) => {
+            setMessage(error);
+        });
+    }
+
+    const handleClickWatch = (matchId) => {
+        //TODO
     }
 
     const roles = jwt_decode(jwt).authorities;
@@ -34,6 +61,9 @@ export default function UserListAdmin() {
 
     const matchesList = matches.map(match => {
         const playersList = match.players.join(", ");
+
+        const isJoinable = match.status === "ESPERANDO";
+        const isFinished = match.status === "TERMINADO";
 
         return (
             <tr>
@@ -45,11 +75,14 @@ export default function UserListAdmin() {
                 <td className='text-center'>{match.players.length}/{match.maxPlayers}</td>
                 <td className="text-center">
                     <ButtonGroup>
-                        <Button
+                        {isJoinable && <Button
                             size="sm"
                             color="primary"
-                            onClick={function () { if (match.status === 'ESPERANDO') handleClick(match.id); }} style={{ cursor: match.status === 'ESPERANDO' ? 'pointer' : 'not-allowed' }}
-                        >Join</Button>
+                            onClick={() => handleClickJoin(match.id)}>Join</Button>}
+                        {!isJoinable && !isFinished && <Button
+                            size="sm"
+                            color="primary"
+                            onClick={() => handleClickWatch(match.id)}>Watch</Button>}
                         {isAdmin && <Button
                             size="sm"
                             color="danger"

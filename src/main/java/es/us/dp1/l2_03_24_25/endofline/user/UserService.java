@@ -94,5 +94,4 @@ public class UserService {
 		// this.userRepository.deletePlayerRelation(id);
 		this.userRepository.delete(toDelete);
 	}
-
 }

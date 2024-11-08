@@ -6,6 +6,8 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.PostPersist;
+import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 import jakarta.validation.constraints.NotNull;
@@ -27,8 +29,6 @@ import org.hibernate.annotations.CreationTimestamp;
 @Table(name = "matches")
 public class Match extends NamedEntity {
 
-    @NotNull
-    @CreationTimestamp
     Date startDate;
 
     Date endDate;
@@ -36,9 +36,6 @@ public class Match extends NamedEntity {
     @NotNull
     @Enumerated(EnumType.STRING)
     MatchMode mode;
-
-    @Transient
-    MatchStatus status;
 
     @NotNull
     Integer maxPlayers;
@@ -55,4 +52,25 @@ public class Match extends NamedEntity {
 
     @OneToMany
     List<Turn> turnFrom;
+
+
+    public MatchStatus calculateStatus(){
+        MatchStatus result = null;
+        if (this.endDate != null) {
+            result = MatchStatus.TERMINADO;
+        } else if (this.startDate != null){
+            result = MatchStatus.EMPEZADO;
+        } else {
+            if (this.players != null && this.players.size() == this.maxPlayers) {
+                result = MatchStatus.COMPLETO;
+            } else {
+                result = MatchStatus.ESPERANDO;
+            }
+        }
+        return result;
+    }
+
+    public Boolean isJoinable(){
+        return calculateStatus().equals(MatchStatus.ESPERANDO);
+    }
 }

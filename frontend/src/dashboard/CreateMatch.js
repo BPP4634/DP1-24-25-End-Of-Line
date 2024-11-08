@@ -8,14 +8,14 @@ import { useNavigate } from 'react-router-dom'
 
 
 export default function CreateMatch() {
-    const [message, setMessage] = useState(null)
+    const [message, setMessage] = useState(null);
     const createMatchFormRef = React.createRef();
     const jwt = tokenService.getLocalAccessToken();
     const navigate = useNavigate();
 
     async function handleSubmit({ values }) {
         const reqBody = values;
-        reqBody.mode = reqBody.mode === "Battle Royale" ? "battleroyale" : "cooperativo";
+        reqBody.mode = reqBody.mode === "Battle Royale" ? "BATTLEROYALE" : "COOPERATIVO";
         setMessage(null);
         await fetch("/api/v1/matches", {
             headers: {
