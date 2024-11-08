@@ -4,7 +4,7 @@ import tokenService from "../services/token.service";
 import { useState } from "react";
 import useIntervalFetchState from '../util/useIntervalFetchState.js';
 import { useNavigate, useParams } from "react-router-dom";
-import { ReactComponent as Card } from '../cards/j8/white/CJ8En.svg';
+import { ReactComponent as Card } from '../static/images/cards/j8/white/CJ8En.svg';
 
 
 const jwt = tokenService.getLocalAccessToken();
