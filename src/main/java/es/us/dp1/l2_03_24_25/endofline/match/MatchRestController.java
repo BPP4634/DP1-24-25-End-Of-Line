@@ -16,6 +16,9 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.us.dp1.l2_03_24_25.endofline.auth.payload.response.MessageResponse;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.MoreThanOneMatchException;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.NotLoggedInException;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
 import es.us.dp1.l2_03_24_25.endofline.match.payload.CreateMatch;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
 import es.us.dp1.l2_03_24_25.endofline.user.UserService;
@@ -55,21 +58,21 @@ class MatchRestController {
     public ResponseEntity<List<Match>> findMatchPlaying() {
         User actualPlayer = userService.findCurrentUser();
         List<Match> matchPlaying = matchService.findCurrentMatchOfPlayer(actualPlayer);
-        // TODO: linea a quitar para cuando el método del repositorio se haga
-        matchPlaying = List.of();
         return new ResponseEntity<>(matchPlaying, HttpStatus.OK);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<Match> create(@RequestBody @Valid CreateMatch match) {
-        // TODO: debería controlar que el usuario esté logueado, debe lanzar una
-        // excepción o algo así
-        // controlar también que solo cree partida alguien que no tenga ya una partida
-        // creada y eso
-
-        User creator = userService.findCurrentUser();
-
+        User creator;
+        try {
+            creator = userService.findCurrentUser();
+        } catch(ResourceNotFoundException err) {
+            throw new NotLoggedInException();
+        }
+        if (!matchService.findCurrentMatchOfPlayer(creator).isEmpty()) {
+            throw new MoreThanOneMatchException(creator.getUsername()+" is already in a Match");
+        }
         Match m = new Match();
         m.setName(match.getName());
         m.setMode(match.getMode());

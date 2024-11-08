@@ -36,13 +36,11 @@ public class MatchService {
 
     @Transactional
     public Match addNewPlayer(Match match, User player){
-        //TODO: el método del repositorio hay que hacerlo y cambiar la condición de aquí
-        //Boolean isPlaying = findCurrentMatchOfPlayer(player) != null;
-        if (match.isJoinable()){ //&& !isPlaying) {
+        Boolean isNotPlaying = findCurrentMatchOfPlayer(player).isEmpty();
+        if (isNotPlaying) {
             match.getPlayers().add(player);
         } else {
-            //TODO: hacer la excepción personalizada y con código de estado
-            throw new RuntimeException("No se puede unir al jugador");
+            throw new RuntimeException("No se puede unir al jugador "+player.getUsername());
         }
         return matchRepository.save(match);
     }
