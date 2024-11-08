@@ -1,6 +1,5 @@
 package es.us.dp1.l2_03_24_25.endofline.user;
 
-import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.Query;

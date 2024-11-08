@@ -46,7 +46,7 @@ public class MatchDTO {
         this.startDate = m.getStartDate();
         this.endDate = m.getEndDate();
         this.mode = m.getMode();
-        this.status = m.calculateStatus();
+        this.status = m.getStatus();
         this.maxPlayers = m.getMaxPlayers();
         this.winner = m.getWinner() != null ? m.getWinner().getUsername() : null;
         this.creator = m.getCreator() != null ? m.getCreator().getUsername() : null;

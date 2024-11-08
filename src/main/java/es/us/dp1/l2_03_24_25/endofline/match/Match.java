@@ -6,10 +6,7 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
-import jakarta.persistence.PostPersist;
-import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
@@ -20,8 +17,6 @@ import java.util.List;
 import es.us.dp1.l2_03_24_25.endofline.model.NamedEntity;
 import es.us.dp1.l2_03_24_25.endofline.turn.Turn;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
-
-import org.hibernate.annotations.CreationTimestamp;
 
 @Getter
 @Setter
@@ -53,12 +48,11 @@ public class Match extends NamedEntity {
     @OneToMany
     List<Turn> turnFrom;
 
-
-    public MatchStatus calculateStatus(){
+    public MatchStatus getStatus() {
         MatchStatus result = null;
         if (this.endDate != null) {
             result = MatchStatus.TERMINADO;
-        } else if (this.startDate != null){
+        } else if (this.startDate != null) {
             result = MatchStatus.EMPEZADO;
         } else {
             if (this.players != null && this.players.size() == this.maxPlayers) {
@@ -70,7 +64,7 @@ public class Match extends NamedEntity {
         return result;
     }
 
-    public Boolean isJoinable(){
-        return calculateStatus().equals(MatchStatus.ESPERANDO);
+    public Boolean isJoinable() {
+        return getStatus().equals(MatchStatus.ESPERANDO);
     }
 }
