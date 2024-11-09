@@ -54,15 +54,15 @@ public class MatchService {
                 matchRepository.delete(m);
                 return;
             }
+            matchRepository.save(m);
         } else {
             throw new LessThanZeroMatch("No puedes salir de una partida si no estas en ninguna.");
         }
-        matchRepository.save(match.get());
     }
 
     @Transactional(readOnly = true)
     public Optional<Match> findCurrentMatchOfPlayer(User player) {
-        return matchRepository.findByPlayersId(player.getId());
+        return matchRepository.findByPlayersIdAndEndDateIsNull(player.getId());
     }
 
     @Transactional

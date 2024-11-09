@@ -5,5 +5,5 @@ import java.util.Optional;
 import org.springframework.data.repository.CrudRepository;
 
 public interface MatchRepository extends CrudRepository<Match, Integer> {
-    Optional<Match> findByPlayersId(Integer id);
+    Optional<Match> findByPlayersIdAndEndDateIsNull(Integer id);
 }
