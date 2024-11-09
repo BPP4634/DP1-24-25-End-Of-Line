@@ -42,10 +42,19 @@ class MatchRestController {
     @GetMapping
     public ResponseEntity<List<MatchDTO>> findAll() {
         List<MatchDTO> matches = matchService.findAll().stream().map(MatchDTO::new).toList();
-         // TODO: mostrar solo los que están esperando
-         
-        //Se soluciona con .filter(m -> m.getStatus().equals(MatchStatus.ESPERANDO))
+        // TODO: mostrar solo los que están esperando
+
+        // Se soluciona con .filter(m -> m.getStatus().equals(MatchStatus.ESPERANDO))
         return new ResponseEntity<>(matches, HttpStatus.OK);
+    }
+
+    @GetMapping(value = "/{matchId}")
+    public ResponseEntity<Match> findMatchById(@PathVariable("matchId") Integer matchId) {
+        Match match = matchService.findMatchById(matchId);
+        if (match == null) {
+            throw new ResourceNotFoundException("Match " + matchId + " not found");
+        }
+        return new ResponseEntity<>(match, HttpStatus.OK);
     }
 
     @PutMapping(value = "/join/{matchId}")
@@ -69,11 +78,11 @@ class MatchRestController {
         User creator;
         try {
             creator = userService.findCurrentUser();
-        } catch(ResourceNotFoundException err) {
+        } catch (ResourceNotFoundException err) {
             throw new NotLoggedInException();
         }
         if (!matchService.findCurrentMatchOfPlayer(creator).isEmpty()) {
-            throw new MoreThanOneMatchException(creator.getUsername()+" is already in a Match");
+            throw new MoreThanOneMatchException(creator.getUsername() + " is already in a Match");
         }
         Match m = new Match();
         m.setName(match.getName());
