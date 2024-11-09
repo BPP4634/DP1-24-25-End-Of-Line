@@ -1,0 +1,44 @@
+import { isDirection } from "./directions"
+import { mod } from "./utils"
+
+export class Card {
+    input
+    outputs
+    value
+
+    constructor(input, outputs, value) {
+        if (!isDirection(input)) {
+            throw new Error(`input ${input} is not a valid direction`)
+        }
+
+        if (typeof outputs !== "object" && typeof outputs !== "undefined") {
+            throw new Error(`outputs must be an array of directions, it's ${typeof outputs}`)
+        }
+
+        if (!value) {
+            value = 0
+        }
+
+        this.input = input
+        this.outputs = outputs
+        this.value = value
+    }
+
+    /**
+     * Returns a new card rotated n times clockwise
+     * 
+     * @param {number} n times to rotate the card clockwise
+     * @returns the rotated card
+     */
+    rotate(n) {
+        return new Card(
+            (this.input + n) % 4,
+            this.outputs.map(o => (o + n) % 4),
+            this.value,
+        )
+    }
+
+    rotateInput(dir) {
+        return this.rotate(mod(dir - this.input, 4))
+    }
+}
