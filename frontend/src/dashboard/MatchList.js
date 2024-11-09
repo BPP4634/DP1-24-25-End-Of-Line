@@ -6,13 +6,9 @@ import getErrorModal from "../util/getErrorModal";
 import useFetchState from "../util/useFetchState";
 import { useNavigate } from "react-router-dom";
 import deleteFromList from "../util/deleteFromList";
-import jwt_decode from "jwt-decode";
-
-//const [buttonPressed, setButtonPressed] = useState(false);
-const jwt = tokenService.getLocalAccessToken();
-
 
 export default function UserListAdmin() {
+    const jwt = tokenService.getLocalAccessToken();
     const [message, setMessage] = useState(null);
     const [visible, setVisible] = useState(false);
     const [matches, setMatches] = useFetchState(
@@ -26,8 +22,8 @@ export default function UserListAdmin() {
     const [alerts, setAlerts] = useState([]);
 
 
-    async function handleClickJoin(matchId){
-        
+    async function handleClickJoin(matchId) {
+
         setMessage(null);
         await fetch("/api/v1/matches/join/" + matchId, {
             headers: {
@@ -56,8 +52,8 @@ export default function UserListAdmin() {
         //TODO
     }
 
-    const roles = jwt_decode(jwt).authorities;
-    const isAdmin = roles.includes("ADMIN");
+    const roles = tokenService.getUser()?.roles;
+    const isAdmin = roles?.includes("ADMIN");
 
     const matchesList = matches.map(match => {
         const playersList = match.players.join(", ");
@@ -66,7 +62,7 @@ export default function UserListAdmin() {
         const isFinished = match.status === "TERMINADO";
 
         return (
-            <tr>
+            <tr key={match.id}>
                 <td className='text-center'>{match.name}</td>
                 <td className='text-center'>{match.creator}</td>
                 <td className='text-center'>{match.mode}</td>
@@ -77,15 +73,18 @@ export default function UserListAdmin() {
                     <ButtonGroup>
                         {isJoinable && <Button
                             size="sm"
+                            aria-label={"join-" + match.id}
                             color="primary"
                             onClick={() => handleClickJoin(match.id)}>Join</Button>}
                         {!isJoinable && !isFinished && <Button
                             size="sm"
                             color="primary"
+                            aria-label={"watch-" + match.id}
                             onClick={() => handleClickWatch(match.id)}>Watch</Button>}
                         {isAdmin && <Button
                             size="sm"
                             color="danger"
+                            aria-label={"delete-" + match.id}
                             onClick={() =>
                                 deleteFromList(
                                     `/api/v1/matches/${match.id}`,
@@ -112,7 +111,7 @@ export default function UserListAdmin() {
                 <h1 className='text-center'>Matches</h1>
                 {alerts.map((a) => a.alert)}
                 {modal}
-                <Table hover>
+                <Table aria-label="matches" hover>
                     <thead>
                         <tr>
                             <th className='text-center'>Match name</th>
