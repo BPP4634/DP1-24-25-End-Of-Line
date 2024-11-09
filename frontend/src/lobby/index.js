@@ -59,9 +59,31 @@ export default function Lobby() {
         .then(function (response) {
             if (response.status === 200) {
                 const matchJSON = response.json();
-                matchJSON.then(() => {
+                matchJSON.then((matchExited) => {                    
                     navigate('/dashboard');
+                    const creator=matchExited.creator.id;
+                    let creatorIsAbsent=true;
+                    let i=0;
+                    while (i<matchExited.players.length) {
+                        if (matchExited.players[i].id === creator) {
+                            creatorIsAbsent=false;
+                            break;
+                        }
+                        i++;
+                    }
+                    if (creatorIsAbsent) {
+                        deleteMatch(matchExited.id);
+                    }
 
+
+                    /*
+                                        window.alert(matchExited.players[0].id);
+                    matchExited.players.filter(function (p) {return p === creator});
+                    for p in window.alert(matchExited.players)
+ 
+                    if (matchExited.players.contains(matchExited.creator.id)) {
+                        deleteMatch(matchExited.id);
+                    }*/
                 })
 
                 return matchJSON;
