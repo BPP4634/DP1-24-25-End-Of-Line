@@ -9,19 +9,15 @@ import org.springframework.transaction.annotation.Transactional;
 
 import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
-import es.us.dp1.l2_03_24_25.endofline.user.UserRepository;
 
 @Service
 public class MatchService {
 
     MatchRepository matchRepository;
 
-    UserRepository userRepository;
-
     @Autowired
-    public MatchService(MatchRepository matchRepository, UserRepository userRepository) {
+    public MatchService(MatchRepository matchRepository) {
         this.matchRepository = matchRepository;
-        this.userRepository = userRepository;
     }
 
     @Transactional(readOnly = true)

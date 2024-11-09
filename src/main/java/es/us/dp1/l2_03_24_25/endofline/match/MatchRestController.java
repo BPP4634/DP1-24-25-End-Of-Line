@@ -41,8 +41,10 @@ class MatchRestController {
 
     @GetMapping
     public ResponseEntity<List<MatchDTO>> findAll() {
-        List<MatchDTO> matches = matchService.findAll().stream().map(MatchDTO::new).toList(); // TODO: mostrar solo los
-                                                                                              // que están esperando
+        List<MatchDTO> matches = matchService.findAll().stream().map(MatchDTO::new).toList();
+         // TODO: mostrar solo los que están esperando
+         
+        //Se soluciona con .filter(m -> m.getStatus().equals(MatchStatus.ESPERANDO))
         return new ResponseEntity<>(matches, HttpStatus.OK);
     }
 
