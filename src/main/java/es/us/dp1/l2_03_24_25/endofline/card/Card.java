@@ -1,6 +1,5 @@
 package es.us.dp1.l2_03_24_25.endofline.card;
 
-import es.us.dp1.l2_03_24_25.endofline.model.RawCard;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
