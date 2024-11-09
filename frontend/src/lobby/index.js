@@ -10,6 +10,7 @@ import { Table, Button, ButtonGroup } from "reactstrap";
 import deleteFromList from "../util/deleteFromList";
 import getIdFromUrl from "../util/getIdFromUrl";
 
+const user = tokenService.getUser();
 const jwt = tokenService.getLocalAccessToken();
 
 export default function Lobby() {
@@ -42,7 +43,7 @@ export default function Lobby() {
                 if (response.status === 200) {
                     const matchJSON = response.json();
                     matchJSON.then((matchPlaying) => {
-                        if (matchPlaying.length !== 0 && id !== matchPlaying[0].id) {
+                        if (matchPlaying.length !== 0 && matchId !== matchPlaying[0].id) {
                             navigate("/lobby/" + matchPlaying[0].id)
                         }
                     });
@@ -59,10 +60,32 @@ export default function Lobby() {
     }, [])
 
     const playersList = match?.players?.map(player => {
+
+        const isActualUserCreator = (user.username === match.creator);
+        const isPlayerCreator = (player === match.creator)
+
         return (
             <tr>
-                <td className="text-center">{player} {player === match.creator ? "(Creator)" : ""}</td>
-                <td></td>
+                <td className="text-center">{player} {isPlayerCreator ? "(Creator)" : ""}</td>
+                <td className="text-center">
+                    <ButtonGroup>
+                        {isActualUserCreator && !isPlayerCreator && <Button
+                            size="sm"
+                            color="danger"
+                            onClick={() =>
+                                deleteFromList(
+                                    `/api/v1/matches/${match.id}/players/${player.id}`, //TODO: Implementar expulsar jugador en el backend
+                                    match.id,
+                                    [match, setMatch],
+                                    [alerts, setAlerts],
+                                    { modal },
+                                    setMessage,
+                                    setVisible
+                                )}>
+                            Expulsar
+                        </Button>}
+                    </ButtonGroup>
+                </td>
             </tr>
         );
     });
