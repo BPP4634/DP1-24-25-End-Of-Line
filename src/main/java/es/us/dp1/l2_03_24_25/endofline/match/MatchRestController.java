@@ -49,12 +49,13 @@ class MatchRestController {
     }
 
     @GetMapping(value = "/{matchId}")
-    public ResponseEntity<Match> findMatchById(@PathVariable("matchId") Integer matchId) {
+    public ResponseEntity<MatchDTO> findMatchById(@PathVariable("matchId") Integer matchId) {
         Match match = matchService.findMatchById(matchId);
         if (match == null) {
             throw new ResourceNotFoundException("Match " + matchId + " not found");
         }
-        return new ResponseEntity<>(match, HttpStatus.OK);
+        MatchDTO m = new MatchDTO(match);
+        return new ResponseEntity<>(m, HttpStatus.OK);
     }
 
     @PutMapping(value = "/join/{matchId}")

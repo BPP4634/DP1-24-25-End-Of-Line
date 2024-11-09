@@ -61,8 +61,8 @@ export default function Lobby() {
     const playersList = match?.players?.map(player => {
         return (
             <tr>
-                <td className='text-center'>{player.username === match.creator.username ? "Creator" : "Player"}</td>
-                <td className="text-center">{player.username}</td>
+                <td className="text-center">{player} {player === match.creator ? "(Creator)" : ""}</td>
+                <td></td>
             </tr>
         );
     });
@@ -81,7 +81,6 @@ export default function Lobby() {
                 {match && (<Table hover>
                     <thead>
                         <tr>
-                            <th className='text-center'>Creator/Player</th>
                             <th className='text-center'>Username</th>
                             <th className='text-center'>Actions</th>
                         </tr>
