@@ -8,50 +8,26 @@ import { ReactComponent as Card } from '../static/images/cards/j8/white/CJ8En.sv
 import getErrorModal from "../util/getErrorModal";
 import { Table, Button, ButtonGroup } from "reactstrap";
 import deleteFromList from "../util/deleteFromList";
-
+import getIdFromUrl from "../util/getIdFromUrl";
 
 const jwt = tokenService.getLocalAccessToken();
 
 export default function Lobby() {
+    const { matchId } = useParams();
+    const id = getIdFromUrl(2);
     const [message, setMessage] = useState(null);
     const [visible, setVisible] = useState(false);
     const [alerts, setAlerts] = useState([]);
     const navigate = useNavigate();
-
-    const { matchId } = useParams();
-    const [match, setMatch] = useState(null);
-
-    async function retriveMatch() {
-        try {
-            const response = await fetch(`/api/v1/matches/${matchId}`, {
-                headers: {
-                    "Content-Type": "application/json",
-                    Authorization: `Bearer ${jwt}`,
-                    Accept: "application/json"
-                },
-                method: "GET"
-            });
-            if (response.status === 200) {
-                const matchJSON = await response.json();
-                setMatch(matchJSON);
-            } else {
-                throw new Error("Something went wrong");
-            }
-        } catch (error) {
-            console.log(error);
-        }
-    }
-
-    /*
     const [match, setMatch] = useIntervalFetchState(
-        [],
-        `/api/v1/matches/${matchId}`,
+        null,
+        `/api/v1/matches/${id}`,
         jwt,
         setMessage,
         setVisible,
         null,
         1000
-    ); */
+    );
 
     async function retrieveUserIsPlaying() {
         await fetch("/api/v1/matches/actual", {
@@ -66,7 +42,7 @@ export default function Lobby() {
                 if (response.status === 200) {
                     const matchJSON = response.json();
                     matchJSON.then((matchPlaying) => {
-                        if (matchPlaying.length !== 0 && matchId !== matchPlaying[0].id) {
+                        if (matchPlaying.length !== 0 && id !== matchPlaying[0].id) {
                             navigate("/lobby/" + matchPlaying[0].id)
                         }
                     });
@@ -79,32 +55,14 @@ export default function Lobby() {
     }
 
     useEffect(() => {
-        retriveMatch();
         retrieveUserIsPlaying();
-    }, [matchId])
+    }, [])
 
-    const playersList = match.map(match => {
+    const playersList = match?.players?.map(player => {
         return (
             <tr>
-                <td className='text-center'>{match.creator}</td>
-                <td className="text-center">
-                    <ButtonGroup>
-                        {<Button
-                            size="sm"
-                            color="danger"
-                            onClick={() =>
-                                deleteFromList(
-                                    `/api/v1/matches/${match.id}`,
-                                    match.id,
-                                    [alerts, setAlerts],
-                                    { modal },
-                                    setMessage,
-                                    setVisible
-                                )}>
-                            Delete
-                        </Button>}
-                    </ButtonGroup>
-                </td>
+                <td className='text-center'>{player.username === match.creator.username ? "Creator" : "Player"}</td>
+                <td className="text-center">{player.username}</td>
             </tr>
         );
     });
