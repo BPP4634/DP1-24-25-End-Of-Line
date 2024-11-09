@@ -1,7 +1,8 @@
-package es.us.dp1.l2_03_24_25.endofline.model;
+package es.us.dp1.l2_03_24_25.endofline.card;
 
 import java.util.List;
 
+import es.us.dp1.l2_03_24_25.endofline.model.BaseEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.MappedSuperclass;
 import jakarta.validation.constraints.NotNull;
