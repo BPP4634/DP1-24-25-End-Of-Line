@@ -1,6 +1,7 @@
 package es.us.dp1.l2_03_24_25.endofline.match;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -68,17 +69,16 @@ class MatchRestController {
 
     @DeleteMapping(value = "/exit/")
     @ResponseStatus(HttpStatus.OK)
-    public ResponseEntity<Match> exitGame() {
+    public void exitGame() {
         User playerToExit = userService.findCurrentUser();
-        Match matchUpdated = matchService.exitGame(playerToExit);
-        return new ResponseEntity<>(matchUpdated, HttpStatus.OK);
+        matchService.exitGame(playerToExit);
     }
 
     @GetMapping(value = "/actual")
-    public ResponseEntity<List<Match>> findMatchPlaying() {
+    public ResponseEntity<Optional<Match>> findMatchPlaying() {
         User actualPlayer = userService.findCurrentUser();
-        List<Match> matchPlaying = matchService.findCurrentMatchOfPlayer(actualPlayer);
-        return new ResponseEntity<>(matchPlaying, HttpStatus.OK);
+        Optional<Match> match = matchService.findCurrentMatchOfPlayer(actualPlayer);
+        return new ResponseEntity<>(match, HttpStatus.OK);
     }
 
     @PostMapping

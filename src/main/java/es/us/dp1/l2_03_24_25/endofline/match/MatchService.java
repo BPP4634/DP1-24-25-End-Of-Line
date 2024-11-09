@@ -1,6 +1,7 @@
 package es.us.dp1.l2_03_24_25.endofline.match;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
@@ -33,32 +34,35 @@ public class MatchService {
     }
 
     @Transactional
-    public Match addNewPlayer(Match match, User player){
+    public Match addNewPlayer(Match match, User player) {
         Boolean isNotPlaying = findCurrentMatchOfPlayer(player).isEmpty();
         if (isNotPlaying) {
             match.getPlayers().add(player);
         } else {
-            throw new MoreThanOneMatchException("No se puede unir al jugador "+player.getUsername());
+            throw new MoreThanOneMatchException("No se puede unir al jugador " + player.getUsername());
         }
         return matchRepository.save(match);
     }
 
     @Transactional
-    public Match exitGame(User player){
-        List<Match> possibleMatch = findCurrentMatchOfPlayer(player);
-        Match match;
-        if (!possibleMatch.isEmpty()) {
-            match=possibleMatch.get(0);
-            match.getPlayers().remove(player);
+    public void exitGame(User player) {
+        Optional<Match> match = findCurrentMatchOfPlayer(player);
+        if (!match.isEmpty()) {
+            Match m = match.get();
+            m.getPlayers().remove(player);
+            if (m.getPlayers().isEmpty()) {
+                matchRepository.delete(m);
+                return;
+            }
         } else {
-            throw new LessThanZeroMatch("No puedes salir de una partida si no estas en ninguna. ERROR MUY RARO");
+            throw new LessThanZeroMatch("No puedes salir de una partida si no estas en ninguna.");
         }
-        return matchRepository.save(match);
+        matchRepository.save(match.get());
     }
 
     @Transactional(readOnly = true)
-    public List<Match> findCurrentMatchOfPlayer(User player){
-        return matchRepository.findMatchActuallyPlayingByPlayerId(player.getId());
+    public Optional<Match> findCurrentMatchOfPlayer(User player) {
+        return matchRepository.findByPlayersId(player.getId());
     }
 
     @Transactional
