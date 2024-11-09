@@ -66,6 +66,14 @@ class MatchRestController {
         return new ResponseEntity<>(matchUpdated, HttpStatus.OK);
     }
 
+    @DeleteMapping(value = "/exit/")
+    @ResponseStatus(HttpStatus.OK)
+    public ResponseEntity<Match> exitGame() {
+        User playerToExit = userService.findCurrentUser();
+        Match matchUpdated = matchService.exitGame(playerToExit);
+        return new ResponseEntity<>(matchUpdated, HttpStatus.OK);
+    }
+
     @GetMapping(value = "/actual")
     public ResponseEntity<List<Match>> findMatchPlaying() {
         User actualPlayer = userService.findCurrentUser();

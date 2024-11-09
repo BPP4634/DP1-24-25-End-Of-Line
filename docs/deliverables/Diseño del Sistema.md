@@ -13,12 +13,11 @@ _En esta sección debes describir de manera general cual es la funcionalidad del
 
 ### Diagrama de Dominio/Diseño
 
-![domain-diagram](https://imgur.com/a/3YVaZeN)
-
+![](https://i.imgur.com/eBLEY2d.jpeg)
 
 ### Diagrama de Capas (incluyendo Controladores, Servicios y Repositorios)
 
-![layers-diagram](https://imgur.com/a/UB3JoKp)
+![](https://i.imgur.com/oR6ESmg.jpeg)
 
 
 ## Descomposición del mockups del tablero de juego en componentes
