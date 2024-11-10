@@ -8,17 +8,17 @@ import { useNavigate } from "react-router-dom";
 import deleteFromList from "../util/deleteFromList";
 import getIdFromUrl from "../util/getIdFromUrl";
 
-export default function UserListAdmin() {
+export default function MatchList() {
     const jwt = tokenService.getLocalAccessToken();
     const [message, setMessage] = useState(null);
     const [visible, setVisible] = useState(false);
     let status = '';
-    if(!(getIdFromUrl(2)===undefined)) {
-        status='/'+getIdFromUrl(2);
+    if (!(getIdFromUrl(2) === undefined)) {
+        status = '/' + getIdFromUrl(2);
     }
     const [matches, setMatches] = useIntervalFetchState(
         [],
-        '/api/v1/matches'+status,
+        '/api/v1/matches' + status,
         jwt,
         setMessage,
         setVisible,

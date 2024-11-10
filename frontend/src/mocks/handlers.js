@@ -18,6 +18,21 @@ const userPlayer1 = {
     "authority": authPlayer
 }
 
+const player1 = {
+    "id": 2,
+    "username": "player1"
+}
+
+const player2 = {
+    "id": 3,
+    "username": "player2"
+}
+
+const player3 = {
+    "id": 4,
+    "username": "player3"
+}
+
 const match1 = {
     "id": 1,
     "name": "Match 1",
@@ -27,8 +42,8 @@ const match1 = {
     "status": "ESPERANDO",
     "maxPlayers": 3,
     "winner": null,
-    "creator": "player1",
-    "players": ["player1", "player2"]
+    "creator": player1,
+    "players": [player1, player2]
 }
 
 const match2 = {
@@ -40,8 +55,8 @@ const match2 = {
     "status": "ESPERANDO",
     "maxPlayers": 3,
     "winner": null,
-    "creator": "player1",
-    "players": ["player1", "player2"]
+    "creator": player3,
+    "players": [player3]
 }
 
 
