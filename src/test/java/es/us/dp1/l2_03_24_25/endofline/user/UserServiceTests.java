@@ -52,11 +52,11 @@ class UserServiceTests {
         assertEquals(18, users.size());
     }
 
-    @Test
-    void shouldFindUsersByUsername() {
-        User user = this.userService.findUser("player1");
-        assertEquals("player1", user.getUsername());
-    }
+	@Test
+	void shouldFindUsersByUsername() {
+		User user = this.userService.findUserByUsername("player1");
+		assertEquals("player1", user.getUsername());
+	}
 
     @Test
     void shouldFindUsersByAuthority() {
@@ -70,21 +70,21 @@ class UserServiceTests {
         assertEquals(0, vets.size());
     }
 
-    @Test
-    void shouldNotFindUserByIncorrectUsername() {
-        assertThrows(ResourceNotFoundException.class, () -> this.userService.findUser("usernotexists"));
-    }
+	@Test
+	void shouldNotFindUserByIncorrectUsername() {
+		assertThrows(ResourceNotFoundException.class, () -> this.userService.findUserByUsername("usernotexists"));
+	}
 
-    @Test
-    void shouldFindSingleUser() {
-        User user = this.userService.findUserById(4);
-        assertEquals("player1", user.getUsername());
-    }
+	@Test
+	void shouldFindSingleUser() {
+		User user = this.userService.findUserById(4);
+		assertEquals("player1", user.getUsername());
+	}
 
-    @Test
-    void shouldNotFindSingleUserWithBadID() {
-        assertThrows(ResourceNotFoundException.class, () -> this.userService.findUserById(100));
-    }
+	@Test
+	void shouldNotFindSingleUserWithBadID() {
+		assertThrows(ResourceNotFoundException.class, () -> this.userService.findUserById(100));
+	}
 
     @Test
     void shouldExistUser() {
@@ -96,17 +96,17 @@ class UserServiceTests {
         assertEquals(false, this.userService.existsUser("player10000"));
     }
 
-    @Test
-    @Transactional
-    void shouldUpdateUser() {
-        int idToUpdate = 1;
-        String newName = "Change";
-        User user = this.userService.findUserById(idToUpdate);
-        user.setUsername(newName);
-        userService.updateUser(user, idToUpdate);
-        user = this.userService.findUserById(idToUpdate);
-        assertEquals(newName, user.getUsername());
-    }
+	@Test
+	@Transactional
+	void shouldUpdateUser() {
+		int idToUpdate = 1;
+		String newName = "Change";
+		User user = this.userService.findUserById(idToUpdate);
+		user.setUsername(newName);
+		userService.updateUser(user, idToUpdate);
+		user = this.userService.findUserById(idToUpdate);
+		assertEquals(newName, user.getUsername());
+	}
 
     @Test
     @Transactional

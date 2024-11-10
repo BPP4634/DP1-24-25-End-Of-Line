@@ -42,7 +42,7 @@ public class AchievementRestController {
 
 	@GetMapping("/{id}")
 	public ResponseEntity<Achievement> findAchievement(@PathVariable("id") int id){
-		Achievement achievementToGet=achievementService.getById(id);
+		Achievement achievementToGet=achievementService.getAchievementById(id);
 		if(achievementToGet==null)
 			throw new ResourceNotFoundException("Achievement with id "+id+" not found!");
 		return new ResponseEntity<Achievement>(achievementToGet, HttpStatus.OK);

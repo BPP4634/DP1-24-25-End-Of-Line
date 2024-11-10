@@ -45,7 +45,7 @@ public class UserService {
 	}
 
 	@Transactional(readOnly = true)
-	public User findUser(String username) {
+	public User findUserByUsername(String username) {
 		return userRepository.findByUsername(username)
 				.orElseThrow(() -> new ResourceNotFoundException("User", "username", username));
 	}
