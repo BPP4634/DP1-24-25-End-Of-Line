@@ -87,11 +87,11 @@ class MatchRestController {
         return new ResponseEntity<>(matchUpdated, HttpStatus.OK);
     }
 
-    @DeleteMapping(value = "/exit/")
-    @ResponseStatus(HttpStatus.OK)
-    public void exitGame() {
+    @DeleteMapping(value = "/exit")
+    public void deletePlayerInMatch() {
         User playerToExit = userService.findCurrentUser();
-        matchService.exitGame(playerToExit);
+        Optional<Match> match = matchService.findCurrentMatchOfPlayer(playerToExit);
+        matchService.removePlayerFromActualMatch(match, playerToExit);
     }
 
     @GetMapping(value = "/actual")
@@ -125,11 +125,16 @@ class MatchRestController {
     }
 
     @DeleteMapping(value = "{matchId}")
-    @ResponseStatus(HttpStatus.OK)
     public ResponseEntity<MessageResponse> delete(@PathVariable("matchId") Integer id) {
         RestPreconditions.checkNotNull(matchService.findMatchById(id), "Match", "ID", id);
         matchService.deleteMatch(id);
-        return new ResponseEntity<>(new MessageResponse("Match delete!"), HttpStatus.OK);
+        return new ResponseEntity<>(new MessageResponse("Match deleted!"), HttpStatus.OK);
     }
+
+    @DeleteMapping(value = "/api/v1/matches/{matchId}/player/{playerId}")
+    public ResponseEntity<MessageResponse> deletePlayerFromMatch(@PathVariable("matchId") Integer matchId, @PathVariable("playerId") Integer playerId) {
+        return new ResponseEntity<>(new MessageResponse("TODO"), HttpStatus.OK);
+    }
+    
 
 }

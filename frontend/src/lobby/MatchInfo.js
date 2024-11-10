@@ -3,14 +3,14 @@ import '../static/css/lobby/lobby.css'
 import tokenService from "../services/token.service.js";
 import { useState } from "react";
 import useIntervalFetchState from '../util/useIntervalFetchState.js';
-import { ReactComponent as Card } from '../static/images/cards/j8/white/CJ8En.svg';
+import { ReactComponent as Card } from '../static/images/cards/j8/CJ8En.svg';
 import getErrorModal from "../util/getErrorModal";
 import { Table, Button, ButtonGroup } from "reactstrap";
 import deleteFromList from "../util/deleteFromList";
 import getIdFromUrl from "../util/getIdFromUrl";
 import playerColoring from '../static/images/cards/CardsColoring.js';
 
-const user = tokenService.getUser();
+const actualUser = tokenService.getUser();
 const jwt = tokenService.getLocalAccessToken();
 
 export default function MatchInfo() {
@@ -19,7 +19,10 @@ export default function MatchInfo() {
     const [visible, setVisible] = useState(false);
     const [alerts, setAlerts] = useState([]);
     const [match, setMatch] = useIntervalFetchState(
-        null,
+        {   
+            players:[],
+            creator: null
+        },
         `/api/v1/matches/${id}`,
         jwt,
         setMessage,
@@ -28,41 +31,52 @@ export default function MatchInfo() {
         1000
     );
 
-    const playersList = match?.players?.map(player => {
+    async function handleKickButton(playerId) {
+        const response = await fetch("/api/v1/matches/" + match.id + "/player/" + playerId, {
+            method: "DELETE",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${jwt}`,
+                Accept: "application/json"
+            },
+        })
 
-        const isActualUserCreator = (user.username === match.creator);
-        const isPlayerCreator = (player === match.creator);
+        if (response.status === 200) {
+            window.alert("Player kicked :(")
+        } else {
+            window.alert("Invalid exit from match")
+        }
+    }
 
-        const playerId = match.players.indexOf(player) + 1;
-        const colorId = playerColoring[playerId];
+    const isCreator = match.creator === actualUser.username;
+
+    const playersList = match.players.map(player => {
+
+        const isTableRowCreator = (player === match.creator);
+
+        const playerIdInGame = match.players.indexOf(player) + 1;
+        const colorId = playerColoring[playerIdInGame];
     
         return (
             <tr>
-                <td className='text-center'>{'J' + playerId}</td>
+                <td className='text-center'>{'J' + playerIdInGame}</td>
                 <td className='text-center'>{colorId}</td>
-                <td className="text-center">{player} {isPlayerCreator ? "(Creator)" : ""}</td>
-                <td className="text-center">
-                    <ButtonGroup>
-                        {isActualUserCreator && !isPlayerCreator && <Button
+                <td className="text-center">{player} {isTableRowCreator ? "(Creator)" : ""}</td>
+                {isCreator && <td className="text-center">
+                    {!isTableRowCreator && <ButtonGroup>
+                        <Button
                             size="sm"
                             color="danger"
-                            onClick={() =>
-                                deleteFromList(
-                                    `/api/v1/matches/${match.id}/players/${player.id}`, //TODO: Implementar expulsar jugador en el backend
-                                    match.id,
-                                    [match, setMatch],
-                                    [alerts, setAlerts],
-                                    { modal },
-                                    setMessage,
-                                    setVisible
-                                )}>
+                            onClick={handleKickButton(player.id)}>
                             Expulsar
-                        </Button>}
-                    </ButtonGroup>
-                </td>
+                        </Button>
+                    </ButtonGroup>}
+                </td>}
             </tr>
         );
     });
+
+    
     
     const modal = getErrorModal(setVisible, visible, message);
     
@@ -76,17 +90,17 @@ export default function MatchInfo() {
                 <h3>Ready to win?</h3>
                 <Card />
                 <br/>
-                <Table hover='true'>
+                {match && <Table hover='true' className='table'>
                     <thead>
                         <tr>
                             <th className='text-center'>Player ID</th>
                             <th className='text-center'>Color</th>
                             <th className='text-center'>Username</th>
-                            <th className='text-center'>Actions</th>
+                            {isCreator && <th className='text-center'>Actions</th>}
                         </tr>
                     </thead>
                     <tbody>{playersList}</tbody>
-                </Table>
+                </Table>}
             </div>
         </>
     );

@@ -1,7 +1,7 @@
 import '../App.css';
 import '../static/css/home/home.css';
 import { useState } from "react";
-import { ReactComponent as Card } from '../static/images/cards/j5/magenta/CJ5En.svg';
+import { ReactComponent as Card } from '../static/images/cards/j5/CJ5En.svg';
 import getErrorModal from "../util/getErrorModal";
 
 export default function MatchInfo() {

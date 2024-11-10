@@ -45,12 +45,11 @@ public class MatchService {
     }
 
     @Transactional
-    public void exitGame(User player) {
-        Optional<Match> match = findCurrentMatchOfPlayer(player);
+    public void removePlayerFromActualMatch(Optional<Match> match, User player) {
         if (!match.isEmpty()) {
             Match m = match.get();
             m.getPlayers().remove(player);
-            if (m.getPlayers().isEmpty()) {
+            if (m.getPlayers().isEmpty() || m.getCreator().equals(player)) {
                 matchRepository.delete(m);
                 return;
             }

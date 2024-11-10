@@ -1,11 +1,11 @@
 import '../App.css';
 import '../static/css/lobby/lobby.css';
-import tokenService from "../../../../services/token.service.js";
+import tokenService from '../services/token.service.js';
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Button } from "reactstrap";
-import MatchInfo from "../../../../lobby/MatchInfo.js"
-import getIdFromUrl from "../../../../util/getIdFromUrl.js";
+import getIdFromUrl from '../util/getIdFromUrl.js';
+import MatchInfo from './MatchInfo.js';
 
 const jwt = tokenService.getLocalAccessToken();
 
@@ -27,9 +27,9 @@ export default function Lobby() {
             })
             if (response.status === 200) {
                 const match = await response.json();
-                if (match.length !== 0 && matchId !== match[0].id) {
-                    navigate("/lobby/" + match[0].id);
-                } else if(match.length === 0){
+                if (match && matchId !== match.id) {
+                    navigate("/lobby/" + match.id);
+                } else if(!match){
                     navigate("/dashboard");
                 }
             } else {
@@ -45,7 +45,7 @@ export default function Lobby() {
     })
 
     async function handleClickExit() {
-        const response = await fetch("/api/v1/matches/exit/", {
+        const response = await fetch("/api/v1/matches/exit", {
             method: "DELETE",
             headers: {
                 "Content-Type": "application/json",
@@ -72,12 +72,10 @@ export default function Lobby() {
             <br/>
             <div className="button-lobby-container">
                 <Button outline color="success" className="button-bottom"
-                    style={{ textDecoration: "none" }}
                     onClick={() => handleClickStart(matchId)}>
                     Start match
                 </Button>
                 <Button outline color="danger" className="button-bottom"
-                    style={{ textDecoration: "none" }}
                     onClick={() => handleClickExit(matchId)}>
                     Exit match
                 </Button>
