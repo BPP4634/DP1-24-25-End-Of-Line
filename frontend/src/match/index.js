@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ReactComponent as Card } from '../static/images/cards/j5/CJ5En.svg';
 import getErrorModal from "../util/getErrorModal";
 
-export default function MatchInfo() {
+export default function MatchStarted() {
     const [message, setMessage] = useState(null);
     const [visible, setVisible] = useState(false);
     const [alerts, setAlerts] = useState([]);

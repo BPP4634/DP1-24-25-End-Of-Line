@@ -18,7 +18,7 @@ import AchievementList from "./achievements/achievementList";
 import AchievementEdit from "./achievements/achievementEdit";
 import Lobby from "./lobby";
 import CreateMatch from "./dashboard/CreateMatch";
-import JustAnotherPlaceholder from "./match/justAnotherPlaceholder";
+import JustAnotherPlaceholder from "./match/index";
 
 
 function ErrorFallback({ error, resetErrorBoundary }) {
