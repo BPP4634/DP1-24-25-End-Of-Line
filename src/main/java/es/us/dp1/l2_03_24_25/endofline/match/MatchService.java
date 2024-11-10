@@ -31,6 +31,21 @@ public class MatchService {
     }
 
     @Transactional(readOnly = true)
+    public List<Match> findAllByStatus(MatchStatus status) {
+        return matchRepository.getByStatus(status);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Match> findByStatusEsperando() {
+        return matchRepository.findByStatusEsperando();
+    }
+
+    @Transactional(readOnly = true)
+    public List<Match> findWatchable() {
+        return matchRepository.findWatchable();
+    }
+
+    @Transactional(readOnly = true)
     public Match findMatchById(Integer id) throws DataAccessException {
         return matchRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Match", "ID", id));
     }
@@ -60,15 +75,16 @@ public class MatchService {
                 }
                 matchRepository.save(m);
             } else {
-                //TODO: excepción personalizada: 
-                //mensaje de la excepción: "No puedes eliminar a otra persona de la partida sin ser el creador"
+                // TODO: excepción personalizada:
+                // mensaje de la excepción: "No puedes eliminar a otra persona de la partida sin
+                // ser el creador"
                 throw new RuntimeErrorException(null);
             }
         } else {
             throw new LessThanZeroMatch("No puedes salir de una partida si no estas en ninguna.");
         }
     }
-    
+
     @Transactional(readOnly = true)
     public Optional<Match> findCurrentMatchOfPlayer(User player) {
         return matchRepository.findByPlayersIdAndEndDateIsNull(player.getId());
