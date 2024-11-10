@@ -1,10 +1,7 @@
 package es.us.dp1.l2_03_24_25.endofline.match;
 
-import java.lang.StackWalker.Option;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -51,22 +48,13 @@ class MatchRestController {
 
     @GetMapping("/joinable")
     public ResponseEntity<List<MatchDTO>> findWaiting() {
-        Set<MatchStatus> statuses = new HashSet<>();
-        statuses.add(MatchStatus.ESPERANDO);
-        return findAllOfStatuses(statuses);
+        List<MatchDTO> matches = matchService.findByStatusEsperando().stream().map(MatchDTO::new).toList();
+        return new ResponseEntity<>(matches, HttpStatus.OK);
     }
 
     @GetMapping("/watchable")
-    public ResponseEntity<List<MatchDTO>> findStarted() {
-        Set<MatchStatus> statuses = new HashSet<>();
-        statuses.add(MatchStatus.COMPLETO);
-        statuses.add(MatchStatus.EMPEZADO);
-        return findAllOfStatuses(statuses);
-    }
-
-    private ResponseEntity<List<MatchDTO>> findAllOfStatuses(Set<MatchStatus> statuses) {
-        List<MatchDTO> matches = matchService.findAll().stream().filter(m -> statuses.contains(m.getStatus()))
-        .map(MatchDTO::new).toList();
+    public ResponseEntity<List<MatchDTO>> findWatchable() {
+        List<MatchDTO> matches = matchService.findWatchable().stream().map(MatchDTO::new).toList();
         return new ResponseEntity<>(matches, HttpStatus.OK);
     }
 
@@ -87,8 +75,6 @@ class MatchRestController {
         Match matchUpdated = matchService.addNewPlayer(matchToJoin, playerToJoin);
         return new ResponseEntity<>(matchUpdated, HttpStatus.OK);
     }
-
-
 
     @GetMapping(value = "/actual")
     public ResponseEntity<Optional<Match>> findMatchPlaying() {
@@ -128,7 +114,8 @@ class MatchRestController {
     }
 
     @DeleteMapping(value = "/{matchId}/player/{playerId}")
-    public ResponseEntity<MessageResponse> deletePlayerFromMatch(@PathVariable("matchId") Integer matchId, @PathVariable("playerId") Integer playerId) {
+    public ResponseEntity<MessageResponse> deletePlayerFromMatch(@PathVariable("matchId") Integer matchId,
+            @PathVariable("playerId") Integer playerId) {
         Optional<Match> match = Optional.of(matchService.findMatchById(matchId));
         User playerToExit = userService.findUserById(playerId);
         User actualPlayer = userService.findCurrentUser();
@@ -137,12 +124,10 @@ class MatchRestController {
     }
 
     @DeleteMapping(value = "/exit")
-    public ResponseEntity<MessageResponse> deletePlayerInMatch() {
+    public void deletePlayerInMatch() {
         User playerToExit = userService.findCurrentUser();
         Optional<Match> match = matchService.findCurrentMatchOfPlayer(playerToExit);
         matchService.removePlayerFromMatch(match, playerToExit, playerToExit);
-        return new ResponseEntity<>(new MessageResponse("Me gustan los melocotones con pelo (estoy cansado de escribir código)"), HttpStatus.OK);
     }
-    
 
 }

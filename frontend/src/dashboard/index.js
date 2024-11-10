@@ -55,20 +55,20 @@ export default function Dashboard() {
         <>
             <ButtonGroup>
                 <Button size="sm"
-                aria-label={"joinable"}
-                color="primary"
-                onClick={onlyJoinable}>
-                Joinable</Button>
+                    aria-label="joinable"
+                    color="primary"
+                    onClick={onlyJoinable}>
+                    Joinable</Button>
                 <Button size="sm"
-                aria-label={"joinable"}
-                color="primary"
-                onClick={onlyWatchable}>
-                Watchable</Button>
+                    aria-label="watchable"
+                    color="primary"
+                    onClick={onlyWatchable}>
+                    Watchable</Button>
                 <Button size="sm"
-                aria-label={"joinable"}
-                color="primary"
-                onClick={stayHere}>
-                All</Button>
+                    aria-label="all"
+                    color="primary"
+                    onClick={stayHere}>
+                    All</Button>
             </ButtonGroup>
             <MatchList />
             <Button outline color="success" className="button-bottom-right"

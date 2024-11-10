@@ -22,90 +22,90 @@ import JustAnotherPlaceholder from "./match/justAnotherPlaceholder";
 
 
 function ErrorFallback({ error, resetErrorBoundary }) {
-  return (
-    <div role="alert">
-      <p>Something went wrong:</p>
-      <pre>{error.message}</pre>
-      <button onClick={resetErrorBoundary}>Try again</button>
-    </div>
-  )
+    return (
+        <div role="alert">
+            <p>Something went wrong:</p>
+            <pre>{error.message}</pre>
+            <button onClick={resetErrorBoundary}>Try again</button>
+        </div>
+    )
 }
 
 function App() {
-  const jwt = tokenService.getLocalAccessToken();
-  let roles = []
-  if (jwt) {
-    roles = getRolesFromJWT(jwt);
-  }
-
-  function getRolesFromJWT(jwt) {
-    return jwt_decode(jwt).authorities;
-  }
-
-  let adminRoutes = <></>;
-  let ownerRoutes = <></>;
-  let userRoutes = <></>;
-  let vetRoutes = <></>;
-  let publicRoutes = <></>;
-
-  roles.forEach((role) => {
-    if (role === "ADMIN") {
-      adminRoutes = (
-        <>
-          <Route path="/users" exact={true} element={<PrivateRoute><UserListAdmin /></PrivateRoute>} />
-          <Route path="/users/:username" exact={true} element={<PrivateRoute><UserEditAdmin /></PrivateRoute>} />
-          <Route path="/achievements/" exact={true} element={<PrivateRoute><AchievementList/></PrivateRoute>} />
-          <Route path="/achievements/:achievementId" exact={true} element={<PrivateRoute><AchievementEdit/></PrivateRoute>} />
-        </>)
+    const jwt = tokenService.getLocalAccessToken();
+    let roles = []
+    if (jwt) {
+        roles = getRolesFromJWT(jwt);
     }
-    if (role === "PLAYER") {
-      ownerRoutes = (
-        <>
-          <Route path="/achievements/" exact={true} element={<PrivateRoute><AchievementList/></PrivateRoute>} />
-        </>)
-    }
-  })
-  if (!jwt) {
-    publicRoutes = (
-      <>
-        <Route path="/register" element={<Register />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/developers" element={<DeveloperList />} />
-      </>
-    )
-  } else {
-    userRoutes = (
-      <>
-        {<Route path="/dashboard" element={<PrivateRoute><Dashboard /></PrivateRoute>} />}
-        {<Route path="/dashboard/joinable" element={<PrivateRoute><Dashboard /></PrivateRoute>} />}
-        {<Route path="/dashboard/watchable" element={<PrivateRoute><Dashboard /></PrivateRoute>} />}
-        {<Route path="/lobby" exact={true} element={<PrivateRoute><Lobby /></PrivateRoute>} />}
-        {<Route path="/create" exact={true} element={<PrivateRoute><CreateMatch /></PrivateRoute>} />}
-        <Route path="/lobby/:lobbyid" exact={true} element={<PrivateRoute><Lobby /></PrivateRoute>} />
-        <Route path="/match/:matchId" exact={true} element={<PrivateRoute><JustAnotherPlaceholder /></PrivateRoute>} />
-        <Route path="/logout" element={<Logout />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/developers" element={<DeveloperList />} />
-      </>
-    )
-  }
 
-  return (
-    <div>
-      <ErrorBoundary FallbackComponent={ErrorFallback} >
-        <AppNavbar />
-        <Routes>
-          <Route path="/" exact={true} element={<Home />} />
-          <Route path="/docs" element={<SwaggerDocs />} />
-          {publicRoutes}
-          {userRoutes}
-          {adminRoutes}
-          {ownerRoutes}
-          {vetRoutes}
-        </Routes>
-      </ErrorBoundary>
-    </div>
-  );
+    function getRolesFromJWT(jwt) {
+        return jwt_decode(jwt).authorities;
+    }
+
+    let adminRoutes = <></>;
+    let ownerRoutes = <></>;
+    let userRoutes = <></>;
+    let vetRoutes = <></>;
+    let publicRoutes = <></>;
+
+    roles.forEach((role) => {
+        if (role === "ADMIN") {
+            adminRoutes = (
+                <>
+                    <Route path="/users" exact={true} element={<PrivateRoute><UserListAdmin /></PrivateRoute>} />
+                    <Route path="/users/:username" exact={true} element={<PrivateRoute><UserEditAdmin /></PrivateRoute>} />
+                    <Route path="/achievements/" exact={true} element={<PrivateRoute><AchievementList /></PrivateRoute>} />
+                    <Route path="/achievements/:achievementId" exact={true} element={<PrivateRoute><AchievementEdit /></PrivateRoute>} />
+                </>)
+        }
+        if (role === "PLAYER") {
+            ownerRoutes = (
+                <>
+                    <Route path="/achievements/" exact={true} element={<PrivateRoute><AchievementList /></PrivateRoute>} />
+                </>)
+        }
+    })
+    if (!jwt) {
+        publicRoutes = (
+            <>
+                <Route path="/register" element={<Register />} />
+                <Route path="/login" element={<Login />} />
+                <Route path="/developers" element={<DeveloperList />} />
+            </>
+        )
+    } else {
+        userRoutes = (
+            <>
+                {<Route path="/dashboard" element={<PrivateRoute><Dashboard /></PrivateRoute>} />}
+                {<Route path="/dashboard/joinable" element={<PrivateRoute><Dashboard /></PrivateRoute>} />}
+                {<Route path="/dashboard/watchable" element={<PrivateRoute><Dashboard /></PrivateRoute>} />}
+                {<Route path="/lobby" exact={true} element={<PrivateRoute><Lobby /></PrivateRoute>} />}
+                {<Route path="/create" exact={true} element={<PrivateRoute><CreateMatch /></PrivateRoute>} />}
+                <Route path="/lobby/:lobbyid" exact={true} element={<PrivateRoute><Lobby /></PrivateRoute>} />
+                <Route path="/match/:matchId" exact={true} element={<PrivateRoute><JustAnotherPlaceholder /></PrivateRoute>} />
+                <Route path="/logout" element={<Logout />} />
+                <Route path="/login" element={<Login />} />
+                <Route path="/developers" element={<DeveloperList />} />
+            </>
+        )
+    }
+
+    return (
+        <div>
+            <ErrorBoundary FallbackComponent={ErrorFallback} >
+                <AppNavbar />
+                <Routes>
+                    <Route path="/" exact={true} element={<Home />} />
+                    <Route path="/docs" element={<SwaggerDocs />} />
+                    {publicRoutes}
+                    {userRoutes}
+                    {adminRoutes}
+                    {ownerRoutes}
+                    {vetRoutes}
+                </Routes>
+            </ErrorBoundary>
+        </div>
+    );
 }
 
 export default App;

@@ -10,23 +10,20 @@ import getIdFromUrl from "../util/getIdFromUrl";
 
 export default function MatchList() {
     const jwt = tokenService.getLocalAccessToken();
-    const [message, setMessage] = useState(null);
-    const [visible, setVisible] = useState(false);
-    let status = '';
-    if (!(getIdFromUrl(2) === undefined)) {
-        status = '/' + getIdFromUrl(2);
-    }
+    const [message, setMessage] = useState(null)
+    const [visible, setVisible] = useState(false)
+    let status = getIdFromUrl(2)
     const [matches, setMatches] = useIntervalFetchState(
         [],
-        '/api/v1/matches' + status,
+        '/api/v1/matches' + (status ? '/' + status : ''),
         jwt,
         setMessage,
         setVisible,
         null,
         500
-    );
-    const navigate = useNavigate();
-    const [alerts, setAlerts] = useState([]);
+    )
+    const navigate = useNavigate()
+    const [alerts, setAlerts] = useState([])
 
 
     async function handleClickJoin(matchId) {
