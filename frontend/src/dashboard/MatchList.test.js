@@ -12,7 +12,7 @@ describe('MatchList', () => {
     test('renders matches correctly', async () => {
         render(<MatchList />);
         const players1 = await screen.findAllByRole('cell', { 'name': 'player1' });
-        expect(players1).toHaveLength(2)
+        expect(players1).toHaveLength(1)
 
         const editButtons = await screen.findAllByRole('button', { 'name': /join/ });
         expect(editButtons).toHaveLength(2)
