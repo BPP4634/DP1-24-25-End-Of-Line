@@ -1,0 +1,132 @@
+package es.us.dp1.l2_03_24_25.endofline.statistics;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.util.List;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.FilterType;
+import org.springframework.http.MediaType;
+import org.springframework.security.config.annotation.web.WebSecurityConfigurer;
+import org.springframework.test.web.servlet.MockMvc;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import es.us.dp1.l2_03_24_25.endofline.configuration.SecurityConfiguration;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
+import es.us.dp1.l2_03_24_25.endofline.statistic.Achievement;
+import es.us.dp1.l2_03_24_25.endofline.statistic.AchievementRestController;
+import es.us.dp1.l2_03_24_25.endofline.statistic.AchievementService;
+import es.us.dp1.l2_03_24_25.endofline.statistic.Metric;
+
+@WebMvcTest(controllers = AchievementRestController.class, excludeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = WebSecurityConfigurer.class), excludeAutoConfiguration = SecurityConfiguration.class)
+public class AchievementControllerTests {
+    
+    private static final String BASE_URL = "/api/v1/achievements";
+
+    @Autowired
+	private ObjectMapper objectMapper;
+
+    @Autowired
+	private MockMvc mockMvc;
+
+    @MockBean
+    private AchievementService achievementService;
+
+    private Achievement a1, a2;
+
+    @BeforeEach
+    void setup() {
+        Achievement a1 = new Achievement();
+        a1.setId(50);
+        a1.setName("Se te da al pelo");
+        a1.setDescription("Juegate esta");
+        a1.setThreshold(10.0);
+        a1.setMetric(Metric.GAMES_PLAYED);
+
+        Achievement a2 = new Achievement();
+        a2.setId(51);
+        a2.setName("Dale miloco sal de casa");
+        a2.setDescription("Para wey");
+        a2.setThreshold(100.0);
+        a2.setMetric(Metric.GAMES_PLAYED);
+    }
+
+    @Test
+    void shouldFindAll() throws Exception{
+        when(this.achievementService.getAchievements()).thenReturn(List.of(a1,a2));
+
+        mockMvc.perform(get(BASE_URL)).andExpect(status().isOk()).andExpect(jsonPath("$.size()").value(2))
+				.andExpect(jsonPath("$[?(@.id == 50)].name").value("Se te da al pelo"))
+				.andExpect(jsonPath("$[?(@.id == 51)].name").value("Dale miloco sal de casa"));
+    }
+
+    @Test
+	void shouldFindAchievement() throws Exception {
+		when(this.achievementService.getAchievementById(a1.getId())).thenReturn(a1);
+		mockMvc.perform(get(BASE_URL + "/{id}", a1.getId())).andExpect(status().isOk())
+				.andExpect(jsonPath("$.id").value(a1.getId()))
+				.andExpect(jsonPath("$.name").value(a1.getName()))
+				.andExpect(jsonPath("$.description").value(a1.getDescription()));
+	}
+
+    @Test
+	void shouldReturnNotFoundAchievement() throws Exception {
+		when(this.achievementService.getAchievementById(a1.getId())).thenThrow(ResourceNotFoundException.class);
+		mockMvc.perform(get(BASE_URL + "/{id}", a1.getId())).andExpect(status().isNotFound());
+	}
+
+    @Test
+	void shouldCreateAchievement() throws Exception {
+		mockMvc.perform(post(BASE_URL).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+				.content(objectMapper.writeValueAsString(a2))).andExpect(status().isCreated());
+	}
+
+    @Test
+	void shouldUpdateAchievement() throws Exception {
+		a1.setName("UPDATED");
+		a1.setDescription("CHANGED");
+
+		when(this.achievementService.getAchievementById(a1.getId())).thenReturn(a1);
+		when(this.achievementService.saveAchievement(any(Achievement.class))).thenReturn(a1);
+
+		mockMvc.perform(put(BASE_URL + "/{id}", a1.getId()).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+				.content(objectMapper.writeValueAsString(a1))).andExpect(status().isOk())
+				.andExpect(jsonPath("$.name").value("UPDATED"))
+                .andExpect(jsonPath("$.description").value("CHANGED"));
+	}
+
+    @Test
+	void shouldReturnNotfoundUpdateAchievement() throws Exception {
+		a1.setName("UPDATED");
+		a1.setDescription("UPDATED");
+
+		when(this.achievementService.getAchievementById(a1.getId())).thenThrow(ResourceNotFoundException.class);
+		when(this.achievementService.saveAchievement(any(Achievement.class))).thenReturn(a1);
+
+		mockMvc.perform(put(BASE_URL + "/{id}", a1.getId()).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+				.content(objectMapper.writeValueAsString(a1))).andExpect(status().isNotFound());
+	}
+
+    @Test
+	void shouldDeleteAchievement() throws Exception {
+		when(this.achievementService.getAchievementById(a2.getId())).thenReturn(a2);
+		doNothing().when(this.achievementService).deleteAchievementById(a2.getId());
+
+		mockMvc.perform(delete(BASE_URL + "/{id}", a2.getId()).with(csrf())).andExpect(status().isNoContent());
+    }
+}
