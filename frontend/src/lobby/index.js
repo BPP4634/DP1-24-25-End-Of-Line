@@ -1,11 +1,11 @@
 import '../App.css';
 import '../static/css/lobby/lobby.css';
-import tokenService from "../services/token.service.js";
+import tokenService from "../../../../services/token.service.js";
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Button } from "reactstrap";
-import MatchInfo from "./MatchInfo.js"
-import getIdFromUrl from "../util/getIdFromUrl";
+import MatchInfo from "../../../../lobby/MatchInfo.js"
+import getIdFromUrl from "../../../../util/getIdFromUrl.js";
 
 const jwt = tokenService.getLocalAccessToken();
 
