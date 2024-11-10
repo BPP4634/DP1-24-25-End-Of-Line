@@ -1,5 +1,5 @@
 import '../App.css';
-import '../static/css/home/home.css';
+import '../static/css/lobby/lobby.css'
 import tokenService from "../services/token.service.js";
 import { useState } from "react";
 import useIntervalFetchState from '../util/useIntervalFetchState.js';
@@ -8,6 +8,7 @@ import getErrorModal from "../util/getErrorModal";
 import { Table, Button, ButtonGroup } from "reactstrap";
 import deleteFromList from "../util/deleteFromList";
 import getIdFromUrl from "../util/getIdFromUrl";
+import playerColoring from '../static/images/cards/CardsColoring.js';
 
 const user = tokenService.getUser();
 const jwt = tokenService.getLocalAccessToken();
@@ -30,10 +31,15 @@ export default function MatchInfo() {
     const playersList = match?.players?.map(player => {
 
         const isActualUserCreator = (user.username === match.creator);
-        const isPlayerCreator = (player === match.creator)
+        const isPlayerCreator = (player === match.creator);
+
+        const playerId = match.players.indexOf(player) + 1;
+        const colorId = playerColoring[playerId];
     
         return (
             <tr>
+                <td className='text-center'>{'J' + playerId}</td>
+                <td className='text-center'>{colorId}</td>
                 <td className="text-center">{player} {isPlayerCreator ? "(Creator)" : ""}</td>
                 <td className="text-center">
                     <ButtonGroup>
@@ -63,24 +69,25 @@ export default function MatchInfo() {
     //TODO: la columna de actions solo la ve el creador
     return (
         <>
-        <div className="home-page-container">
             <div className="hero-div">
                 <h1>Lobby</h1>
                 {alerts.map((a) => a.alert)}
                 {modal}
-                <h3>---</h3>
+                <h3>Ready to win?</h3>
                 <Card />
-                {match && (<Table hover>
+                <br/>
+                <Table hover='true'>
                     <thead>
                         <tr>
+                            <th className='text-center'>Player ID</th>
+                            <th className='text-center'>Color</th>
                             <th className='text-center'>Username</th>
                             <th className='text-center'>Actions</th>
                         </tr>
                     </thead>
                     <tbody>{playersList}</tbody>
-                </Table>)}
+                </Table>
             </div>
-        </div>
         </>
     );
 }
