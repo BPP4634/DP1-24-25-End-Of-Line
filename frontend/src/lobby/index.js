@@ -6,13 +6,30 @@ import { useNavigate, useParams } from "react-router-dom";
 import { Button } from "reactstrap";
 import getIdFromUrl from '../util/getIdFromUrl.js';
 import MatchInfo from './MatchInfo.js';
+import useIntervalFetchState from '../util/useIntervalFetchState.js';
+
 
 const jwt = tokenService.getLocalAccessToken();
 
 export default function Lobby() {
+    const actualUser = tokenService.getUser();
     const matchId = getIdFromUrl(2);
-    //const { matchId } = useParams();
+    const id = getIdFromUrl(2);
+    const [message, setMessage] = useState(null);
+    const [visible, setVisible] = useState(false);
     const navigate = useNavigate();
+    const [match, setMatch] = useIntervalFetchState(
+        {   
+            players:[],
+            creator: { username: null }
+        },
+        `/api/v1/matches/${id}`,
+        jwt,
+        setMessage,
+        setVisible,
+        null,
+        1000
+    );
 
 
     async function retrieveUserIsPlaying() {
@@ -67,16 +84,18 @@ export default function Lobby() {
         navigate('/match/'+getIdFromUrl(2));
     }
 
-    //TODO: start match solo visible para el creador
+    const isCreator = match.creator.username === actualUser.username;
+
+
     return (
-        <div className="home-page-container">
-            <MatchInfo />
+        <div className="lobby-page-container">
+            <MatchInfo match={match}/>
             <br/>
             <div className="button-lobby-container">
-                <Button outline color="success" className="button-bottom"
+                {isCreator && <Button outline color="success" className="button-bottom"
                     onClick={() => handleClickStart(matchId)}>
                     Start match
-                </Button>
+                </Button>}
                 <Button outline color="danger" className="button-bottom"
                     onClick={() => handleClickExit(matchId)}>
                     Exit match

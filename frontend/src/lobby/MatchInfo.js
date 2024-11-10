@@ -2,35 +2,18 @@ import '../App.css';
 import '../static/css/lobby/lobby.css'
 import tokenService from "../services/token.service.js";
 import { useState } from "react";
-import useIntervalFetchState from '../util/useIntervalFetchState.js';
 import getErrorModal from "../util/getErrorModal";
 import { Table, Button, ButtonGroup } from "reactstrap";
-import deleteFromList from "../util/deleteFromList";
-import getIdFromUrl from "../util/getIdFromUrl";
 import playerColoring from '../static/images/cards/CardsColoring.js';
 
 const actualUser = tokenService.getUser();
 const jwt = tokenService.getLocalAccessToken();
 
-export default function MatchInfo() {
-    //TODO: arreglar importante: al refrescarse los estados de este, o el padre, se hacen demasiadas llamadas a la API 
-    //(más de las que están puestas en el intervalFetchState)
-    const id = getIdFromUrl(2);
+export default function MatchInfo(props) {
+    const match = props.match
     const [message, setMessage] = useState(null);
     const [visible, setVisible] = useState(false);
     const [alerts, setAlerts] = useState([]);
-    const [match, setMatch] = useIntervalFetchState(
-        {   
-            players:[],
-            creator: { username: null }
-        },
-        `/api/v1/matches/${id}`,
-        jwt,
-        setMessage,
-        setVisible,
-        null,
-        1000
-    );
 
     async function handleKickButton(playerId) {
         const response = await fetch("/api/v1/matches/" + match.id + "/player/" + playerId, {
@@ -81,7 +64,6 @@ export default function MatchInfo() {
     
     const modal = getErrorModal(setVisible, visible, message);
     
-    //TODO: la columna de actions solo la ve el creador
     return (
         <>
             <div className="hero-div">
