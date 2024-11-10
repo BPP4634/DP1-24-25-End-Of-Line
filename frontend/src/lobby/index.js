@@ -10,8 +10,8 @@ import MatchInfo from './MatchInfo.js';
 const jwt = tokenService.getLocalAccessToken();
 
 export default function Lobby() {
-    const { matchId } = useParams();
-    const [message, setMessage] = useState(null);
+    const matchId = getIdFromUrl(2);
+    //const { matchId } = useParams();
     const navigate = useNavigate();
 
 
@@ -27,10 +27,12 @@ export default function Lobby() {
             })
             if (response.status === 200) {
                 const match = await response.json();
-                if (match && matchId !== match.id) {
+                if ((match !== null) && (matchId != match.id)) {
                     navigate("/lobby/" + match.id);
+                    window.alert("That wasn't your match!")
                 } else if(!match){
                     navigate("/dashboard");
+                    window.alert("You aren't in a match!")
                 }
             } else {
                 window.alert("Something wrong happened")

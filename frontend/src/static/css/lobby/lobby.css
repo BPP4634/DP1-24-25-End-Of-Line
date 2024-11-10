@@ -54,6 +54,14 @@
     border-radius: 10px;
 }
 
+
+.svg-center {
+    flex-direction: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+}
+
 .button-bottom {
     margin: 10px;
 }

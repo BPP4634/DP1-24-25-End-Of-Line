@@ -3,7 +3,6 @@ import '../static/css/lobby/lobby.css'
 import tokenService from "../services/token.service.js";
 import { useState } from "react";
 import useIntervalFetchState from '../util/useIntervalFetchState.js';
-import { ReactComponent as Card } from '../static/images/cards/j8/CJ8En.svg';
 import getErrorModal from "../util/getErrorModal";
 import { Table, Button, ButtonGroup } from "reactstrap";
 import deleteFromList from "../util/deleteFromList";
@@ -62,7 +61,7 @@ export default function MatchInfo() {
         return (
             <tr>
                 <td className='text-center'>{'J' + playerIdInGame}</td>
-                <td className='text-center'><img src={colorImage}/></td>
+                <td className='svg-center'><img src={colorImage}/></td>
                 <td className="text-center">{player.username} {isTableRowCreator ? "(Creator)" : ""}</td>
                 {isCreator && <td className="text-center">
                     {!isTableRowCreator && <ButtonGroup>
@@ -90,7 +89,6 @@ export default function MatchInfo() {
                 {alerts.map((a) => a.alert)}
                 {modal}
                 <h3>Ready to win?</h3>
-                <Card />
                 <br/>
                 {match && <Table hover='true' className='table'>
                     <thead>
