@@ -4,6 +4,7 @@ INSERT INTO appusers(id,username,password,authority) VALUES (1,'admin1','$2a$10$
 
 -- Ten player users, named player1 with passwor 0wn3r
 INSERT INTO authorities(id,authority) VALUES (2,'PLAYER');
+INSERT INTO appusers(id,username,password,authority) VALUES (2,'player0','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
 INSERT INTO appusers(id,username,password,authority) VALUES (4,'player1','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
 INSERT INTO appusers(id,username,password,authority) VALUES (5,'player2','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
 INSERT INTO appusers(id,username,password,authority) VALUES (6,'player3','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
@@ -34,7 +35,7 @@ INSERT INTO matches(id,creator_id,max_players,winner_id,end_date,start_date,name
     VALUES (1,4,3,null,null,'2024-11-07','Partida empezada','BATTLEROYALE');
 
 INSERT INTO matches(id,creator_id,max_players,winner_id,end_date,start_date,name,mode)
-    VALUES (2,6,3,null,null, null,'Partida esperando','COOPERATIVO');
+    VALUES (2,6,8,null,null, null,'Partida esperando','COOPERATIVO');
 
 INSERT INTO matches(id,creator_id,max_players,winner_id,end_date,start_date,name,mode)
     VALUES (3,8,1,null,null, null,'Partida completa esperando','COOPERATIVO');
@@ -44,7 +45,15 @@ INSERT INTO matches(id,creator_id,max_players,winner_id,end_date,start_date,name
 
 INSERT INTO matches_players(match_id,players_id) VALUES (1,4);
 INSERT INTO matches_players(match_id,players_id) VALUES (2,6);
+INSERT INTO matches_players(match_id,players_id) VALUES (2,2);
+INSERT INTO matches_players(match_id,players_id) VALUES (2,5);
+INSERT INTO matches_players(match_id,players_id) VALUES (2,7);
+INSERT INTO matches_players(match_id,players_id) VALUES (2,9);
+INSERT INTO matches_players(match_id,players_id) VALUES (2,12);
+INSERT INTO matches_players(match_id,players_id) VALUES (2,13);
 INSERT INTO matches_players(match_id,players_id) VALUES (3,8);
 INSERT INTO matches_players(match_id,players_id) VALUES (4,10);
 INSERT INTO matches_players(match_id,players_id) VALUES (4,11);
+
+
 

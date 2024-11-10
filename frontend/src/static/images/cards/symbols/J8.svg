@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg width="32.74" height="31.262" version="1.1" viewBox="0 0 32.74 31.262" xmlns="http://www.w3.org/2000/svg">
- <g transform="matrix(.95901 0 0 .95901 -80.828 -80.559)" fill="#fff" stroke="#fff" stroke-width="1px">
-  <path d="m91.488 115.27 9.2116-29.604 9.4478 29.604-9.4478-6.929z"/>
-  <path d="m85.835 97.491 31.003-0.19065-25.35 17.973 3.7408-11.103z"/>
+ <g stroke-opacity="0">
+  <g transform="matrix(.95901 0 0 .95901 -80.828 -80.559)" fill="#fff" stroke="#fff" stroke-opacity="0" stroke-width="1px">
+   <path d="m91.488 115.27 9.2116-29.604 9.4478 29.604-9.4478-6.929z"/>
+   <path d="m85.835 97.491 31.003-0.19065-25.35 17.973 3.7408-11.103z"/>
+  </g>
  </g>
+ <path d="m15.744 1.5956-3.559 11.34h-10.696l9.0087 7.013-3.5875 10.04 8.8341-6.6479 9.0605 6.6479-3.292-10.04 9.7083-7.013h-11.811z" fill="none" stroke="#000"/>
 </svg>
