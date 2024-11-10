@@ -1,6 +1,9 @@
 package es.us.dp1.l2_03_24_25.endofline.match;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -42,9 +45,27 @@ class MatchRestController {
     @GetMapping
     public ResponseEntity<List<MatchDTO>> findAll() {
         List<MatchDTO> matches = matchService.findAll().stream().map(MatchDTO::new).toList();
-        // TODO: mostrar solo los que están esperando
+        return new ResponseEntity<>(matches, HttpStatus.OK);
+    }
 
-        // Se soluciona con .filter(m -> m.getStatus().equals(MatchStatus.ESPERANDO))
+    @GetMapping("/joinable")
+    public ResponseEntity<List<MatchDTO>> findWaiting() {
+        Set<MatchStatus> statuses = new HashSet<>();
+        statuses.add(MatchStatus.ESPERANDO);
+        return findAllOfStatuses(statuses);
+    }
+
+    @GetMapping("/watchable")
+    public ResponseEntity<List<MatchDTO>> findStarted() {
+        Set<MatchStatus> statuses = new HashSet<>();
+        statuses.add(MatchStatus.COMPLETO);
+        statuses.add(MatchStatus.EMPEZADO);
+        return findAllOfStatuses(statuses);
+    }
+
+    private ResponseEntity<List<MatchDTO>> findAllOfStatuses(Set<MatchStatus> statuses) {
+        List<MatchDTO> matches = matchService.findAll().stream().filter(m -> statuses.contains(m.getStatus()))
+        .map(MatchDTO::new).toList();
         return new ResponseEntity<>(matches, HttpStatus.OK);
     }
 
@@ -68,17 +89,16 @@ class MatchRestController {
 
     @DeleteMapping(value = "/exit/")
     @ResponseStatus(HttpStatus.OK)
-    public ResponseEntity<Match> exitGame() {
+    public void exitGame() {
         User playerToExit = userService.findCurrentUser();
-        Match matchUpdated = matchService.exitGame(playerToExit);
-        return new ResponseEntity<>(matchUpdated, HttpStatus.OK);
+        matchService.exitGame(playerToExit);
     }
 
     @GetMapping(value = "/actual")
-    public ResponseEntity<List<Match>> findMatchPlaying() {
+    public ResponseEntity<Optional<Match>> findMatchPlaying() {
         User actualPlayer = userService.findCurrentUser();
-        List<Match> matchPlaying = matchService.findCurrentMatchOfPlayer(actualPlayer);
-        return new ResponseEntity<>(matchPlaying, HttpStatus.OK);
+        Optional<Match> match = matchService.findCurrentMatchOfPlayer(actualPlayer);
+        return new ResponseEntity<>(match, HttpStatus.OK);
     }
 
     @PostMapping

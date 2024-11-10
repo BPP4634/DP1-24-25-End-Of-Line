@@ -8,7 +8,6 @@ import PrivateRoute from "./privateRoute";
 import Register from "./auth/register";
 import Login from "./auth/login";
 import Logout from "./auth/logout";
-import PlanList from "./public/plan";
 import tokenService from "./services/token.service";
 import UserListAdmin from "./admin/users/UserListAdmin";
 import UserEditAdmin from "./admin/users/UserEditAdmin";
@@ -19,6 +18,8 @@ import AchievementList from "./achievements/achievementList";
 import AchievementEdit from "./achievements/achievementEdit";
 import Lobby from "./lobby";
 import CreateMatch from "./dashboard/CreateMatch";
+import JustAnotherPlaceholder from "./match/justAnotherPlaceholder";
+
 
 function ErrorFallback({ error, resetErrorBoundary }) {
   return (
@@ -76,9 +77,12 @@ function App() {
     userRoutes = (
       <>
         {<Route path="/dashboard" element={<PrivateRoute><Dashboard /></PrivateRoute>} />}
+        {<Route path="/dashboard/joinable" element={<PrivateRoute><Dashboard /></PrivateRoute>} />}
+        {<Route path="/dashboard/watchable" element={<PrivateRoute><Dashboard /></PrivateRoute>} />}
         {<Route path="/lobby" exact={true} element={<PrivateRoute><Lobby /></PrivateRoute>} />}
         {<Route path="/create" exact={true} element={<PrivateRoute><CreateMatch /></PrivateRoute>} />}
         <Route path="/lobby/:lobbyid" exact={true} element={<PrivateRoute><Lobby /></PrivateRoute>} />
+        <Route path="/match/:matchId" exact={true} element={<PrivateRoute><JustAnotherPlaceholder /></PrivateRoute>} />
         <Route path="/logout" element={<Logout />} />
         <Route path="/login" element={<Login />} />
         <Route path="/developers" element={<DeveloperList />} />
@@ -92,7 +96,6 @@ function App() {
         <AppNavbar />
         <Routes>
           <Route path="/" exact={true} element={<Home />} />
-          <Route path="/plans" element={<PlanList />} />
           <Route path="/docs" element={<SwaggerDocs />} />
           {publicRoutes}
           {userRoutes}

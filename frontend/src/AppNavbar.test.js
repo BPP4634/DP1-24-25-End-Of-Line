@@ -8,9 +8,6 @@ describe('AppNavbar', () => {
         const linkDocsElement = screen.getByRole('link', { name: 'Docs' });
         expect(linkDocsElement).toBeInTheDocument();
 
-        const linkPlansElement = screen.getByRole('link', { name: 'Pricing Plans' });
-        expect(linkPlansElement).toBeInTheDocument();
-
         const linkHomeElement = screen.getByRole('img', { name: 'logo' });
         expect(linkHomeElement).toBeInTheDocument();
     });
