@@ -66,7 +66,6 @@ public class MatchService {
         if (!match.isEmpty()) {
             Match m = match.get();
             Boolean playerHasPrivileges = actualPlayer.equals(playerToRemove) || m.getCreator().equals(actualPlayer);
-            System.out.println(m);
             if (playerHasPrivileges) {
                 m.getPlayers().remove(playerToRemove);
                 if (m.getPlayers().isEmpty() || m.getCreator().equals(playerToRemove)) {

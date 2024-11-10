@@ -99,6 +99,6 @@ public class AchievementServiceTests {
 
         this.achievementService.deleteAchievementById(a1.getId());
         assertEquals(this.achievementService.getAchievements().size(), count);
-        assertThrows(ResourceNotFoundException.class, () -> this.achievementService.getAchievementById(a1.getId())); //Ver si es necesario
+        assertThrows(ResourceNotFoundException.class, () -> this.achievementService.getAchievementById(a1.getId()));
 	}
 }

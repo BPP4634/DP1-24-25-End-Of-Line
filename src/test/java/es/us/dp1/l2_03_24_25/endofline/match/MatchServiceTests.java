@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -98,13 +99,11 @@ public class MatchServiceTests {
         assertNotEquals(original, m1.getPlayers().size());
     }
 
-    //Mirar este y el de arriba por si fuera necesario hacer antes un save de la partida para que quede "registrada" de alguna manera
-    //También mirar si al hacer un Transactional que modifique datos, se haga un rollback al final del test, o si se hace automáticamente
     @Test
     @Transactional
     void shouldDeletePlayerFromMatch() {
         int original = m2.getPlayers().size();
-        this.matchService.exitGame(j3);
+        this.matchService.removePlayerFromMatch(Optional.of(m2), j2, j2);;
         assertNotEquals(original, m2.getPlayers().size());
     }
 

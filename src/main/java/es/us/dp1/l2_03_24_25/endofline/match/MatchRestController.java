@@ -124,7 +124,7 @@ class MatchRestController {
     }
 
     @DeleteMapping(value = "/exit")
-    public void deletePlayerInMatch() {
+    public void deleteOwnPlayerFromMatch() {
         User playerToExit = userService.findCurrentUser();
         Optional<Match> match = matchService.findCurrentMatchOfPlayer(playerToExit);
         matchService.removePlayerFromMatch(match, playerToExit, playerToExit);

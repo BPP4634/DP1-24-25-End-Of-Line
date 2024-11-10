@@ -13,6 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.sql.Date;
 import java.util.List;
+import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -55,7 +56,7 @@ public class MatchControllerTests {
     @Autowired
 	private MockMvc mockMvc;
 
-    private User j1, j2;
+    private User j1, j2,j3;
     private Match m1, m2, mEmpezada;
     private MatchDTO mEmpezadaDTO;
 
@@ -140,7 +141,7 @@ public class MatchControllerTests {
 
     @Test
     void shouldFindStarted() throws Exception {
-        when(this.matchController.findStarted().getBody()).thenReturn(List.of(mEmpezadaDTO));
+        when(this.matchController.findWatchable().getBody()).thenReturn(List.of(mEmpezadaDTO));
 
         mockMvc.perform(get(BASE_URL + "/watchable")).andExpect(status().isOk()).andExpect(jsonPath("$.size()").value(1))
                 .andExpect(jsonPath("$[?(@.id == 30)].name").value("Esta partida ya ha empezado"));
@@ -187,20 +188,49 @@ public class MatchControllerTests {
 				.andExpect(jsonPath("$.name").value("Apatruyando la ciudad"));
 	}
 
-    //Revisar
     @Test
-	void shouldDeletePlayerFromMatch() throws Exception {
+	void shouldDeleteOwnPlayerFromMatch() throws Exception {
 		when(this.userService.findCurrentUser()).thenReturn(j1);
-		doNothing().when(this.matchService).exitGame(j1);
+		doNothing().when(this.matchService).removePlayerFromMatch(Optional.of(m1), j1, j1);
 
-		mockMvc.perform(delete(BASE_URL + "/exit/").with(csrf()));
+		mockMvc.perform(delete(BASE_URL + "/exit").with(csrf()));
     }
 
     @Test
-	void shouldDeleteAchievement() throws Exception {
-		when(this.matchService.findMatchById(m1.getId())).thenReturn(m1);
+	void shouldDeleteMatch() throws Exception {
+		when(this.matchService.findMatchById(any(Match.class).getId())).thenReturn(m1);
 		doNothing().when(this.matchService).deleteMatch(m1.getId());
 
 		mockMvc.perform(delete(BASE_URL + "/{matchId}", m1.getId()).with(csrf())).andExpect(status().isNoContent());
+    }
+
+    @Test
+    void shouldDeleteOtherPlayerFromMatch() throws Exception {
+        when(this.matchService.findMatchById(any(Match.class).getId())).thenReturn(mEmpezada);
+        when(this.userService.findUserById(any(User.class).getId())).thenReturn(j3);
+        when(this.userService.findCurrentUser()).thenReturn(j2);
+		doNothing().when(this.matchService).removePlayerFromMatch(Optional.of(mEmpezada), j3, j2);
+
+		mockMvc.perform(delete(BASE_URL + "/{matchId}/player/{playerId}",m1.getId(),j1.getId()).with(csrf()));
+    }
+
+    @Test
+    void shouldNotDeleteOtherPlayerFromNotFoundMatch() throws Exception {
+        when(this.matchService.findMatchById(any(Match.class).getId())).thenThrow(ResourceNotFoundException.class);
+        when(this.userService.findUserById(any(User.class).getId())).thenReturn(j3);
+        when(this.userService.findCurrentUser()).thenReturn(j2);
+		doNothing().when(this.matchService).removePlayerFromMatch(Optional.of(mEmpezada), j3, j2);
+
+		mockMvc.perform(delete(BASE_URL + "/{matchId}/player/{playerId}",m1.getId(),j1.getId()).with(csrf())).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void shouldNotDeleteOtherNotFoundPlayerFromMatch() throws Exception {
+        when(this.matchService.findMatchById(any(Match.class).getId())).thenReturn(mEmpezada);
+        when(this.userService.findUserById(any(User.class).getId())).thenThrow(ResourceNotFoundException.class);
+        when(this.userService.findCurrentUser()).thenReturn(j2);
+		doNothing().when(this.matchService).removePlayerFromMatch(Optional.of(mEmpezada), j3, j2);
+
+		mockMvc.perform(delete(BASE_URL + "/{matchId}/player/{playerId}",m1.getId(),j1.getId()).with(csrf())).andExpect(status().isNotFound());
     }
 }
