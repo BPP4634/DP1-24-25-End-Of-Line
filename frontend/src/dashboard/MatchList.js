@@ -3,27 +3,33 @@ import { Table, Button, ButtonGroup } from "reactstrap";
 import tokenService from "../services/token.service";
 import "../static/css/admin/adminPage.css";
 import getErrorModal from "../util/getErrorModal";
-import useFetchState from "../util/useFetchState";
+import useIntervalFetchState from '../util/useIntervalFetchState.js';
 import { useNavigate } from "react-router-dom";
 import deleteFromList from "../util/deleteFromList";
+import getIdFromUrl from "../util/getIdFromUrl";
 
 export default function UserListAdmin() {
     const jwt = tokenService.getLocalAccessToken();
     const [message, setMessage] = useState(null);
     const [visible, setVisible] = useState(false);
-    const [matches, setMatches] = useFetchState(
+    let status = '';
+    if(!(getIdFromUrl(2)===undefined)) {
+        status='/'+getIdFromUrl(2);
+    }
+    const [matches, setMatches] = useIntervalFetchState(
         [],
-        '/api/v1/matches',
+        '/api/v1/matches'+status,
         jwt,
         setMessage,
         setVisible,
+        null,
+        500
     );
     const navigate = useNavigate();
     const [alerts, setAlerts] = useState([]);
 
 
     async function handleClickJoin(matchId) {
-
         setMessage(null);
         await fetch("/api/v1/matches/join/" + matchId, {
             headers: {

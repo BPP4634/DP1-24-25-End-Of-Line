@@ -5,6 +5,7 @@ import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Button } from "reactstrap";
 import MatchInfo from "./MatchInfo.js"
+import getIdFromUrl from "../util/getIdFromUrl";
 
 const jwt = tokenService.getLocalAccessToken();
 
@@ -59,8 +60,18 @@ export default function Lobby() {
         }
     }
 
+    const handleClickStart = () => {
+        navigate('/match/'+getIdFromUrl(2));
+    }
+
+    //TODO: start match solo visible para el creador
     return (
         <>
+            <Button outline color="success" className="button-bottom-left"
+                style={{ textDecoration: "none" }}
+                onClick={() => handleClickStart(matchId)}>
+                Start match
+            </Button>
             <MatchInfo />
             <Button outline color="secondary" className="button-bottom-right"
                 style={{ textDecoration: "none" }}

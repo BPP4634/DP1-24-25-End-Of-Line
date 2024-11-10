@@ -60,6 +60,7 @@ export default function MatchInfo() {
     
     const modal = getErrorModal(setVisible, visible, message);
     
+    //TODO: la columna de actions solo la ve el creador
     return (
         <>
         <div className="home-page-container">
@@ -69,7 +70,6 @@ export default function MatchInfo() {
                 {modal}
                 <h3>---</h3>
                 <Card />
-                <h3>(Work in progress, please wait!)</h3>
                 {match && (<Table hover>
                     <thead>
                         <tr>

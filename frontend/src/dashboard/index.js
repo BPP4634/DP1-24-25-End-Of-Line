@@ -1,7 +1,7 @@
 import MatchList from './MatchList';
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button } from "reactstrap";
+import { Button, ButtonGroup } from "reactstrap";
 import '../static/css/dashboard/dashboard.css';
 import tokenService from "../services/token.service";
 
@@ -35,12 +35,41 @@ export default function Dashboard() {
     })
 
 
+    const onlyJoinable = () => {
+        navigate('/dashboard/joinable');
+    }
+
+    const onlyWatchable = () => {
+        navigate('/dashboard/watchable');
+    }
+
+    const stayHere = () => {
+        navigate('/dashboard');
+    }
+
     const buttonClick = () => {
         navigate('/create');
     }
 
     return (
         <>
+            <ButtonGroup>
+                <Button size="sm"
+                aria-label={"joinable"}
+                color="primary"
+                onClick={onlyJoinable}>
+                Joinable</Button>
+                <Button size="sm"
+                aria-label={"joinable"}
+                color="primary"
+                onClick={onlyWatchable}>
+                Watchable</Button>
+                <Button size="sm"
+                aria-label={"joinable"}
+                color="primary"
+                onClick={stayHere}>
+                All</Button>
+            </ButtonGroup>
             <MatchList />
             <Button outline color="success" className="button-bottom-right"
                 style={{ textDecoration: "none" }}
