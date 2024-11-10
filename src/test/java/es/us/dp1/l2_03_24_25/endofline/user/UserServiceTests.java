@@ -77,13 +77,13 @@ class UserServiceTests {
 
 	@Test
 	void shouldFindSingleUser() {
-		User user = this.userService.findUser(4);
+		User user = this.userService.findUserById(4);
 		assertEquals("player1", user.getUsername());
 	}
 
 	@Test
 	void shouldNotFindSingleUserWithBadID() {
-		assertThrows(ResourceNotFoundException.class, () -> this.userService.findUser(100));
+		assertThrows(ResourceNotFoundException.class, () -> this.userService.findUserById(100));
 	}
 
 	@Test
@@ -101,10 +101,10 @@ class UserServiceTests {
 	void shouldUpdateUser() {
 		int idToUpdate = 1;
 		String newName = "Change";
-		User user = this.userService.findUser(idToUpdate);
+		User user = this.userService.findUserById(idToUpdate);
 		user.setUsername(newName);
 		userService.updateUser(user, idToUpdate);
-		user = this.userService.findUser(idToUpdate);
+		user = this.userService.findUserById(idToUpdate);
 		assertEquals(newName, user.getUsername());
 	}
 

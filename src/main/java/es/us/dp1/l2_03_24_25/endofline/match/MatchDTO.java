@@ -4,6 +4,7 @@ import java.util.Date;
 import java.util.List;
 
 import es.us.dp1.l2_03_24_25.endofline.user.User;
+import es.us.dp1.l2_03_24_25.endofline.user.UserDTO;
 import jakarta.persistence.Id;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
@@ -31,11 +32,11 @@ public class MatchDTO {
     @NotNull
     Integer maxPlayers;
 
-    String winner;
+    UserDTO winner;
 
-    String creator;
+    UserDTO creator;
 
-    List<String> players;
+    List<UserDTO> players;
 
     public MatchDTO() {
     }
@@ -48,8 +49,8 @@ public class MatchDTO {
         this.mode = m.getMode();
         this.status = m.getStatus();
         this.maxPlayers = m.getMaxPlayers();
-        this.winner = m.getWinner() != null ? m.getWinner().getUsername() : null;
-        this.creator = m.getCreator() != null ? m.getCreator().getUsername() : null;
-        this.players = m.getPlayers().stream().map(User::getUsername).toList();
+        this.winner = m.getWinner() != null ? new UserDTO(m.getWinner()) : null;
+        this.creator = m.getCreator() != null ? new UserDTO(m.getCreator()) : null;
+        this.players = m.getPlayers().stream().map(u -> new UserDTO(u)).toList();
     }
 }

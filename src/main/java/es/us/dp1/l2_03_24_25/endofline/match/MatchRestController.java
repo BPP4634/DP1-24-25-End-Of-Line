@@ -1,5 +1,6 @@
 package es.us.dp1.l2_03_24_25.endofline.match;
 
+import java.lang.StackWalker.Option;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -87,12 +88,7 @@ class MatchRestController {
         return new ResponseEntity<>(matchUpdated, HttpStatus.OK);
     }
 
-    @DeleteMapping(value = "/exit")
-    public void deletePlayerInMatch() {
-        User playerToExit = userService.findCurrentUser();
-        Optional<Match> match = matchService.findCurrentMatchOfPlayer(playerToExit);
-        matchService.removePlayerFromActualMatch(match, playerToExit);
-    }
+
 
     @GetMapping(value = "/actual")
     public ResponseEntity<Optional<Match>> findMatchPlaying() {
@@ -131,9 +127,21 @@ class MatchRestController {
         return new ResponseEntity<>(new MessageResponse("Match deleted!"), HttpStatus.OK);
     }
 
-    @DeleteMapping(value = "/api/v1/matches/{matchId}/player/{playerId}")
+    @DeleteMapping(value = "/{matchId}/player/{playerId}")
     public ResponseEntity<MessageResponse> deletePlayerFromMatch(@PathVariable("matchId") Integer matchId, @PathVariable("playerId") Integer playerId) {
-        return new ResponseEntity<>(new MessageResponse("TODO"), HttpStatus.OK);
+        Optional<Match> match = Optional.of(matchService.findMatchById(matchId));
+        User playerToExit = userService.findUserById(playerId);
+        User actualPlayer = userService.findCurrentUser();
+        matchService.removePlayerFromMatch(match, playerToExit, actualPlayer);
+        return new ResponseEntity<>(new MessageResponse("Player deleted from match!"), HttpStatus.OK);
+    }
+
+    @DeleteMapping(value = "/exit")
+    public ResponseEntity<MessageResponse> deletePlayerInMatch() {
+        User playerToExit = userService.findCurrentUser();
+        Optional<Match> match = matchService.findCurrentMatchOfPlayer(playerToExit);
+        matchService.removePlayerFromMatch(match, playerToExit, playerToExit);
+        return new ResponseEntity<>(new MessageResponse("Me gustan los melocotones con pelo (estoy cansado de escribir código)"), HttpStatus.OK);
     }
     
 

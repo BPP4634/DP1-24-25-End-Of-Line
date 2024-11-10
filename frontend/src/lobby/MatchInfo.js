@@ -14,6 +14,8 @@ const actualUser = tokenService.getUser();
 const jwt = tokenService.getLocalAccessToken();
 
 export default function MatchInfo() {
+    //TODO: arreglar importante: al refrescarse los estados de este, o el padre, se hacen demasiadas llamadas a la API 
+    //(más de las que están puestas en el intervalFetchState)
     const id = getIdFromUrl(2);
     const [message, setMessage] = useState(null);
     const [visible, setVisible] = useState(false);
@@ -21,7 +23,7 @@ export default function MatchInfo() {
     const [match, setMatch] = useIntervalFetchState(
         {   
             players:[],
-            creator: null
+            creator: { username: null }
         },
         `/api/v1/matches/${id}`,
         jwt,
@@ -48,26 +50,26 @@ export default function MatchInfo() {
         }
     }
 
-    const isCreator = match.creator === actualUser.username;
+    const isCreator = match.creator.username === actualUser.username;
 
     const playersList = match.players.map(player => {
 
-        const isTableRowCreator = (player === match.creator);
+        const isTableRowCreator = player.id === match.creator.id;
 
         const playerIdInGame = match.players.indexOf(player) + 1;
-        const colorId = playerColoring[playerIdInGame];
+        const colorImage = playerColoring[playerIdInGame];
     
         return (
             <tr>
                 <td className='text-center'>{'J' + playerIdInGame}</td>
-                <td className='text-center'>{colorId}</td>
-                <td className="text-center">{player} {isTableRowCreator ? "(Creator)" : ""}</td>
+                <td className='text-center'><img src={colorImage}/></td>
+                <td className="text-center">{player.username} {isTableRowCreator ? "(Creator)" : ""}</td>
                 {isCreator && <td className="text-center">
                     {!isTableRowCreator && <ButtonGroup>
                         <Button
                             size="sm"
                             color="danger"
-                            onClick={handleKickButton(player.id)}>
+                            onClick={() => handleKickButton(player.id)}>
                             Expulsar
                         </Button>
                     </ButtonGroup>}

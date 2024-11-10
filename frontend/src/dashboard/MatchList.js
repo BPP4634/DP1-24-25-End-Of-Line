@@ -62,7 +62,7 @@ export default function UserListAdmin() {
     const isAdmin = roles?.includes("ADMIN");
 
     const matchesList = matches.map(match => {
-        const playersList = match.players.join(", ");
+        const playersList = match.players.map(p => p.username).join(", ");
 
         const isJoinable = match.status === "ESPERANDO";
         const isFinished = match.status === "TERMINADO";
@@ -70,7 +70,7 @@ export default function UserListAdmin() {
         return (
             <tr key={match.id}>
                 <td className='text-center'>{match.name}</td>
-                <td className='text-center'>{match.creator}</td>
+                <td className='text-center'>{match.creator.username}</td>
                 <td className='text-center'>{match.mode}</td>
                 <td className='text-center'>{match.status}</td>
                 <td className="text-center">{playersList}</td>

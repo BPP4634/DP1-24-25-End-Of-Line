@@ -3,6 +3,8 @@ package es.us.dp1.l2_03_24_25.endofline.match;
 import java.util.List;
 import java.util.Optional;
 
+import javax.management.RuntimeErrorException;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
@@ -45,20 +47,28 @@ public class MatchService {
     }
 
     @Transactional
-    public void removePlayerFromActualMatch(Optional<Match> match, User player) {
+    public void removePlayerFromMatch(Optional<Match> match, User playerToRemove, User actualPlayer) {
         if (!match.isEmpty()) {
             Match m = match.get();
-            m.getPlayers().remove(player);
-            if (m.getPlayers().isEmpty() || m.getCreator().equals(player)) {
-                matchRepository.delete(m);
-                return;
+            Boolean playerHasPrivileges = actualPlayer.equals(playerToRemove) || m.getCreator().equals(actualPlayer);
+            System.out.println(m);
+            if (playerHasPrivileges) {
+                m.getPlayers().remove(playerToRemove);
+                if (m.getPlayers().isEmpty() || m.getCreator().equals(playerToRemove)) {
+                    matchRepository.delete(m);
+                    return;
+                }
+                matchRepository.save(m);
+            } else {
+                //TODO: excepción personalizada: 
+                //mensaje de la excepción: "No puedes eliminar a otra persona de la partida sin ser el creador"
+                throw new RuntimeErrorException(null);
             }
-            matchRepository.save(m);
         } else {
             throw new LessThanZeroMatch("No puedes salir de una partida si no estas en ninguna.");
         }
     }
-
+    
     @Transactional(readOnly = true)
     public Optional<Match> findCurrentMatchOfPlayer(User player) {
         return matchRepository.findByPlayersIdAndEndDateIsNull(player.getId());
