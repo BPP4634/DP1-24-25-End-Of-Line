@@ -4,7 +4,6 @@ INSERT INTO appusers(id,username,password,authority) VALUES (1,'admin1','$2a$10$
 
 -- Ten player users, named player1 with passwor 0wn3r
 INSERT INTO authorities(id,authority) VALUES (2,'PLAYER');
-INSERT INTO appusers(id,username,password,authority) VALUES (2,'player0','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
 INSERT INTO appusers(id,username,password,authority) VALUES (4,'player1','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
 INSERT INTO appusers(id,username,password,authority) VALUES (5,'player2','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
 INSERT INTO appusers(id,username,password,authority) VALUES (6,'player3','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
@@ -21,6 +20,14 @@ INSERT INTO appusers(id,username,password,authority) VALUES (16,'stm2621','$2a$1
 INSERT INTO appusers(id,username,password,authority) VALUES (17,'bbp9011', '$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e', 2);
 INSERT INTO appusers(id,username,password,authority) VALUES (18,'mqv0326', '$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e', 2);
 INSERT INTO appusers(id,username,password,authority) VALUES (19,'cks4123', '$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e', 2);
+INSERT INTO appusers(id,username,password,authority) VALUES (20,'player0','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
+INSERT INTO appusers(id,username,password,authority) VALUES (21,'LuckyNacho','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
+INSERT INTO appusers(id,username,password,authority) VALUES (22,'Mamamendo','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
+INSERT INTO appusers(id,username,password,authority) VALUES (23,'Enri','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
+INSERT INTO appusers(id,username,password,authority) VALUES (24,'Nano','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
+INSERT INTO appusers(id,username,password,authority) VALUES (25,'Guisante','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
+INSERT INTO appusers(id,username,password,authority) VALUES (26,'Meowsky','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
+
 
 INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (1,'Experiencia basica','Juega 10 partidas o mas',10.0,'https://cdn-icons-png.flaticon.com/512/5243/5243423.png','GAMES_PLAYED');
 INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (2,'Explorador','Juega 25 partidas o mas',25.0,'https://cdn-icons-png.flaticon.com/512/603/603855.png','GAMES_PLAYED');
@@ -38,20 +45,26 @@ INSERT INTO matches(id,creator_id,max_players,winner_id,end_date,start_date,name
     VALUES (2,6,8,null,null, null,'Partida esperando','COOPERATIVO');
 
 INSERT INTO matches(id,creator_id,max_players,winner_id,end_date,start_date,name,mode)
-    VALUES (3,8,1,null,null, null,'Partida completa esperando','COOPERATIVO');
+    VALUES (3,8,6,null,null, null,'Partida completa esperando','COOPERATIVO');
 
 INSERT INTO matches(id,creator_id,max_players,winner_id,end_date,start_date,name,mode)
-    VALUES (4,10,3,null,'2024-11-08', '2024-11-07','Partida terminada','COOPERATIVO');
+    VALUES (4,10,3,null,'2024-11-08', '2024-11-07','Partida terminada','BATTLEROYALE');
 
 INSERT INTO matches_players(match_id,players_id) VALUES (1,4);
+INSERT INTO matches_players(match_id,players_id) VALUES (1,8);
 INSERT INTO matches_players(match_id,players_id) VALUES (2,6);
-INSERT INTO matches_players(match_id,players_id) VALUES (2,2);
+INSERT INTO matches_players(match_id,players_id) VALUES (2,20);
 INSERT INTO matches_players(match_id,players_id) VALUES (2,5);
 INSERT INTO matches_players(match_id,players_id) VALUES (2,7);
 INSERT INTO matches_players(match_id,players_id) VALUES (2,9);
 INSERT INTO matches_players(match_id,players_id) VALUES (2,12);
 INSERT INTO matches_players(match_id,players_id) VALUES (2,13);
-INSERT INTO matches_players(match_id,players_id) VALUES (3,8);
+INSERT INTO matches_players(match_id,players_id) VALUES (3,21);
+INSERT INTO matches_players(match_id,players_id) VALUES (3,22);
+INSERT INTO matches_players(match_id,players_id) VALUES (3,23);
+INSERT INTO matches_players(match_id,players_id) VALUES (3,24);
+INSERT INTO matches_players(match_id,players_id) VALUES (3,25);
+INSERT INTO matches_players(match_id,players_id) VALUES (3,26);
 INSERT INTO matches_players(match_id,players_id) VALUES (4,10);
 INSERT INTO matches_players(match_id,players_id) VALUES (4,11);
 

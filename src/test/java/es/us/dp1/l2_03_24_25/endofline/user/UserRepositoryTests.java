@@ -1,77 +1,78 @@
 package es.us.dp1.l2_03_24_25.endofline.user;
 
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.when;
 
-import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.stream.StreamSupport;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
-import org.springframework.context.annotation.ComponentScan;
-import org.springframework.stereotype.Service;
 
-import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
-
-@DataJpaTest(includeFilters = @ComponentScan.Filter(Service.class))
+@DataJpaTest
 public class UserRepositoryTests {
     
     @Autowired
     private UserRepository userRepository;
 
     private User j1,j2;
+    private Authorities aj1,aj2;
 
     @BeforeEach
     void setup() {
-        Authorities testeo = new Authorities();
-        testeo.setId(21);
-        testeo.setAuthority("FRAN SE DONDE VIVES");
-        User j1 = new User();
-        j1.setId(33);
-        j1.setUsername("DonTrabuco");
-        j1.setPassword("elmillorAdministrativoDeLaHaciendaPublica");
-        j1.setAuthority(testeo);
-        j1.setMatchesWon(800);
+        aj1 = new Authorities();
+        aj1.setId(2);
+        aj1.setAuthority("PLAYER");
+        j1 = new User();
+        j1.setId(4);
+        j1.setUsername("player1");
+        j1.setPassword("$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e");
+        j1.setAuthority(aj1);
+        j1.setMatchesWon(0);
 
-        User j2 = new User();
+        aj2 = new Authorities();
+        aj2.setId(77);
+        aj2.setAuthority("ELLANOTEQUIERE");
+        j2 = new User();
         j2.setId(34);
         j2.setUsername("Foskito");
         j2.setPassword("bombardeenVillanuevaDelPardillo");
-        j2.setAuthority(testeo);
+        j2.setAuthority(aj2);
         j2.setMatchesWon(799);
     }
 
     @Test
 	void shouldFindUserByUsername() {
-		when(this.userRepository.findByUsername(j1.getUsername()).get()).thenReturn(j1);
-		assertEquals(this.userRepository.findByUsername(j1.getUsername()), j1);
+        assertEquals(this.userRepository.findByUsername(j1.getUsername()).get().getId(), j1.getId());
 	}
 
     @Test
 	void shouldNotFindUserByUsername() {
-		assertThrows(ResourceNotFoundException.class, () -> this.userRepository.findByUsername(j1.getUsername()));
+		assertThrows(NoSuchElementException.class, () -> this.userRepository.findByUsername(j2.getUsername()).get());
 	}
 
     @Test
 	void shouldFindUserById() {
-        when(this.userRepository.findById(j1.getId()).get()).thenReturn(j1);
-		assertEquals(this.userRepository.findById(j1.getId()), j1);
+		assertEquals(this.userRepository.findById(j1.getId()).get().getUsername(), j1.getUsername());
 	}
     @Test
 	void shouldNotFindUserById() {
-		assertThrows(ResourceNotFoundException.class, () -> this.userRepository.findById(j1.getId()));
+		assertThrows(NoSuchElementException.class, () -> this.userRepository.findById(j2.getId()).get());
 	}
 
     @Test
     void shouldFindAllByAuthority() {
-        when(this.userRepository.findAllByAuthority(j1.getAuthority().getAuthority())).thenReturn(List.of(j1,j2));
-        assertEquals(this.userRepository.findAllByAuthority(j1.getAuthority().getAuthority()),List.of(j1,j2));
+        Iterable<User> iterat = this.userRepository.findAllByAuthority(j1.getAuthority().getAuthority());
+        assertTrue(StreamSupport.stream(iterat.spliterator(), false).map(x -> x.getPassword())
+            .toList().contains("$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e"));
     }
 
     @Test
 	void shouldNotFindAllByAuthority() {
-	    assertThrows(ResourceNotFoundException.class, () -> userRepository.findAllByAuthority(j1.getAuthority().getAuthority()));
+	    assertFalse(userRepository.findAllByAuthority(j2.getAuthority().getAuthority()).iterator().hasNext());
 	}
 }

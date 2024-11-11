@@ -2,33 +2,29 @@ package es.us.dp1.l2_03_24_25.endofline.user;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.when;
+
+import java.util.NoSuchElementException;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
-import org.springframework.context.annotation.ComponentScan;
-import org.springframework.stereotype.Service;
 
-import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
-
-@DataJpaTest(includeFilters = @ComponentScan.Filter(Service.class))
+@DataJpaTest
 public class AuthoritiesRepositoryTests {
     
     @Autowired
-    private AuthoritiesRepository authoritiesRepository;
+    AuthoritiesRepository authoritiesRepository;
 
     @Test
-    void shouldFindByName() {
+    public void shouldFindByName() {
         Authorities auth = new Authorities();
-        auth.setId(5);
-        auth.setAuthority("MANU_PRO");
-        when(this.authoritiesRepository.findByName(auth.getAuthority()).get()).thenReturn(auth);
-        assertEquals(this.authoritiesRepository.findByName(auth.getAuthority()).get(),auth);
+        auth.setId(1);
+        auth.setAuthority("ADMIN");
+        assertEquals(this.authoritiesRepository.findByName(auth.getAuthority()).get().getId(),auth.getId());
     }
 
     @Test
-    void shouldNotFindByName() {
-        assertThrows(ResourceNotFoundException.class, () -> this.authoritiesRepository.findByName("pelotudo"));
+    public void shouldNotFindByName() {
+        assertThrows(NoSuchElementException.class, () -> this.authoritiesRepository.findByName("pelotudo").get());
     }
 }
