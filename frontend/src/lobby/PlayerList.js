@@ -2,14 +2,14 @@ import '../App.css';
 import '../static/css/lobby/lobby.css'
 import tokenService from "../services/token.service.js";
 import { useState } from "react";
-import getErrorModal from "../util/getErrorModal";
+import getErrorModal from "../util/getErrorModal.js";
 import { Table, Button, ButtonGroup } from "reactstrap";
 import playerColoring from '../static/images/cards/CardsColoring.js';
 
 const actualUser = tokenService.getUser();
 const jwt = tokenService.getLocalAccessToken();
 
-export default function MatchInfo(props) {
+export default function PlayerList(props) {
     const match = props.match
     const [message, setMessage] = useState(null);
     const [visible, setVisible] = useState(false);
@@ -42,7 +42,7 @@ export default function MatchInfo(props) {
         const colorImage = playerColoring[playerIdInGame];
     
         return (
-            <tr>
+            <tr className='table-players'>
                 <td className='text-center'>{'J' + playerIdInGame}</td>
                 <td className='svg-center'><img src={colorImage}/></td>
                 <td className="text-center">{player.username} {isTableRowCreator ? "(Creator)" : ""}</td>
@@ -71,9 +71,9 @@ export default function MatchInfo(props) {
                 {alerts.map((a) => a.alert)}
                 {modal}
                 <h3>Ready to win?</h3>
-                <br/>
-                {match && <Table hover='true' className='table'>
-                    <thead>
+                <br />
+                {match && <Table hover='true'>
+                    <thead className='table-players'>
                         <tr>
                             <th className='text-center'>Player ID</th>
                             <th className='text-center'>Color</th>
