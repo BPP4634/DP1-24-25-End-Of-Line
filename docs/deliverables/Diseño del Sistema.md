@@ -42,77 +42,116 @@ Se considerará parte del documento de diseño del sistema la documentación gen
 
 Si lo desea puede aplicar la aproximación descrita en https://vmaks.github.io/2020/02/09/how-to-export-swagger-specification-as-html-or-word-document/ para generar una versión en formato Word de la especificación de la API generada por OpenAPI, colgarla en el propio repositorio y enlazarla en esta sección del documento.  En caso contrario debe asegurarse de que la interfaz de la documentación open-api de su aplicación está accesible, funciona correctamente, y está especificada conforme a las directrices descritas arriba.
 
-## Patrones de diseño y arquitectónicos aplicados
-En esta sección de especificar el conjunto de patrones de diseño y arquitectónicos aplicados durante el proyecto. Para especificar la aplicación de cada patrón puede usar la siguiente plantilla:
+### Patrones de diseño y arquitectónicos aplicados
+En esta sección especificaremos que cambios hemos ido implementando en nuestro código a lo largo de su elaboración.
 
-### Patrón: < Nombre del patrón >
-*Tipo*: Arquitectónico | de Diseño
+# Patrón 1: Eliminación clase Player
+Patrón Arquitectónico
 
-*Contexto de Aplicación*
+La clase Player complicaba muchas funcionalidades, relaciones, obtención de datos.
+Por eso **se ha eliminado la clase player** y **todas las relaciones pasan ahora con la clase User**.
+Gracias a este cambio, la implementación ha sido mucho más sencilla y el código queda mucho más limpio.
 
-Describir las partes de la aplicación donde se ha aplicado el patrón. Si se considera oportuno especificar el paquete donde se han incluido los elementos asociados a la aplicación del patrón.
+# Patrón 2: Color de cada jugador
+Patrón de Diseño
 
-*Clases o paquetes creados*
+Siendo 8 jugadores el máximo, debíamos saber **que colores elegir para poder distinguirlos** sin apenas dificultad, evitando también un probable problema de epilepsia con estos.
+Por eso **se han creado cartas distinguibles** y para el array de jugadores se le ha asignado un array de _color_.
+La finalidad es hacer fácil saber quién está jugando y quién ha perdido, ganado, etc.
 
-Indicar las clases o paquetes creados como resultado de la aplicación del patrón.
+# Patrón 3: Turnos por cada jugador
+Patrón de Diseño
 
-*Ventajas alcanzadas al aplicar el patrón*
+Cada vez que juega un jugador se considera un **turno** distinto. Es decir, no es un turno cada iteración en la que juegan todos los jugadores. Digamos que en este caso, cuando han jugado todos los jugadores una vez, es una **ronda**.
+Véase la **clase turn** y cómo sus atributos son los que un **sólo jugador puede tener única y exclusivamente para él**.
+Es normal confundirse de términos, mucha gente llama turno a lo que nosotros llamamos ronda, por eso es esencial aclararlos.
 
-Describir porqué era interesante aplicar el patrón.
+# Patrón 4: Creación de Nuevo Match
+Patrón Arquitectónico
 
-## Decisiones de diseño
-_En esta sección describiremos las decisiones de diseño que se han tomado a lo largo del desarrollo de la aplicación que vayan más allá de la mera aplicación de patrones de diseño o arquitectónicos._
+Al crear una nueva partida solo se deben incluir **3 de los campos que tiene la clase Match originalmente**. Debido a esto y para una mejor y fácil integración así como claridad del código, se ha creado un nuevo objeto CreateMatch dentro de otra carpeta llamada payload en el interior de la carpeta match. 
+El código es así mucho más claro y en el caso de modificar algo, mucho más sencillo.
 
-### Decisión X
-#### Descripción del problema:*
+### Decisiones de diseño
+En esta sección describiremos las decisiones de diseño que se han tomado a lo largo del desarrollo de la aplicación que vayan más allá de la mera aplicación de patrones de diseño o arquitectónicos.
 
-Describir el problema de diseño que se detectó, o el porqué era necesario plantearse las posibilidades de diseño disponibles para implementar la funcionalidad asociada a esta decisión de diseño.
+# Decisión 1: Empezar la partida para los jugadores actuales
+Como grupo queremos que el juego no te obligue a estar esperando un tiempo excesivo para hacerlo así más atractivo. Se nos presenta aquí el problema a la hora de empezar una partida.
+Comunicándonos entre nosotros llegamos a que había 2 posturas distintas:
 
-#### Alternativas de solución evaluadas:
-Especificar las distintas alternativas que se evaluaron antes de seleccionar el diseño concreto implementado finalmente en el sistema. Si se considera oportuno se pude incluir las ventajas e inconvenientes de cada alternativa
-
-#### Justificación de la solución adoptada
-
-Describir porqué se escogió la solución adoptada. Si se considera oportuno puede hacerse en función de qué  ventajas/inconvenientes de cada una de las soluciones consideramos más importantes.
-Os recordamos que la decisión sobre cómo implementar las distintas reglas de negocio, cómo informar de los errores en el frontend, y qué datos devolver u obtener a través de las APIs y cómo personalizar su representación en caso de que sea necesario son decisiones de diseño relevantes.
-
-_Ejemplos de uso de la plantilla con otras decisiones de diseño:_
-
-### Decisión 1: Importación de datos reales para demostración
-#### Descripción del problema:
-
-Como grupo nos gustaría poder hacer pruebas con un conjunto de datos reales suficientes, porque resulta más motivador. El problema es al incluir todos esos datos como parte del script de inicialización de la base de datos, el arranque del sistema para desarrollo y pruebas resulta muy tedioso.
-
-#### Alternativas de solución evaluadas:
-
-*Alternativa 1.a*: Incluir los datos en el propio script de inicialización de la BD (data.sql).
-
-*Ventajas:*
-•	Simple, no requiere nada más que escribir el SQL que genere los datos.
+**Alternativa 1.a:** Empezar una partida sin estar completa.
+*Ventajas:* 
+• No forzamos a los jugadores a esperar en el caso de que no entre nadie más por algún motivo.
 *Inconvenientes:*
-•	Ralentiza todo el trabajo con el sistema para el desarrollo. 
-•	Tenemos que buscar nosotros los datos reales
-
-*Alternativa 1.b*: Crear un script con los datos adicionales a incluir (extra-data.sql) y un controlador que se encargue de leerlo y lanzar las consultas a petición cuando queramos tener más datos para mostrar.
-*Ventajas:*
-•	Podemos reutilizar parte de los datos que ya tenemos especificados en (data.sql).
-•	No afecta al trabajo diario de desarrollo y pruebas de la aplicación
+• El creador no ha conseguido su deseo de poder jugar con todas los jugadores que el quería.
+**Alternativa 1.b:** Esperar al número de jugadores especificado para comenzar la partida.
+*Ventajas:* 
+• El creador consigue lo que deseaba y los jugadores se unen a la partida que esperaban jugar.
 *Inconvenientes:*
-•	Puede suponer saltarnos hasta cierto punto la división en capas si no creamos un servicio de carga de datos. 
-•	Tenemos que buscar nosotros los datos reales adicionales
+• Si no se une nadie más, es probable que tanto los jugadores como el creador se encuentren impacientes y frustrados.
+• Si no se llega al número de jugadores esperados, el creador no tendría otra que eliminar la partida, haciendo una espera innecesaria.
 
-*Alternativa 1.c*: Crear un controlador que llame a un servicio de importación de datos, que a su vez invoca a un cliente REST de la API de datos oficiales de XXXX para traerse los datos, procesarlos y poder grabarlos desde el servicio de importación.
+Hemos considerado que la opción a es la más adecuada para el problema, puesto que no queremos en ningún momento aburrir, impacientar, frustrar o disgustar a los jugadores.
 
-*Ventajas:*
-•	No necesitamos inventarnos ni buscar nosotros lo datos.
-•	Cumple 100% con la división en capas de la aplicación.
-•	No afecta al trabajo diario de desarrollo y pruebas de la aplicación
+# Decisión 2: Datos de la partida finalizada
+Como grupos queremos saber que es lo que desea saber el jugador sobre sus anteriores partidas para otorgar una mejor experiencia.
+Tras finalizar una partida tenemos dos posibilidades:
+
+**Alternativa 2.a:** Borrarla y modificar única y exclusivamente las estadísticas del jugador.
+*Ventajas:* 
+• Se ahorra espacio en memoria.
+• Es cómodo y rápido.
 *Inconvenientes:*
-•	Supone mucho más trabajo. 
-•	Añade cierta complejidad al proyecto
+• El jugador no tiene constancia de cuándo o qué ha ganado.
+**Alternativa 2.b:** Se definirá como cerrada, declarando su ganador y estando asociada a todos los jugadores partícipes, persistiendo en la base de datos y permitiendo la visualización de todas las partidas jugadas de un jugador.
+*Ventajas:* 
+• Aporta una mayor y mejor interfaz con el usuario, aportando geniales características que rara vez se ven en juegos.
+*Inconvenientes:*
+• Mayor uso de memoria.
 
-*Justificación de la solución adoptada*
-Como consideramos que la división en capas es fundamental y no queremos renunciar a un trabajo ágil durante el desarrollo de la aplicación, seleccionamos la alternativa de diseño 1.c.
+Aunque difícil la decisión, se optó finalmente por la alternativa b, siendo la que más puede satisfacer lo que un usuario viva dentro de nuestro juego.
+
+# Decisión 3: Visualización del estado de las partidas
+Como grupo queremos tener en cuenta las búsquedas de partida por parte de los jugadores. Se nos presenta un problema: ¿Al jugador realmente le interesa ver las partidas que están en ejecución?
+Comentamos en su momento esta cuestión y hemos llegado a lo siguiente:
+
+**Alternativa 3.a:** El jugador solo ve las partidas que están ESPERANDO a otros jugadores.
+*Ventajas:* 
+• El jugador solo ve partidas en las que pueda meterse, ahorrando asi tiempo.
+• Menor cantidad de partidas entre las que buscar la interesante según el jugador.
+*Inconvenientes:*
+• El jugador no sabe si hay una partida que le interese entre las que estan siendo jugadas.
+• Si los amigos del jugador le comunican a este que ya están en una sala y no le aparece porque ya estaban jugando (imaginemos, para practicar jugadas), este puede creer que hay un fallo en la API.
+**Alternativa 3.b:** El jugador también verá las partidas que no han finalizado.
+*Ventajas:* 
+• Si los amigos del jugador ya han empezado una partida, el lo sabrá, evitando una posible confusión.
+*Inconvenientes:*
+• Muchas partidas listadas hacen que sea difícil buscar la partida en la que el jugador esta interesado. 
+
+Nos decantamos por la opción b al ser la menos confusa de cara al usuario y para que este tenga un completo conocimiento de todas las partidas en curso.
+
+# Decisión 4: Consecuencias si se acaba el tiempo de turno
+Como grupo tenemos la obligación de imponer una consecuencia si un jugador ha agotado su tiempo de turno sin colocar una carta.
+Las dos posibles consecuencias que hemos debatido anteriormente son:
+
+**Alternativa 4.a:** El jugador que agota su tiempo de turno pasa este sin colocar nada, continúa jugando en la siguiente.
+*Ventajas:* 
+• El jugador que agota su tiempo no se agobia si no consigue sacar una jugada.
+• Si el jugador que agota su tiempo le ha ocurrido una emergencia que le ha impedido jugar, este se sentirá calmado de que no pasará nada grave.
+*Inconvenientes:*
+• El resto de jugadores verá injusta la situación.
+• El resto de jugadores espera un largo tiempo para una insignificante acción de penalización.
+• Si el jugador que agota su tiempo ha dejado encendido su monitor y se ha ido, continuamente el resto de jugadores va a esperar innecesariamente cada vez que le toque a este mencionado, impacientándolos en consecuencia.
+**Alternativa 4.b:** El jugador es declarado como perdedor.
+*Ventajas:* 
+• El resto de jugadores ve una acción justa.
+• El tiempo de partida no se prolonga más de lo debido. 
+*Inconvenientes:*
+• El jugador que agota su tiempo, si ha ocurrido una emergencia que le impedía jugar, verá injusto la acción tomada. 
+
+Nos decantamos por la opción b ya que es mucho más ventajosa para un mayor grupo de jugadores.
+
+
 
 ## Refactorizaciones aplicadas
 
