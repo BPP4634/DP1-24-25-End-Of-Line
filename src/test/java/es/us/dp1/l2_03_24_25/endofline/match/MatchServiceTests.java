@@ -4,9 +4,10 @@ import static org.junit.Assert.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.List;
+import java.util.ArrayList;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -27,108 +28,126 @@ public class MatchServiceTests {
     @Autowired
     private MatchService matchService;
 
-    private User j1, j2, j3;
+    private User j1, j2, j3, j5, j6;
+    private Authorities aj1,aj2;
     private Match m1, m2;
-    private Authorities testeo;
 
     @BeforeEach
     void setup() {
-        Authorities testeo = new Authorities();
-        testeo.setId(21);
-        testeo.setAuthority("FRAN SE DONDE VIVES");
-        User j1 = new User();
-        j1.setId(33);
-        j1.setUsername("DonTrabuco");
-        j1.setPassword("elmillorAdministrativoDeLaHaciendaPublica");
-        j1.setAuthority(testeo);
-        j1.setMatchesWon(800);
 
-        User j2 = new User();
+        aj1 = new Authorities();
+        aj1.setId(2);
+        aj1.setAuthority("PLAYER");
+        j1 = new User();
+        j1.setId(4);
+        j1.setUsername("player1");
+        j1.setPassword("$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e");
+        j1.setAuthority(aj1);
+        j1.setMatchesWon(0);
+
+        aj2 = new Authorities();
+        aj2.setId(77);
+        aj2.setAuthority("ELLANOTEQUIERE");
+        j2 = new User();
         j2.setId(34);
         j2.setUsername("Foskito");
         j2.setPassword("bombardeenVillanuevaDelPardillo");
-        j2.setAuthority(testeo);
+        j2.setAuthority(aj2);
         j2.setMatchesWon(799);
 
-        User j3 = new User();
+        j3 = new User();
         j3.setId(35);
         j3.setUsername("Estegen");
         j3.setPassword("ConLaCorreaBienPuesta");
-        j3.setAuthority(testeo);
+        j3.setAuthority(aj2);
         j3.setMatchesWon(801);
 
-        Match m1 = new Match();
-        m1.setId(28);
-        m1.setName("Apatruyando la ciudad");
-        m1.setMode(MatchMode.BATTLEROYALE);
-        m1.setMaxPlayers(2);
-        m1.setCreator(j1);
-        m1.setPlayers(List.of(j1));
+        j5 = new User();
+        j5.setId(8);
+        j5.setUsername("player5");
+        j5.setPassword("$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e");
+        j5.setAuthority(aj1);
+        j5.setMatchesWon(0);
 
-        Match m2 = new Match();
+        j6 = new User();
+        j6.setId(15);
+        j6.setUsername("bpp4634");
+        j6.setPassword("$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e");
+        j6.setAuthority(aj1);
+        j6.setMatchesWon(0);
+
+        m1 = new Match();
+        m1.setId(1);
+        m1.setName("Partida empezada");
+        m1.setMode(MatchMode.BATTLEROYALE);
+        m1.setMaxPlayers(3);
+        m1.setCreator(j1);
+        ArrayList<User> m1Players = new ArrayList<>(); m1Players.add(j1);m1Players.add(j5);
+        m1.setPlayers(m1Players);
+
+        m2 = new Match();
         m2.setId(29);
         m2.setName("Perdone que tendria para un cafe?");
         m2.setMode(MatchMode.BATTLEROYALE);
         m2.setMaxPlayers(2);
-        m2.setCreator(j2);
-        m2.setPlayers(List.of(j3,j2));
+        m2.setCreator(j6);
+        ArrayList<User> m2Players = new ArrayList<>(); m2Players.add(j6);
+        m2.setPlayers(m2Players);
+
     }
 
     @Test
     void shouldFindAll() {
-        when(this.matchService.findAll()).thenReturn(List.of(m1));
-        assertEquals(this.matchService.findAll(), List.of(m1));
+        assertTrue(this.matchService.findAll().stream().map(m -> m.getId()).toList().contains(m1.getId()));
     }
 
     @Test
     void shouldFindMatchById() {
-        when(this.matchService.findMatchById(m1.getId())).thenReturn(m1);
-        assertEquals(this.matchService.findMatchById(m1.getId()), m1);
+        assertTrue(this.matchService.findMatchById(m1.getId()).getName().equals(m1.getName()));
     }
 
     @Test
     void shouldNotFindMatchById() {
-        assertThrows(ResourceNotFoundException.class, () -> this.matchService.findMatchById(m1.getId()));
+        assertThrows(ResourceNotFoundException.class, () -> this.matchService.findMatchById(m2.getId()));
     }
 
     @Test
     @Transactional
     void shouldAddNewPlayer() {
         int original = m1.getPlayers().size();
-        this.matchService.addNewPlayer(m1, j2);
-        assertNotEquals(original, m1.getPlayers().size());
+        this.matchService.addNewPlayer(m1, j6);
+        assertTrue(original<m1.getPlayers().size());
     }
 
     @Test
     @Transactional
     void shouldDeletePlayerFromMatch() {
-        int original = m2.getPlayers().size();
-        this.matchService.removePlayerFromMatch(Optional.of(m2), j2, j2);;
-        assertNotEquals(original, m2.getPlayers().size());
+        int original = m1.getPlayers().size();
+        this.matchService.removePlayerFromMatch(Optional.of(m1), j1, j1);
+        assertTrue(original>m1.getPlayers().size());
     }
 
     @Test
     void shouldFindCurrentMatchOfPlayer() {
-        when(this.matchService.findCurrentMatchOfPlayer(j1).get()).thenReturn(m1);
-        assertEquals(this.matchService.findCurrentMatchOfPlayer(j1).get(), m1);
+        assertEquals(this.matchService.findCurrentMatchOfPlayer(j1).get().getId(), m1.getId());
     }
 
     @Test
     void shouldNotCurrentMatchOfPlayer() {
         User paco = new User();
-        j3.setId(39);
-        j3.setUsername("Pakote");
-        j3.setAuthority(testeo);
-        assertThrows(ResourceNotFoundException.class, () -> this.matchService.findCurrentMatchOfPlayer(paco));
+        paco.setId(39);
+        paco.setUsername("Pakote");
+        paco.setAuthority(aj2);
+        assertThrows(NoSuchElementException.class, () -> this.matchService.findCurrentMatchOfPlayer(paco).get());
     }
 
     @Test
 	@Transactional
 	void shouldSaveMatch() {
 		int count = this.matchService.findAll().size();
-		this.matchService.saveMatch(m1);
-		assertNotEquals(0, m1.getId().longValue());
-		assertNotNull(m1.getId());
+		this.matchService.saveMatch(m2);
+		assertNotEquals(0, m2.getId().longValue());
+		assertNotNull(m2.getId());
 
 		int finalCount = this.matchService.findAll().size();
 		assertEquals(count + 1, finalCount);
@@ -138,15 +157,15 @@ public class MatchServiceTests {
 	@Transactional
 	void shouldDeleteMatch() {
 		int count = this.matchService.findAll().size();
-		this.matchService.saveMatch(m1);
-		assertNotEquals(0, m1.getId().longValue());
-		assertNotNull(m1.getId());
+		this.matchService.saveMatch(m2);
+		assertNotEquals(0, m2.getId().longValue());
+		assertNotNull(m2.getId());
 
 		int finalCount = this.matchService.findAll().size();
 		assertEquals(count + 1, finalCount);
 
         this.matchService.deleteMatch(m1.getId());
         assertEquals(this.matchService.findAll().size(), count);
-        assertThrows(ResourceNotFoundException.class, () -> this.matchService.findMatchById(m1.getId())); //Ver si es necesario
+        assertThrows(ResourceNotFoundException.class, () -> this.matchService.findMatchById(m1.getId()));
 	}
 }
