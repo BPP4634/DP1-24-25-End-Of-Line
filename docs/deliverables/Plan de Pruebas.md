@@ -47,19 +47,39 @@ https://html-preview.github.io/?url=https://raw.githubusercontent.com/gii-is-DP1
 
 | Historia de Usuario | Prueba | Descripción | Estado |Tipo |
 |---------------------|--------|-------------|--------|--------|
-| HU-01: Iniciar sesión | [UTB-1:TestLogin](./src/test/java/com/proyecto/tests/TestLogin.java) | Verifica que un usuario puede iniciar sesión con credenciales válidas. | Implementada | Unitaria en backend |
-| HU-02: Registrar usuario | [UTB-2:TestRegister](./src/test/java/com/proyecto/tests/TestRegister.java) | Verifica que un nuevo usuario puede registrarse en el sistema. | Implementada |Unitaria en backend |
-| HU-03: Realizar pedido | [UTB-3:TestOrder](./src/test/java/com/proyecto/tests/TestOrder.java) | Asegura que un usuario puede realizar un pedido correctamente. | Implementada | Unitaria en backend |
-| HU-04: Cancelar pedido | [UTB-4:TestCancelOrder](./src/test/java/com/proyecto/tests/TestCancelOrder.java) | Verifica que un usuario puede cancelar un pedido antes de ser procesado. | Implementada |Unitaria en backend |
+| HU-(ISSUE#33): Crear partida | [UTB-1:shouldCreateMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Verifica que la partida ha sido creada. | Implementada | Unitaria en backend |
+| HU-(ISSUE#33): Crear partida | [UTB-2:shouldSaveMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Verifica que la partida creada ha sido guardada en la base de datos. | Implementada | Unitaria en backend |
+| HU-(ISSUE#35): Eliminar partida | [UTB-3:shouldDeleteMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Verifica que la partida ha sido eliminada. | Implementada | Unitaria en backend |
+| HU-(ISSUE#35): Eliminar partida | [UTB-4:shouldDeleteMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Verifica que la partida ha sido eliminada. | Implementada | Unitaria en backend |
+| HU-(ISSUE#36): Expulsar a otro jugador | [UTB-5:deletePlayerFromMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Asegura que un jugador ha sido expulsado de una partida. | Implementada | Unitaria en backend |
+| HU-(ISSUE#36): Expulsar a otro jugador | [UTB-6:shouldNotDeleteOtherPlayerFromNotFoundMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Asegura que un jugador no ha sido expulsado de una partida que no existe. | Implementada | Unitaria en backend |
+| HU-(ISSUE#36): Expulsar a otro jugador | [UTB-7:shouldNotDeleteOtherNotFoundPlayerFromMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Asegura que un jugador no ha sido expulsado de una partida en la que ese jugador no forma parte. | Implementada | Unitaria en backend |
+| HU-(ISSUE#36): Expulsar a otro jugador | [UTB-8:shouldDeletePlayerFromMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Asegura que un jugador ha sido expulsado de una partida. | Implementada | Unitaria en backend |
+| HU-(ISSUE#38): Visualizar partidas activas en el momento | [UTB-9:shouldFindWaiting](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Verifica que una partida se encuentra esperando a jugadores. | Implementada | Unitaria en backend |
+| HU-(ISSUE#39): Salir de la partida | [UTB-10:shouldDeleteOwnPlayerFromMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Asegura que el jugador ha salido de la partida. | Implementada | Unitaria en backend |
+| HU-(ISSUE#44): Controlar partidas | [UTB-11:shouldFindAll](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Verifica que se muestran todas las partidas. | Implementada | Unitaria en backend |
+| HU-(ISSUE#44): Controlar partidas | [UTB-12:shouldFindAll](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Verifica que se muestran todas las partidas. | Implementada | Unitaria en backend |
+| HU-(ISSUE#44): Controlar partidas | [UTB-13:shouldFindStarted](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Verifica que se muestran todas las partidas empezadas. | Implementada | Unitaria en backend |
 
 ### 5.3 Matriz de Trazabilidad entre Pruebas e Historias de Usuario
 
-| Prueba             | HU-01 | HU-02 | HU-03 | HU-04 |
-|--------------------|-------|-------|-------|-------|
-| UTB-1:TestLogin          |   X   |       |       |       |
-| UTB-2:TestRegister       |       |   X   |       |       |
-| UTB-3:TestOrder          |       |       |   X   |       |
-| UTB-4:TestCancelOrder    |       |       |       |   X   |
+| Prueba             | HU-(IISUE#33) | HU-(ISSUE#34) | HU-(ISSUE#35) | HU-(ISSUE#36) | HU-(ISSUE#37) | HU-(ISSUE#38) | HU-(ISSUE#39) | HU-(ISSUE#44) |
+|--------------------|-------|-------|-------|-------|-------|------|------|------|
+| UTB-1:shouldCreateMatch                           | X|  |  |  |  |  |  |  |
+| UTB-2:shouldSaveMatch                             | X|  |  |  |  |  |  |  |
+| UTB-3:shouldDeleteMatch                           |  |  | X|  |  |  |  |  |
+| UTB-4:shouldDeleteMatch                           |  |  | X|  |  |  |  |  |
+| UTB-5:deletePlayerFromMatch                       |  |  |  | X|  |  |  |  |
+| UTB-6:shouldNotDeleteOtherPlayerFromNotFoundMatch |  |  |  | X|  |  |  |  |
+| UTB-7:shouldNotDeleteOtherNotFoundPlayerFromMatch |  |  |  | X|  |  |  |  |
+| UTB-8:shouldDeletePlayerFromMatch                 |  |  |  | X|  |  |  |  |
+| UTB-9:shouldFindWaiting                           |  |  |  |  |  | X|  |  |
+| UTB-10:shouldDeleteOwnPlayerFromMatch             |  |  |  |  |  |  | X|  |
+| UTB-11:shouldFindAll                              |  |  |  |  |  |  |  | X|
+| UTB-12:shouldFindAll                              |  |  |  |  |  |  |  | X|
+| UTB-13:shouldFindStarted                          |  |  |  |  |  |  |  | X|
+
+
 
 ## 6. Criterios de Aceptación
 
