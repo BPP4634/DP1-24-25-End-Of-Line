@@ -26,9 +26,9 @@ export default function MatchList() {
     const [alerts, setAlerts] = useState([])
 
 
-    async function handleClickJoin(matchId) {
+    async function handleClickJoin(matchToJoin) {
         setMessage(null);
-        await fetch("/api/v1/matches/join/" + matchId, {
+        await fetch("/api/v1/matches/join/" + matchToJoin.id, {
             headers: {
                 "Content-Type": "application/json",
                 Authorization: `Bearer ${jwt}`,
@@ -38,8 +38,12 @@ export default function MatchList() {
         }).then(function (response) {
             if (response.status === 200) {
                 const matchJSON = response.json();
-                matchJSON.then((matchCreated) => {
-                    navigate("/lobby/" + matchCreated.id)
+                matchJSON.then((matchJoined) => {
+                    navigate("/lobby/" + matchJoined.id, { 
+                        state: {
+                            match: matchJoined
+                        }
+                    })
                 })
                 return matchJSON;
             } else {
@@ -51,7 +55,7 @@ export default function MatchList() {
         });
     }
 
-    const handleClickWatch = (matchId) => {
+    const handleClickWatch = (matchToWatch) => {
         //TODO
     }
 
@@ -78,12 +82,12 @@ export default function MatchList() {
                             size="sm"
                             aria-label={"join-" + match.id}
                             color="primary"
-                            onClick={() => handleClickJoin(match.id)}>Join</Button>}
+                            onClick={() => handleClickJoin(match)}>Join</Button>}
                         {!isJoinable && !isFinished && <Button
                             size="sm"
                             color="primary"
                             aria-label={"watch-" + match.id}
-                            onClick={() => handleClickWatch(match.id)}>Watch</Button>}
+                            onClick={() => handleClickWatch(match)}>Watch</Button>}
                         {isAdmin && <Button
                             size="sm"
                             color="danger"

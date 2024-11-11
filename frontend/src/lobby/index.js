@@ -2,7 +2,7 @@ import '../App.css';
 import '../static/css/lobby/lobby.css';
 import tokenService from '../services/token.service.js';
 import { useState, useEffect } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { Button } from "reactstrap";
 import getIdFromUrl from '../util/getIdFromUrl.js';
 import PlayerList from './PlayerList.js';
@@ -11,18 +11,22 @@ import useIntervalFetchState from '../util/useIntervalFetchState.js';
 
 const jwt = tokenService.getLocalAccessToken();
 
-export default function Lobby() {
+export default function Lobby( ) {
     const actualUser = tokenService.getUser();
     const matchId = getIdFromUrl(2);
     const id = getIdFromUrl(2);
     const [message, setMessage] = useState(null);
     const [visible, setVisible] = useState(false);
     const navigate = useNavigate();
+    const props = useLocation();
+    const initialMatch = props.state ? 
+                            props.state.match : 
+                            {   
+                                players:[],
+                                creator: { username: null }
+                            }
     const [match, setMatch] = useIntervalFetchState(
-        {   
-            players:[],
-            creator: { username: null }
-        },
+        initialMatch,
         `/api/v1/matches/${id}`,
         jwt,
         setMessage,
