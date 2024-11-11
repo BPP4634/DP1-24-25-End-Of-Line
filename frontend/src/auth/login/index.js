@@ -11,7 +11,6 @@ export default function Login() {
   
 
   async function handleSubmit({ values }) {
-
     const reqBody = values;
     setMessage(null);
     await fetch("/api/v1/auth/signin", {

@@ -1,0 +1,37 @@
+package es.us.dp1.l2_03_24_25.endofline.match;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.CrudRepository;
+
+public interface MatchRepository extends CrudRepository<Match, Integer> {
+    Optional<Match> findByPlayersIdAndEndDateIsNull(Integer id);
+
+    List<Match> findByEndDateIsNotNull();
+
+    List<Match> findByStartDateIsNotNull();
+
+    @Query("SELECT m FROM Match m WHERE size(m.players) = m.maxPlayers AND m.startDate IS NULL AND m.endDate IS NULL")
+    List<Match> findByStatusCompleto();
+
+    @Query("SELECT m FROM Match m WHERE size(m.players) < m.maxPlayers AND m.startDate IS NULL AND m.endDate IS NULL")
+    List<Match> findByStatusEsperando();
+
+    @Query("SELECT m FROM Match m WHERE m.startDate IS NOT NULL OR (size(m.players) = m.maxPlayers AND m.startDate IS NULL AND m.endDate IS NULL)")
+    List<Match> findWatchable();
+
+    default List<Match> getByStatus(final MatchStatus status) {
+        return switch (status) {
+            case TERMINADO ->
+                findByEndDateIsNotNull();
+            case EMPEZADO ->
+                findByStartDateIsNotNull();
+            case COMPLETO ->
+                findByStatusCompleto();
+            case ESPERANDO ->
+                findByStatusEsperando();
+        };
+    }
+}

@@ -1,0 +1,70 @@
+package es.us.dp1.l2_03_24_25.endofline.match;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotNull;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.util.Date;
+import java.util.List;
+
+import es.us.dp1.l2_03_24_25.endofline.model.NamedEntity;
+import es.us.dp1.l2_03_24_25.endofline.turn.Turn;
+import es.us.dp1.l2_03_24_25.endofline.user.User;
+
+@Getter
+@Setter
+@Entity
+@Table(name = "matches")
+public class Match extends NamedEntity {
+
+    Date startDate;
+
+    Date endDate;
+
+    @NotNull
+    @Enumerated(EnumType.STRING)
+    MatchMode mode;
+
+    @NotNull
+    Integer maxPlayers;
+
+    @ManyToOne
+    User winner;
+
+    @NotNull
+    @ManyToOne
+    User creator;
+
+    @ManyToMany
+    List<User> players;
+
+    @OneToMany
+    List<Turn> turnFrom;
+
+    public MatchStatus getStatus() {
+        MatchStatus result = null;
+        if (this.endDate != null) {
+            result = MatchStatus.TERMINADO;
+        } else if (this.startDate != null) {
+            result = MatchStatus.EMPEZADO;
+        } else {
+            if (this.players != null && this.players.size() == this.maxPlayers) {
+                result = MatchStatus.COMPLETO;
+            } else {
+                result = MatchStatus.ESPERANDO;
+            }
+        }
+        return result;
+    }
+
+    public Boolean isJoinable() {
+        return getStatus().equals(MatchStatus.ESPERANDO);
+    }
+}

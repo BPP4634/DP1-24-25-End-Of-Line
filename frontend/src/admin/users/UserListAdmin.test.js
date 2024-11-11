@@ -10,7 +10,7 @@ describe('UserListAdmin', () => {
 
     test('renders users correctly', async () => {
         render(<UserListAdmin />);
-        const owner1 = await screen.findByRole('cell', { 'name': 'owner1' });
+        const owner1 = await screen.findByRole('cell', { 'name': 'player1' });
         expect(owner1).toBeInTheDocument();
 
         const editButtons = await screen.findAllByRole('link', { 'name': /edit/ });

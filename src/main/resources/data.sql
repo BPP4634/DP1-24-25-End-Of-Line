@@ -4,6 +4,7 @@ INSERT INTO appusers(id,username,password,authority) VALUES (1,'admin1','$2a$10$
 
 -- Ten player users, named player1 with passwor 0wn3r
 INSERT INTO authorities(id,authority) VALUES (2,'PLAYER');
+INSERT INTO appusers(id,username,password,authority) VALUES (2,'player0','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
 INSERT INTO appusers(id,username,password,authority) VALUES (4,'player1','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
 INSERT INTO appusers(id,username,password,authority) VALUES (5,'player2','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
 INSERT INTO appusers(id,username,password,authority) VALUES (6,'player3','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
@@ -20,3 +21,39 @@ INSERT INTO appusers(id,username,password,authority) VALUES (16,'stm2621','$2a$1
 INSERT INTO appusers(id,username,password,authority) VALUES (17,'bbp9011', '$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e', 2);
 INSERT INTO appusers(id,username,password,authority) VALUES (18,'mqv0326', '$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e', 2);
 INSERT INTO appusers(id,username,password,authority) VALUES (19,'cks4123', '$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e', 2);
+
+INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (1,'Experiencia basica','Juega 10 partidas o mas',10.0,'https://cdn-icons-png.flaticon.com/512/5243/5243423.png','GAMES_PLAYED');
+INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (2,'Explorador','Juega 25 partidas o mas',25.0,'https://cdn-icons-png.flaticon.com/512/603/603855.png','GAMES_PLAYED');
+INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (3,'El as del juego','Gana en una partida de un solo jugador',10.0,'https://cdn-icons-png.flaticon.com/256/12425/12425552.png','VICTORIES');
+INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (4,'El rey del tablero','Gana en una partida en multijugador',10.0,'https://cdn-icons-png.flaticon.com/256/5093/5093939.png','VICTORIES');
+INSERT INTO achievements(id,name,description,threshold,metric) VALUES (5,'Experto','Gana 20 partidas o mas',20.0,'VICTORIES');
+INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (6,'Gotta go fast!','Termina una partida en menos de 5 minutos',15.0,'https://cdn-icons-png.flaticon.com/256/11104/11104141.png','TOTAL_PLAY_TIME');
+INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (7,'AFK','Permanece en la pantalla de elegir partida durante 10 minutos',0.1,'https://cdn-icons-png.flaticon.com/256/10097/10097645.png','TOTAL_PLAY_TIME');
+INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (8,'El ojo que todo lo ve','Visualiza una partida como espectador',5.0,'https://cdn-icons-png.flaticon.com/256/17727/17727734.png','SPECTATOR');
+
+INSERT INTO matches(id,creator_id,max_players,winner_id,end_date,start_date,name,mode)
+    VALUES (1,4,3,null,null,'2024-11-07','Partida empezada','BATTLEROYALE');
+
+INSERT INTO matches(id,creator_id,max_players,winner_id,end_date,start_date,name,mode)
+    VALUES (2,6,8,null,null, null,'Partida esperando','COOPERATIVO');
+
+INSERT INTO matches(id,creator_id,max_players,winner_id,end_date,start_date,name,mode)
+    VALUES (3,8,1,null,null, null,'Partida completa esperando','COOPERATIVO');
+
+INSERT INTO matches(id,creator_id,max_players,winner_id,end_date,start_date,name,mode)
+    VALUES (4,10,3,null,'2024-11-08', '2024-11-07','Partida terminada','COOPERATIVO');
+
+INSERT INTO matches_players(match_id,players_id) VALUES (1,4);
+INSERT INTO matches_players(match_id,players_id) VALUES (2,6);
+INSERT INTO matches_players(match_id,players_id) VALUES (2,2);
+INSERT INTO matches_players(match_id,players_id) VALUES (2,5);
+INSERT INTO matches_players(match_id,players_id) VALUES (2,7);
+INSERT INTO matches_players(match_id,players_id) VALUES (2,9);
+INSERT INTO matches_players(match_id,players_id) VALUES (2,12);
+INSERT INTO matches_players(match_id,players_id) VALUES (2,13);
+INSERT INTO matches_players(match_id,players_id) VALUES (3,8);
+INSERT INTO matches_players(match_id,players_id) VALUES (4,10);
+INSERT INTO matches_players(match_id,players_id) VALUES (4,11);
+
+
+
