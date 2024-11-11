@@ -29,7 +29,11 @@ export default function CreateMatch() {
             if (response.status === 201) {
                 const matchJSON = response.json();
                 matchJSON.then((matchCreated) => {
-                    navigate("/lobby/" + matchCreated.id)
+                    navigate("/lobby/" + matchCreated.id, 
+                        {state: {
+                                match: matchCreated
+                            }
+                        })
                 })
                 return matchJSON;
             } else {
