@@ -5,7 +5,7 @@ import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Button } from "reactstrap";
 import getIdFromUrl from '../util/getIdFromUrl.js';
-import MatchInfo from './MatchInfo.js';
+import PlayerList from './PlayerList.js';
 import useIntervalFetchState from '../util/useIntervalFetchState.js';
 
 
@@ -89,7 +89,7 @@ export default function Lobby() {
 
     return (
         <div className="lobby-page-container">
-            <MatchInfo match={match}/>
+            <PlayerList match={match}/>
             <br/>
             <div className="button-lobby-container">
                 {isCreator && <Button outline color="success" className="button-bottom"

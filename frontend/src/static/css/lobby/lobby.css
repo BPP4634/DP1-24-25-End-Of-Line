@@ -11,6 +11,8 @@
     flex-direction: column;
     justify-content: center;
     align-items: center;
+    border-collapse: separate;
+    border-radius: 25px;
 }
 
 .hero-div{
@@ -37,12 +39,13 @@
     text-align: center;
 }
 
-.table {
+.table-players {
     width: 500px;
     border-width: 1px;
+    border-collapse: separate;
     border-color: black;
     border-style: solid;
-    border-radius: 10px;
+    border-radius: 25px;
 }
 
 .button-lobby-container {
