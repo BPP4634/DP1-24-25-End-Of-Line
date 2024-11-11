@@ -124,10 +124,11 @@ class MatchRestController {
     }
 
     @DeleteMapping(value = "/exit")
-    public void deleteOwnPlayerFromMatch() {
+    public ResponseEntity<MessageResponse> deleteOwnPlayerFromMatch() {
         User playerToExit = userService.findCurrentUser();
         Optional<Match> match = matchService.findCurrentMatchOfPlayer(playerToExit);
         matchService.removePlayerFromMatch(match, playerToExit, playerToExit);
+        return new ResponseEntity<>(new MessageResponse("You have exited the match"), HttpStatus.OK);
     }
 
 }
