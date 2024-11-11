@@ -1,10 +1,10 @@
 package es.us.dp1.l2_03_24_25.endofline.statistics;
 
 import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.mockito.Mockito.when;
 
 import java.util.List;
 
@@ -31,14 +31,14 @@ public class AchievementServiceTests {
 
     @BeforeEach
     void setup() {
-        Achievement a1 = new Achievement();
-        a1.setId(50);
-        a1.setName("Se te da al pelo");
-        a1.setDescription("Juegate esta");
+        a1 = new Achievement();
+        a1.setId(1);
+        a1.setName("Experiencia basica");
+        a1.setDescription("Juega 10 partidas o mas");
         a1.setThreshold(10.0);
         a1.setMetric(Metric.GAMES_PLAYED);
 
-        Achievement a2 = new Achievement();
+        a2 = new Achievement();
         a2.setId(51);
         a2.setName("Dale miloco sal de casa");
         a2.setDescription("Para wey");
@@ -48,25 +48,22 @@ public class AchievementServiceTests {
 
     @Test
     void shouldGetAchievements() {
-        when(this.achievementService.getAchievements()).thenReturn(List.of(a1,a2));
-        assertEquals(this.achievementService.getAchievements(),List.of(a1,a2));
+        assertTrue(this.achievementService.getAchievements().contains(a1));
     }
 
     @Test
     void shouldGetAchievementById() {
-        when(this.achievementService.getAchievementById(a1.getId())).thenReturn(a1);
-        assertEquals(this.achievementService.getAchievementById(a1.getId()),a1);
+        assertTrue(this.achievementService.getAchievementById(a1.getId()).getName().equals(a1.getName()));
     }
 
     @Test
     void shouldNotGetById() {
-        assertThrows(ResourceNotFoundException.class, () -> this.achievementService.getAchievementById(a1.getId()));
+        assertTrue(this.achievementService.getAchievementById(a2.getId())==null);
     }
 
     @Test
     void shouldGetAchievementByName() {
-        when(this.achievementService.getAchievementByName(a1.getName())).thenReturn(a1);
-        assertEquals(this.achievementService.getAchievementByName(a1.getName()),a1);
+        assertEquals(this.achievementService.getAchievementByName(a1.getName()).getId(),a1.getId());
     }
 
     @Test
