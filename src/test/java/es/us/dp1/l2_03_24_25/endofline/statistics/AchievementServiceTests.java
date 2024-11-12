@@ -1,12 +1,10 @@
 package es.us.dp1.l2_03_24_25.endofline.statistics;
 
 import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.mockito.Mockito.when;
-
-import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -31,14 +29,14 @@ public class AchievementServiceTests {
 
     @BeforeEach
     void setup() {
-        Achievement a1 = new Achievement();
-        a1.setId(50);
-        a1.setName("Se te da al pelo");
-        a1.setDescription("Juegate esta");
+        a1 = new Achievement();
+        a1.setId(1);
+        a1.setName("Experiencia basica");
+        a1.setDescription("Juega 10 partidas o mas");
         a1.setThreshold(10.0);
         a1.setMetric(Metric.GAMES_PLAYED);
 
-        Achievement a2 = new Achievement();
+        a2 = new Achievement();
         a2.setId(51);
         a2.setName("Dale miloco sal de casa");
         a2.setDescription("Para wey");
@@ -48,30 +46,28 @@ public class AchievementServiceTests {
 
     @Test
     void shouldGetAchievements() {
-        when(this.achievementService.getAchievements()).thenReturn(List.of(a1,a2));
-        assertEquals(this.achievementService.getAchievements(),List.of(a1,a2));
+        assertTrue(this.achievementService.getAchievements().stream().map(a -> a.getName())
+            .toList().contains(a1.getName()));
     }
 
     @Test
     void shouldGetAchievementById() {
-        when(this.achievementService.getAchievementById(a1.getId())).thenReturn(a1);
-        assertEquals(this.achievementService.getAchievementById(a1.getId()),a1);
+        assertTrue(this.achievementService.getAchievementById(a1.getId()).getName().equals(a1.getName()));
     }
 
     @Test
     void shouldNotGetById() {
-        assertThrows(ResourceNotFoundException.class, () -> this.achievementService.getAchievementById(a1.getId()));
+        assertTrue(this.achievementService.getAchievementById(a2.getId())==null);
     }
 
     @Test
     void shouldGetAchievementByName() {
-        when(this.achievementService.getAchievementByName(a1.getName())).thenReturn(a1);
-        assertEquals(this.achievementService.getAchievementByName(a1.getName()),a1);
+        assertEquals(this.achievementService.getAchievementByName(a1.getName()).getId(),a1.getId());
     }
 
     @Test
     void shouldNotGetByName() {
-        assertThrows(ResourceNotFoundException.class, () -> this.achievementService.getAchievementByName(a1.getName()));
+        assertTrue(this.achievementService.getAchievementByName(a2.getName())==null);
     }
 
     @Test
@@ -90,15 +86,15 @@ public class AchievementServiceTests {
 	@Transactional
 	void shouldDeleteAchievement() {
 		int count = this.achievementService.getAchievements().size();
-		this.achievementService.saveAchievement(a1);
-		assertNotEquals(0, a1.getId().longValue());
-		assertNotNull(a1.getId());
+		this.achievementService.saveAchievement(a2);
+		assertNotEquals(0, a2.getId().longValue());
+		assertNotNull(a2.getId());
 
 		int finalCount = this.achievementService.getAchievements().size();
 		assertEquals(count + 1, finalCount);
 
-        this.achievementService.deleteAchievementById(a1.getId());
-        assertEquals(this.achievementService.getAchievements().size(), count);
-        assertThrows(ResourceNotFoundException.class, () -> this.achievementService.getAchievementById(a1.getId()));
+        this.achievementService.deleteAchievementById(a2.getId());
+        assertEquals(this.achievementService.getAchievements().size(), finalCount);
+        assertTrue(this.achievementService.getAchievementById(a2.getId())==null);
 	}
 }

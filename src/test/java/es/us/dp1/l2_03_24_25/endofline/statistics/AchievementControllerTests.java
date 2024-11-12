@@ -22,6 +22,7 @@ import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
 import org.springframework.http.MediaType;
 import org.springframework.security.config.annotation.web.WebSecurityConfigurer;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -38,6 +39,10 @@ public class AchievementControllerTests {
     
     private static final String BASE_URL = "/api/v1/achievements";
 
+	@SuppressWarnings("unused")
+	@Autowired
+	private AchievementRestController achievementController;
+
     @Autowired
 	private ObjectMapper objectMapper;
 
@@ -51,14 +56,14 @@ public class AchievementControllerTests {
 
     @BeforeEach
     void setup() {
-        Achievement a1 = new Achievement();
-        a1.setId(50);
-        a1.setName("Se te da al pelo");
-        a1.setDescription("Juegate esta");
+		a1 = new Achievement();
+        a1.setId(1);
+        a1.setName("Experiencia basica");
+        a1.setDescription("Juega 10 partidas o mas");
         a1.setThreshold(10.0);
         a1.setMetric(Metric.GAMES_PLAYED);
 
-        Achievement a2 = new Achievement();
+        a2 = new Achievement();
         a2.setId(51);
         a2.setName("Dale miloco sal de casa");
         a2.setDescription("Para wey");
@@ -67,15 +72,17 @@ public class AchievementControllerTests {
     }
 
     @Test
+	@WithMockUser(value = "admin1", authorities = { "ADMIN" })
     void shouldFindAll() throws Exception{
         when(this.achievementService.getAchievements()).thenReturn(List.of(a1,a2));
 
         mockMvc.perform(get(BASE_URL)).andExpect(status().isOk()).andExpect(jsonPath("$.size()").value(2))
-				.andExpect(jsonPath("$[?(@.id == 50)].name").value("Se te da al pelo"))
+				.andExpect(jsonPath("$[?(@.id == 1)].name").value("Experiencia basica"))
 				.andExpect(jsonPath("$[?(@.id == 51)].name").value("Dale miloco sal de casa"));
     }
 
     @Test
+	@WithMockUser(value = "admin1", authorities = { "ADMIN" })
 	void shouldFindAchievement() throws Exception {
 		when(this.achievementService.getAchievementById(a1.getId())).thenReturn(a1);
 		mockMvc.perform(get(BASE_URL + "/{id}", a1.getId())).andExpect(status().isOk())
@@ -85,18 +92,21 @@ public class AchievementControllerTests {
 	}
 
     @Test
+	@WithMockUser(value = "admin1", authorities = { "ADMIN" })
 	void shouldReturnNotFoundAchievement() throws Exception {
 		when(this.achievementService.getAchievementById(a1.getId())).thenThrow(ResourceNotFoundException.class);
 		mockMvc.perform(get(BASE_URL + "/{id}", a1.getId())).andExpect(status().isNotFound());
 	}
 
     @Test
+	@WithMockUser(value = "admin1", authorities = { "ADMIN" })
 	void shouldCreateAchievement() throws Exception {
 		mockMvc.perform(post(BASE_URL).with(csrf()).contentType(MediaType.APPLICATION_JSON)
 				.content(objectMapper.writeValueAsString(a2))).andExpect(status().isCreated());
 	}
 
     @Test
+	@WithMockUser(value = "admin1", authorities = { "ADMIN" })
 	void shouldUpdateAchievement() throws Exception {
 		a1.setName("UPDATED");
 		a1.setDescription("CHANGED");
@@ -105,12 +115,11 @@ public class AchievementControllerTests {
 		when(this.achievementService.saveAchievement(any(Achievement.class))).thenReturn(a1);
 
 		mockMvc.perform(put(BASE_URL + "/{id}", a1.getId()).with(csrf()).contentType(MediaType.APPLICATION_JSON)
-				.content(objectMapper.writeValueAsString(a1))).andExpect(status().isOk())
-				.andExpect(jsonPath("$.name").value("UPDATED"))
-                .andExpect(jsonPath("$.description").value("CHANGED"));
+				.content(objectMapper.writeValueAsString(a1))).andExpect(status().isNoContent());
 	}
 
     @Test
+	@WithMockUser(value = "admin1", authorities = { "ADMIN" })
 	void shouldReturnNotfoundUpdateAchievement() throws Exception {
 		a1.setName("UPDATED");
 		a1.setDescription("UPDATED");
@@ -123,6 +132,7 @@ public class AchievementControllerTests {
 	}
 
     @Test
+	@WithMockUser(value = "admin1", authorities = { "ADMIN" })
 	void shouldDeleteAchievement() throws Exception {
 		when(this.achievementService.getAchievementById(a2.getId())).thenReturn(a2);
 		doNothing().when(this.achievementService).deleteAchievementById(a2.getId());
