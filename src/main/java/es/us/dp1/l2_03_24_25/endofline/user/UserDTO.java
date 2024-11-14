@@ -13,12 +13,15 @@ public class UserDTO {
 
     String username;
 
-    public UserDTO(){
+    Authorities authority;
+
+    public UserDTO() {
 
     }
 
-    public UserDTO(User u){
+    public UserDTO(User u) {
         this.id = u.getId();
         this.username = u.getUsername();
+        this.authority = u.getAuthority();
     }
 }
