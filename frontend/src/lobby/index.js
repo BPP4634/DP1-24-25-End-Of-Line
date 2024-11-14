@@ -7,6 +7,7 @@ import { Button } from "reactstrap";
 import getIdFromUrl from '../util/getIdFromUrl.js';
 import PlayerList from './PlayerList.js';
 import useIntervalFetchState from '../util/useIntervalFetchState.js';
+import retrieveUserIsPlaying from '../util/navigateToRightPlace.js';
 
 
 const jwt = tokenService.getLocalAccessToken();
@@ -35,36 +36,8 @@ export default function Lobby( ) {
         1000
     );
 
-
-    async function retrieveUserIsPlaying() {
-        try {
-            const response = await fetch("/api/v1/matches/actual", {
-                method: "GET",
-                headers: {
-                    "Content-Type": "application/json",
-                    Authorization: `Bearer ${jwt}`,
-                    Accept: "application/json"
-                },
-            })
-            if (response.status === 200) {
-                const match = await response.json();
-                if ((match !== null) && (matchId != match.id)) {
-                    navigate("/lobby/" + match.id);
-                    window.alert("That wasn't your match!")
-                } else if(!match){
-                    navigate("/dashboard");
-                    window.alert("You aren't in a match!")
-                }
-            } else {
-                window.alert("Something wrong happened")
-            }
-        } catch (err) {
-            console.error(err)
-        }
-    }
-
     useEffect(() => {
-        retrieveUserIsPlaying();
+        retrieveUserIsPlaying(navigate, jwt, matchId);
     })
 
     async function handleClickExit() {
@@ -84,8 +57,21 @@ export default function Lobby( ) {
         }
     }
 
-    const handleClickStart = () => {
-        navigate('/match/'+getIdFromUrl(2));
+    async function handleClickStart() {
+        const response = await fetch("/api/v1/matches/start/" + matchId, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${jwt}`,
+                Accept: "application/json"
+            },
+        })
+
+        if (response.status === 200) {
+            window.alert("Match started!");
+        } else {
+            window.alert("Invalid exit from match");
+        }
     }
 
     const isCreator = match.creator.username === actualUser.username;
