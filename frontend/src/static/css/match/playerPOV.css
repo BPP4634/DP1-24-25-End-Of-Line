@@ -1,0 +1,41 @@
+.main-container-player{
+    border-radius: 25px;
+    backdrop-filter: blur(50px);
+    display: flex;
+    flex-direction: row;
+    width: 60%;
+    justify-content: space-around;
+    align-items: center;
+    padding: 10px;
+    border: 3px solid black;
+}
+
+.player-items{
+    margin: 5px;
+    display: flex;
+    flex-direction: column;
+    border: 10px;
+    flex: 1;
+    align-items: center;
+}
+
+.player-text{
+    font-size: 32px;
+    color: white;
+    text-align: center;
+    text-transform: uppercase;
+    flex: 1;
+}
+
+.player-image{
+    flex: 1;
+    width: 100px;
+    height: 100px;
+    margin: 5px;
+    cursor: pointer;
+}
+
+.player-hand{
+    flex-direction: row;
+    display: flex;
+}
