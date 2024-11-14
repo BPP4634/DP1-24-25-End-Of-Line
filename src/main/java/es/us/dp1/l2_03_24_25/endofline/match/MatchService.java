@@ -1,7 +1,9 @@
 package es.us.dp1.l2_03_24_25.endofline.match;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Predicate;
 
 import javax.management.RuntimeErrorException;
 
@@ -52,7 +54,7 @@ public class MatchService {
 
     @Transactional
     public Match addNewPlayer(Match match, User player) {
-        Boolean isNotPlaying = findCurrentMatchOfPlayer(player).isEmpty();
+        Boolean isNotPlaying = findCurrentMatchOfPlayer(player) == null;
         if (isNotPlaying) {
             match.getPlayers().add(player);
         } else {
@@ -62,17 +64,16 @@ public class MatchService {
     }
 
     @Transactional
-    public void removePlayerFromMatch(Optional<Match> match, User playerToRemove, User actualPlayer) {
-        if (!match.isEmpty()) {
-            Match m = match.get();
-            Boolean playerHasPrivileges = actualPlayer.equals(playerToRemove) || m.getCreator().equals(actualPlayer);
+    public void removePlayerFromMatch(Match match, User playerToRemove, User actualPlayer) {
+        if (match != null && match.getPlayers().contains(playerToRemove)) {
+            Boolean playerHasPrivileges = actualPlayer.equals(playerToRemove) || match.getCreator().equals(actualPlayer);
             if (playerHasPrivileges) {
-                m.getPlayers().remove(playerToRemove);
-                if (m.getPlayers().isEmpty() || m.getCreator().equals(playerToRemove)) {
-                    matchRepository.delete(m);
+                match.getPlayers().remove(playerToRemove);
+                if (match.getPlayers().isEmpty() || match.getCreator().equals(playerToRemove)) {
+                    matchRepository.delete(match);
                     return;
                 }
-                matchRepository.save(m);
+                matchRepository.save(match);
             } else {
                 // TODO: excepción personalizada:
                 // mensaje de la excepción: "No puedes eliminar a otra persona de la partida sin
@@ -84,9 +85,27 @@ public class MatchService {
         }
     }
 
+    public Match startMatch(Match matchToStart, Date actualDate, User actualPlayer) {
+        if (matchToStart != null) {
+            if (matchToStart.getCreator().equals(actualPlayer)) {
+                matchToStart.setStartDate(actualDate);
+                Match matchStarted = matchRepository.save(matchToStart);
+                return matchStarted;
+            } else {
+                // TODO: excepción personalizada (igual que antes):
+                // mensaje de la excepción: "No puedes eliminar a otra persona de la partida sin
+                // ser el creador"
+                throw new RuntimeErrorException(null);
+            }
+        } else {
+            throw new LessThanZeroMatch("No puedes empezar una partida si no estás en ninguna partida");
+        }
+    }
+
     @Transactional(readOnly = true)
-    public Optional<Match> findCurrentMatchOfPlayer(User player) {
-        return matchRepository.findByPlayersIdAndEndDateIsNull(player.getId());
+    public Match findCurrentMatchOfPlayer(User player) {
+        Optional<Match> matchFound = matchRepository.findByPlayersIdAndEndDateIsNull(player.getId());
+        return matchFound.orElse(null);
     }
 
     @Transactional
@@ -99,5 +118,4 @@ public class MatchService {
         Match toDelete = findMatchById(id);
         matchRepository.delete(toDelete);
     }
-
 }

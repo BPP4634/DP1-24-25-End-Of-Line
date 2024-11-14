@@ -123,13 +123,13 @@ public class MatchServiceTests {
     @Transactional
     void shouldDeletePlayerFromMatch() {
         int original = m1.getPlayers().size();
-        this.matchService.removePlayerFromMatch(Optional.of(m1), j1, j1);
+        this.matchService.removePlayerFromMatch(m1, j1, j1);
         assertTrue(original>m1.getPlayers().size());
     }
 
     @Test
     void shouldFindCurrentMatchOfPlayer() {
-        assertEquals(this.matchService.findCurrentMatchOfPlayer(j1).get().getId(), m1.getId());
+        assertEquals(this.matchService.findCurrentMatchOfPlayer(j1).getId(), m1.getId());
     }
 
     @Test
@@ -138,7 +138,7 @@ public class MatchServiceTests {
         paco.setId(39);
         paco.setUsername("Pakote");
         paco.setAuthority(aj2);
-        assertThrows(NoSuchElementException.class, () -> this.matchService.findCurrentMatchOfPlayer(paco).get());
+        assertThrows(NoSuchElementException.class, () -> this.matchService.findCurrentMatchOfPlayer(paco));
     }
 
     @Test

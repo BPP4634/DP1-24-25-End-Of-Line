@@ -1,5 +1,7 @@
 package es.us.dp1.l2_03_24_25.endofline.match;
 
+import java.time.Instant;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -40,6 +42,15 @@ class MatchRestController {
     @Autowired
     private UserService userService;
 
+    //TODO: ver si se podría poner el objeto User, de user actual, como un atributo global de esta clase
+    //ya que en casi todos lo métodos se utiliza, para no repetir tanto código
+
+    //TODO: además de poner los nombres de las rutas en condiciones (siempre rutas con los elementos de tablas), 
+    //corregir verbos http si hiciera falta y
+    //hacer que todos los métodos devuelvan el elemento modificado (a no ser que se elimine por completo)
+    //más que nada por convenio y según lo aprendido en el año pasado. Seguramente haya que modificar código, no solo rutas, 
+    //ya que se podrán unir varias
+
     @GetMapping
     public ResponseEntity<List<MatchDTO>> findAll() {
         List<MatchDTO> matches = matchService.findAll().stream().map(MatchDTO::new).toList();
@@ -76,11 +87,22 @@ class MatchRestController {
         return new ResponseEntity<>(matchUpdated, HttpStatus.OK);
     }
 
+    @PutMapping(value = "/start/{matchId}")
+    public ResponseEntity<Match> startMatch(@PathVariable("matchId") Integer matchId) {
+        Match matchToStart = matchService.findMatchById(matchId);
+        Date actualDate = Date.from(Instant.now());
+        User actualPlayer = userService.findCurrentUser();
+        Match matchStarted = matchService.startMatch(matchToStart, actualDate, actualPlayer);
+        return new ResponseEntity<>(matchStarted, HttpStatus.OK);
+    }
+
+    //Aquí sí he dejado el optional para que en caso de que el jugador no esté jugando, no devuelva código de error
     @GetMapping(value = "/actual")
     public ResponseEntity<Optional<Match>> findMatchPlaying() {
         User actualPlayer = userService.findCurrentUser();
-        Optional<Match> match = matchService.findCurrentMatchOfPlayer(actualPlayer);
-        return new ResponseEntity<>(match, HttpStatus.OK);
+        Match match = matchService.findCurrentMatchOfPlayer(actualPlayer);
+        Optional<Match> matchToSend = match == null ? Optional.empty() : Optional.of(match);
+        return new ResponseEntity<>(matchToSend, HttpStatus.OK);
     }
 
     @PostMapping
@@ -92,7 +114,7 @@ class MatchRestController {
         } catch (ResourceNotFoundException err) {
             throw new NotLoggedInException();
         }
-        if (!matchService.findCurrentMatchOfPlayer(creator).isEmpty()) {
+        if (matchService.findCurrentMatchOfPlayer(creator) != null) {
             throw new MoreThanOneMatchException(creator.getUsername() + " is already in a Match");
         }
         Match m = new Match();
@@ -116,7 +138,7 @@ class MatchRestController {
     @DeleteMapping(value = "/{matchId}/player/{playerId}")
     public ResponseEntity<MessageResponse> deletePlayerFromMatch(@PathVariable("matchId") Integer matchId,
             @PathVariable("playerId") Integer playerId) {
-        Optional<Match> match = Optional.of(matchService.findMatchById(matchId));
+        Match match = matchService.findMatchById(matchId);
         User playerToExit = userService.findUserById(playerId);
         User actualPlayer = userService.findCurrentUser();
         matchService.removePlayerFromMatch(match, playerToExit, actualPlayer);
@@ -126,7 +148,7 @@ class MatchRestController {
     @DeleteMapping(value = "/exit")
     public ResponseEntity<MessageResponse> deleteOwnPlayerFromMatch() {
         User playerToExit = userService.findCurrentUser();
-        Optional<Match> match = matchService.findCurrentMatchOfPlayer(playerToExit);
+        Match match = matchService.findCurrentMatchOfPlayer(playerToExit);
         matchService.removePlayerFromMatch(match, playerToExit, playerToExit);
         return new ResponseEntity<>(new MessageResponse("You have exited the match"), HttpStatus.OK);
     }
