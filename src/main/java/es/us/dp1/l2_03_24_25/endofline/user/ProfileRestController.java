@@ -1,0 +1,65 @@
+package es.us.dp1.l2_03_24_25.endofline.user;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
+import es.us.dp1.l2_03_24_25.endofline.util.RestPreconditions;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+
+
+@RestController
+@RequestMapping("/api/v1/profile")
+@SecurityRequirement(name = "bearerAuth")
+@Tag(name = "Profile")
+public class ProfileRestController {
+
+    private final UserService userService;
+	private final AuthoritiesService authService;
+    private final PasswordEncoder passwordEncoder;
+
+    @Autowired
+	public ProfileRestController(UserService userService, AuthoritiesService authService, PasswordEncoder passwordEncoder) {
+		this.userService = userService;
+		this.authService = authService;
+        this.passwordEncoder = passwordEncoder;
+	}
+
+    @GetMapping("authorities")
+	public ResponseEntity<List<Authorities>> findAllAuths() {
+		List<Authorities> res = (List<Authorities>) authService.findAll();
+		return new ResponseEntity<>(res, HttpStatus.OK);
+	}
+
+    @GetMapping(value = "{id}")
+	public ResponseEntity<UserDTO> findById(@PathVariable("id") Integer id) {
+		User user = userService.findUserById(id);
+        if (user == null) {
+            throw new ResourceNotFoundException("Match " + id + " not found");
+        }
+        UserDTO u = new UserDTO(user);
+        return new ResponseEntity<>(u, HttpStatus.OK);
+    }
+
+    @PutMapping(value = "{userId}")
+	@ResponseStatus(HttpStatus.OK)
+	public ResponseEntity<User> update(@PathVariable("userId") Integer id, @RequestBody @Valid User user) {
+		RestPreconditions.checkNotNull(userService.findUserById(id), "User", "ID", id);
+        user.setPassword(passwordEncoder.encode(user.getPassword()));
+		return new ResponseEntity<>(this.userService.updateUser(user, id), HttpStatus.OK);
+	}
+    
+}
