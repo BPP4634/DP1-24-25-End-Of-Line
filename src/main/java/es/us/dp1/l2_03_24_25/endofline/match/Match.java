@@ -7,6 +7,7 @@ import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
@@ -48,6 +49,7 @@ public class Match extends NamedEntity {
     @OneToMany
     List<Turn> turnFrom;
 
+    @Transient
     public MatchStatus getStatus() {
         MatchStatus result = null;
         if (this.endDate != null) {
