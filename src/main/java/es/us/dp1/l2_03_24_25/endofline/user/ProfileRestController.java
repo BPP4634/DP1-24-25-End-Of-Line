@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotOwnedException;
 import es.us.dp1.l2_03_24_25.endofline.util.RestPreconditions;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -57,6 +58,9 @@ public class ProfileRestController {
     @PutMapping(value = "{userId}")
 	@ResponseStatus(HttpStatus.OK)
 	public ResponseEntity<User> update(@PathVariable("userId") Integer id, @RequestBody @Valid User user) {
+		if(userService.findCurrentUser().getId() != user.getId()) {
+			throw new ResourceNotOwnedException(user);
+		}
 		RestPreconditions.checkNotNull(userService.findUserById(id), "User", "ID", id);
         user.setPassword(passwordEncoder.encode(user.getPassword()));
 		return new ResponseEntity<>(this.userService.updateUser(user, id), HttpStatus.OK);
