@@ -15,6 +15,8 @@ public class UserDTO {
 
     Authorities authority;
 
+    Integer matchesWon;
+
     public UserDTO() {
 
     }
@@ -23,5 +25,6 @@ public class UserDTO {
         this.id = u.getId();
         this.username = u.getUsername();
         this.authority = u.getAuthority();
+        this.matchesWon = u.getMatchesWon();
     }
 }
