@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import es.us.dp1.l2_03_24_25.endofline.exceptions.LessThanZeroMatch;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.MoreThanOneMatchException;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.NotTheCreatorException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
 
@@ -75,10 +76,7 @@ public class MatchService {
                 }
                 matchRepository.save(match);
             } else {
-                // TODO: excepción personalizada:
-                // mensaje de la excepción: "No puedes eliminar a otra persona de la partida sin
-                // ser el creador"
-                throw new RuntimeErrorException(null);
+                throw new NotTheCreatorException(match.getName(),playerToRemove.getUsername(),actualPlayer.getUsername());
             }
         } else {
             throw new LessThanZeroMatch("No puedes salir de una partida si no estas en ninguna.");
@@ -92,10 +90,7 @@ public class MatchService {
                 Match matchStarted = matchRepository.save(matchToStart);
                 return matchStarted;
             } else {
-                // TODO: excepción personalizada (igual que antes):
-                // mensaje de la excepción: "No puedes eliminar a otra persona de la partida sin
-                // ser el creador"
-                throw new RuntimeErrorException(null);
+                throw new NotTheCreatorException(matchToStart.getName(),actualPlayer.getUsername());
             }
         } else {
             throw new LessThanZeroMatch("No puedes empezar una partida si no estás en ninguna partida");

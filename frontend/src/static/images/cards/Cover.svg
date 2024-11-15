@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="129" height="129.12" version="1.1" viewBox="0 0 129 129.12" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+ <defs>
+  <linearGradient id="linearGradient903" x1="56.953" x2="56.953" y1="74.872" y2="50.377" gradientUnits="userSpaceOnUse">
+   <stop stop-color="#f0f" offset="0"/>
+   <stop stop-color="#f00" offset=".19091"/>
+   <stop stop-color="#ff0" stop-opacity=".96606" offset=".4"/>
+   <stop stop-color="#0f0" offset=".6"/>
+   <stop stop-color="#0ff" offset=".79091"/>
+   <stop stop-color="#00f" offset="1"/>
+  </linearGradient>
+ </defs>
+ <g transform="translate(.5 .61845)">
+  <path d="m16 0c-7.0956 2.4741-13.877 8.9646-16 16v96c3.0788 5.8713 6.1776 11.94 16 16h96c6.7752-1.9306 13.387-8.2422 16-16v-96c-2.2162-7.5043-8.8556-14.254-16-16z" stroke="#000" stroke-width="1px"/>
+  <text x="63.80228" y="74.42704" fill="url(#linearGradient903)" font-family="'Agency FB'" font-size="32px" style="line-height:1.25" xml:space="preserve"><tspan x="63.80228" y="74.42704" fill="url(#linearGradient903)" text-align="center" text-anchor="middle">End Of Line</tspan></text>
+ </g>
+</svg>

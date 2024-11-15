@@ -1,9 +1,6 @@
-//import defaultCard from "../static/images/cards/*" añadir cuando bea ponga la imagen de carta boca abajo
-import upsideDownCard from "../static/images/cards/j8/CJ80.svg"
+import defaultCard from "../static/images/cards/Cover.svg"
 import "../static/css/match/playerPOV.css"
-import arrowImage from "../static/images/misc/down_arrow.png"
-
-//TODO: convertir la flecha en un vector para ahorrar espacio
+import arrowImage from "../static/images/misc/down_arrow.svg"
 
 export default function PlayerPOV({ playerCards }) {
     const energyValue = playerCards.energyValue;
@@ -50,7 +47,7 @@ export default function PlayerPOV({ playerCards }) {
                 <div className="player-items">
                     <h4 className="player-text">Mazo</h4>
                     <div style={{width: "20px", height: "20px"}}/>
-                    <img src={upsideDownCard} className="player-image"></img>
+                    <img src={defaultCard} className="player-image"></img>
                 </div>
                 <div className="player-items">
                     <h4 className="player-text">Cartas</h4>

@@ -76,7 +76,8 @@ export default function Lobby( ) {
 
     const isCreator = match.creator.username === actualUser.username;
 
-
+    //TODO: Start Match solo aparece si hay mínimo 2 jugadores
+    //TODO: Añadir confirmación al exit match (puede que al start match también)
     return (
         <div className="lobby-page-container">
             <PlayerList match={match}/>
