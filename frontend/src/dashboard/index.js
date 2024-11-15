@@ -13,9 +13,11 @@ export default function Dashboard() {
     const navigate = useNavigate();
 
 
+    //TODO: DEMASIADAS LLAMADAS. Mirar el TODO de navigateToRightPlace para más info
+    /*
     useEffect(() => {
         retrieveUserIsPlaying(navigate, jwt, null);
-    })
+    })*/
 
 
     const onlyJoinable = () => {

@@ -32,6 +32,7 @@ export default async function retrieveUserIsPlaying(navigate, jwt, matchId) {
                         navigate("/lobby/" + match.id);
                     }
                     //window.alert("That wasn't your match!");
+                //TODO: no hacer que redirija aquí todo el tiempo
                 } else if (match.startDate){
                     navigate("/match/" + match.id);
                 }

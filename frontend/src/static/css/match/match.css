@@ -12,3 +12,18 @@
     justify-content: center;
     align-items: center;
 }
+
+.button-bottom-right {
+    margin: 10px;
+}
+
+.button-match-container {
+    display: flex;
+    flex-direction: row;
+    background-color: rgba(255, 255, 255, 0.7);
+    padding: 3px;
+    backdrop-filter: blur(10px);
+    border-radius: 10px;
+    width: fit-content;
+    align-self: flex-end;
+}
