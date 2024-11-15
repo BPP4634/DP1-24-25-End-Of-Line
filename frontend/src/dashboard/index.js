@@ -35,30 +35,34 @@ export default function Dashboard() {
     }
 
     return (
-        <>
-            <ButtonGroup>
-                <Button size="sm"
-                    aria-label="joinable"
-                    color="primary"
-                    onClick={onlyJoinable}>
-                    Joinable</Button>
-                <Button size="sm"
-                    aria-label="watchable"
-                    color="primary"
-                    onClick={onlyWatchable}>
-                    Watchable</Button>
-                <Button size="sm"
-                    aria-label="all"
-                    color="primary"
-                    onClick={stayHere}>
-                    All</Button>
-            </ButtonGroup>
+        <div className='dashboard-page-container'>
+            <div className='filter-container-dashboard'> 
+                <ButtonGroup style={{marginTop: "70px"}}>
+                    <Button size="sm"
+                        aria-label="joinable"
+                        color="primary"
+                        onClick={onlyJoinable}>
+                        Joinable</Button>
+                    <Button size="sm"
+                        aria-label="watchable"
+                        color="primary"
+                        onClick={onlyWatchable}>
+                        Watchable</Button>
+                    <Button size="sm"
+                        aria-label="all"
+                        color="primary"
+                        onClick={stayHere}>
+                        All</Button>
+                </ButtonGroup>
+            </div>
             <MatchList/>
-            <Button outline color="success" className="button-bottom-right"
-                style={{ textDecoration: "none" }}
-                onClick={buttonClick}>
-                Create match
-            </Button>
-        </>
+            <div className="button-dashboard-container">
+                <Button outline color="success" className="button-bottom-right"
+                    style={{ textDecoration: "none" }}
+                    onClick={buttonClick}>
+                    Create match
+                </Button>
+            </div>
+        </div>
     );
 }
