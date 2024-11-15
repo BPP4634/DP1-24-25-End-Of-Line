@@ -53,6 +53,16 @@ public class MatchService {
         return matchRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Match", "ID", id));
     }
 
+    @Transactional(readOnly = true)
+    public List<Match> findMatchesCreatedByUser(Integer userId) throws DataAccessException {
+        return matchRepository.findAllMatchesCreatedByUser(userId);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Match> findMatchesPlayedByUser(Integer userId) throws DataAccessException {
+        return matchRepository.findAllMatchesPlayedByUser(userId);
+    }
+
     @Transactional
     public Match addNewPlayer(Match match, User player) {
         Boolean isNotPlaying = findCurrentMatchOfPlayer(player) == null;

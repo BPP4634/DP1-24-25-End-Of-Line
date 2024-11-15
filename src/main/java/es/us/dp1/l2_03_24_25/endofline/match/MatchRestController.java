@@ -42,14 +42,18 @@ class MatchRestController {
     @Autowired
     private UserService userService;
 
-    //TODO: ver si se podría poner el objeto User, de user actual, como un atributo global de esta clase
-    //ya que en casi todos lo métodos se utiliza, para no repetir tanto código
+    // TODO: ver si se podría poner el objeto User, de user actual, como un atributo
+    // global de esta clase
+    // ya que en casi todos lo métodos se utiliza, para no repetir tanto código
 
-    //TODO: además de poner los nombres de las rutas en condiciones (siempre rutas con los elementos de tablas), 
-    //corregir verbos http si hiciera falta y
-    //hacer que todos los métodos devuelvan el elemento modificado (a no ser que se elimine por completo)
-    //más que nada por convenio y según lo aprendido en el año pasado. Seguramente haya que modificar código, no solo rutas, 
-    //ya que se podrán unir varias
+    // TODO: además de poner los nombres de las rutas en condiciones (siempre rutas
+    // con los elementos de tablas),
+    // corregir verbos http si hiciera falta y
+    // hacer que todos los métodos devuelvan el elemento modificado (a no ser que se
+    // elimine por completo)
+    // más que nada por convenio y según lo aprendido en el año pasado. Seguramente
+    // haya que modificar código, no solo rutas,
+    // ya que se podrán unir varias
 
     @GetMapping
     public ResponseEntity<List<MatchDTO>> findAll() {
@@ -79,6 +83,18 @@ class MatchRestController {
         return new ResponseEntity<>(m, HttpStatus.OK);
     }
 
+    @GetMapping(value = "/created/{userId}")
+    public ResponseEntity<List<MatchDTO>> findMatchesCreatedByUser(@PathVariable("userId") Integer userId) {
+        List<MatchDTO> matches = matchService.findMatchesCreatedByUser(userId).stream().map(MatchDTO::new).toList();
+        return new ResponseEntity<>(matches, HttpStatus.OK);
+    }
+
+    @GetMapping(value = "/played/{userId}")
+    public ResponseEntity<List<MatchDTO>> findMatchesPlayedByUser(@PathVariable("userId") Integer userId) {
+        List<MatchDTO> matches = matchService.findMatchesPlayedByUser(userId).stream().map(MatchDTO::new).toList();
+        return new ResponseEntity<>(matches, HttpStatus.OK);
+    }
+
     @PutMapping(value = "/join/{matchId}")
     public ResponseEntity<Match> addNewPlayer(@PathVariable("matchId") Integer matchId) {
         Match matchToJoin = matchService.findMatchById(matchId);
@@ -96,7 +112,8 @@ class MatchRestController {
         return new ResponseEntity<>(matchStarted, HttpStatus.OK);
     }
 
-    //Aquí sí he dejado el optional para que en caso de que el jugador no esté jugando, no devuelva código de error
+    // Aquí sí he dejado el optional para que en caso de que el jugador no esté
+    // jugando, no devuelva código de error
     @GetMapping(value = "/actual")
     public ResponseEntity<Optional<Match>> findMatchPlaying() {
         User actualPlayer = userService.findCurrentUser();

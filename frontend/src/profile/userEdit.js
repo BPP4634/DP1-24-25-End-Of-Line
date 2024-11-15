@@ -11,7 +11,7 @@ const jwt = tokenService.getLocalAccessToken();
 const userJWT=tokenService.getUser();
 
 
-export default function Profile() {
+export default function UserEdit() {
   const emptyItem = {
     id: null,
     username: "",
