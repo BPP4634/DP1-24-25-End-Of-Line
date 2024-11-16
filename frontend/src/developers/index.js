@@ -1,5 +1,6 @@
 import { Table } from "reactstrap";
 import useFetchState from "../util/useFetchState";
+import '../static/css/developments/developments.css';
 
 export default function DeveloperList() {
     const [developers] = useFetchState(
@@ -24,20 +25,22 @@ export default function DeveloperList() {
 
     return (
         <div>
-            <div className="admin-page-container">
-                <h1 className="text-center">Developers</h1>
+            <div className="developments-page-container">
+                <div className='vertically-centered'>
+                <h1 className="text-center" style={{ color: 'white' }}>Developers</h1>
                 <div>
                     <Table aria-label="clinics" className="mt-4">
                         <thead>
                             <tr>
                                 <th className="text-center">Name</th>
-                                <th className="text-center">e-mail</th>
+                                <th className="text-center">E-mail</th>
                                 <th className="text-center">URL</th>
                                 <th className="text-center">Picture</th>
                             </tr>
                         </thead>
                         <tbody>{developerList}</tbody>
                     </Table>
+                </div>
                 </div>
             </div>
         </div>
