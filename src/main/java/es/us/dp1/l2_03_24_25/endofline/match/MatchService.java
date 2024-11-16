@@ -83,6 +83,9 @@ public class MatchService {
                 if (match.getPlayers().isEmpty() || match.getCreator().equals(playerToRemove)) {
                     matchRepository.delete(match);
                     return;
+                } else if (match.getStatus().equals(MatchStatus.EMPEZADO)) {
+                    match.getLosers().add(playerToRemove);
+                    playerToRemove.setMatchesLost(playerToRemove.getMatchesLost()+1);
                 }
                 matchRepository.save(match);
             } else {

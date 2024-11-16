@@ -43,4 +43,10 @@ public class User extends BaseEntity {
 	@Column(columnDefinition = "integer default 0")
 	Integer matchesWon = 0;
 
+	@Column(columnDefinition = "integer default 0")
+	Integer matchesPlayed = 0;
+
+	@Column(columnDefinition = "integer default 0")
+	Integer matchesLost = matchesPlayed - matchesWon;
+
 }

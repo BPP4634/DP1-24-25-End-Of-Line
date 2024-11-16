@@ -55,8 +55,7 @@ export default function MatchStarted() {
     }
 
 
-    //TODO: exit match es demasiado básico. Cuando salgas de la partida, se te tiene que registrar como perdedor
-    //También le faltaría confirmación
+    //TODO: exit match le faltaría confirmación
     return (
         <>
             <div className="match-page-container">
