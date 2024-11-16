@@ -12,6 +12,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -48,6 +49,15 @@ public class Match extends NamedEntity {
 
     @OneToMany
     List<Turn> turnFrom;
+
+    @Transient
+    public List<User> getLosers() {
+        List<User> losers = new ArrayList<>();
+        if(winner != null) {
+            this.players.remove(winner);
+            losers=players;
+        } return losers;
+    }
 
     @Transient
     public MatchStatus getStatus() {

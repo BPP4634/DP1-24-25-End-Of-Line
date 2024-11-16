@@ -17,6 +17,10 @@ public class UserDTO {
 
     Integer matchesWon;
 
+    Integer matchesPlayed;
+
+    Integer matchesLost;
+
     public UserDTO() {
 
     }
@@ -26,5 +30,7 @@ public class UserDTO {
         this.username = u.getUsername();
         this.authority = u.getAuthority();
         this.matchesWon = u.getMatchesWon();
+        this.matchesPlayed = u.getMatchesPlayed();
+        this.matchesLost = u.getMatchesLost();
     }
 }

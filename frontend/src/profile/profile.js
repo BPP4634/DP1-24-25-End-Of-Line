@@ -1,5 +1,5 @@
 import tokenService from "../services/token.service";
-import "../static/css/dashboard/dashboard.css";
+import "../static/css/profile/profile.css";
 import { Button } from "reactstrap";
 import { useNavigate } from 'react-router-dom';
 import MatchPlayedList from './MatchPlayedList.js';
@@ -14,16 +14,19 @@ export default function Profile() {
     }
 
     return (
-        <div>
-            <h1 className="text-center"> Profile of {userJWT.username} </h1>
-            <MatchPlayedList userJWT = {userJWT}/>
-            <div className="button-dashboard-container">
-                <Button color="success" className="button-bottom-right"
-                    style={{ textDecoration: "none" }}
-                    onClick={buttonClick}>
-                    Edit profile
-                </Button>
+        <>
+            <div className="profile-page-container">
+                <h1 className="text-center" style={{color: 'white'}}> Profile of {userJWT.username} </h1>
+                <MatchPlayedList userJWT={userJWT} />
+                <br/>
+                <div className="button-profile-container">
+                    <Button color="success" className="button-bottom-right"
+                        style={{ textDecoration: "none" }}
+                        onClick={buttonClick}>
+                        Edit profile
+                    </Button>
+                </div>
             </div>
-        </div>
+        </>
     )
 }
