@@ -55,6 +55,9 @@
 			<id>BGA</id>
 			<name>Beatriz Gutierrez Arazo</name>
 			<email>beagutara@alum.us.es</email>
+			<properties>
+				<picUrl>/pfps/BGAPFP.jpg</picUrl>
+			</properties>
 		</developer>
 		<developer>
 			<id>MAZ</id>
