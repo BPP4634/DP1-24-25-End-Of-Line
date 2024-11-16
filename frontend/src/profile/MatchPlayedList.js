@@ -74,8 +74,8 @@ export default function PlayerList(props) {
     return (
         <>
             <div className="table-dashboard">
-                <h3 className='text-left' style={{ color: 'white' }}>Matches Played: {matchesPlayedList.length}</h3>
-                <h3>
+                <h3 className='text-center' style={{ color: 'white', marginTop: '30px'}}>Matches Played: {matchesPlayedList.length}</h3>
+                <h3 className='text-center'>
                     {!details && <Button className="text-center"
                         onClick={showDetails}> (Click to show details)
                     </Button>}
@@ -101,8 +101,8 @@ export default function PlayerList(props) {
                 </div>
             </div>
             <div className="table-dashboard">
-                <h3 className="text-left" style={{ color: 'white' }}>Matches Created: {matchesCreatedList.length}</h3>
-                <h3>
+                <h3 className="text-center" style={{ color: 'white' }}>Matches Created: {matchesCreatedList.length}</h3>
+                <h3 className='text-center'>
                     {!detailsCreated && <Button className="text-center"
                         onClick={showDetailsCreated}> (Click to show details)
                     </Button>}
