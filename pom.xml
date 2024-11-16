@@ -65,6 +65,9 @@
 			<id>EGN</id>
 			<name>Esteban Gomez Navarro</name>
 			<email>estgomnav@alum.us.es</email>
+			<properties>
+				<picUrl>/pfps/EGNPFP.jpg</picUrl>
+			</properties>
 		</developer>
 	</developers>
 

@@ -4,6 +4,7 @@ import {
 import tokenService from "../services/token.service";
 import useFetchState from "../util/useFetchState";
 import { Link } from "react-router-dom";
+import "../static/css/achievements/achievements.css";
 import deleteFromList from "./../util/deleteFromList";
 import { useState } from "react";
 import getErrorModal from "./../util/getErrorModal";
@@ -25,25 +26,34 @@ export default function AchievementList() {
     const roles = jwt_decode(jwt).authorities;
     const isAdmin = roles.includes("ADMIN");
 
-    const achievementList =
-        achievements.map((a) => {
-            return (
-                <tr key={a.id}>
-                    <td className="text-center">{a.name}</td>
-                    <td className="text-center"> {a.description} </td>
+    const achievementList = achievements.map((a) => {
+        return (
+            <tr key={a.id}>
+                <td className="text-center">{a.name}</td>
+                <td className="text-center">{a.description}</td>
+                <td className="text-center">
+                    <img
+                        src={a.badgeImage ? a.badgeImage : imgnotfound}
+                        alt={a.name}
+                        width="50px"
+                    />
+                </td>
+                <td className="text-center">{a.threshold}</td>
+                <td className="text-center">{a.metric}</td>
+                {isAdmin && (
                     <td className="text-center">
-                        <img src={a.badgeImage ? a.badgeImage : imgnotfound} alt={a.name}
-                            width="50px" />
-                    </td>
-                    <td className="text-center"> {a.threshold} </td>
-                    <td className="text-center"> {a.metric} </td>
-                    {isAdmin && <td className="text-center">
-                        <Button outline color="warning" >
+                        <Button outline color="warning">
                             <Link
-                                to={`/achievements/` + a.id} className="btn sm"
-                                style={{ textDecoration: "none" }}>Edit</Link>
+                                to={`/achievements/` + a.id}
+                                className="btn sm"
+                                style={{ textDecoration: "none" }}
+                            >
+                                Edit
+                            </Link>
                         </Button>
-                        <Button outline color="danger"
+                        <Button
+                            outline
+                            color="danger"
                             onClick={() =>
                                 deleteFromList(
                                     `/api/v1/achievements/${a.id}`,
@@ -53,41 +63,40 @@ export default function AchievementList() {
                                     { modal },
                                     setMessage,
                                     setVisible
-                                )}>
+                                )
+                            }
+                        >
                             Delete
                         </Button>
-                    </td>}
-
-
-                </tr>
-            );
-        });
+                    </td>
+                )}
+            </tr>
+        );
+    });
     const modal = getErrorModal(setVisible, visible, message);
     return (
-        <div>
-            <div className="admin-page-container">
-                <h1 className="text-center">Achievements</h1>
+        <div className="achievements-page-container">
+                <h1 className="text-center" style={{ color: 'white', marginTop: '20px' }}>Achievements</h1>
                 <div>
-                    <Table aria-label="achievements" className="mt-4">
-                        <thead>
-                            <tr>
-                                <th className="text-center">Name</th>
-                                <th className="text-center">Description</th>
-                                <th className="text-center">Image</th>
-                                <th className="text-center">Threshold</th>
-                                <th className="text-center">Metric</th>
-                                {isAdmin && <th className="text-center">Actions</th>}
-                            </tr>
-                        </thead>
-                        <tbody>{achievementList}</tbody>
-                    </Table>
+                        <Table aria-label="achievements" className="mt-4">
+                            <thead>
+                                <tr>
+                                    <th className="text-center">Name</th>
+                                    <th className="text-center">Description</th>
+                                    <th className="text-center">Image</th>
+                                    <th className="text-center">Threshold</th>
+                                    <th className="text-center">Metric</th>
+                                    {isAdmin && <th className="text-center">Actions</th>}
+                                </tr>
+                            </thead>
+                            <tbody>{achievementList}</tbody>
+                        </Table>
+                    </div>
                     {isAdmin && <Button outline color="success" >
                         <Link
                             to={`/achievements/new`} className="btn sm"
                             style={{ textDecoration: "none" }}>Create achievement</Link>
                     </Button>}
-                </div>
-            </div>
         </div>
     );
 }

@@ -11,6 +11,8 @@
     flex-direction: column;
     justify-content: center;
     align-items: center;
+    margin: 0;
+    padding: 0;
 }
 
 .button-profile-container {
@@ -23,8 +25,21 @@
     width: fit-content;
     justify-content: center;
     align-items: center;
+    margin: 0;
+    padding: 0;
 }
 
 .button-bottom-right {
     margin: 10px;
+}
+
+.vertically-centered {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    text-align: center;
+    margin: 0;
+    overflow: hidden;
 }
