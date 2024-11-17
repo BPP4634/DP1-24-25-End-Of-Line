@@ -1,23 +1,36 @@
 import React, { useState, useEffect } from 'react';
-import { Navbar, NavbarBrand, NavLink, NavItem, Nav, NavbarText, NavbarToggler, Collapse } from 'reactstrap';
-import { Link } from 'react-router-dom';
+import { Navbar, NavbarBrand, NavLink, NavItem, Nav, NavbarText, NavbarToggler, Collapse, Modal, ModalHeader, ModalBody, ModalFooter, Button } from 'reactstrap';
+import { Link, useNavigate } from 'react-router-dom';
 import tokenService from './services/token.service';
 import jwt_decode from "jwt-decode";
 
 function AppNavbar() {
     const [roles, setRoles] = useState([]);
     const [username, setUsername] = useState("");
-    const jwt = tokenService.getLocalAccessToken();
     const [collapsed, setCollapsed] = useState(true);
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const jwt = tokenService.getLocalAccessToken();x    
 
     const toggleNavbar = () => setCollapsed(!collapsed);
+    const toggleModal = () => setIsModalOpen(!isModalOpen);
 
     useEffect(() => {
         if (jwt) {
             setRoles(jwt_decode(jwt).authorities);
             setUsername(jwt_decode(jwt).sub);
         }
-    }, [jwt])
+    }, [jwt]);
+
+    function sendLogoutRequest() {
+            const jwt = window.localStorage.getItem("jwt");
+            if (jwt || typeof jwt === "undefined") {
+              tokenService.removeUser();
+              window.location.href = "/";
+            } else {
+              alert("There is no user logged in");
+            }
+          }
+    
 
     let adminLinks = <></>;
     let ownerLinks = <></>;
@@ -36,7 +49,7 @@ function AppNavbar() {
                         <NavLink style={{ color: "white" }} tag={Link} to="/achievements">Achievements</NavLink>
                     </NavItem>
                 </>
-            )
+            );
         }
         if (role === "PLAYER") {
             ownerLinks = (
@@ -45,9 +58,9 @@ function AppNavbar() {
                         <NavLink style={{ color: "white" }} tag={Link} to="/achievements">Achievements</NavLink>
                     </NavItem>
                 </>
-            )
+            );
         }
-    })
+    });
 
     if (!jwt) {
         publicLinks = (
@@ -62,7 +75,7 @@ function AppNavbar() {
                     <NavLink style={{ color: "white" }} id="login" tag={Link} to="/login">Login</NavLink>
                 </NavItem>
             </>
-        )
+        );
     } else {
         userLinks = (
             <>
@@ -73,7 +86,7 @@ function AppNavbar() {
                     <NavLink style={{ color: "white" }} tag={Link} to="/developers">Developers</NavLink>
                 </NavItem>
             </>
-        )
+        );
         userLogout = (
             <>
                 <NavItem>
@@ -83,11 +96,12 @@ function AppNavbar() {
                     <NavLink style={{ color: "white" }} id="profile" tag={Link} to="/profile">{username}</NavLink>
                 </NavItem>
                 <NavItem className="d-flex">
-                    <NavLink style={{ color: "white" }} id="logout" tag={Link} to="/logout">Logout</NavLink>
+                    <NavLink style={{ color: "white", cursor: "pointer" }} id="logout" onClick={toggleModal}>
+                        Logout
+                    </NavLink>
                 </NavItem>
             </>
-        )
-
+        );
     }
 
     return (
@@ -110,6 +124,16 @@ function AppNavbar() {
                     </Nav>
                 </Collapse>
             </Navbar>
+            <Modal isOpen={isModalOpen} toggle={toggleModal}>
+                <ModalHeader toggle={toggleModal}>Confirm Logout</ModalHeader>
+                <ModalBody>
+                    Are you sure you want to log out?
+                </ModalBody>
+                <ModalFooter>
+                    <Button color="danger" onClick={sendLogoutRequest}>Yes, Log Out</Button>
+                    <Button color="secondary" onClick={toggleModal}>Cancel</Button>
+                </ModalFooter>
+            </Modal>
         </div>
     );
 }
