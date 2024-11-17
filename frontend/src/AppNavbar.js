@@ -9,7 +9,7 @@ function AppNavbar() {
     const [username, setUsername] = useState("");
     const [collapsed, setCollapsed] = useState(true);
     const [isModalOpen, setIsModalOpen] = useState(false);
-    const jwt = tokenService.getLocalAccessToken();x    
+    const jwt = tokenService.getLocalAccessToken(); 
 
     const toggleNavbar = () => setCollapsed(!collapsed);
     const toggleModal = () => setIsModalOpen(!isModalOpen);
