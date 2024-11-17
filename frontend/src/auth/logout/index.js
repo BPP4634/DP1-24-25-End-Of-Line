@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import "../../static/css/auth/authButton.css";
 import "../../static/css/auth/authPage.css";
+import "../../static/css/logout/logout.css";
 import tokenService from "../../services/token.service";
 
 const Logout = () => {
@@ -16,9 +17,9 @@ const Logout = () => {
   }
 
   return (
-    <div className="auth-page-container">
-      <div className="auth-form-container">
-        <h2 className="text-center text-md">
+    <div className="logout-page-container">
+      <div className="vertically-centered">
+        <h2 className="text-center text-md" style={{color:"white"}}>
           Are you sure you want to log out?
         </h2>
         <div className="options-row">
