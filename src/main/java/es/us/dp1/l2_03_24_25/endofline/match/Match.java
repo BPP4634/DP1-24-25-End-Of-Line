@@ -50,6 +50,8 @@ public class Match extends NamedEntity {
     @OneToMany
     List<Turn> turnFrom;
 
+    Integer round;
+
     @Transient
     public List<User> getLosers() {
         List<User> losers = new ArrayList<>();
