@@ -108,7 +108,7 @@ public class MatchService {
                 matchToStart.setStartDate(actualDate);
                 //List<Turn> turns = turnosIniciales(new ArrayList<>(matchToStart.getPlayers()));
                 //matchToStart.setTurnFrom(turns);
-                //matchToStart.setBoard(boardService.initialBoard(matchToStart.getPlayers().size()));
+                matchToStart.setBoard(boardService.initialBoard(matchToStart.getPlayers().size()));
                 Match matchStarted = matchRepository.save(matchToStart);
                 return matchStarted;
             } else {
