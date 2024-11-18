@@ -1,5 +1,6 @@
 package es.us.dp1.l2_03_24_25.endofline.match;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
@@ -12,10 +13,12 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import es.us.dp1.l2_03_24_25.endofline.board.BoardService;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.LessThanZeroMatch;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.MoreThanOneMatchException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.NotTheCreatorException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
+import es.us.dp1.l2_03_24_25.endofline.turn.Turn;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
 
 @Service
@@ -23,9 +26,12 @@ public class MatchService {
 
     MatchRepository matchRepository;
 
+    BoardService boardService;
+
     @Autowired
-    public MatchService(MatchRepository matchRepository) {
+    public MatchService(MatchRepository matchRepository, BoardService boardService) {
         this.matchRepository = matchRepository;
+        this.boardService = boardService;
     }
 
     @Transactional(readOnly = true)
@@ -100,6 +106,9 @@ public class MatchService {
         if (matchToStart != null) {
             if (matchToStart.getCreator().equals(actualPlayer)) {
                 matchToStart.setStartDate(actualDate);
+                //List<Turn> turns = turnosIniciales(new ArrayList<>(matchToStart.getPlayers()));
+                //matchToStart.setTurnFrom(turns);
+                //matchToStart.setBoard(boardService.initialBoard(matchToStart.getPlayers().size()));
                 Match matchStarted = matchRepository.save(matchToStart);
                 return matchStarted;
             } else {
@@ -108,6 +117,18 @@ public class MatchService {
         } else {
             throw new LessThanZeroMatch("No puedes empezar una partida si no estás en ninguna partida");
         }
+    }
+
+
+    private List<Turn> turnosIniciales(List<User> players) {
+        List<Turn> result = new ArrayList<>();
+        players.add(players.get(0));
+        for (User p: players) {
+            Integer next = players.indexOf(p)+1;
+            Turn turn = new Turn(3,null,null,p,players.get(next));
+            result.add(turn);
+        }
+        return result;
     }
 
     @Transactional(readOnly = true)

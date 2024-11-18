@@ -11,14 +11,17 @@ public class CardService {
 
     CardRepository cardRepository;
 
+    RawCardRepository rawCardRepository;
+
     @Autowired
-    public CardService(CardRepository cardRepository) {
+    public CardService(CardRepository cardRepository, RawCardRepository rawCardRepository) {
         this.cardRepository=cardRepository;
+        this.rawCardRepository=rawCardRepository;
     }
 
     @Transactional(readOnly = true)
     public List<Card> getAll(){
         return cardRepository.findAll();
     }
-    
+
 }

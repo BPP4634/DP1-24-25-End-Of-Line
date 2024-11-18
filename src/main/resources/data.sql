@@ -71,17 +71,16 @@ INSERT INTO matches_players(match_id,players_id) VALUES (3,26);
 INSERT INTO matches_players(match_id,players_id) VALUES (4,10);
 INSERT INTO matches_players(match_id,players_id) VALUES (4,11);
 
-/* 0 equivale a Norte, 1 equivale a Este, 2 equivale a Sur y 3 equivale a Oeste */
+/* 0 equivale a Norte, 1 equivale a Este y 2 equivale a Oeste */
 
-INSERT INTO raw_cards(id,valor,input,outputs) VALUES (1,0,2, ARRAY[0,1,3]);
-INSERT INTO raw_cards(id,valor,input,outputs) VALUES (2,1,2,ARRAY[0]);
-INSERT INTO raw_cards(id,valor,input,outputs) VALUES (3,2,2,ARRAY[3]);
-INSERT INTO raw_cards(id,valor,input,outputs) VALUES (4,2,2, ARRAY[1]);
-INSERT INTO raw_cards(id,valor,input,outputs) VALUES (5,3,2,ARRAY[0,1]);
-INSERT INTO raw_cards(id,valor,input,outputs) VALUES (6,3,2,ARRAY[0,3]);
-INSERT INTO raw_cards(id,valor,input,outputs) VALUES (7,4,2,ARRAY[1,3]);
-INSERT INTO raw_cards(id,valor,input,outputs) VALUES (8,5,2,ARRAY[0,1,3]);
-INSERT INTO raw_cards(id,valor,input,outputs) VALUES (9,null,null,null);
-INSERT INTO raw_cards(id,valor,input,outputs) VALUES (10,null,null,null);
+INSERT INTO raw_cards(id,valor,outputs) VALUES (1,0, ARRAY[0,1,2]);
+INSERT INTO raw_cards(id,valor,outputs) VALUES (2,1,ARRAY[0]);
+INSERT INTO raw_cards(id,valor,outputs) VALUES (3,2,ARRAY[2]);
+INSERT INTO raw_cards(id,valor,outputs) VALUES (4,2, ARRAY[1]);
+INSERT INTO raw_cards(id,valor,outputs) VALUES (5,3,ARRAY[0,1]);
+INSERT INTO raw_cards(id,valor,outputs) VALUES (6,3,ARRAY[0,2]);
+INSERT INTO raw_cards(id,valor,outputs) VALUES (7,4,ARRAY[1,2]);
+INSERT INTO raw_cards(id,valor,outputs) VALUES (8,5,ARRAY[0,1,2]);
+INSERT INTO raw_cards(id,valor,outputs) VALUES (9,null,ARRAY[0]);
 
 

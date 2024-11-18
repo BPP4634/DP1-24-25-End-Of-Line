@@ -17,8 +17,6 @@ public class RawCard extends BaseEntity {
 
     List<Integer> outputs;
 
-    Integer input;
-
     @Column(name = "valor")
     Integer value;
 }

@@ -1,6 +1,6 @@
 package es.us.dp1.l2_03_24_25.endofline.turn;
 
-import java.util.Date;
+import java.time.LocalDateTime;
 
 import org.hibernate.annotations.CreationTimestamp;
 
@@ -17,14 +17,21 @@ import lombok.Setter;
 @Entity
 public class Turn extends BaseEntity {
 
+    public Turn(Integer energy, LocalDateTime startTime, LocalDateTime endTime, User turnOf, User nextPlayer) {
+        this.energy=energy;
+        this.startTime=startTime;
+        this.endTime=endTime;
+        this.turnOf=turnOf;
+        this.nextPlayer=nextPlayer;
+    }
+
     @NotNull
     Integer energy;
 
-    @NotNull
     @CreationTimestamp
-    Date startTime;
+    LocalDateTime startTime;
 
-    Date endTime;
+    LocalDateTime endTime;
 
     @NotNull
     @ManyToOne
