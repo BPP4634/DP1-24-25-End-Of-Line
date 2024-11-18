@@ -9,8 +9,8 @@ import tokenService from '../services/token.service.js';
 import energyCard from "../static/images/cards/j1/CJ1En.svg"
 import card0 from "../static/images/cards/j1/CJ10.svg"
 import card1 from "../static/images/cards/j1/CJ11.svg"
-import card2 from "../static/images/cards/j1/CJ12.svg"
-import card3 from "../static/images/cards/j1/CJ13.svg"
+import card2 from "../static/images/cards/j1/CJ12a.svg"
+import card3 from "../static/images/cards/j1/CJ12b.svg"
 import PlayerPOV from "./PlayerPOV.js";
 import retrieveUserIsPlaying from '../util/navigateToRightPlace';
 
