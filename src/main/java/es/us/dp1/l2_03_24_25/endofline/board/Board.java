@@ -25,12 +25,16 @@ public class Board extends BaseEntity {
     @NotNull
     Integer numPlayers;
 
-    public Board(Integer numPlayers, List<Card> cards) {
-        this.numPlayers=numPlayers;
-        this.cards=new ArrayList<>(cards);
+    public Board() {
+
     }
 
-    public Integer getBoardSize(Integer numPlayers){
+    public Board(Integer numPlayers, List<Card> cards) {
+        this.numPlayers = numPlayers;
+        this.cards = new ArrayList<>(cards);
+    }
+
+    public Integer getBoardSize(Integer numPlayers) {
         switch (numPlayers) {
             case 2:
             case 3:
