@@ -1,7 +1,7 @@
 import '../static/css/match/match.css';
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Button } from "reactstrap";
+import { Button, Modal, ModalHeader, ModalBody, ModalFooter} from "reactstrap";
 import getIdFromUrl from '../util/getIdFromUrl.js';
 import { ReactComponent as Card } from '../static/images/cards/j5/CJ5En.svg';
 import getErrorModal from "../util/getErrorModal";
@@ -22,9 +22,21 @@ export default function MatchStarted() {
     const [message, setMessage] = useState(null);
     const [visible, setVisible] = useState(false);
     const [alerts, setAlerts] = useState([]);
+    const [cardSelected, setCardSelected] = useState(null);
     const navigate = useNavigate();
     const matchId = getIdFromUrl(2);
+    const [isCardSelected, setIsCardSelected] = useState(false);
+    const [isEnergySelected, setIsEnergySelected] = useState(false);
 
+    const [playerEnergy, setPlayerEnergy] = useState(3);
+    const [handCards, setHandCards] = useState([card0, card1, card2]);
+
+    const toggleCardSelected = () => setIsCardSelected(!isCardSelected);
+    const toggleEnergySelectedFailure = () => setIsEnergySelected(!isEnergySelected);
+    const toggleEnergySelectedSuccess = () => {
+        setPlayerEnergy(playerEnergy - 1);
+        toggleEnergySelectedFailure();
+    };
 
     const modal = getErrorModal(setVisible, visible, message);
 
@@ -36,9 +48,11 @@ export default function MatchStarted() {
     })*/
 
     
-    const exampleEnergyValue = 3;
+    const exampleEnergyValue = playerEnergy;
     const exampleEnergyCard = energyCard;
-    const exampleCards = [card0, card1, card2, card3];
+    const exampleCards = handCards;
+
+    console.log(exampleEnergyValue);
 
     async function handleClickExit() {
         const response = await fetch("/api/v1/matches/exit", {
@@ -56,6 +70,19 @@ export default function MatchStarted() {
             window.alert("Invalid exit from match")
         }
     }
+
+    function placeCard(){
+        //Modal temporal
+        if(cardSelected){
+            setIsCardSelected(true);
+        } else {
+            setIsCardSelected(false);
+        }
+    }
+
+    useEffect(() => {
+        placeCard()
+    }, [cardSelected])
 
 
     //TODO: exit match le faltaría confirmación
@@ -75,6 +102,10 @@ export default function MatchStarted() {
                     energyValue: exampleEnergyValue,
                     energyCard: exampleEnergyCard,
                     cards: exampleCards
+                }} states={{
+                    cardSelected: [cardSelected, setCardSelected],
+                    energySelected: [isEnergySelected, setIsEnergySelected],
+                    handCards: [handCards, setHandCards]
                 }}/>
                 <div className="button-match-container">
                     <Button outline color="danger" className="button-bottom"
@@ -83,6 +114,24 @@ export default function MatchStarted() {
                     </Button>
                 </div>
             </div>
+            <Modal isOpen={isCardSelected} toggle={toggleCardSelected}>
+                <ModalHeader toggle={toggleCardSelected}>Card selected</ModalHeader>
+                <ModalBody>
+                    You have selected a card
+                </ModalBody>
+            </Modal>
+            <Modal isOpen={isEnergySelected} toggle={toggleEnergySelectedFailure}>
+                <ModalHeader toggle={toggleEnergySelectedFailure}>Energy selected</ModalHeader>
+                <ModalBody>
+                    You have selected the energy card
+                </ModalBody>
+                <ModalFooter>
+                    <Button color="success" onClick={toggleEnergySelectedSuccess}>Speed up</Button>
+                    <Button color="success" onClick={toggleEnergySelectedSuccess}>Brake</Button>
+                    <Button color="success" onClick={toggleEnergySelectedSuccess}>Reverse</Button>
+                    <Button color="success" onClick={toggleEnergySelectedSuccess}>Extra gas</Button>
+                </ModalFooter>
+            </Modal>
         </>
     );
 }

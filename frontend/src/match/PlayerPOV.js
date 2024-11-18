@@ -1,11 +1,15 @@
 import defaultCard from "../static/images/cards/Cover.svg"
 import "../static/css/match/playerPOV.css"
 import arrowImage from "../static/images/misc/down_arrow.svg"
+import { useEffect, useState } from "react";
 
-export default function PlayerPOV({ playerCards }) {
+export default function PlayerPOV({ playerCards, states}) {
     const energyValue = playerCards.energyValue;
     const energyCard = playerCards.energyCard;
-    const cards = playerCards.cards;
+
+    const [cardSelected, setCardSelected] = states.cardSelected;
+    const [isEnergySelected, setIsEnergySelected] = states.energySelected;
+    const [handCards, setHandCards] = states.handCards;
 
     function getRotationOfEnergyCard(value){
         let rotation;
@@ -26,10 +30,30 @@ export default function PlayerPOV({ playerCards }) {
         return rotation
     }
 
-    const playerHand = cards.map((playerCard) => {
+    async function handleExpandHand(){
+        console.log("Por hacer");
+        if(handCards.length < 5){
+            const copyOfHandCards = handCards;
+            copyOfHandCards.push(copyOfHandCards[0]);
+            setHandCards(copyOfHandCards);
+        }
+        //Aquí debería de ir un fetch al backend para añadir cartas a mi mano después de que termine el turno del resto
+    }
+
+    async function handleClickHand(cardClicked) {
+        setCardSelected(cardClicked);
+    }
+
+    async function handleClickEnergy() {
+        if (energyValue !== 0){
+            setIsEnergySelected(true);
+        }
+    }
+
+    const playerHand = handCards.map((playerCard) => {
         return(
             <>
-                <img src={playerCard} className="player-image"></img>
+                <img src={playerCard} onClick={() => handleClickHand(playerCard)} className="player-image"></img>
             </>
             
         ); 
@@ -37,8 +61,9 @@ export default function PlayerPOV({ playerCards }) {
 
     const playerEnergy = 
             <>
-                <img src={energyCard} className="player-image" style={{transform: `rotate(${getRotationOfEnergyCard(energyValue)}deg)`}}></img>
+                <img src={energyCard} className="player-image" onClick={() => handleClickEnergy()} style={{transform: `rotate(${getRotationOfEnergyCard(energyValue)}deg)`, cursor: energyValue == 0 ? "default" : "pointer"}}></img>
             </>
+    
     
 
     return(
@@ -47,7 +72,7 @@ export default function PlayerPOV({ playerCards }) {
                 <div className="player-items">
                     <h4 className="player-text">Mazo</h4>
                     <div style={{width: "20px", height: "20px"}}/>
-                    <img src={defaultCard} className="player-image"></img>
+                    <img src={defaultCard} onClick={() => handleExpandHand()} className="player-image"></img>
                 </div>
                 <div className="player-items">
                     <h4 className="player-text">Cartas</h4>
@@ -56,7 +81,7 @@ export default function PlayerPOV({ playerCards }) {
                         {playerHand}
                     </div>
                 </div>
-                <div className="player-items">
+                <div className="player-items" style={{filter: energyValue == 0 ? "opacity(20%)": "none"}}>
                     <h4 className="player-text">Energía</h4>
                     <img src={arrowImage} style={{width: "20px", height: "20px"}}/>
                     {playerEnergy}
