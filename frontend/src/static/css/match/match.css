@@ -1,5 +1,31 @@
-.create-match-page-container {
-    max-width: 400px;
-    margin: auto;
-    margin-top: 16px;
+.match-page-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: -1;
+    background-image: linear-gradient(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.2)), url('../../images/home_background.jpg');
+    background-size: cover;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.board-container {
+    background-color: rgb(241, 20, 20);
+    display: grid;
+    margin-top: 65px;
+    gap: 3px;
+}
+
+.square-container {
+    background-color: #ffffff54;
+    height: 5px;
+    width: 5px;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: center;
+    justify-content: center;
+    align-items: center;
 }
