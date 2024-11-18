@@ -37,18 +37,21 @@ INSERT INTO achievements(id,name,description,threshold,metric) VALUES (5,'Expert
 INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (6,'Gotta go fast!','Termina una partida en menos de 5 minutos',15.0,'https://cdn-icons-png.flaticon.com/256/11104/11104141.png','TOTAL_PLAY_TIME');
 INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (7,'AFK','Permanece en la pantalla de elegir partida durante 10 minutos',0.1,'https://cdn-icons-png.flaticon.com/256/10097/10097645.png','TOTAL_PLAY_TIME');
 INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (8,'El ojo que todo lo ve','Visualiza una partida como espectador',5.0,'https://cdn-icons-png.flaticon.com/256/17727/17727734.png','SPECTATOR');
+INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (9,'Its Super Effective!','Gana una partida usando 3 veces el mismo potenciador',10.0,'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTE972QxNYJ1htz45hUPn79zICQlD9XZvptFw&s','IN_GAME');
+INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (10,'Nevermind','Gana una partida sin usar potenciadores',20.0,'https://seeklogo.com/images/N/nirvana-logo-7F1DF5AC2E-seeklogo.com.png','IN_GAME');
+INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (11,'TEAM KILL!','Haz que todos los jugadores rivales(minimo 3) en una partida battle royale pierdan por chocarse con tu linea',40.0,'https://a.thumbs.redditmedia.com/n82C6vrtXGUhVHW-7RDQd-b1x0UBCLBlbIlf3ay35D0.png','IN_GAME');
 
-INSERT INTO matches(id,creator_id,max_players,winner_id,end_date,start_date,name,mode)
-    VALUES (1,4,3,null,null,'2024-11-07','Partida empezada','BATTLEROYALE');
+INSERT INTO matches(id,creator_id,max_players,winner_id,end_date,start_date,name,mode,round)
+    VALUES (1,4,3,null,null,'2024-11-07','Partida empezada','BATTLEROYALE',4);
 
-INSERT INTO matches(id,creator_id,max_players,winner_id,end_date,start_date,name,mode)
-    VALUES (2,6,8,null,null, null,'Partida esperando','COOPERATIVO');
+INSERT INTO matches(id,creator_id,max_players,winner_id,end_date,start_date,name,mode,round)
+    VALUES (2,6,8,null,null, null,'Partida esperando','COOPERATIVO',0);
 
-INSERT INTO matches(id,creator_id,max_players,winner_id,end_date,start_date,name,mode)
-    VALUES (3,8,6,null,null, null,'Partida completa esperando','COOPERATIVO');
+INSERT INTO matches(id,creator_id,max_players,winner_id,end_date,start_date,name,mode,round)
+    VALUES (3,8,6,null,null, null,'Partida completa esperando','COOPERATIVO',0);
 
-INSERT INTO matches(id,creator_id,max_players,winner_id,end_date,start_date,name,mode)
-    VALUES (4,10,3,null,'2024-11-08', '2024-11-07','Partida terminada','BATTLEROYALE');
+INSERT INTO matches(id,creator_id,max_players,winner_id,end_date,start_date,name,mode,round)
+    VALUES (4,10,3,null,'2024-11-08', '2024-11-07','Partida terminada','BATTLEROYALE',8);
 
 INSERT INTO matches_players(match_id,players_id) VALUES (1,4);
 INSERT INTO matches_players(match_id,players_id) VALUES (1,8);
@@ -68,5 +71,16 @@ INSERT INTO matches_players(match_id,players_id) VALUES (3,26);
 INSERT INTO matches_players(match_id,players_id) VALUES (4,10);
 INSERT INTO matches_players(match_id,players_id) VALUES (4,11);
 
+/* 0 equivale a Norte, 1 equivale a Este y 2 equivale a Oeste */
+
+INSERT INTO raw_cards(id,valor,outputs) VALUES (1,0, ARRAY[0,1,2]);
+INSERT INTO raw_cards(id,valor,outputs) VALUES (2,1,ARRAY[0]);
+INSERT INTO raw_cards(id,valor,outputs) VALUES (3,2,ARRAY[2]);
+INSERT INTO raw_cards(id,valor,outputs) VALUES (4,2, ARRAY[1]);
+INSERT INTO raw_cards(id,valor,outputs) VALUES (5,3,ARRAY[0,1]);
+INSERT INTO raw_cards(id,valor,outputs) VALUES (6,3,ARRAY[0,2]);
+INSERT INTO raw_cards(id,valor,outputs) VALUES (7,4,ARRAY[1,2]);
+INSERT INTO raw_cards(id,valor,outputs) VALUES (8,5,ARRAY[0,1,2]);
+INSERT INTO raw_cards(id,valor,outputs) VALUES (9,null,ARRAY[0]);
 
 

@@ -19,6 +19,8 @@ import AchievementEdit from "./achievements/achievementEdit";
 import Lobby from "./lobby";
 import CreateMatch from "./dashboard/CreateMatch";
 import JustAnotherPlaceholder from "./match/index";
+import UserEdit from "./profile/userEdit";
+import Profile from "./profile/profile";
 
 
 function ErrorFallback({ error, resetErrorBoundary }) {
@@ -86,6 +88,8 @@ function App() {
                 <Route path="/logout" element={<Logout />} />
                 <Route path="/login" element={<Login />} />
                 <Route path="/developers" element={<DeveloperList />} />
+                <Route path="/profile" exact={true} element={<PrivateRoute><Profile /></PrivateRoute>} />
+                <Route path="/profile/edit" exact={true} element={<PrivateRoute><UserEdit /></PrivateRoute>} />
             </>
         )
     }

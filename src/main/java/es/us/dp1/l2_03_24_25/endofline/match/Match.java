@@ -6,14 +6,18 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import es.us.dp1.l2_03_24_25.endofline.board.Board;
 import es.us.dp1.l2_03_24_25.endofline.model.NamedEntity;
 import es.us.dp1.l2_03_24_25.endofline.turn.Turn;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
@@ -48,6 +52,21 @@ public class Match extends NamedEntity {
     @OneToMany
     List<Turn> turnFrom;
 
+    Integer round;
+
+    @OneToOne
+    Board board;
+
+    @Transient
+    public List<User> getLosers() {
+        List<User> losers = new ArrayList<>();
+        if(winner != null) {
+            this.players.remove(winner);
+            losers=players;
+        } return losers;
+    }
+
+    @Transient
     public MatchStatus getStatus() {
         MatchStatus result = null;
         if (this.endDate != null) {

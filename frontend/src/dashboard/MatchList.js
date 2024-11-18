@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Table, Button, ButtonGroup } from "reactstrap";
 import tokenService from "../services/token.service";
-import "../static/css/admin/adminPage.css";
+import "../static/css/dashboard/dashboard.css";
 import getErrorModal from "../util/getErrorModal";
 import useIntervalFetchState from '../util/useIntervalFetchState.js';
 import { useNavigate } from "react-router-dom";
@@ -113,12 +113,12 @@ export default function MatchList() {
     const modal = getErrorModal(setVisible, visible, message);
 
     return (
-        <div>
-            <div className='match-page-container'>
-                <h1 className='text-center'>Matches</h1>
+        <>
+            <div className="table-dashboard">
+                <h1 className='text-center' style={{color: 'white'}}>Matches</h1>
                 {alerts.map((a) => a.alert)}
                 {modal}
-                <Table aria-label="matches" hover>
+                <Table aria-label="matches" className="match-list-table">
                     <thead>
                         <tr>
                             <th className='text-center'>Match name</th>
@@ -133,6 +133,6 @@ export default function MatchList() {
                     <tbody>{matchesList}</tbody>
                 </Table>
             </div>
-        </div>
+        </>
     )
 }

@@ -19,8 +19,14 @@ public interface MatchRepository extends CrudRepository<Match, Integer> {
     @Query("SELECT m FROM Match m WHERE size(m.players) < m.maxPlayers AND m.startDate IS NULL AND m.endDate IS NULL")
     List<Match> findByStatusEsperando();
 
-    @Query("SELECT m FROM Match m WHERE m.startDate IS NOT NULL OR (size(m.players) = m.maxPlayers AND m.startDate IS NULL AND m.endDate IS NULL)")
+    @Query("SELECT m FROM Match m WHERE m.startDate IS NOT NULL AND m.endDate IS NULL OR (size(m.players) = m.maxPlayers AND m.startDate IS NULL AND m.endDate IS NULL)")
     List<Match> findWatchable();
+
+    @Query("SELECT m FROM Match m WHERE m.creator.id = :userId AND m.endDate IS NOT NULL")
+	List<Match> findAllMatchesCreatedByUser(Integer userId);
+
+    @Query("SELECT m FROM Match m WHERE m.endDate IS NOT NULL AND :userId IN (SELECT p.id FROM m.players p)")
+    List<Match> findAllMatchesPlayedByUser(Integer userId);
 
     default List<Match> getByStatus(final MatchStatus status) {
         return switch (status) {

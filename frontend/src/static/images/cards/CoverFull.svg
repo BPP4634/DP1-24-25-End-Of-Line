@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   xmlns:dc="http://purl.org/dc/elements/1.1/"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   width="129"
+   height="129.12"
+   version="1.1"
+   viewBox="0 0 129 129.12"
+   id="svg62"
+   sodipodi:docname="CoverFull.svg"
+   inkscape:version="1.0.1 (3bc2e813f5, 2020-09-07)">
+  <metadata
+     id="metadata68">
+    <rdf:RDF>
+      <cc:Work
+         rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type
+           rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+        <dc:title></dc:title>
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
+  <defs
+     id="defs66">
+    <linearGradient
+       inkscape:collect="always"
+       id="linearGradient909">
+      <stop
+         style="stop-color:#ff00ff;stop-opacity:1"
+         offset="0"
+         id="stop905" />
+      <stop
+         style="stop-color:#ff0000;stop-opacity:1"
+         offset="0.19090912"
+         id="stop911" />
+      <stop
+         style="stop-color:#ffff00;stop-opacity:0.96605742"
+         offset="0.40000001"
+         id="stop915" />
+      <stop
+         style="stop-color:#00ff00;stop-opacity:1"
+         offset="0.59999996"
+         id="stop917" />
+      <stop
+         style="stop-color:#00ffff;stop-opacity:1"
+         offset="0.79090911"
+         id="stop913" />
+      <stop
+         style="stop-color:#0000ff;stop-opacity:1"
+         offset="1"
+         id="stop907" />
+    </linearGradient>
+    <linearGradient
+       inkscape:collect="always"
+       xlink:href="#linearGradient909"
+       id="linearGradient903"
+       x1="56.953217"
+       y1="74.872406"
+       x2="56.953217"
+       y2="50.376846"
+       gradientUnits="userSpaceOnUse" />
+  </defs>
+  <sodipodi:namedview
+     pagecolor="#ffffff"
+     bordercolor="#666666"
+     borderopacity="1"
+     objecttolerance="10"
+     gridtolerance="10"
+     guidetolerance="10"
+     inkscape:pageopacity="0"
+     inkscape:pageshadow="2"
+     inkscape:window-width="1920"
+     inkscape:window-height="991"
+     id="namedview64"
+     showgrid="false"
+     inkscape:zoom="4.4906102"
+     inkscape:cx="92.305223"
+     inkscape:cy="74.007769"
+     inkscape:window-x="-9"
+     inkscape:window-y="-9"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="g60" />
+  <g
+     transform="translate(.5 .61845)"
+     id="g60">
+    <path
+       d="m16 0c-7.0956 2.4741-13.877 8.9646-16 16v96c3.0788 5.8713 6.1776 11.94 16 16h96c6.7752-1.9306 13.387-8.2422 16-16v-96c-2.2162-7.5043-8.8556-14.254-16-16z"
+       stroke="#000"
+       stroke-width="1px"
+       id="path2" />
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:32px;line-height:1.25;font-family:'Agency FB';-inkscape-font-specification:'Agency FB';fill:url(#linearGradient903);fill-opacity:1;stroke:none"
+       x="63.80228"
+       y="74.42704"
+       id="text895"><tspan
+         sodipodi:role="line"
+         id="tspan893"
+         x="63.80228"
+         y="74.42704"
+         style="text-align:center;text-anchor:middle;fill-opacity:1;fill:url(#linearGradient903)">End Of Line</tspan></text>
+  </g>
+</svg>

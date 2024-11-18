@@ -1,0 +1,19 @@
+.achievements-page-container {
+    position: relative; /* Cambié de absolute a relative */
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1; /* Cambié esto de -1 a 1, porque -1 podría estar colocando el fondo detrás de otros elementos */
+    background-image: linear-gradient(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.2)), url('../../images/home_background.jpg');
+    background-size: cover;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start; /* Cambié de center a flex-start para alinear todo desde la parte superior */
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto; /* Permite el desplazamiento si el contenido excede la pantalla */
+    min-height: 100vh; /* Asegura que el contenedor ocupe al menos el alto de la pantalla */
+}
+

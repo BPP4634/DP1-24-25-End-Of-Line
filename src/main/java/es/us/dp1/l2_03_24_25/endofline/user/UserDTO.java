@@ -13,12 +13,24 @@ public class UserDTO {
 
     String username;
 
-    public UserDTO(){
+    Authorities authority;
+
+    Integer matchesWon;
+
+    Integer matchesPlayed;
+
+    Integer matchesLost;
+
+    public UserDTO() {
 
     }
 
-    public UserDTO(User u){
+    public UserDTO(User u) {
         this.id = u.getId();
         this.username = u.getUsername();
+        this.authority = u.getAuthority();
+        this.matchesWon = u.getMatchesWon();
+        this.matchesPlayed = u.getMatchesPlayed();
+        this.matchesLost = u.getMatchesLost();
     }
 }
