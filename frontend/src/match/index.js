@@ -1,4 +1,5 @@
 import '../static/css/match/match.css';
+import Board from './board.js';
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button, Modal, ModalHeader, ModalBody, ModalFooter} from "reactstrap";
@@ -89,14 +90,18 @@ export default function MatchStarted() {
     return (
         <>
             <div className="match-page-container">
-                <div className="hero-div">
-                    <h1>WELCOME TO THE GAME!!!</h1>
-                    {alerts.map((a) => a.alert)}
-                    {modal}
-                    <h3>---</h3>
-                    <Card />
-                    <h3>(Please take a seat, this will take a lot of time)</h3>
-                </div>
+                <br/>
+                <PlayerPOV playerCards={{
+                    energyValue: exampleEnergyValue,
+                    energyCard: exampleEnergyCard,
+                    cards: exampleCards
+                }} states={{
+                    cardSelected: [cardSelected, setCardSelected],
+                    energySelected: [isEnergySelected, setIsEnergySelected],
+                    handCards: [handCards, setHandCards]
+                }}/>
+                <br/>
+                <Board />
                 <br/>
                 <PlayerPOV playerCards={{
                     energyValue: exampleEnergyValue,
@@ -135,3 +140,13 @@ export default function MatchStarted() {
         </>
     );
 }
+/*
+<div className="hero-div">
+                    <h1>WELCOME TO THE GAME!!!</h1>
+                    {alerts.map((a) => a.alert)}
+                    {modal}
+                    <h3>---</h3>
+                    <Card />
+                    <h3>(Please take a seat, this will take a lot of time)</h3>
+</div>
+*/
