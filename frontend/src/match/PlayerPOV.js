@@ -37,7 +37,7 @@ export default function PlayerPOV({ playerCards }) {
 
     const playerEnergy = 
             <>
-                <img src={energyCard} className="player-image" style={{transform: `rotate(${getRotationOfEnergyCard(energyValue)}deg)`}}></img>
+                <img src={energyCard} className="player-image" style={{transform: `rotate(${getRotationOfEnergyCard(energyValue)}deg)`, width: "65px", height: "65px"}}></img>
             </>
     
 
@@ -47,7 +47,7 @@ export default function PlayerPOV({ playerCards }) {
                 <div className="player-items">
                     <h4 className="player-text">Mazo</h4>
                     <div style={{width: "20px", height: "20px"}}/>
-                    <img src={defaultCard} className="player-image"></img>
+                    <img src={defaultCard} className="player-image" style={{width: "65px", height: "65px"}}></img>
                 </div>
                 <div className="player-items">
                     <h4 className="player-text">Cartas</h4>

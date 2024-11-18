@@ -1,5 +1,5 @@
 .match-page-container {
-    position: absolute;
+    position: relative;
     top: 0;
     left: 0;
     right: 0;
@@ -27,25 +27,12 @@
     width: fit-content;
     align-self: flex-end;
 }
-.match-page-container {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: -1;
-    background-image: linear-gradient(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.2)), url('../../images/home_background.jpg');
-    background-size: cover;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
 
 .board-container {
-    background-color: rgb(241, 20, 20);
+    background-color: rgb(180, 180, 180);
     display: grid;
-    margin-top: 65px;
     gap: 3px;
+    border: 10px solid black;
 }
 
 .square-container {
@@ -57,4 +44,10 @@
     flex-direction: center;
     justify-content: center;
     align-items: center;
+}
+.card-image{
+    flex: 1;
+    width: 50px;
+    height: 50px;
+    cursor: pointer;
 }
