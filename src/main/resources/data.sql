@@ -41,17 +41,17 @@ INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUE
 INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (10,'Nevermind','Gana una partida sin usar potenciadores',20.0,'https://seeklogo.com/images/N/nirvana-logo-7F1DF5AC2E-seeklogo.com.png','IN_GAME');
 INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (11,'TEAM KILL!','Haz que todos los jugadores rivales(minimo 3) en una partida battle royale pierdan por chocarse con tu linea',40.0,'https://a.thumbs.redditmedia.com/n82C6vrtXGUhVHW-7RDQd-b1x0UBCLBlbIlf3ay35D0.png','IN_GAME');
 
-INSERT INTO matches(id,creator_id,max_players,winner_id,end_date,start_date,name,mode)
-    VALUES (1,4,3,null,null,'2024-11-07','Partida empezada','BATTLEROYALE');
+INSERT INTO matches(id,creator_id,max_players,winner_id,end_date,start_date,name,mode,round)
+    VALUES (1,4,3,null,null,'2024-11-07','Partida empezada','BATTLEROYALE',4);
 
-INSERT INTO matches(id,creator_id,max_players,winner_id,end_date,start_date,name,mode)
-    VALUES (2,6,8,null,null, null,'Partida esperando','COOPERATIVO');
+INSERT INTO matches(id,creator_id,max_players,winner_id,end_date,start_date,name,mode,round)
+    VALUES (2,6,8,null,null, null,'Partida esperando','COOPERATIVO',0);
 
-INSERT INTO matches(id,creator_id,max_players,winner_id,end_date,start_date,name,mode)
-    VALUES (3,8,6,null,null, null,'Partida completa esperando','COOPERATIVO');
+INSERT INTO matches(id,creator_id,max_players,winner_id,end_date,start_date,name,mode,round)
+    VALUES (3,8,6,null,null, null,'Partida completa esperando','COOPERATIVO',0);
 
-INSERT INTO matches(id,creator_id,max_players,winner_id,end_date,start_date,name,mode)
-    VALUES (4,10,3,null,'2024-11-08', '2024-11-07','Partida terminada','BATTLEROYALE');
+INSERT INTO matches(id,creator_id,max_players,winner_id,end_date,start_date,name,mode,round)
+    VALUES (4,10,3,null,'2024-11-08', '2024-11-07','Partida terminada','BATTLEROYALE',8);
 
 INSERT INTO matches_players(match_id,players_id) VALUES (1,4);
 INSERT INTO matches_players(match_id,players_id) VALUES (1,8);
