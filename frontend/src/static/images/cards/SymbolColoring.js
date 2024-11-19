@@ -8,15 +8,15 @@ import purple from './symbols/J7.svg'
 import white from './symbols/J8.svg'
 
 
-const playerColoring = {
-    1: red, 
-    2: green, 
-    3: blue, 
-    4: yellow, 
-    5: magenta, 
-    6: cyan, 
-    7: purple, 
-    8: white
+const symbolColoring = {
+    J1: red, 
+    J2: green, 
+    J3: blue, 
+    J4: yellow, 
+    J5: magenta, 
+    J6: cyan, 
+    J7: purple, 
+    J8: white
 }
 
-export default playerColoring;
+export default symbolColoring;

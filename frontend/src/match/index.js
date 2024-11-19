@@ -1,45 +1,276 @@
 import '../static/css/match/match.css';
 import Board from './board.js';
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { Button, Modal, ModalHeader, ModalBody, ModalFooter} from "reactstrap";
 import getIdFromUrl from '../util/getIdFromUrl.js';
-import { ReactComponent as Card } from '../static/images/cards/j5/CJ5En.svg';
 import getErrorModal from "../util/getErrorModal";
 import tokenService from '../services/token.service.js';
-import energyCard from "../static/images/cards/j1/CJ1En.svg"
-import card0 from "../static/images/cards/j1/CJ10.svg"
-import card1 from "../static/images/cards/j1/CJ11.svg"
-import card2 from "../static/images/cards/j1/CJ12a.svg"
-import card3 from "../static/images/cards/j1/CJ12b.svg"
 import PlayerPOV from "./PlayerPOV.js";
 import retrieveUserIsPlaying from '../util/navigateToRightPlace';
-
-
-const jwt = tokenService.getLocalAccessToken();
+import useFetchState from '../util/useFetchState.js'
 
 
 export default function MatchStarted() {
-    const [message, setMessage] = useState(null);
-    const [visible, setVisible] = useState(false);
-    const [alerts, setAlerts] = useState([]);
-    const [cardSelected, setCardSelected] = useState(null);
+    const jwt = tokenService.getLocalAccessToken();
     const navigate = useNavigate();
     const matchId = getIdFromUrl(2);
-    const [isCardSelected, setIsCardSelected] = useState(false);
+
+    const [cardSelected, setCardSelected] = useState(null);
     const [isEnergySelected, setIsEnergySelected] = useState(false);
 
-    const [playerEnergy, setPlayerEnergy] = useState(3);
-    const [handCards, setHandCards] = useState([card0, card1, card2]);
+    const [message, setMessage] = useState(null);
+    const [visible, setVisible] = useState(false);
 
-    const toggleCardSelected = () => setIsCardSelected(!isCardSelected);
+    const toggleCardSelected = () => {
+        console.log("TODO: Seleccionar las posiciones posibles para colocar")
+        setCardSelected(cardSelected ? null : {})
+    }
     const toggleEnergySelectedFailure = () => setIsEnergySelected(!isEnergySelected);
     const toggleEnergySelectedSuccess = () => {
-        setPlayerEnergy(playerEnergy - 1);
+        makeEnergyMessage();
         toggleEnergySelectedFailure();
     };
 
-    const modal = getErrorModal(setVisible, visible, message);
+    const props = useLocation();
+    const initialMatch = props.state ? 
+                            props.state.match : 
+                            {   
+                                players:[],
+                                creator: { username: null }
+                            }
+
+    const [match, setMatch] = useFetchState(
+        initialMatch,
+        `/api/v1/matches/${matchId}`,
+        jwt,
+        setMessage,
+        setVisible,
+        null
+      );
+
+
+    //TODO: Función a implementar para obtener los datos del backend de las cartas colocadas
+    //Objetos temporales para el player1 y player2
+    function getAllCardsPlaced() {
+        const cards = [
+            {
+                id: 1,
+                y: 4,
+                x: 3,
+                rotation: 0,
+                color: "J1",
+                rawCard: {
+                    id: 9
+                },
+                player: {
+                    id: 4,
+                    username: "player1"
+                }
+            }, 
+            {
+                id: 2,
+                y: 4,
+                x: 5,
+                rotation: 0,
+                color: "J2",
+                rawCard: {
+                    id: 9
+                },
+                player: {
+                    id: 5,
+                    username: "player2"
+                }
+            }, 
+            {
+                id: 3,
+                y: 3,
+                x: 3,
+                rotation: 0,
+                color: "J1",
+                rawCard: {
+                    id: 1
+                },
+                player: {
+                    id: 4,
+                    username: "player1"
+                }
+            }
+        ]
+        return cards;
+    }
+
+    //TODO: Función a implementar para obtener los datos del backend de las cartas sin colocar de un jugador
+    //Objetos temporales para el player1 y player2
+    function getHandCardsOfPlayer(playerId){
+        let handCards;
+        switch (playerId){
+            case 4: {
+                handCards = [
+                    {
+                        id: 4,
+                        y: null,
+                        x: null,
+                        rotation: null,
+                        color: "J1",
+                        rawCard: {
+                            id: 1
+                        },
+                        player: {
+                            id: 4,
+                            username: "player1"
+                        }
+                    },
+                    {
+                        id: 5,
+                        y: null,
+                        x: null,
+                        rotation: null,
+                        color: "J1",
+                        rawCard: {
+                            id: 5
+                        },
+                        player: {
+                            id: 4,
+                            username: "player1"
+                        }
+                    },
+                    {
+                        id: 6,
+                        y: null,
+                        x: null,
+                        rotation: null,
+                        color: "J1",
+                        rawCard: {
+                            id: 2
+                        },
+                        player: {
+                            id: 4,
+                            username: "player1"
+                        }
+                    },
+                    {
+                        id: 7,
+                        y: null,
+                        x: null,
+                        rotation: null,
+                        color: "J1",
+                        rawCard: {
+                            id: 8
+                        },
+                        player: {
+                            id: 4,
+                            username: "player1"
+                        }
+                    }
+                ];
+                break;
+            }
+            case 5: {
+                handCards = [
+                    {
+                        id: 8,
+                        y: null,
+                        x: null,
+                        rotation: null,
+                        color: "J2",
+                        rawCard: {
+                            id: 2
+                        },
+                        player: {
+                            id: 5,
+                            username: "player2"
+                        }
+                    },
+                    {
+                        id: 9,
+                        y: null,
+                        x: null,
+                        rotation: null,
+                        color: "J2",
+                        rawCard: {
+                            id: 1
+                        },
+                        player: {
+                            id: 5,
+                            username: "player2"
+                        }
+                    },
+                    {
+                        id: 10,
+                        y: null,
+                        x: null,
+                        rotation: null,
+                        color: "J2",
+                        rawCard: {
+                            id: 2
+                        },
+                        player: {
+                            id: 5,
+                            username: "player2"
+                        }
+                    },
+                    {
+                        id: 11,
+                        y: null,
+                        x: null,
+                        rotation: null,
+                        color: "J2",
+                        rawCard: {
+                            id: 6
+                        },
+                        player: {
+                            id: 5,
+                            username: "player2"
+                        }
+                    },
+                    {
+                        id: 12,
+                        y: null,
+                        x: null,
+                        rotation: null,
+                        color: "J2",
+                        rawCard: {
+                            id: 7
+                        },
+                        player: {
+                            id: 5,
+                            username: "player2"
+                        }
+                    }
+                ];
+                break;
+            }
+            default: break;
+        }
+        return handCards;
+    }
+
+    function getStateOfPlayer(playerId){
+        let state;
+        switch (playerId){
+            case 4: {
+                state = {
+                    energy: 3,
+                    turnStart: null //Sin implementar aún
+                }
+                break;
+            }
+            case 5: {
+                state = {
+                    energy: 3,
+                    turnStart: null //Sin implementar aún
+                }
+                break;
+            }
+            default: break;
+        }
+        return state;
+    }
+
+    async function makeEnergyMessage(energyType){
+        console.log("TODO: Petición de usar energía");
+    }
 
 
     //TODO: DEMASIADAS LLAMADAS. Mirar el TODO de navigateToRightPlace para más info
@@ -47,13 +278,6 @@ export default function MatchStarted() {
     useEffect(() => {
         retrieveUserIsPlaying(navigate, jwt, null);
     })*/
-
-    
-    const exampleEnergyValue = playerEnergy;
-    const exampleEnergyCard = energyCard;
-    const exampleCards = handCards;
-
-    console.log(exampleEnergyValue);
 
     async function handleClickExit() {
         const response = await fetch("/api/v1/matches/exit", {
@@ -72,45 +296,29 @@ export default function MatchStarted() {
         }
     }
 
-    function placeCard(){
-        //Modal temporal
-        if(cardSelected){
-            setIsCardSelected(true);
-        } else {
-            setIsCardSelected(false);
-        }
-    }
-
-    useEffect(() => {
-        placeCard()
-    }, [cardSelected])
-
 
     //TODO: exit match le faltaría confirmación
     return (
         <>
             <div className="match-page-container">
                 <br/>
-                <PlayerPOV playerCards={{
-                    energyValue: exampleEnergyValue,
-                    energyCard: exampleEnergyCard,
-                    cards: exampleCards
-                }} states={{
-                    cardSelected: [cardSelected, setCardSelected],
-                    energySelected: [isEnergySelected, setIsEnergySelected],
-                    handCards: [handCards, setHandCards]
+                <PlayerPOV playerData={{
+                    state: getStateOfPlayer(5),
+                    handCards: getHandCardsOfPlayer(5),
+                    isModifiable: false,
+                    playerObject: getHandCardsOfPlayer(5)[0].player //Temporal
                 }}/>
                 <br/>
                 <Board />
                 <br/>
-                <PlayerPOV playerCards={{
-                    energyValue: exampleEnergyValue,
-                    energyCard: exampleEnergyCard,
-                    cards: exampleCards
-                }} states={{
+                <PlayerPOV playerData={{
+                    state: getStateOfPlayer(4),
+                    handCards: getHandCardsOfPlayer(4),
+                    isModifiable: true,
+                    playerObject: getHandCardsOfPlayer(4)[0].player //Temporal
+                }} parentStates={{
                     cardSelected: [cardSelected, setCardSelected],
-                    energySelected: [isEnergySelected, setIsEnergySelected],
-                    handCards: [handCards, setHandCards]
+                    energySelected: [isEnergySelected, setIsEnergySelected]
                 }}/>
                 <div className="button-match-container">
                     <Button outline color="danger" className="button-bottom"
@@ -119,7 +327,7 @@ export default function MatchStarted() {
                     </Button>
                 </div>
             </div>
-            <Modal isOpen={isCardSelected} toggle={toggleCardSelected}>
+            <Modal isOpen={cardSelected} toggle={toggleCardSelected}>
                 <ModalHeader toggle={toggleCardSelected}>Card selected</ModalHeader>
                 <ModalBody>
                     You have selected a card
@@ -140,13 +348,3 @@ export default function MatchStarted() {
         </>
     );
 }
-/*
-<div className="hero-div">
-                    <h1>WELCOME TO THE GAME!!!</h1>
-                    {alerts.map((a) => a.alert)}
-                    {modal}
-                    <h3>---</h3>
-                    <Card />
-                    <h3>(Please take a seat, this will take a lot of time)</h3>
-</div>
-*/

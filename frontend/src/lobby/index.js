@@ -15,7 +15,6 @@ const jwt = tokenService.getLocalAccessToken();
 export default function Lobby( ) {
     const actualUser = tokenService.getUser();
     const matchId = getIdFromUrl(2);
-    const id = getIdFromUrl(2);
     const [message, setMessage] = useState(null);
     const [visible, setVisible] = useState(false);
     const navigate = useNavigate();
@@ -28,7 +27,7 @@ export default function Lobby( ) {
                             }
     const [match, setMatch] = useIntervalFetchState(
         initialMatch,
-        `/api/v1/matches/${id}`,
+        `/api/v1/matches/${matchId}`,
         jwt,
         setMessage,
         setVisible,

@@ -1,15 +1,21 @@
-import defaultCard from "../static/images/cards/Cover.svg"
+import cardCovered from "../static/images/cards/Cover.svg"
 import "../static/css/match/playerPOV.css"
 import arrowImage from "../static/images/misc/down_arrow.svg"
-import { useEffect, useState } from "react";
+import playerColoring from "../static/images/cards/ColorCardTranslation";
+import { Text } from 'react'
 
-export default function PlayerPOV({ playerCards, states}) {
-    const energyValue = playerCards.energyValue;
-    const energyCard = playerCards.energyCard;
+export default function PlayerPOV({ playerData, parentStates}) {
+    const isModifiable = playerData.isModifiable;
+    const playerObject = playerData.playerObject;
+    const playerState = playerData.state;
+    const playerHandCards = playerData.handCards;
 
-    const [cardSelected, setCardSelected] = states.cardSelected;
-    const [isEnergySelected, setIsEnergySelected] = states.energySelected;
-    const [handCards, setHandCards] = states.handCards;
+    const playerHandCardsSvg = playerColoring[playerHandCards[0].color];
+
+    const [cardSelected, setCardSelected] = isModifiable ? parentStates.cardSelected : [null, null];
+    const [isEnergySelected, setIsEnergySelected] = isModifiable ? parentStates.energySelected : [null, null];
+
+    const clickStyle = isModifiable ? "pointer" : "default";
 
     function getRotationOfEnergyCard(value){
         let rotation;
@@ -31,38 +37,40 @@ export default function PlayerPOV({ playerCards, states}) {
     }
 
     async function handleExpandHand(){
-        console.log("Por hacer");
-        if(handCards.length < 5){
-            const copyOfHandCards = handCards;
-            copyOfHandCards.push(copyOfHandCards[0]);
-            setHandCards(copyOfHandCards);
+        if(isModifiable && playerHandCards.length < 5){
+            console.log("TODO: Petición de robar cartas");
         }
         //Aquí debería de ir un fetch al backend para añadir cartas a mi mano después de que termine el turno del resto
     }
 
     async function handleClickHand(cardClicked) {
-        setCardSelected(cardClicked);
+        if(isModifiable){
+            setCardSelected(cardClicked);
+        }
     }
 
     async function handleClickEnergy() {
-        if (energyValue !== 0){
+        if (isModifiable && playerState.energy !== 0){
             setIsEnergySelected(true);
         }
     }
 
-    const playerHand = handCards.map((playerCard) => {
+    const playerHand = playerHandCards.map((playerCard) => {
+        const rawCardId = playerCard.rawCard.id;
+        console.log(cardSelected);
+        console.log(playerCard === cardSelected);
         return(
             <>
-                <img src={playerCard} onClick={() => handleClickHand(playerCard)} className="player-image"></img>
+                <img src={playerHandCardsSvg[rawCardId]} onClick={() => handleClickHand(playerCard)} className="player-image" style={{cursor: clickStyle, border: cardSelected == playerCard ? "10px solid white" : "none"}}></img>
             </>
             
         ); 
     })
 
     const playerEnergy = 
-            <>
-                <img src={energyCard} className="player-image" onClick={() => handleClickEnergy()} style={{transform: `rotate(${getRotationOfEnergyCard(energyValue)}deg)`, cursor: energyValue == 0 ? "default" : "pointer"}}></img>
-            </>
+    <>
+        <img src={playerHandCardsSvg[10]} className="player-image" onClick={() => handleClickEnergy()} style={{transform: `rotate(${getRotationOfEnergyCard(playerState.energy)}deg)`, cursor: playerState.energy == 0 || !isModifiable ? "default" : "pointer"}}></img>
+    </>
     
     
 
@@ -70,9 +78,17 @@ export default function PlayerPOV({ playerCards, states}) {
         <>
             <div className="main-container-player">
                 <div className="player-items">
+                    <h3 className="username-text">
+                        {playerHandCards[0].color}:
+                    </h3>
+                    <h3 className="username-text">
+                        {playerObject.username}
+                    </h3>
+                </div>
+                <div className="player-items">
                     <h4 className="player-text">Mazo</h4>
                     <div style={{width: "20px", height: "20px"}}/>
-                    <img src={defaultCard} onClick={() => handleExpandHand()} className="player-image"></img>
+                    <img src={cardCovered} onClick={() => handleExpandHand()} className="player-image" style={{cursor: clickStyle}}></img>
                 </div>
                 <div className="player-items">
                     <h4 className="player-text">Cartas</h4>
@@ -81,7 +97,7 @@ export default function PlayerPOV({ playerCards, states}) {
                         {playerHand}
                     </div>
                 </div>
-                <div className="player-items" style={{filter: energyValue == 0 ? "opacity(20%)": "none"}}>
+                <div className="player-items" style={{filter: playerState.energy == 0 ? "opacity(20%)": "none"}}>
                     <h4 className="player-text">Energía</h4>
                     <img src={arrowImage} style={{width: "20px", height: "20px"}}/>
                     {playerEnergy}

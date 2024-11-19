@@ -4,7 +4,7 @@ import tokenService from "../services/token.service.js";
 import { useState } from "react";
 import getErrorModal from "../util/getErrorModal.js";
 import { Table, Button, ButtonGroup } from "reactstrap";
-import playerColoring from '../static/images/cards/CardsColoring.js';
+import symbolColoring from '../static/images/cards/SymbolColoring.js';
 
 const actualUser = tokenService.getUser();
 const jwt = tokenService.getLocalAccessToken();
@@ -39,7 +39,7 @@ export default function PlayerList(props) {
         const isTableRowCreator = player.id === match.creator.id;
 
         const playerIdInGame = match.players.indexOf(player) + 1;
-        const colorImage = playerColoring[playerIdInGame];
+        const colorImage = symbolColoring["J" + playerIdInGame];
     
         return (
             <tr className='table-players'>
