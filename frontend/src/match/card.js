@@ -6,8 +6,9 @@ export class Card {
     outputs
     value
     src
+    rotation
 
-    constructor(input, outputs, value, src) {
+    constructor(input, outputs, value, src, rotation) {
         if (!isDirection(input)) {
             throw new Error(`input ${input} is not a valid direction`)
         }
@@ -24,6 +25,7 @@ export class Card {
         this.outputs = outputs
         this.value = value
         this.src = src
+        this.rotation = rotation
     }
 
     /**
@@ -37,6 +39,8 @@ export class Card {
             (this.input + n) % 4,
             this.outputs.map(o => (o + n) % 4),
             this.value,
+            this.src,
+            this.rotation,
         )
     }
 
@@ -45,6 +49,6 @@ export class Card {
     }
 
     clone() {
-        return new Card(this.input, this.outputs, this.value, this.src)
+        return new Card(this.input, this.outputs, this.value, this.src, this.rotation)
     }
 }

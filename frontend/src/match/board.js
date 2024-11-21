@@ -23,7 +23,7 @@ export default function Board({ cards }) {
 
     const boardSize = "auto ".repeat(calculateBoardSize(match.boardSize));
 
-    const boardTiles = cards.map(c => c ? <img src={c.src} className="card-image" /> : <div className="card-image"></div>)
+    const boardTiles = cards.map(c => c ? <img src={c.src} style={{ rotate: `${c.rotation}deg` }} className="card-image" /> : <div className="card-image"></div>)
 
     console.log(boardTiles);
 

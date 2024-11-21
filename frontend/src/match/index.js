@@ -96,6 +96,20 @@ export default function MatchStarted() {
                     id: 4,
                     username: "player1"
                 }
+            },
+            {
+                id: 4,
+                y: 3,
+                x: 2,
+                rotation: 270,
+                color: "J1",
+                rawCard: {
+                    id: 1
+                },
+                player: {
+                    id: 4,
+                    username: "player1"
+                }
             }
         ]
         return cards;
@@ -298,7 +312,7 @@ export default function MatchStarted() {
     }
 
     const game = new Match(9)
-    game.setCards(getAllCardsPlaced())
+    game.loadBoard(getAllCardsPlaced())
 
 
     //TODO: exit match le faltaría confirmación
