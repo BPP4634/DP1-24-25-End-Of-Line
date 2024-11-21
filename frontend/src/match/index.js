@@ -19,12 +19,15 @@ export default function MatchStarted() {
 
     const [cardSelected, setCardSelected] = useState(null);
     const [isEnergySelected, setIsEnergySelected] = useState(false);
+    const [legalMoves, setLegalMoves] = useState([])
 
     const [message, setMessage] = useState(null);
     const [visible, setVisible] = useState(false);
 
     const toggleCardSelected = () => {
         console.log("TODO: Seleccionar las posiciones posibles para colocar")
+        const moves = game.getLegalPositions(0);
+        setLegalMoves(moves) // TODO: usar el player correcto
         setCardSelected(cardSelected ? null : {})
     }
     const toggleEnergySelectedFailure = () => setIsEnergySelected(!isEnergySelected);
@@ -327,7 +330,7 @@ export default function MatchStarted() {
                     playerObject: getHandCardsOfPlayer(5)[0].player //Temporal
                 }} />
                 <br />
-                <Board cards={game.board} />
+                <Board cards={game.board} legalMoves={legalMoves} />
                 <br />
                 <PlayerPOV playerData={{
                     state: getStateOfPlayer(4),

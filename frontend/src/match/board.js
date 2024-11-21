@@ -1,6 +1,4 @@
-import card from "../static/images/cards/j1/CJ10.svg"
-export default function Board({ cards }) {
-
+export default function Board({ cards, legalMoves }) {
 
 
     const match = {
@@ -21,11 +19,17 @@ export default function Board({ cards }) {
         return size;
     }
 
-    const boardSize = "auto ".repeat(calculateBoardSize(match.boardSize));
+    const size = calculateBoardSize(match.boardSize)
+    const boardSize = "auto ".repeat(size);
 
-    const boardTiles = cards.map(c => c ? <img src={c.src} style={{ rotate: `${c.rotation}deg` }} className="card-image" /> : <div className="card-image"></div>)
-
-    console.log(boardTiles);
+    const boardTiles = cards.map((c, i) => {
+        if (!c) {
+            const highlight = legalMoves.find(p => (i % size === p[0].x) && (Math.floor(i / size) === p[0].y))
+            const s = highlight ? { backgroundColor: 'red' } : {}
+            return <div className="card-image" style={s}></div>
+        }
+        return <img src={c.src} style={{ rotate: `${c.rotation}deg` }} className="card-image" />
+    })
 
     return (
         <>
