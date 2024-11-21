@@ -69,7 +69,7 @@ export default function PlayerPOV({ playerData, parentStates}) {
 
     const playerEnergy = 
     <>
-        <img src={playerHandCardsSvg[10]} className="player-image" onClick={() => handleClickEnergy()} style={{transform: `rotate(${getRotationOfEnergyCard(playerState.energy)}deg)`, cursor: playerState.energy == 0 || !isModifiable ? "default" : "pointer"}}></img>
+        <img src={playerHandCardsSvg[0]} className="player-image" onClick={() => handleClickEnergy()} style={{transform: `rotate(${getRotationOfEnergyCard(playerState.energy)}deg)`, cursor: playerState.energy == 0 || !isModifiable ? "default" : "pointer"}}></img>
     </>
     
     

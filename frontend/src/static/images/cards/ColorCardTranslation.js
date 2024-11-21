@@ -87,14 +87,14 @@ import CJ8In from '../cards/j8/CJ8In.svg'
 import CJ8En from '../cards/j8/CJ8En.svg'
 
 const playerColoring = {
-    J1: [undefined, CJ10, CJ11, CJ12a, CJ12b, CJ13a, CJ13b, CJ14, CJ15, CJ1In, CJ1En], 
-    J2: [undefined, CJ20, CJ21, CJ22a, CJ22b, CJ23a, CJ23b, CJ24, CJ25, CJ2In, CJ2En], 
-    J3: [undefined, CJ30, CJ31, CJ32a, CJ32b, CJ33a, CJ33b, CJ34, CJ35, CJ3In, CJ3En], 
-    J4: [undefined, CJ40, CJ41, CJ42a, CJ42b, CJ43a, CJ43b, CJ44, CJ45, CJ4In, CJ4En], 
-    J5: [undefined, CJ50, CJ51, CJ52a, CJ52b, CJ53a, CJ53b, CJ54, CJ55, CJ5In, CJ5En], 
-    J6: [undefined, CJ60, CJ61, CJ62a, CJ62b, CJ63a, CJ63b, CJ64, CJ65, CJ6In, CJ6En], 
-    J7: [undefined, CJ70, CJ71, CJ72a, CJ72b, CJ73a, CJ73b, CJ74, CJ75, CJ7In, CJ7En], 
-    J8: [undefined, CJ80, CJ81, CJ82a, CJ82b, CJ83a, CJ83b, CJ84, CJ85, CJ8In, CJ8En]
+    J1: [CJ1En, CJ10, CJ11, CJ12a, CJ12b, CJ13a, CJ13b, CJ14, CJ15, CJ1In], 
+    J2: [CJ2En, CJ20, CJ21, CJ22a, CJ22b, CJ23a, CJ23b, CJ24, CJ25, CJ2In], 
+    J3: [CJ3En, CJ30, CJ31, CJ32a, CJ32b, CJ33a, CJ33b, CJ34, CJ35, CJ3In], 
+    J4: [CJ4En, CJ40, CJ41, CJ42a, CJ42b, CJ43a, CJ43b, CJ44, CJ45, CJ4In], 
+    J5: [CJ5En, CJ50, CJ51, CJ52a, CJ52b, CJ53a, CJ53b, CJ54, CJ55, CJ5In], 
+    J6: [CJ6En, CJ60, CJ61, CJ62a, CJ62b, CJ63a, CJ63b, CJ64, CJ65, CJ6In], 
+    J7: [CJ7En, CJ70, CJ71, CJ72a, CJ72b, CJ73a, CJ73b, CJ74, CJ75, CJ7In], 
+    J8: [CJ8En, CJ80, CJ81, CJ82a, CJ82b, CJ83a, CJ83b, CJ84, CJ85, CJ8In]
 }
 
 export default playerColoring;
