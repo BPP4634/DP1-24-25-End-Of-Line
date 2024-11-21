@@ -5,8 +5,9 @@ export class Card {
     input
     outputs
     value
+    src
 
-    constructor(input, outputs, value) {
+    constructor(input, outputs, value, src) {
         if (!isDirection(input)) {
             throw new Error(`input ${input} is not a valid direction`)
         }
@@ -22,6 +23,7 @@ export class Card {
         this.input = input
         this.outputs = outputs
         this.value = value
+        this.src = src
     }
 
     /**
@@ -40,5 +42,9 @@ export class Card {
 
     rotateInput(dir) {
         return this.rotate(mod(dir - this.input, 4))
+    }
+
+    clone() {
+        return new Card(this.input, this.outputs, this.value, this.src)
     }
 }

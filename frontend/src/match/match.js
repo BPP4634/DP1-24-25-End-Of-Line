@@ -4,6 +4,8 @@ import { Card } from "./card"
 import { Point } from "./point"
 /* eslint-enable */
 import { mod } from "./utils"
+import { Cards } from "./cards"
+import playerColoring from "../static/images/cards/ColorCardTranslation"
 
 /**
  * 
@@ -48,6 +50,14 @@ export class Match {
         }
 
         this.board[this.getIndex(pos)] = card
+    }
+
+    setCards(cards) {
+        cards.forEach(c => {
+            const card = Cards[c.rawCard.id].clone()
+            card.src = playerColoring[c.color][c.rawCard.id]
+            this.setCard(new Point(c.x, c.y), card)
+        })
     }
 
     /**
