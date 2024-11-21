@@ -4,6 +4,8 @@ import { Card } from "./card"
 import { Point } from "./point"
 /* eslint-enable */
 import { mod } from "./utils"
+import { Cards } from "./cards"
+import playerColoring from "../static/images/cards/ColorCardTranslation"
 
 /**
  * 
@@ -32,6 +34,7 @@ export class Match {
 
         this.size = size
         this.board = Array.from({ length: this.size * this.size }, () => null)
+        this.#players = []
         // TODO: board start pos
     }
 
@@ -48,6 +51,31 @@ export class Match {
         }
 
         this.board[this.getIndex(pos)] = card
+    }
+
+    loadBoard(cards) {
+        const players = {}
+
+        // Las cartas deben estar ordenadas según se añadieron al tablero,
+        // con las cartas de inicio al principio.
+        cards.forEach(c => {
+            const card = Cards[c.rawCard.id].clone()
+            card.src = playerColoring[c.color][c.rawCard.id]
+            card.rotation = c.rotation
+            const player = this.#players.find(p => p.id === c.player.id)
+
+            if (!player) {
+                // Es una carta de inicio
+                const player = new Player(c.player.id, new Point(c.x, c.y))
+                players[c.player.id] = player
+                this.#players.push(player)
+                this.setCard(new Point(c.x, c.y), card)
+                return
+            }
+
+            // Otra carta
+            this.makeMove(this.#players.indexOf(player), new Point(c.x, c.y), card)
+        })
     }
 
     /**

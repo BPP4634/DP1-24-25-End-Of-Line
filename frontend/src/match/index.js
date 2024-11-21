@@ -2,13 +2,14 @@ import '../static/css/match/match.css';
 import Board from './board.js';
 import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { Button, Modal, ModalHeader, ModalBody, ModalFooter} from "reactstrap";
+import { Button, Modal, ModalHeader, ModalBody, ModalFooter } from "reactstrap";
 import getIdFromUrl from '../util/getIdFromUrl.js';
 import getErrorModal from "../util/getErrorModal";
 import tokenService from '../services/token.service.js';
 import PlayerPOV from "./PlayerPOV.js";
 import retrieveUserIsPlaying from '../util/navigateToRightPlace';
 import useFetchState from '../util/useFetchState.js'
+import { Match } from './match';
 
 
 export default function MatchStarted() {
@@ -33,12 +34,12 @@ export default function MatchStarted() {
     };
 
     const props = useLocation();
-    const initialMatch = props.state ? 
-                            props.state.match : 
-                            {   
-                                players:[],
-                                creator: { username: null }
-                            }
+    const initialMatch = props.state ?
+        props.state.match :
+        {
+            players: [],
+            creator: { username: null }
+        }
 
     const [match, setMatch] = useFetchState(
         initialMatch,
@@ -47,7 +48,7 @@ export default function MatchStarted() {
         setMessage,
         setVisible,
         null
-      );
+    );
 
 
     //TODO: Función a implementar para obtener los datos del backend de las cartas colocadas
@@ -67,7 +68,7 @@ export default function MatchStarted() {
                     id: 4,
                     username: "player1"
                 }
-            }, 
+            },
             {
                 id: 2,
                 y: 4,
@@ -81,12 +82,26 @@ export default function MatchStarted() {
                     id: 5,
                     username: "player2"
                 }
-            }, 
+            },
             {
                 id: 3,
                 y: 3,
                 x: 3,
                 rotation: 0,
+                color: "J1",
+                rawCard: {
+                    id: 1
+                },
+                player: {
+                    id: 4,
+                    username: "player1"
+                }
+            },
+            {
+                id: 4,
+                y: 3,
+                x: 2,
+                rotation: 270,
                 color: "J1",
                 rawCard: {
                     id: 1
@@ -102,9 +117,9 @@ export default function MatchStarted() {
 
     //TODO: Función a implementar para obtener los datos del backend de las cartas sin colocar de un jugador
     //Objetos temporales para el player1 y player2
-    function getHandCardsOfPlayer(playerId){
+    function getHandCardsOfPlayer(playerId) {
         let handCards;
-        switch (playerId){
+        switch (playerId) {
             case 4: {
                 handCards = [
                     {
@@ -246,9 +261,9 @@ export default function MatchStarted() {
         return handCards;
     }
 
-    function getStateOfPlayer(playerId){
+    function getStateOfPlayer(playerId) {
         let state;
-        switch (playerId){
+        switch (playerId) {
             case 4: {
                 state = {
                     energy: 3,
@@ -268,7 +283,7 @@ export default function MatchStarted() {
         return state;
     }
 
-    async function makeEnergyMessage(energyType){
+    async function makeEnergyMessage(energyType) {
         console.log("TODO: Petición de usar energía");
     }
 
@@ -296,21 +311,24 @@ export default function MatchStarted() {
         }
     }
 
+    const game = new Match(9)
+    game.loadBoard(getAllCardsPlaced())
+
 
     //TODO: exit match le faltaría confirmación
     return (
         <>
             <div className="match-page-container">
-                <br/>
+                <br />
                 <PlayerPOV playerData={{
                     state: getStateOfPlayer(5),
                     handCards: getHandCardsOfPlayer(5),
                     isModifiable: false,
                     playerObject: getHandCardsOfPlayer(5)[0].player //Temporal
-                }}/>
-                <br/>
-                <Board />
-                <br/>
+                }} />
+                <br />
+                <Board cards={game.board} />
+                <br />
                 <PlayerPOV playerData={{
                     state: getStateOfPlayer(4),
                     handCards: getHandCardsOfPlayer(4),
@@ -319,7 +337,7 @@ export default function MatchStarted() {
                 }} parentStates={{
                     cardSelected: [cardSelected, setCardSelected],
                     energySelected: [isEnergySelected, setIsEnergySelected]
-                }}/>
+                }} />
                 <div className="button-match-container">
                     <Button outline color="danger" className="button-bottom"
                         onClick={() => handleClickExit(matchId)}>
