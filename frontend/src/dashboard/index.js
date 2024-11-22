@@ -14,7 +14,7 @@ export default function Dashboard() {
 
 
     useEffect(() => {
-        retrieveUserIsPlaying(navigate, jwt, null);
+        retrieveUserIsPlaying(navigate, jwt, null, null);
     })
 
 

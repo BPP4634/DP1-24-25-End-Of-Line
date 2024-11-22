@@ -36,7 +36,7 @@ export default function Lobby( ) {
     );
 
     useEffect(() => {
-        retrieveUserIsPlaying(navigate, jwt, matchId);
+        retrieveUserIsPlaying(navigate, jwt, matchId, null);
     })
 
     async function handleClickExit() {
