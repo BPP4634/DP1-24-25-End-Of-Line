@@ -25,7 +25,6 @@ import es.us.dp1.l2_03_24_25.endofline.exceptions.MoreThanOneMatchException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.NotLoggedInException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
 import es.us.dp1.l2_03_24_25.endofline.match.payload.CreateMatch;
-import es.us.dp1.l2_03_24_25.endofline.turn.Turn;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
 import es.us.dp1.l2_03_24_25.endofline.user.UserService;
 import es.us.dp1.l2_03_24_25.endofline.util.RestPreconditions;

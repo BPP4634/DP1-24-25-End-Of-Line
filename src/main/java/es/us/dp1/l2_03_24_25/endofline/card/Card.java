@@ -1,6 +1,11 @@
 package es.us.dp1.l2_03_24_25.endofline.card;
 
+import java.time.LocalDateTime;
+
+import es.us.dp1.l2_03_24_25.endofline.match.Match;
+import es.us.dp1.l2_03_24_25.endofline.match.MatchMode;
 import es.us.dp1.l2_03_24_25.endofline.model.BaseEntity;
+import es.us.dp1.l2_03_24_25.endofline.user.User;
 import jakarta.persistence.Entity;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
@@ -18,22 +23,38 @@ public class Card extends BaseEntity {
 
     }
 
-    public Card(String color, int y, int x, int rotation, RawCard card) {
-        this.color = color;
+    public Card(Match match, User player, int y, int x, int rotation, RawCard card, LocalDateTime placedDate) {
+        this.match = match;
+        this.player = player;
         this.x = x;
         this.y = y;
         this.rotation = rotation;
         this.rawCard = card;
+        this.placedDate = placedDate;
     }
 
     @NotNull
-    String color;
+    @ManyToOne
+    Match match;
+
+    @NotNull
+    @ManyToOne
+    User player;
 
     Integer x;
 
     Integer y;
 
     Integer rotation;
+
+    LocalDateTime placedDate;
+
+    public String getColor() {
+        if (match.getMode()==MatchMode.COOPERATIVO) {
+            return "j"+(match.getPlayers().indexOf(player)+1)/2;
+        }
+        return "j"+(match.getPlayers().indexOf(player)+1);
+    }
 
     @NotNull
     @ManyToOne
