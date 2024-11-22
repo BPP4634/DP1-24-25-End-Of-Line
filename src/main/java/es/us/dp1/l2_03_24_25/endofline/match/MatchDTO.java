@@ -38,6 +38,12 @@ public class MatchDTO {
 
     List<UserDTO> players;
 
+    Integer round;
+
+    Integer turn;
+
+    List<UserDTO> matchOrder;
+
     public MatchDTO() {
     }
 
@@ -52,5 +58,8 @@ public class MatchDTO {
         this.winner = m.getWinner() != null ? new UserDTO(m.getWinner()) : null;
         this.creator = m.getCreator() != null ? new UserDTO(m.getCreator()) : null;
         this.players = m.getPlayers().stream().map(u -> new UserDTO(u)).toList();
+        this.round = m.getRound();
+        this.turn = m.getTurn();
+        this.matchOrder = m.getMatchOrder().stream().map(u -> new UserDTO(u)).toList();
     }
 }

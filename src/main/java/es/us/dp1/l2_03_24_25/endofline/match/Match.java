@@ -55,10 +55,11 @@ public class Match extends NamedEntity {
     @Transient
     public List<User> getLosers() {
         List<User> losers = new ArrayList<>();
-        if(winner != null) {
+        if (winner != null) {
             this.players.remove(winner);
-            losers=players;
-        } return losers;
+            losers = players;
+        }
+        return losers;
     }
 
     @Transient
@@ -80,5 +81,22 @@ public class Match extends NamedEntity {
 
     public Boolean isJoinable() {
         return getStatus().equals(MatchStatus.ESPERANDO);
+    }
+
+    @Transient
+    public Integer getBoardSize(Integer numPlayers) {
+        switch (numPlayers) {
+            case 2:
+            case 3:
+                return 7;
+            case 4:
+            case 5:
+                return 9;
+            case 6:
+            case 7:
+                return 11;
+            default:
+                return 13;
+        }
     }
 }

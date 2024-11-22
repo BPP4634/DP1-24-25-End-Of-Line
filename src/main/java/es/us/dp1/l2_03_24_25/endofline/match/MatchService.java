@@ -118,9 +118,9 @@ public class MatchService {
                 //TODO: order players
                 List<User> playersOrdered = new ArrayList<>(players);
                 //TODO: funcion para iniciar turno en estado por algún motivo no furula
-                stateRepository.save(new State(3,LocalDateTime.now(),playersOrdered.get(0),matchToStart));
+                stateRepository.save(new State(3,LocalDateTime.now(),playersOrdered.get(0),matchToStart, null));
                 playersOrdered.remove(0);
-                playersOrdered.stream().map(p -> new State(3,null,p,matchToStart))
+                playersOrdered.stream().map(p -> new State(3,null,p,matchToStart, null))
                 .forEach(e -> stateRepository.save(e));
                 //stateService.startTurnOfPlayer(matchToStart, playersOrdered.get(0));
                 matchToStart.setRound(0);
