@@ -19,11 +19,12 @@ import lombok.Setter;
 //@Table(uniqueConstraints = {@UniqueConstraint(columnNames = {"player", "match"})})
 public class State extends BaseEntity{
 
-    public State(Integer energy, LocalDateTime startTime, User player, Match match) {
+    public State(Integer energy, LocalDateTime startTime, User player, Match match, EnergyType energyType) {
         this.energy=energy;
         this.startTime=startTime;
         this.player=player;
         this.match=match;
+        this.energyType=energyType;
     }
 
     @NotNull
@@ -38,5 +39,7 @@ public class State extends BaseEntity{
     @NotNull
     @ManyToOne
     Match match;
+
+    EnergyType energyType;
     
 }

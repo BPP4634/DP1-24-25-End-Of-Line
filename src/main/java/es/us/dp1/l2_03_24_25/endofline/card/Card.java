@@ -49,14 +49,14 @@ public class Card extends BaseEntity {
 
     LocalDateTime placedDate;
 
+    @NotNull
+    @ManyToOne
+    RawCard rawCard;
+
     public String getColor() {
         if (match.getMode()==MatchMode.COOPERATIVO) {
             return "j"+(match.getPlayers().indexOf(player)+1)/2;
         }
         return "j"+(match.getPlayers().indexOf(player)+1);
     }
-
-    @NotNull
-    @ManyToOne
-    RawCard rawCard;
 }
