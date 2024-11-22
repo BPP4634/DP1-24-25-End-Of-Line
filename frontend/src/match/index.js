@@ -16,6 +16,7 @@ export default function MatchStarted() {
     const jwt = tokenService.getLocalAccessToken();
     const navigate = useNavigate();
     const matchId = getIdFromUrl(2);
+    const page = getIdFromUrl(1);
 
     const [cardSelected, setCardSelected] = useState(null);
     const [isEnergySelected, setIsEnergySelected] = useState(false);
@@ -290,12 +291,9 @@ export default function MatchStarted() {
         console.log("TODO: Petición de usar energía");
     }
 
-
-    //TODO: DEMASIADAS LLAMADAS. Mirar el TODO de navigateToRightPlace para más info
-    /*
     useEffect(() => {
-        retrieveUserIsPlaying(navigate, jwt, null);
-    })*/
+        retrieveUserIsPlaying(navigate, jwt, matchId, page);
+    })
 
     async function handleClickExit() {
         const response = await fetch("/api/v1/matches/exit", {

@@ -1,4 +1,4 @@
-export default async function retrieveUserIsPlaying(navigate, jwt, matchId) {
+export default async function retrieveUserIsPlaying(navigate, jwt, matchId, page) {
     try {
         const response = await fetch("/api/v1/matches/actual", {
             method: "GET",
@@ -12,10 +12,10 @@ export default async function retrieveUserIsPlaying(navigate, jwt, matchId) {
             const match = await response.json();
             //Quitados los window alert ya que se muestran dos veces
             //TODO: arreglar que en los componentes que usan esta función, solo se muestre una vez el mensajito
-
             if(!matchId && match){
                 //window.alert("You're already in a match!")
                 if(match.startDate){
+                    //TODO: no hacer que redirija aquí todo el tiempo
                     navigate("/match/" + match.id);
                 } else {
                     navigate("/lobby/" + match.id);
@@ -32,8 +32,7 @@ export default async function retrieveUserIsPlaying(navigate, jwt, matchId) {
                         navigate("/lobby/" + match.id);
                     }
                     //window.alert("That wasn't your match!");
-                //TODO: no hacer que redirija aquí todo el tiempo
-                } else if (match.startDate){
+                } else if (match.startDate && page != "match"){
                     navigate("/match/" + match.id);
                 }
             } 
