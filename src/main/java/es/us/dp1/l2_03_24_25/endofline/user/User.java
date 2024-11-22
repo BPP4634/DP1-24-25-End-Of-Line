@@ -3,9 +3,12 @@ package es.us.dp1.l2_03_24_25.endofline.user;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
+
+import java.util.List;
 
 import es.us.dp1.l2_03_24_25.endofline.model.BaseEntity;
 import lombok.Getter;
@@ -48,5 +51,8 @@ public class User extends BaseEntity {
 
 	@Column(columnDefinition = "integer default 0")
 	Integer matchesLost = matchesPlayed - matchesWon;
+
+	@ManyToMany
+	List<User> friends;
 
 }

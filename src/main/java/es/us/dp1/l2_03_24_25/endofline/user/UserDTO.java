@@ -1,5 +1,7 @@
 package es.us.dp1.l2_03_24_25.endofline.user;
 
+import java.util.List;
+
 import jakarta.persistence.Id;
 import lombok.Getter;
 import lombok.Setter;
@@ -21,6 +23,8 @@ public class UserDTO {
 
     Integer matchesLost;
 
+    List<UserDTO> friends;
+
     public UserDTO() {
 
     }
@@ -32,5 +36,6 @@ public class UserDTO {
         this.matchesWon = u.getMatchesWon();
         this.matchesPlayed = u.getMatchesPlayed();
         this.matchesLost = u.getMatchesLost();
+        this.friends = u.getFriends().stream().map(f -> new UserDTO(f)).toList();
     }
 }
