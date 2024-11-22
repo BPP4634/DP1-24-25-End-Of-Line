@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotOwnedException;
 import es.us.dp1.l2_03_24_25.endofline.util.RestPreconditions;
+import io.micrometer.core.ipc.http.HttpSender.Response;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -49,11 +50,21 @@ public class ProfileRestController {
 	public ResponseEntity<UserDTO> findById(@PathVariable("id") Integer id) {
 		User user = userService.findUserById(id);
         if (user == null) {
-            throw new ResourceNotFoundException("Match " + id + " not found");
+            throw new ResourceNotFoundException("User " + id + " not found");
         }
         UserDTO u = new UserDTO(user);
         return new ResponseEntity<>(u, HttpStatus.OK);
     }
+
+	@GetMapping(value="friends/{id}")
+	public ResponseEntity<List<UserDTO>> findAllFriends(@PathVariable("id") Integer id) {
+		User user = userService.findUserById(id);
+		if (user == null) {
+            throw new ResourceNotFoundException("User " + id + " not found");
+        }
+		List<UserDTO> friends = user.getFriends().stream().map(UserDTO::new).toList();
+		return new ResponseEntity<>(friends, HttpStatus.OK);
+	}
 
     @PutMapping(value = "{userId}")
 	@ResponseStatus(HttpStatus.OK)
