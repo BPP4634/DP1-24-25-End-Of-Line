@@ -38,7 +38,7 @@ public class CardService {
     }
 
     @Transactional
-    public void validateTurn(List<Card> cards, Card lastPlacedCard) {
+    public void validateTurn(List<Card> cards, Card lastPlacedCard, Integer maxNumberOfCardsToPlaceByRound) {
         Boolean isValidTurn = false;
         Collections.sort(cards, Comparator.comparing(Card::getPlacedDate));
         for (Card card : cards) {
@@ -71,7 +71,7 @@ public class CardService {
                     break;
                 }
             }
-            if (isValidTurn) {
+            if (isValidTurn && cards.size()<=maxNumberOfCardsToPlaceByRound) {
                 cardRepository.save(card);
                 lastPlacedCard = card;
             } else {

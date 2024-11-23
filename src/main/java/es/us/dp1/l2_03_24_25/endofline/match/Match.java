@@ -84,8 +84,8 @@ public class Match extends NamedEntity {
     }
 
     @Transient
-    public Integer getBoardSize(Integer numPlayers) {
-        switch (numPlayers) {
+    public Integer getBoardSize() {
+        switch (players.size()) {
             case 2:
             case 3:
                 return 7;
@@ -97,6 +97,15 @@ public class Match extends NamedEntity {
                 return 11;
             default:
                 return 13;
+        }
+    }
+
+    public Integer getMaxNumberOfCardsToPlaceByRound() {
+        switch (round) {
+            case 0:
+                return 1;
+            default:
+                return 2;
         }
     }
 }

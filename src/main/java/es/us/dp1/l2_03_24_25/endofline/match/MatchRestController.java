@@ -133,7 +133,8 @@ class MatchRestController {
         @PathVariable("playerId") Integer playerId) {
         Match match = matchService.findMatchById(matchId);
         Card lastCardPlaced = cardService.getLastCardPlaced(matchId, playerId);
-        cardService.validateTurn(cartasColocadas,lastCardPlaced);
+        Integer maxNumberOfCardsToPlace = match.getMaxNumberOfCardsToPlaceByRound();
+        cardService.validateTurn(cartasColocadas,lastCardPlaced, maxNumberOfCardsToPlace);
         match.setTurn(match.getTurn()+1);
         return new ResponseEntity<>(match, HttpStatus.OK);
     }
