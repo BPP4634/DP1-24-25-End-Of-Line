@@ -154,7 +154,7 @@ class MatchRestController {
     public ResponseEntity<MessageResponse> delete(@PathVariable("matchId") Integer id) {
         RestPreconditions.checkNotNull(matchService.findMatchById(id), "Match", "ID", id);
         matchService.deleteMatch(id);
-        return new ResponseEntity<>(new MessageResponse("Match deleted!"), HttpStatus.OK);
+        return new ResponseEntity<>(new MessageResponse("Match deleted!"), HttpStatus.NO_CONTENT);
     }
 
     @DeleteMapping(value = "/{matchId}/player/{playerId}")

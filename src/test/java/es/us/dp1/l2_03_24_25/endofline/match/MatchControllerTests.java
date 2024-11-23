@@ -1,7 +1,5 @@
 package es.us.dp1.l2_03_24_25.endofline.match;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doNothing;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -10,34 +8,29 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.sql.Date;
 import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.context.annotation.ComponentScan;
-import org.springframework.security.config.annotation.web.WebSecurityConfigurer;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.context.WebApplicationContext;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import org.springframework.context.annotation.FilterType;
 import org.springframework.http.MediaType;
-
-import es.us.dp1.l2_03_24_25.endofline.configuration.SecurityConfiguration;
-import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
 import es.us.dp1.l2_03_24_25.endofline.user.Authorities;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
-import es.us.dp1.l2_03_24_25.endofline.user.UserService;
 
-/*
-@WebMvcTest(controllers = MatchRestController.class, excludeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = WebSecurityConfigurer.class), excludeAutoConfiguration = SecurityConfiguration.class)
+import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+
+@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
+@AutoConfigureMockMvc
 public class MatchControllerTests {
     
     private static final String BASE_URL = "/api/v1/matches";
@@ -46,25 +39,26 @@ public class MatchControllerTests {
 	@Autowired
     private MatchRestController matchRestController;
 
+
+    @Autowired
+    private WebApplicationContext context;
+
     @Autowired
 	private ObjectMapper objectMapper;
 
-    @Autowired
 	private MockMvc mockMvc;
 
-    @MockBean
-    private UserService userService;
-
-    @MockBean
-    private MatchService matchService;
-
-    private User j1, j2, j3, j5, j6;
-    private Authorities aj1,aj2;
-    private Match m1, m2, mEmpezada;
-    private MatchDTO mEmpezadaDTO;
+    private User j1, j5, j6;
+    private Authorities aj1;
+    private Match m1, m2;
 
     @BeforeEach
     void setup() {
+        mockMvc = MockMvcBuilders
+                .webAppContextSetup(context)
+                .apply(SecurityMockMvcConfigurers.springSecurity())
+                .build();
+
         aj1 = new Authorities();
         aj1.setId(2);
         aj1.setAuthority("PLAYER");
@@ -74,23 +68,6 @@ public class MatchControllerTests {
         j1.setPassword("$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e");
         j1.setAuthority(aj1);
         j1.setMatchesWon(0);
-
-        aj2 = new Authorities();
-        aj2.setId(77);
-        aj2.setAuthority("ELLANOTEQUIERE");
-        j2 = new User();
-        j2.setId(34);
-        j2.setUsername("Foskito");
-        j2.setPassword("bombardeenVillanuevaDelPardillo");
-        j2.setAuthority(aj2);
-        j2.setMatchesWon(799);
-
-        j3 = new User();
-        j3.setId(35);
-        j3.setUsername("Estegen");
-        j3.setPassword("ConLaCorreaBienPuesta");
-        j3.setAuthority(aj2);
-        j3.setMatchesWon(801);
 
         j5 = new User();
         j5.setId(8);
@@ -123,77 +100,64 @@ public class MatchControllerTests {
         m2.setCreator(j6);
         ArrayList<User> m2Players = new ArrayList<>(); m2Players.add(j6);
         m2.setPlayers(m2Players);
-
-        mEmpezada = new Match();
-        mEmpezada.setId(30);
-        mEmpezada.setName("Esta partida ya ha empezado");
-        mEmpezada.setMode(MatchMode.BATTLEROYALE);
-        mEmpezada.setStartDate(any(Date.class));
-        mEmpezada.setMaxPlayers(2);
-        mEmpezada.setCreator(j2);
-        mEmpezada.setPlayers(List.of(j3,j2));
-
-        mEmpezadaDTO = new MatchDTO(mEmpezada);
         
     }
 
     
     @Test
-    @WithMockUser(value = "admin1", authorities = { "ADMIN" })
     void shouldFindAll() throws Exception {
-
-        mockMvc.perform(get(BASE_URL))
-        .andExpect(jsonPath("$.size()").value(4));
+        mockMvc.perform(get(BASE_URL)).andExpect(status().isOk()).andExpect(jsonPath("$.size()").value(4))
+        .andExpect(jsonPath("$[?(@.id == 1)].name").value("Partida empezada"));
     }
 
     @Test
-    @WithMockUser(value = "admin1", authorities = { "ADMIN" })
     void shouldFindWaiting() throws Exception {
-        mockMvc.perform(get(BASE_URL + "/joinable")).andExpect(jsonPath("$.size()").value(4));
+        mockMvc.perform(get(BASE_URL + "/joinable")).andExpect(status().isOk()).andExpect(jsonPath("$.size()").value(1))
+        .andExpect(jsonPath("$[?(@.id == 2)].name").value("Partida esperando"));
     }
 
     @Test
-    @WithMockUser(value = "admin1", authorities = { "ADMIN" })
     void shouldFindStarted() throws Exception {
-        mockMvc.perform(get(BASE_URL + "/watchable")).andExpect(jsonPath("$.size()").value(4));
+        mockMvc.perform(get(BASE_URL + "/watchable")).andExpect(status().isOk()).andExpect(jsonPath("$.size()").value(2))
+                .andExpect(jsonPath("$[?(@.id == 1)].name").value("Partida empezada"));
     }
 
     @Test
-    @WithMockUser(value = "admin1", authorities = { "ADMIN" })
 	void shouldFindMatchById() throws Exception {
 		mockMvc.perform(get(BASE_URL + "/{matchId}", m1.getId()))
 				.andExpect(jsonPath("$.id").value(m1.getId()))
 				.andExpect(jsonPath("$.name").value(m1.getName()))
-				.andExpect(jsonPath("$.mode").value(m1.getMode()));
+				.andExpect(jsonPath("$.mode").value(m1.getMode().toString()));
 	}
 
     @Test
-    @WithMockUser(value = "admin1", authorities = { "ADMIN" })
 	void shouldReturnNotFoundMatchById() throws Exception {
-		mockMvc.perform(get(BASE_URL + "/{matchId}", m1.getId())).andExpect(status().isNotFound());
+		mockMvc.perform(get(BASE_URL + "/{matchId}", m2.getId())).andExpect(status().isNotFound());
 	}
 
     @Test
-    @WithMockUser(value = "admin1", authorities = { "ADMIN" })
+    @WithMockUser(username = "player1")
     void shouldFindMatchCurrentUserPlaying() throws Exception {
-
-        mockMvc.perform(get(BASE_URL + "/actual")).andExpect(jsonPath("$.size()").value(4));
+        mockMvc.perform(get(BASE_URL + "/actual")).andExpect(jsonPath("$.id").value(m1.getId()))
+        .andExpect(jsonPath("$.name").value(m1.getName()))
+        .andExpect(jsonPath("$.mode").value(m1.getMode().toString()));
     }
 
+    
     @Test
     @WithMockUser(value = "admin1", authorities = { "ADMIN" })
 	void shouldCreateMatch() throws Exception {
 		mockMvc.perform(post(BASE_URL).with(csrf()).contentType(MediaType.APPLICATION_JSON)
-				.content(objectMapper.writeValueAsString(m1))).andExpect(status().isCreated());
+				.content(objectMapper.writeValueAsString(m2))).andExpect(status().isCreated());
 	}
 
     @Test
-    @WithMockUser(value = "admin1", authorities = { "ADMIN" })
+    @WithMockUser(value = "bpp4634")
     void shouldAddNewPlayer() throws Exception {
 
         mockMvc.perform(put(BASE_URL + "/join/{matchId}", m1.getId()).with(csrf()).contentType(MediaType.APPLICATION_JSON)
 				.content(objectMapper.writeValueAsString(m1))).andExpect(status().isOk())
-				.andExpect(jsonPath("$.name").value("Apatruyando la ciudad"));
+				.andExpect(jsonPath("$.name").value("Partida empezada"));
 	}
 
     @Test
@@ -205,7 +169,7 @@ public class MatchControllerTests {
     @Test
 	void shouldDeleteMatch() throws Exception {
 
-		mockMvc.perform(delete(BASE_URL + "/{matchId}", m1.getId()).with(csrf())).andExpect(status().isNoContent());
+		mockMvc.perform(delete(BASE_URL + "/{matchId}", 4).with(csrf())).andExpect(status().isNoContent());
     }
 
     @Test
@@ -216,12 +180,11 @@ public class MatchControllerTests {
 
     @Test
     void shouldNotDeleteOtherPlayerFromNotFoundMatch() throws Exception {
-		mockMvc.perform(delete(BASE_URL + "/{matchId}/player/{playerId}",m1.getId(),j1.getId()).with(csrf())).andExpect(status().isNotFound());
+		mockMvc.perform(delete(BASE_URL + "/{matchId}/player/{playerId}",m2.getId(),j1.getId()).with(csrf())).andExpect(status().isNotFound());
     }
 
     @Test
     void shouldNotDeleteOtherNotFoundPlayerFromMatch() throws Exception {
-		mockMvc.perform(delete(BASE_URL + "/{matchId}/player/{playerId}",m1.getId(),j1.getId()).with(csrf())).andExpect(status().isNotFound());
+		mockMvc.perform(delete(BASE_URL + "/{matchId}/player/{playerId}",m1.getId(),j6.getId()).with(csrf())).andExpect(status().isNotFound());
     }
 }
-*/

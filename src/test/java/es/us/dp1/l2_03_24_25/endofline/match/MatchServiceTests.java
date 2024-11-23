@@ -7,8 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
-import java.util.NoSuchElementException;
-import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -138,7 +136,7 @@ public class MatchServiceTests {
         paco.setId(39);
         paco.setUsername("Pakote");
         paco.setAuthority(aj2);
-        assertThrows(NoSuchElementException.class, () -> this.matchService.findCurrentMatchOfPlayer(paco));
+        assertTrue(this.matchService.findCurrentMatchOfPlayer(paco)==null);
     }
 
     @Test

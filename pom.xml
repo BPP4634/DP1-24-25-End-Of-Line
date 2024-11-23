@@ -40,6 +40,9 @@
 			<id>MJBM</id>
 			<name>Manuel Jesus Benito Merchan</name>
 			<email>manbenmer1@alum.us.es</email>
+			<properties>
+				<picUrl>/pfps/MBMPFP.jpg</picUrl>
+			</properties>
 		</developer>
 		<developer>
 			<id>JJMC</id>
