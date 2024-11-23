@@ -32,6 +32,11 @@ public class CardService {
         return cardRepository.findAll();
     }
 
+    @Transactional(readOnly = true)
+    public Card getLastCardPlaced(Integer matchId, Integer playerId) {
+        return cardRepository.findLastCardPlacedOfPlayer(matchId, playerId);
+    }
+
     @Transactional
     public void validateTurn(List<Card> cards, Card lastPlacedCard) {
         Boolean isValidTurn = false;

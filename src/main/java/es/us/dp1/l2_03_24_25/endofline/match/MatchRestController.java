@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.us.dp1.l2_03_24_25.endofline.auth.payload.response.MessageResponse;
+import es.us.dp1.l2_03_24_25.endofline.card.Card;
 import es.us.dp1.l2_03_24_25.endofline.card.CardService;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.MoreThanOneMatchException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.NotLoggedInException;
@@ -125,6 +126,16 @@ class MatchRestController {
         Match match = matchService.findCurrentMatchOfPlayer(actualPlayer);
         Optional<Match> matchToSend = match == null ? Optional.empty() : Optional.of(match);
         return new ResponseEntity<>(matchToSend, HttpStatus.OK);
+    }
+
+    @PutMapping("/{matchId}/endTurn/{playerId}")
+    public ResponseEntity<Match> endTurn(@RequestBody @Valid List<Card> cartasColocadas, @PathVariable("matchId") Integer matchId,
+        @PathVariable("playerId") Integer playerId) {
+        Match match = matchService.findMatchById(matchId);
+        Card lastCardPlaced = cardService.getLastCardPlaced(matchId, playerId);
+        cardService.validateTurn(cartasColocadas,lastCardPlaced);
+        match.setTurn(match.getTurn()+1);
+        return new ResponseEntity<>(match, HttpStatus.OK);
     }
 
     @PostMapping
