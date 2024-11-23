@@ -1,12 +1,16 @@
 package es.us.dp1.l2_03_24_25.endofline.card;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import es.us.dp1.l2_03_24_25.endofline.exceptions.InvalidCardException;
 import es.us.dp1.l2_03_24_25.endofline.match.Match;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
 
@@ -19,13 +23,56 @@ public class CardService {
 
     @Autowired
     public CardService(CardRepository cardRepository, RawCardRepository rawCardRepository) {
-        this.cardRepository=cardRepository;
-        this.rawCardRepository=rawCardRepository;
+        this.cardRepository = cardRepository;
+        this.rawCardRepository = rawCardRepository;
     }
 
     @Transactional(readOnly = true)
-    public List<Card> getAll(){
+    public List<Card> getAll() {
         return cardRepository.findAll();
+    }
+
+    @Transactional
+    public void validateTurn(List<Card> cards, Card lastPlacedCard) {
+        Boolean isValidTurn = false;
+        Collections.sort(cards, Comparator.comparing(Card::getPlacedDate));
+        for (Card card : cards) {
+            List<Integer> outputsLastPlacedCard = lastPlacedCard.getRawCard().getOutputs();
+            Integer realInput = (2 + card.getRotation()) % 4;
+            for (Integer output : outputsLastPlacedCard) {
+                Integer realOutput = (lastPlacedCard.getRotation() + output) % 4;
+                Boolean harmonize = Math.abs(realOutput - realInput) == 2;
+                if (harmonize) {
+                    switch (realOutput) {
+                        case 0:
+                            isValidTurn = card.getX() == lastPlacedCard.getX()
+                                    && card.getY() == lastPlacedCard.getY() - 1;
+                            break;
+                        case 1:
+                            isValidTurn = card.getX() == lastPlacedCard.getX() + 1
+                                    && card.getY() == lastPlacedCard.getY();
+                            break;
+                        case 2:
+                            isValidTurn = card.getX() == lastPlacedCard.getX()
+                                    && card.getY() == lastPlacedCard.getY() + 1;
+                            break;
+                        default:
+                            isValidTurn = card.getX() == lastPlacedCard.getX() - 1
+                                    && card.getY() == lastPlacedCard.getY();
+                            break;
+                    }
+                }
+                if (isValidTurn) {
+                    break;
+                }
+            }
+            if (isValidTurn) {
+                cardRepository.save(card);
+                lastPlacedCard = card;
+            } else {
+                throw new InvalidCardException();
+            }
+        }
     }
 
     @Transactional
@@ -34,7 +81,7 @@ public class CardService {
         RawCard initial = rawCardRepository.findById(9).get();
         LocalDateTime actualDateTime = LocalDateTime.now();
         switch (numPlayers) {
-            //TODO: case 1 no existe, solo está para pruebas
+            // TODO: case 1 no existe, solo está para pruebas
             case 1:
                 cardRepository.save(new Card(match, players.get(0), 3, 3, 0, initial, actualDateTime));
                 break;
