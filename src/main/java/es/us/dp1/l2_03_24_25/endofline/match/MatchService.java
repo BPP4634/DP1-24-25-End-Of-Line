@@ -1,5 +1,6 @@
 package es.us.dp1.l2_03_24_25.endofline.match;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Date;
@@ -91,10 +92,9 @@ public class MatchService {
         if (match != null && match.getPlayers().contains(playerToRemove)) {
             Boolean playerHasPrivileges = actualPlayer.equals(playerToRemove) || match.getCreator().equals(actualPlayer);
             if (playerHasPrivileges) {
-                match.getPlayers().remove(playerToRemove);
+                match.getMatchOrder().remove(playerToRemove);
                 if (match.getPlayers().isEmpty() || match.getCreator().equals(playerToRemove)) {
-                    matchRepository.delete(match);
-                    return;
+                    match.setEndDate(Date.from(Instant.now()));
                 } else if (match.getStatus().equals(MatchStatus.EMPEZADO)) {
                     match.getLosers().add(playerToRemove);
                     playerToRemove.setMatchesLost(playerToRemove.getMatchesLost()+1);
