@@ -7,8 +7,6 @@ import es.us.dp1.l2_03_24_25.endofline.model.BaseEntity;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
 import jakarta.persistence.Entity;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
-import jakarta.persistence.UniqueConstraint;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
@@ -16,7 +14,6 @@ import lombok.Setter;
 @Getter
 @Setter
 @Entity
-//@Table(uniqueConstraints = {@UniqueConstraint(columnNames = {"player", "match"})})
 public class State extends BaseEntity{
 
     public State(Integer energy, LocalDateTime startTime, User player, Match match, EnergyType energyType) {

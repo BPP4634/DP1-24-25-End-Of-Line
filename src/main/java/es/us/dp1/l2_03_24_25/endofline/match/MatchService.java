@@ -1,7 +1,6 @@
 package es.us.dp1.l2_03_24_25.endofline.match;
 
 import java.time.Instant;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -17,8 +16,6 @@ import es.us.dp1.l2_03_24_25.endofline.exceptions.LessThanZeroMatch;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.MoreThanOneMatchException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.NotTheCreatorException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
-import es.us.dp1.l2_03_24_25.endofline.state.State;
-import es.us.dp1.l2_03_24_25.endofline.state.StateRepository;
 import es.us.dp1.l2_03_24_25.endofline.state.StateService;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
 
@@ -29,15 +26,12 @@ public class MatchService {
 
     CardService cardService;
 
-    StateRepository stateRepository;
-
     StateService stateService;
 
     @Autowired
-    public MatchService(MatchRepository matchRepository, CardService cardService,StateRepository stateRepository, StateService stateService) {
+    public MatchService(MatchRepository matchRepository, CardService cardService, StateService stateService) {
         this.matchRepository = matchRepository;
         this.cardService = cardService;
-        this.stateRepository = stateRepository;
         this.stateService = stateService;
     }
 
@@ -114,17 +108,14 @@ public class MatchService {
             if (matchToStart.getCreator().equals(actualPlayer)) {
                 matchToStart.setStartDate(actualDate);
                 List<User> players = new ArrayList<>(matchToStart.getPlayers());
-                cardService.initialCards(matchToStart,players);
+                cardService.initialCards(matchToStart, players);
                 //TODO: order players
                 List<User> playersOrdered = new ArrayList<>(players);
-                //TODO: funcion para iniciar turno en estado por algún motivo no furula
-                stateRepository.save(new State(3,LocalDateTime.now(),playersOrdered.get(0),matchToStart, null));
-                playersOrdered.remove(0);
-                playersOrdered.stream().map(p -> new State(3,null,p,matchToStart, null))
-                .forEach(e -> stateRepository.save(e));
-                //stateService.startTurnOfPlayer(matchToStart, playersOrdered.get(0));
-                matchToStart.setRound(0);
-                matchToStart.setTurn(0);
+                for (User player: playersOrdered) {
+                    stateService.saveServiceOfPlayerInMatch(player, matchToStart);
+                    cardService.chargeHand(matchToStart, player);
+                }
+                stateService.startTurnOfPlayer(matchToStart, playersOrdered.get(0));
                 matchToStart.setMatchOrder(playersOrdered);
                 Match matchStarted = matchRepository.save(matchToStart);
                 return matchStarted;
@@ -140,6 +131,15 @@ public class MatchService {
     public Match findCurrentMatchOfPlayer(User player) {
         Optional<Match> matchFound = matchRepository.findByPlayersIdAndEndDateIsNull(player.getId());
         return matchFound.orElse(null);
+    }
+
+
+    @Transactional
+    public void checkGameOver(Match match) {
+        for (User p: match.getMatchOrder()) {
+            //TODO: para cada player, comprobar si su última carta tiene movimientos posibles
+            //Si no los tiene, borrarlo de MatchOrder y anotarle 1 derrota
+        }
     }
 
     @Transactional
