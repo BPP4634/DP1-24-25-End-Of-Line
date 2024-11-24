@@ -145,9 +145,9 @@ public class MatchService {
     }
 
     @Transactional
-    public Boolean checkEndOfMatch(List<User> players) {
+    public Boolean checkEndOfMatch(List<User> remainingPlayers) {
         Boolean matchIsFinished = false;
-        if (players.size() == 1) {
+        if (remainingPlayers.size() == 1) {
             matchIsFinished = true;
         }
         return matchIsFinished;
@@ -155,7 +155,7 @@ public class MatchService {
 
     @Transactional
     public void finishMatch(Match match) {
-        match.setWinner(match.getPlayers().getFirst());
+        match.setWinner(match.getMatchOrder().get(0));
         match.setEndDate(Date.from(Instant.now()));
         matchRepository.save(match);
     }
@@ -165,7 +165,7 @@ public class MatchService {
         match.setTurn(match.getTurn() + 1);
         Integer turn = match.getTurn();
         List<User> players = match.getMatchOrder();
-        if (turn == players.size() - 1) {
+        if (turn >= players.size()) {
             match.setRound(match.getRound() + 1);
             match.setTurn(0);
             for (User player : players) {
