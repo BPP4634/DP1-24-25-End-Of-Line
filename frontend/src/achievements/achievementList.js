@@ -76,27 +76,27 @@ export default function AchievementList() {
     const modal = getErrorModal(setVisible, visible, message);
     return (
         <div className="achievements-page-container">
-                <h1 className="text-center" style={{ color: 'white', marginTop: '20px' }}>Achievements</h1>
-                <div>
-                        <Table aria-label="achievements" className="mt-4">
-                            <thead>
-                                <tr>
-                                    <th className="text-center">Name</th>
-                                    <th className="text-center">Description</th>
-                                    <th className="text-center">Image</th>
-                                    <th className="text-center">Threshold</th>
-                                    <th className="text-center">Metric</th>
-                                    {isAdmin && <th className="text-center">Actions</th>}
-                                </tr>
-                            </thead>
-                            <tbody>{achievementList}</tbody>
-                        </Table>
-                    </div>
-                    {isAdmin && <Button outline color="success" >
-                        <Link
-                            to={`/achievements/new`} className="btn sm"
-                            style={{ textDecoration: "none" }}>Create achievement</Link>
-                    </Button>}
+            <h1 className="text-center" style={{ color: 'white', marginTop: '20px' }}>Achievements</h1>
+            <div>
+                <Table aria-label="achievements" className="mt-4">
+                    <thead>
+                        <tr>
+                            <th className="text-center">Name</th>
+                            <th className="text-center">Description</th>
+                            <th className="text-center">Image</th>
+                            <th className="text-center">Threshold</th>
+                            <th className="text-center">Metric</th>
+                            {isAdmin && <th className="text-center">Actions</th>}
+                        </tr>
+                    </thead>
+                    <tbody>{achievementList}</tbody>
+                </Table>
+            </div>
+            {isAdmin && <Button outline color="success" >
+                <Link
+                    to={`/achievements/new`} className="btn sm"
+                    style={{ textDecoration: "none" }}>Create achievement</Link>
+            </Button>}
         </div>
     );
 }

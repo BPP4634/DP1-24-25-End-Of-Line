@@ -21,7 +21,10 @@ import CreateMatch from "./dashboard/CreateMatch";
 import JustAnotherPlaceholder from "./match/index";
 import UserEdit from "./profile/userEdit";
 import Profile from "./profile/profile";
-import Friends from "./friends";
+import Social from "./social";
+import UserList from "./social/UserList";
+import FriendList from "./social/FriendList";
+import FriendRequestList from "./social/FriendRequestList";
 
 
 function ErrorFallback({ error, resetErrorBoundary }) {
@@ -91,7 +94,10 @@ function App() {
                 <Route path="/developers" element={<DeveloperList />} />
                 <Route path="/profile" exact={true} element={<PrivateRoute><Profile /></PrivateRoute>} />
                 <Route path="/profile/edit" exact={true} element={<PrivateRoute><UserEdit /></PrivateRoute>} />
-                <Route path="/friends" exact={true} element={<PrivateRoute><Friends /></PrivateRoute>} />
+                <Route path="/social" exact={true} element={<PrivateRoute><Social /></PrivateRoute>} />
+                <Route path="/social/users" exact={true} element={<PrivateRoute><UserList /></PrivateRoute>} />
+                <Route path="/social/friends" exact={true} element={<PrivateRoute><FriendList /></PrivateRoute>} />
+                <Route path="/social/friendrequests" exact={true} element={<PrivateRoute><FriendRequestList /></PrivateRoute>} />
             </>
         )
     }

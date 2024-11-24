@@ -17,6 +17,8 @@ package es.us.dp1.l2_03_24_25.endofline.user;
 
 import jakarta.validation.Valid;
 
+import java.util.List;
+
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
@@ -74,6 +76,13 @@ public class UserService {
 		return userRepository.findAll();
 	}
 
+	@Transactional(readOnly = true)
+	public List<User> findAllUsersExceptTheCurrentOne(User currentUser) {
+		List<User> res = userRepository.findAllUsers();
+		res.remove(currentUser);
+		return res;
+	}
+
 	public Iterable<User> findAllByAuthority(String auth) {
 		return userRepository.findAllByAuthority(auth);
 	}
@@ -85,6 +94,12 @@ public class UserService {
 		userRepository.save(toUpdate);
 
 		return toUpdate;
+	}
+
+	@Transactional
+	public User addFriendRequest(User currentUser, User requestedUser) {
+		currentUser.getFriendRequests().add(requestedUser);
+		return currentUser;
 	}
 
 	@Transactional
