@@ -84,18 +84,20 @@ public class MatchService {
     @Transactional
     public void removePlayerFromMatch(Match match, User playerToRemove, User actualPlayer) {
         if (match != null && match.getPlayers().contains(playerToRemove)) {
-            Boolean playerHasPrivileges = actualPlayer.equals(playerToRemove) || match.getCreator().equals(actualPlayer);
+            Boolean playerHasPrivileges = actualPlayer.equals(playerToRemove)
+                    || match.getCreator().equals(actualPlayer);
             if (playerHasPrivileges) {
                 match.getMatchOrder().remove(playerToRemove);
                 if (match.getPlayers().isEmpty() || match.getCreator().equals(playerToRemove)) {
                     match.setEndDate(Date.from(Instant.now()));
                 } else if (match.getStatus().equals(MatchStatus.EMPEZADO)) {
                     match.getLosers().add(playerToRemove);
-                    playerToRemove.setMatchesLost(playerToRemove.getMatchesLost()+1);
+                    playerToRemove.setMatchesLost(playerToRemove.getMatchesLost() + 1);
                 }
                 matchRepository.save(match);
             } else {
-                throw new NotTheCreatorException(match.getName(),playerToRemove.getUsername(),actualPlayer.getUsername());
+                throw new NotTheCreatorException(match.getName(), playerToRemove.getUsername(),
+                        actualPlayer.getUsername());
             }
         } else {
             throw new LessThanZeroMatch("No puedes salir de una partida si no estas en ninguna.");
@@ -109,9 +111,9 @@ public class MatchService {
                 matchToStart.setStartDate(actualDate);
                 List<User> players = new ArrayList<>(matchToStart.getPlayers());
                 cardService.initialCards(matchToStart, players);
-                //TODO: order players
+                // TODO: order players
                 List<User> playersOrdered = new ArrayList<>(players);
-                for (User player: playersOrdered) {
+                for (User player : playersOrdered) {
                     stateService.saveServiceOfPlayerInMatch(player, matchToStart);
                     cardService.chargeHand(matchToStart, player);
                 }
@@ -120,7 +122,7 @@ public class MatchService {
                 Match matchStarted = matchRepository.save(matchToStart);
                 return matchStarted;
             } else {
-                throw new NotTheCreatorException(matchToStart.getName(),actualPlayer.getUsername());
+                throw new NotTheCreatorException(matchToStart.getName(), actualPlayer.getUsername());
             }
         } else {
             throw new LessThanZeroMatch("No puedes empezar una partida si no estás en ninguna partida");
@@ -133,13 +135,47 @@ public class MatchService {
         return matchFound.orElse(null);
     }
 
-
     @Transactional
     public void checkGameOver(Match match) {
-        for (User p: match.getMatchOrder()) {
-            //TODO: para cada player, comprobar si su última carta tiene movimientos posibles
-            //Si no los tiene, borrarlo de MatchOrder y anotarle 1 derrota
+        for (User p : match.getMatchOrder()) {
+            // TODO: para cada player, comprobar si su última carta tiene movimientos
+            // posibles
+            // Si no los tiene, borrarlo de MatchOrder y anotarle 1 derrota
         }
+    }
+
+    @Transactional
+    public Boolean checkEndOfMatch(List<User> players) {
+        Boolean matchIsFinished = false;
+        if (players.size() == 1) {
+            matchIsFinished = true;
+        }
+        return matchIsFinished;
+    }
+
+    @Transactional
+    public void finishMatch(Match match) {
+        match.setWinner(match.getPlayers().getFirst());
+        match.setEndDate(Date.from(Instant.now()));
+        matchRepository.save(match);
+    }
+
+    @Transactional
+    public void updateNewTurn(Match match, User actualPlayer) {
+        match.setTurn(match.getTurn() + 1);
+        Integer turn = match.getTurn();
+        List<User> players = match.getMatchOrder();
+        if (turn == players.size() - 1) {
+            match.setRound(match.getRound() + 1);
+            match.setTurn(0);
+            for (User player : players) {
+                cardService.chargeHand(match, player);
+            }
+        } else {
+            int posicion = players.indexOf(actualPlayer);
+            stateService.startTurnOfPlayer(match, players.get(posicion + 1));
+        }
+        matchRepository.save(match);
     }
 
     @Transactional
@@ -152,4 +188,5 @@ public class MatchService {
         Match toDelete = findMatchById(id);
         matchRepository.delete(toDelete);
     }
+
 }
