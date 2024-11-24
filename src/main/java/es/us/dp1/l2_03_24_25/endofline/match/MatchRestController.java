@@ -140,8 +140,8 @@ class MatchRestController {
         cardService.validateTurn(cartasColocadas, lastCardPlaced, allCardsPlaced, maxNumberOfCardsToPlace, boardSize);
         // TODO: (buscar metodo en matchService para mas info)
         // matchService.checkGameOver();
-        List<User> players = match.getPlayers();
-        if (matchService.checkEndOfMatch(players)) {
+        List<User> remainingPlayers = match.getMatchOrder();
+        if (matchService.checkEndOfMatch(remainingPlayers)) {
             matchService.finishMatch(match);
         } else {
             matchService.updateNewTurn(match, player);
