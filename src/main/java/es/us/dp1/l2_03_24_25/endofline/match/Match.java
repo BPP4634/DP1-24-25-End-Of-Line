@@ -48,9 +48,9 @@ public class Match extends NamedEntity {
     @ManyToMany
     List<User> matchOrder;
 
-    Integer round;
+    Integer round = 0;
 
-    Integer turn;
+    Integer turn = 0;
 
     @Transient
     public List<User> getLosers() {

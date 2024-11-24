@@ -2,11 +2,13 @@ package es.us.dp1.l2_03_24_25.endofline.state;
 
 import java.util.Optional;
 
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 
 public interface StateRepository extends CrudRepository<State, Integer> {
 
-    //Optional<State> findByMatchIdAndPlayerId(Integer matchId, Integer playerId);
+    @Query("SELECT s FROM State s WHERE :matchId = s.match.id AND :playerId = s.player.id")
+    Optional<State> findByMatchIdAndPlayerId(Integer matchId, Integer playerId);
 
 
     

@@ -1,7 +1,6 @@
 package es.us.dp1.l2_03_24_25.endofline.match;
 
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
@@ -133,8 +132,12 @@ class MatchRestController {
         @PathVariable("playerId") Integer playerId) {
         Match match = matchService.findMatchById(matchId);
         Card lastCardPlaced = cardService.getLastCardPlaced(matchId, playerId);
+        List<Card> allCardsPlaced = cardService.getAllCardsPlaced(matchId);
         Integer maxNumberOfCardsToPlace = match.getMaxNumberOfCardsToPlaceByRound();
-        cardService.validateTurn(cartasColocadas,lastCardPlaced, maxNumberOfCardsToPlace);
+        Integer boardSize = match.getBoardSize();
+        cardService.validateTurn(cartasColocadas, lastCardPlaced, allCardsPlaced, maxNumberOfCardsToPlace, boardSize);
+        //TODO: (buscar metodo en matchService para mas info)
+        //matchService.checkGameOver();
         match.setTurn(match.getTurn()+1);
         return new ResponseEntity<>(match, HttpStatus.OK);
     }

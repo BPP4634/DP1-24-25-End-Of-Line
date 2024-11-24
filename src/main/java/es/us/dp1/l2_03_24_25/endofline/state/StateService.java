@@ -1,6 +1,7 @@
 package es.us.dp1.l2_03_24_25.endofline.state;
 
 import java.time.LocalDateTime;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -21,7 +22,17 @@ public class StateService {
 
     @Transactional
     public void startTurnOfPlayer(Match match, User player) {
-        stateRepository.save(new State(3,LocalDateTime.now(),player,match,null));
+        Optional<State> opState = stateRepository.findByMatchIdAndPlayerId(match.getId(), player.getId());
+        if (opState.isPresent()) {
+            State state = opState.get();
+            state.setStartTime(LocalDateTime.now());
+            stateRepository.save(state);
+        }
+    }
+
+    public void saveServiceOfPlayerInMatch(User player, Match matchToStart) {
+        State s = new State(3, null, player, matchToStart, null);
+        stateRepository.save(s);
     }
 
 
