@@ -51,7 +51,7 @@ public class CardService {
             c.setMatch(match);
             c.setPlayer(player);
             RawCard rc = new RawCard();
-            rc.setId(r.nextInt(9));
+            rc.setId(1+r.nextInt(8));
             c.setRawCard(rc);
             cardRepository.save(c);
         }
