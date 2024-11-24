@@ -127,18 +127,25 @@ class MatchRestController {
         return new ResponseEntity<>(matchToSend, HttpStatus.OK);
     }
 
-    @PutMapping("/{matchId}/endTurn/{playerId}")
-    public ResponseEntity<Match> endTurn(@RequestBody @Valid List<Card> cartasColocadas, @PathVariable("matchId") Integer matchId,
-        @PathVariable("playerId") Integer playerId) {
+    @PutMapping("/{matchId}/changeTurn/{playerId}")
+    public ResponseEntity<Match> changeTurn(@RequestBody @Valid List<Card> cartasColocadas,
+            @PathVariable("matchId") Integer matchId,
+            @PathVariable("playerId") Integer playerId) {
         Match match = matchService.findMatchById(matchId);
+        User player = userService.findUserById(playerId);
         Card lastCardPlaced = cardService.getLastCardPlaced(matchId, playerId);
         List<Card> allCardsPlaced = cardService.getAllCardsPlaced(matchId);
         Integer maxNumberOfCardsToPlace = match.getMaxNumberOfCardsToPlaceByRound();
         Integer boardSize = match.getBoardSize();
         cardService.validateTurn(cartasColocadas, lastCardPlaced, allCardsPlaced, maxNumberOfCardsToPlace, boardSize);
-        //TODO: (buscar metodo en matchService para mas info)
-        //matchService.checkGameOver();
-        match.setTurn(match.getTurn()+1);
+        // TODO: (buscar metodo en matchService para mas info)
+        // matchService.checkGameOver();
+        List<User> players = match.getPlayers();
+        if (matchService.checkEndOfMatch(players)) {
+            matchService.finishMatch(match);
+        } else {
+            matchService.updateNewTurn(match, player);
+        }
         return new ResponseEntity<>(match, HttpStatus.OK);
     }
 

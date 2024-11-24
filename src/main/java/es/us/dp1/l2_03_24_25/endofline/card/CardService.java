@@ -45,7 +45,7 @@ public class CardService {
 
     @Transactional
     public void chargeHand(Match match, User player) {
-        for (int i = cardRepository.findAllCardsNotPlacedOfPlayer(player.getId()).size(); i<5; i++) {
+        for (long i = cardRepository.findNumberOfCardsNotPlacedOfPlayer(player.getId()); i<5; i++) {
             Random r = new Random();
             Card c = new Card();
             c.setMatch(match);
