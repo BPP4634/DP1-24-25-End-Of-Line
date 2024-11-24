@@ -8,7 +8,9 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
 
-import java.util.List;
+import java.util.Set;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import es.us.dp1.l2_03_24_25.endofline.model.BaseEntity;
 import lombok.Getter;
@@ -53,6 +55,11 @@ public class User extends BaseEntity {
 	Integer matchesLost = matchesPlayed - matchesWon;
 
 	@ManyToMany
-	List<User> friends;
+	@JsonIgnore
+	Set<User> friends;
+
+	@ManyToMany
+	@JsonIgnore
+	Set<User> friendRequests;
 
 }
