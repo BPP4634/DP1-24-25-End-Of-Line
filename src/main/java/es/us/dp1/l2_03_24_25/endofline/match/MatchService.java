@@ -171,10 +171,8 @@ public class MatchService {
             for (User player : players) {
                 cardService.chargeHand(match, player);
             }
-        } else {
-            int posicion = players.indexOf(actualPlayer);
-            stateService.startTurnOfPlayer(match, players.get(posicion + 1));
         }
+        stateService.startTurnOfPlayer(match, players.get(turn));
         matchRepository.save(match);
     }
 
