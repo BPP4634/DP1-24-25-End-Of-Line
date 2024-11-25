@@ -16,6 +16,8 @@ import es.us.dp1.l2_03_24_25.endofline.exceptions.LessThanZeroMatch;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.MoreThanOneMatchException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.NotTheCreatorException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
+import es.us.dp1.l2_03_24_25.endofline.match.builder.MatchBuilderDirector;
+import es.us.dp1.l2_03_24_25.endofline.match.payload.CreateMatch;
 import es.us.dp1.l2_03_24_25.endofline.state.StateService;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
 
@@ -28,11 +30,15 @@ public class MatchService {
 
     StateService stateService;
 
+    MatchBuilderDirector builder;
+
     @Autowired
-    public MatchService(MatchRepository matchRepository, CardService cardService, StateService stateService) {
+    public MatchService(MatchRepository matchRepository, CardService cardService, StateService stateService,
+            MatchBuilderDirector builder) {
         this.matchRepository = matchRepository;
         this.cardService = cardService;
         this.stateService = stateService;
+        this.builder = builder;
     }
 
     @Transactional(readOnly = true)
@@ -68,6 +74,18 @@ public class MatchService {
     @Transactional(readOnly = true)
     public List<Match> findMatchesPlayedByUser(Integer userId) throws DataAccessException {
         return matchRepository.findAllMatchesPlayedByUser(userId);
+    }
+
+    @Transactional
+    public Match initializeMatch(CreateMatch match, User creator) {
+        Match result = builder.ofType(match.getMode())
+                .withName(match.getName())
+                .withCreator(creator)
+                .withMaxPlayers(match.getMaxPlayers())
+                .withPlayers(List.of(creator))
+                .build();
+        result = saveMatch(result);
+        return result;
     }
 
     @Transactional

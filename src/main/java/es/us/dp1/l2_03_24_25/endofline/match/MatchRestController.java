@@ -161,13 +161,8 @@ class MatchRestController {
         if (matchService.findCurrentMatchOfPlayer(creator) != null) {
             throw new MoreThanOneMatchException(creator.getUsername() + " is already in a Match");
         }
-        Match m = new Match();
-        m.setName(match.getName());
-        m.setMode(match.getMode());
-        m.setCreator(creator);
-        m.setPlayers(List.of(creator));
-        m.setMaxPlayers(match.getMaxPlayers());
-        m = matchService.saveMatch(m);
+
+        Match m = matchService.initializeMatch(match, creator);
 
         return new ResponseEntity<>(m, HttpStatus.CREATED);
     }
