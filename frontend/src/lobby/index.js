@@ -15,6 +15,7 @@ const jwt = tokenService.getLocalAccessToken();
 export default function Lobby( ) {
     const actualUser = tokenService.getUser();
     const matchId = getIdFromUrl(2);
+    const page = getIdFromUrl(1);
     const [message, setMessage] = useState(null);
     const [visible, setVisible] = useState(false);
     const navigate = useNavigate();
@@ -36,7 +37,7 @@ export default function Lobby( ) {
     );
 
     useEffect(() => {
-        retrieveUserIsPlaying(navigate, jwt, matchId, null);
+        retrieveUserIsPlaying(navigate, jwt, matchId, page);
     })
 
     async function handleClickExit() {
