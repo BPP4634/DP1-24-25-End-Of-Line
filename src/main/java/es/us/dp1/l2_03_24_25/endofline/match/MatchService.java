@@ -117,9 +117,7 @@ public class MatchService {
                     matchRepository.delete(match);
                 }
             } else if (actualPlayer.equals(playerToRemove) && partidaEmpezada) {
-                match.getMatchOrder().remove(playerToRemove);
-                match.getLosers().add(playerToRemove);
-                playerToRemove.setMatchesLost(playerToRemove.getMatchesLost() + 1);
+                markLoserFromMatch(match,playerToRemove);
                 if (partidaNoPuedeContinuar) {
                     match.setEndDate(Date.from(Instant.now()));
                 } 
@@ -171,7 +169,7 @@ public class MatchService {
         State sp = stateService.getTurnOfPlayer(match, playerNow);
         List<Card> allCardsPlaced = cardService.getAllCardsPlaced(match.getId());
         if (sp.getStartTime().isAfter(LocalDateTime.now().plusSeconds(60))) {
-            removeLoserFromMatch(match, playerNow);
+            markLoserFromMatch(match, playerNow);
         }
         for (User p : match.getMatchOrder()) {
             Card lastPlacedCard = cardService.getLastCardPlaced(match.getId(), p.getId());
@@ -180,20 +178,19 @@ public class MatchService {
                 .collect(Collectors.toSet());
             Set<Integer> impossiblePositions = cardService.getImpossiblePositions(allCardsPlaced, lastPlacedCard, match.getBoardSize());
             if (impossiblePositions.containsAll(realOutputs)) {
-                removeLoserFromMatch(match, p);
+                markLoserFromMatch(match, p);
             }
         }
     }
 
     @Transactional
-    public void removeLoserFromMatch(Match match, User loser) {
+    public void markLoserFromMatch(Match match, User loser) {
         if (match != null && match.getMatchOrder().contains(loser)) {
-            match.getMatchOrder().remove(loser);
             match.getLosers().add(loser);
             loser.setMatchesLost(loser.getMatchesLost() + 1);
             matchRepository.save(match);
         } else {
-            throw new LessThanZeroMatch("No puedes salir de una partida si no estas en ninguna.");
+            throw new LessThanZeroMatch("No puedes perder una partida si no estas en ninguna.");
         }
     }
 
@@ -221,6 +218,7 @@ public class MatchService {
         if (turn >= players.size()) {
             match.setRound(match.getRound() + 1);
             match.setTurn(0);
+            players.removeAll(match.getLosers());
             for (User player : players) {
                 cardService.chargeHand(match, player);
             }
