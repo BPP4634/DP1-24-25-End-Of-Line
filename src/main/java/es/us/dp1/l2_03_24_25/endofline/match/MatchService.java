@@ -82,7 +82,6 @@ public class MatchService {
                 .withName(match.getName())
                 .withCreator(creator)
                 .withMaxPlayers(match.getMaxPlayers())
-                .withPlayers(List.of(creator))
                 .build();
         result = saveMatch(result);
         return result;
