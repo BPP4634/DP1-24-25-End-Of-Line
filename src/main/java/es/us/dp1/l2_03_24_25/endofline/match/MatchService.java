@@ -1,16 +1,20 @@
 package es.us.dp1.l2_03_24_25.endofline.match;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import es.us.dp1.l2_03_24_25.endofline.card.Card;
 import es.us.dp1.l2_03_24_25.endofline.card.CardService;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.LessThanZeroMatch;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.MoreThanOneMatchException;
@@ -18,6 +22,7 @@ import es.us.dp1.l2_03_24_25.endofline.exceptions.NotTheCreatorException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
 import es.us.dp1.l2_03_24_25.endofline.match.builder.MatchBuilderDirector;
 import es.us.dp1.l2_03_24_25.endofline.match.payload.CreateMatch;
+import es.us.dp1.l2_03_24_25.endofline.state.State;
 import es.us.dp1.l2_03_24_25.endofline.state.StateService;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
 
@@ -103,14 +108,21 @@ public class MatchService {
         if (match != null && match.getPlayers().contains(playerToRemove)) {
             Boolean playerHasPrivileges = actualPlayer.equals(playerToRemove)
                     || match.getCreator().equals(actualPlayer);
-            if (playerHasPrivileges) {
-                match.getMatchOrder().remove(playerToRemove);
-                if (match.getPlayers().isEmpty() || match.getCreator().equals(playerToRemove)) {
-                    match.setEndDate(Date.from(Instant.now()));
-                } else if (match.getStatus().equals(MatchStatus.EMPEZADO)) {
-                    match.getLosers().add(playerToRemove);
-                    playerToRemove.setMatchesLost(playerToRemove.getMatchesLost() + 1);
+            Boolean partidaEmpezada = match.getStatus().equals(MatchStatus.EMPEZADO);
+            Boolean partidaNoPuedeContinuar = match.getCreator().equals(playerToRemove);
+            if (playerHasPrivileges && !partidaEmpezada) {
+                match.getPlayers().remove(playerToRemove);
+                matchRepository.save(match);
+                if (partidaNoPuedeContinuar) {
+                    matchRepository.delete(match);
                 }
+            } else if (actualPlayer.equals(playerToRemove) && partidaEmpezada) {
+                match.getMatchOrder().remove(playerToRemove);
+                match.getLosers().add(playerToRemove);
+                playerToRemove.setMatchesLost(playerToRemove.getMatchesLost() + 1);
+                if (partidaNoPuedeContinuar) {
+                    match.setEndDate(Date.from(Instant.now()));
+                } 
                 matchRepository.save(match);
             } else {
                 throw new NotTheCreatorException(match.getName(), playerToRemove.getUsername(),
@@ -154,10 +166,34 @@ public class MatchService {
 
     @Transactional
     public void checkGameOver(Match match) {
+        List<User> players = new ArrayList<>();
+        User playerNow = players.get(match.getTurn());
+        State sp = stateService.getTurnOfPlayer(match, playerNow);
+        List<Card> allCardsPlaced = cardService.getAllCardsPlaced(match.getId());
+        if (sp.getStartTime().isAfter(LocalDateTime.now().plusSeconds(60))) {
+            removeLoserFromMatch(match, playerNow);
+        }
         for (User p : match.getMatchOrder()) {
-            // TODO: para cada player, comprobar si su última carta tiene movimientos
-            // posibles
-            // Si no los tiene, borrarlo de MatchOrder y anotarle 1 derrota
+            Card lastPlacedCard = cardService.getLastCardPlaced(match.getId(), p.getId());
+            Integer rotationLPC = lastPlacedCard.getRotation();
+            Set<Integer> realOutputs = lastPlacedCard.getRawCard().getOutputs().stream().map(e -> (e+rotationLPC)%4)
+                .collect(Collectors.toSet());
+            Set<Integer> impossiblePositions = cardService.getImpossiblePositions(allCardsPlaced, lastPlacedCard, match.getBoardSize());
+            if (impossiblePositions.containsAll(realOutputs)) {
+                removeLoserFromMatch(match, p);
+            }
+        }
+    }
+
+    @Transactional
+    public void removeLoserFromMatch(Match match, User loser) {
+        if (match != null && match.getMatchOrder().contains(loser)) {
+            match.getMatchOrder().remove(loser);
+            match.getLosers().add(loser);
+            loser.setMatchesLost(loser.getMatchesLost() + 1);
+            matchRepository.save(match);
+        } else {
+            throw new LessThanZeroMatch("No puedes salir de una partida si no estas en ninguna.");
         }
     }
 

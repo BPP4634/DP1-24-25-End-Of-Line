@@ -1,11 +1,12 @@
 package es.us.dp1.l2_03_24_25.endofline.card;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -62,22 +63,9 @@ public class CardService {
         Boolean isValidTurn = false;
         Collections.sort(cards, Comparator.comparing(Card::getPlacedDate));
         for (Card card : cards) {
-            List<Integer> impossiblePositions = new ArrayList<>();
-            Integer posX = lastPlacedCard.getX(); Integer posY = lastPlacedCard.getY();
-            for (Card placed: allCardsPlaced) {
-                if (placed.getX() == posX && placed.getY() == inBoard(posY - 1, boardSize)) {
-                    impossiblePositions.add(0);
-                } else if (placed.getX() == inBoard(posX + 1, boardSize) && placed.getY() == posY) {
-                    impossiblePositions.add(1);
-                } else if (placed.getX() == posX && placed.getY() == inBoard(posY + 1, boardSize) ) {
-                    impossiblePositions.add(2);
-                } else if (placed.getX() == inBoard(posX - 1, boardSize)  && placed.getY() == posY) {
-                    impossiblePositions.add(3);
-                }
-            }
-            Integer realInput = (2 + card.getRotation()) % 4;
-            impossiblePositions.add(realInput);
+            Set<Integer> impossiblePositions = getImpossiblePositions(allCardsPlaced, lastPlacedCard, boardSize);
             if (impossiblePositions.size()==4) break;
+            Integer realInput = (2 + card.getRotation()) % 4;
             List<Integer> outputsLastPlacedCard = lastPlacedCard.getRawCard().getOutputs();
             for (Integer output : outputsLastPlacedCard) {
                 Integer realOutput = (lastPlacedCard.getRotation() + output) % 4;
@@ -122,6 +110,23 @@ public class CardService {
             coor+=boardSize;
         }
         return coor;
+    }
+
+    public Set<Integer> getImpossiblePositions(List<Card> allCardsPlaced, Card lastPlacedCard, Integer boardSize) {
+        Set<Integer> impossiblePositions = new HashSet<>();
+        Integer posX = lastPlacedCard.getX(); Integer posY = lastPlacedCard.getY();
+        for (Card placed: allCardsPlaced) {
+            if (placed.getX() == posX && placed.getY() == inBoard(posY - 1, boardSize)) {
+                impossiblePositions.add(0);
+            } else if (placed.getX() == inBoard(posX + 1, boardSize) && placed.getY() == posY) {
+                impossiblePositions.add(1);
+            } else if (placed.getX() == posX && placed.getY() == inBoard(posY + 1, boardSize) ) {
+                impossiblePositions.add(2);
+            } else if (placed.getX() == inBoard(posX - 1, boardSize)  && placed.getY() == posY) {
+                impossiblePositions.add(3);
+            }
+        }
+        return impossiblePositions;
     }
 
     @Transactional
