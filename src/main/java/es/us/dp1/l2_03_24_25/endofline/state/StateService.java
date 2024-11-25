@@ -35,6 +35,12 @@ public class StateService {
         stateRepository.save(s);
     }
 
+    @Transactional(readOnly = true)
+    public State getTurnOfPlayer(Match match, User player) {
+        Optional<State> opState = stateRepository.findByMatchIdAndPlayerId(match.getId(), player.getId());
+        return opState.isPresent()?opState.get():null;
+    }
+
 
     
 }

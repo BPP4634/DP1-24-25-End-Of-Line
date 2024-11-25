@@ -138,8 +138,7 @@ class MatchRestController {
         Integer maxNumberOfCardsToPlace = match.getMaxNumberOfCardsToPlaceByRound();
         Integer boardSize = match.getBoardSize();
         cardService.validateTurn(cartasColocadas, lastCardPlaced, allCardsPlaced, maxNumberOfCardsToPlace, boardSize);
-        // TODO: (buscar metodo en matchService para mas info)
-        // matchService.checkGameOver();
+        matchService.checkGameOver(match);
         List<User> remainingPlayers = match.getMatchOrder();
         if (matchService.checkEndOfMatch(remainingPlayers)) {
             matchService.finishMatch(match);
