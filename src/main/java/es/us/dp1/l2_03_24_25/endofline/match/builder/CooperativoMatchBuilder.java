@@ -1,0 +1,22 @@
+package es.us.dp1.l2_03_24_25.endofline.match.builder;
+
+import org.jpatterns.gof.BuilderPattern;
+
+import es.us.dp1.l2_03_24_25.endofline.match.Match;
+import es.us.dp1.l2_03_24_25.endofline.match.MatchMode;
+
+@BuilderPattern.ConcreteBuilder(participants = {Match.class})
+public class CooperativoMatchBuilder extends AbstractMatchBuilder {
+
+    @Override
+    public Match build() {
+        Match match = new Match();
+        match.setName(name);
+        match.setMode(MatchMode.COOPERATIVO);
+        match.setCreator(creator);
+        match.setPlayers(players);
+        match.setMaxPlayers(maxPlayers);
+        return match;
+    }
+
+}
