@@ -94,7 +94,7 @@ public class Match extends NamedEntity {
 
     public Integer getMaxNumberOfCardsToPlaceByRound() {
         switch (round) {
-            case 0:
+            case 1:
                 return 1;
             default:
                 return 2;

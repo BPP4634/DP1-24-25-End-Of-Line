@@ -62,44 +62,48 @@ public class CardService {
     public void validateTurn(List<Card> cards, Card lastPlacedCard, List<Card> allCardsPlaced, Integer maxNumberOfCardsToPlaceByRound, Integer boardSize) {
         Boolean isValidTurn = false;
         Collections.sort(cards, Comparator.comparing(Card::getPlacedDate));
-        for (Card card : cards) {
-            Set<Integer> impossiblePositions = getImpossiblePositions(allCardsPlaced, lastPlacedCard, boardSize);
-            if (impossiblePositions.size()==4) break;
-            Integer realInput = (2 + card.getRotation()) % 4;
-            List<Integer> outputsLastPlacedCard = lastPlacedCard.getRawCard().getOutputs();
-            for (Integer output : outputsLastPlacedCard) {
-                Integer realOutput = (lastPlacedCard.getRotation() + output) % 4;
-                Boolean harmonize = Math.abs(realOutput - realInput) == 2;
-                if (harmonize && !impossiblePositions.contains(realOutput)) {
-                    switch (realOutput) {
-                        case 0:
-                            isValidTurn = card.getX() == lastPlacedCard.getX()
-                                    && card.getY() == inBoard(lastPlacedCard.getY() - 1, boardSize);
-                            break;
-                        case 1:
-                            isValidTurn = card.getX() == inBoard(lastPlacedCard.getX() + 1, boardSize)
-                                    && card.getY() == lastPlacedCard.getY();
-                            break;
-                        case 2:
-                            isValidTurn = card.getX() == lastPlacedCard.getX()
-                                    && card.getY() == inBoard(lastPlacedCard.getY() + 1, boardSize);
-                            break;
-                        default:
-                            isValidTurn = card.getX() == inBoard(lastPlacedCard.getX() - 1, boardSize)
-                                    && card.getY() == lastPlacedCard.getY();
-                            break;
+        if (cards.size()<=maxNumberOfCardsToPlaceByRound) {
+            for (Card card : cards) {
+                Set<Integer> impossiblePositions = getImpossiblePositions(allCardsPlaced, lastPlacedCard, boardSize);
+                if (impossiblePositions.size()==4) break;
+                Integer realInput = (2 + card.getRotation()) % 4;
+                List<Integer> outputsLastPlacedCard = lastPlacedCard.getRawCard().getOutputs();
+                for (Integer output : outputsLastPlacedCard) {
+                    Integer realOutput = (lastPlacedCard.getRotation() + output) % 4;
+                    Boolean harmonize = Math.abs(realOutput - realInput) == 2;
+                    if (harmonize && !impossiblePositions.contains(realOutput)) {
+                        switch (realOutput) {
+                            case 0:
+                                isValidTurn = card.getX() == lastPlacedCard.getX()
+                                        && card.getY() == inBoard(lastPlacedCard.getY() - 1, boardSize);
+                                break;
+                            case 1:
+                                isValidTurn = card.getX() == inBoard(lastPlacedCard.getX() + 1, boardSize)
+                                        && card.getY() == lastPlacedCard.getY();
+                                break;
+                            case 2:
+                                isValidTurn = card.getX() == lastPlacedCard.getX()
+                                        && card.getY() == inBoard(lastPlacedCard.getY() + 1, boardSize);
+                                break;
+                            default:
+                                isValidTurn = card.getX() == inBoard(lastPlacedCard.getX() - 1, boardSize)
+                                        && card.getY() == lastPlacedCard.getY();
+                                break;
+                        }
+                    }
+                    if (isValidTurn) {
+                        break;
                     }
                 }
                 if (isValidTurn) {
-                    break;
+                    cardRepository.save(card);
+                    lastPlacedCard = card;
+                } else {
+                    throw new InvalidCardException();
                 }
             }
-            if (isValidTurn && cards.size()<=maxNumberOfCardsToPlaceByRound) {
-                cardRepository.save(card);
-                lastPlacedCard = card;
-            } else {
-                throw new InvalidCardException();
-            }
+        } else {
+            throw new InvalidCardException();
         }
     }
 

@@ -139,6 +139,7 @@ public class MatchService {
                 List<User> players = new ArrayList<>(matchToStart.getPlayers());
                 cardService.initialCards(matchToStart, players);
                 // TODO: order players
+                matchToStart.setRound(1);
                 List<User> playersOrdered = new ArrayList<>(players);
                 for (User player : playersOrdered) {
                     stateService.saveServiceOfPlayerInMatch(player, matchToStart);
