@@ -3,7 +3,7 @@
     backdrop-filter: blur(50px);
     display: flex;
     flex-direction: row;
-    width: 50%;
+    width: 100%;
     justify-content: space-around;
     align-items: center;
     padding: 3px;

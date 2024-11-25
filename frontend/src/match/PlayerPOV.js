@@ -18,22 +18,7 @@ export default function PlayerPOV({ playerData, parentStates}) {
     const clickStyle = isModifiable ? "pointer" : "default";
 
     function getRotationOfEnergyCard(value){
-        let rotation;
-        switch(value){
-            case 0:
-                rotation = 270;
-                break;
-            case 1:
-                rotation = 180;
-                break;
-            case 2: 
-                rotation = 90;
-                break;
-            default:
-                rotation = 0;
-                break;
-        }
-        return rotation
+        return 270 - value * 90;
     }
 
     async function handleExpandHand(){
@@ -57,8 +42,6 @@ export default function PlayerPOV({ playerData, parentStates}) {
 
     const playerHand = playerHandCards.map((playerCard) => {
         const rawCardId = playerCard.rawCard.id;
-        console.log(cardSelected);
-        console.log(playerCard === cardSelected);
         return(
             <>
                 <img src={playerHandCardsSvg[rawCardId]} onClick={() => handleClickHand(playerCard)} className="player-image" style={{cursor: clickStyle, border: cardSelected == playerCard ? "10px solid white" : "none"}}></img>
