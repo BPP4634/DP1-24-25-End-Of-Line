@@ -1,5 +1,5 @@
 import '../static/css/match/match.css';
-import Board from './board.js';
+import Board from './Board.js';
 import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Button, Modal, ModalHeader, ModalBody, ModalFooter } from "reactstrap";
@@ -10,6 +10,7 @@ import PlayerPOV from "./PlayerPOV.js";
 import retrieveUserIsPlaying from '../util/navigateToRightPlace';
 import useFetchState from '../util/useFetchState.js'
 import { Match } from './match';
+import MatchInfo from './MatchInfo.js';
 
 
 export default function MatchStarted() {
@@ -42,7 +43,8 @@ export default function MatchStarted() {
         props.state.match :
         {
             players: [],
-            creator: { username: null }
+            creator: { username: null },
+            matchOrder: []
         }
 
     const [match, setMatch] = useFetchState(
@@ -292,7 +294,7 @@ export default function MatchStarted() {
     }
 
     useEffect(() => {
-        retrieveUserIsPlaying(navigate, jwt, matchId, page);
+        //retrieveUserIsPlaying(navigate, jwt, matchId, page);
     })
 
     async function handleClickExit() {
@@ -315,35 +317,46 @@ export default function MatchStarted() {
     const game = new Match(9)
     game.loadBoard(getAllCardsPlaced())
 
+    //TODO: quitar
+    match.losers = [];
+
 
     //TODO: exit match le faltaría confirmación
     return (
         <>
-            <div className="match-page-container">
-                <br />
-                <PlayerPOV playerData={{
-                    state: getStateOfPlayer(5),
-                    handCards: getHandCardsOfPlayer(5),
-                    isModifiable: false,
-                    playerObject: getHandCardsOfPlayer(5)[0].player //Temporal
-                }} />
-                <br />
-                <Board cards={game.board} legalMoves={legalMoves} />
-                <br />
-                <PlayerPOV playerData={{
-                    state: getStateOfPlayer(4),
-                    handCards: getHandCardsOfPlayer(4),
-                    isModifiable: true,
-                    playerObject: getHandCardsOfPlayer(4)[0].player //Temporal
-                }} parentStates={{
-                    cardSelected: [cardSelected, setCardSelected],
-                    energySelected: [isEnergySelected, setIsEnergySelected]
-                }} />
-                <div className="button-match-container">
-                    <Button outline color="danger" className="button-bottom"
-                        onClick={() => handleClickExit(matchId)}>
-                        Exit match
-                    </Button>
+            <div className='match-page-container'>
+                <div className='match-status-container'>
+                    
+                </div>
+                <div className="main-info-match-container">
+                    <br />
+                    <PlayerPOV playerData={{
+                        state: getStateOfPlayer(5),
+                        handCards: getHandCardsOfPlayer(5),
+                        isModifiable: false,
+                        playerObject: getHandCardsOfPlayer(5)[0].player //Temporal
+                    }} />
+                    <br />
+                    <Board cards={game.board} legalMoves={legalMoves} />
+                    <br />
+                    <PlayerPOV playerData={{
+                        state: getStateOfPlayer(4),
+                        handCards: getHandCardsOfPlayer(4),
+                        isModifiable: true,
+                        playerObject: getHandCardsOfPlayer(4)[0].player //Temporal
+                    }} parentStates={{
+                        cardSelected: [cardSelected, setCardSelected],
+                        energySelected: [isEnergySelected, setIsEnergySelected]
+                    }} />
+                    <div className="button-match-container">
+                        <Button outline color="danger" className="button-bottom"
+                            onClick={() => handleClickExit(matchId)}>
+                            Exit match
+                        </Button>
+                    </div>
+                </div>
+                <div className='match-status-container'>
+                    <MatchInfo match={match}/>
                 </div>
             </div>
             <Modal isOpen={cardSelected} toggle={toggleCardSelected}>

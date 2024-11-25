@@ -1,3 +1,6 @@
+import '../static/css/match/board.css'
+
+
 export default function Board({ cards, legalMoves }) {
 
 
@@ -26,9 +29,9 @@ export default function Board({ cards, legalMoves }) {
         if (!c) {
             const highlight = legalMoves.find(p => (i % size === p[0].x) && (Math.floor(i / size) === p[0].y))
             const s = highlight ? { backgroundColor: 'red' } : {}
-            return <div className="card-image" style={s}></div>
+            return <div className="empty-place" style={s}></div>
         }
-        return <img src={c.src} style={{ rotate: `${c.rotation}deg` }} className="card-image" />
+        return <img src={c.src} style={{ rotate: `${c.rotation}deg` }} className="card-placed-image" />
     })
 
     return (

@@ -1,0 +1,43 @@
+.match-order-container{
+    display: flex;
+    flex-direction: column;
+    background-color: rgba(0, 0, 0, 0.5);
+    padding: 3px;
+    backdrop-filter: blur(10px);
+    border-radius: 10px;
+    padding: 20px;
+    margin-right: 20px;
+    border: 1px solid black;
+}
+
+.match-order-title{
+    color: aquamarine;
+    font-size: 36px;
+    margin-bottom: 30px;
+}
+
+.match-order-player{
+    display: flex;
+    flex: 1;
+    flex-direction: row;
+}
+
+.match-order-player-text{
+    display: flex;
+    flex: 10;
+    color: burlywood;
+    font-size: 20px;
+}
+
+.match-round-text{
+    color: brown;
+    font-size: 30px;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.match-players-text{
+    color: burlywood;
+    font-size: 20px;
+    text-align: center;
+}
