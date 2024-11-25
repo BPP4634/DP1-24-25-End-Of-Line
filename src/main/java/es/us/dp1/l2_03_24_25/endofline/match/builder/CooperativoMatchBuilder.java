@@ -1,5 +1,7 @@
 package es.us.dp1.l2_03_24_25.endofline.match.builder;
 
+import java.util.List;
+
 import org.jpatterns.gof.BuilderPattern;
 
 import es.us.dp1.l2_03_24_25.endofline.match.Match;
@@ -14,7 +16,7 @@ public class CooperativoMatchBuilder extends AbstractMatchBuilder {
         match.setName(name);
         match.setMode(MatchMode.COOPERATIVO);
         match.setCreator(creator);
-        match.setPlayers(players);
+        match.setPlayers(List.of(creator));
         match.setMaxPlayers(maxPlayers);
         return match;
     }
