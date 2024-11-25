@@ -43,6 +43,8 @@ public class MatchDTO {
 
     List<UserDTO> matchOrder;
 
+    List<UserDTO> losers;
+
     public MatchDTO() {
     }
 
@@ -60,5 +62,6 @@ public class MatchDTO {
         this.round = m.getRound();
         this.turn = m.getTurn();
         this.matchOrder = m.getMatchOrder().stream().map(u -> new UserDTO(u)).toList();
+        this.losers = m.getLosers().stream().map(u -> new UserDTO(u)).toList();
     }
 }
