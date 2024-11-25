@@ -10,8 +10,7 @@ export default function MatchInfo({ match }){
     const turn = match.turn;
     const round = match.round;
     const losers = match.losers;
-    const maxPlayers = match.maxPlayers;
-    const actualPlayers = matchOrder.length
+    const actualPlayers = match.players.length - match.losers.length;
 
     useEffect(() => {
         if(blinkingEffect){
@@ -27,7 +26,7 @@ export default function MatchInfo({ match }){
     const playersPlaying = matchOrder.map((player) => {
         const index = matchOrder.indexOf(player);
         const isPlayerTurn = index === turn;
-        const hasPlayerLost = losers.includes(player)
+        const hasPlayerLost = losers.some((loser) => loser.id == player.id);
         return (
             <div className='match-order-player'>
                 <h5 className='match-order-player-text' style={{textDecoration: hasPlayerLost ? "line-through" : "none"}}>
@@ -42,7 +41,7 @@ export default function MatchInfo({ match }){
     <>  
         <div className='match-order-container' style={{marginBottom: "100px"}}>
             <h4 className='match-round-text'>Round {round}</h4>
-            <h4 className='match-players-text'>{actualPlayers} of {maxPlayers} players left</h4>
+            <h4 className='match-players-text'>{actualPlayers} of {match.players.length} players left</h4>
         </div>
         <div className="match-order-container">
             <h4 className='match-order-title'>Match flow</h4>

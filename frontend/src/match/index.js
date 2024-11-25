@@ -44,7 +44,8 @@ export default function MatchStarted() {
         {
             players: [],
             creator: { username: null },
-            matchOrder: []
+            matchOrder: [],
+            losers: []
         }
 
     const [match, setMatch] = useFetchState(
@@ -316,9 +317,6 @@ export default function MatchStarted() {
 
     const game = new Match(9)
     game.loadBoard(getAllCardsPlaced())
-
-    //TODO: quitar
-    match.losers = [];
 
 
     //TODO: exit match le faltaría confirmación
