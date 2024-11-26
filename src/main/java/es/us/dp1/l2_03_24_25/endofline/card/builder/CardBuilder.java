@@ -26,5 +26,5 @@ public interface CardBuilder {
 
     CardBuilder withRawCard(RawCard rawCard);
 
-    Card build(Integer i, Integer numPlayers);
+    Card build(Integer numPlayers, Integer i);
 }
