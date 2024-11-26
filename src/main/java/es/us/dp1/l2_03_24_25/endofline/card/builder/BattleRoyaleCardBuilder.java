@@ -10,9 +10,10 @@ import es.us.dp1.l2_03_24_25.endofline.card.Card;
 public class BattleRoyaleCardBuilder extends AbstractCardBuilder {
 
     @Override
-    public Card build(Integer i, Integer numPlayers) {
+    public Card build(Integer numPlayers, Integer i) {
         Card card = new Card();
         card.setMatch(match);
+        card.setPlayer(player);
         card.setPlacedDate(LocalDateTime.now());
         card.setRawCard(rawCard);
         initializeCard(card, numPlayers, i);
