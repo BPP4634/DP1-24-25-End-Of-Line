@@ -18,7 +18,7 @@ import AchievementList from "./achievements/achievementList";
 import AchievementEdit from "./achievements/achievementEdit";
 import Lobby from "./lobby";
 import CreateMatch from "./dashboard/CreateMatch";
-import JustAnotherPlaceholder from "./match/index";
+import Match from "./match/index";
 import UserEdit from "./profile/userEdit";
 import Profile from "./profile/profile";
 import Social from "./social";
@@ -88,7 +88,7 @@ function App() {
                 {<Route path="/lobby" exact={true} element={<PrivateRoute><Lobby /></PrivateRoute>} />}
                 {<Route path="/create" exact={true} element={<PrivateRoute><CreateMatch /></PrivateRoute>} />}
                 <Route path="/lobby/:lobbyid" exact={true} element={<PrivateRoute><Lobby /></PrivateRoute>} />
-                <Route path="/match/:matchId" exact={true} element={<PrivateRoute><JustAnotherPlaceholder /></PrivateRoute>} />
+                <Route path="/match/:matchId" exact={true} element={<PrivateRoute><Match /></PrivateRoute>} />
                 <Route path="/logout" element={<Logout />} />
                 <Route path="/login" element={<Login />} />
                 <Route path="/developers" element={<DeveloperList />} />

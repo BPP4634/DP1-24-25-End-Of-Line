@@ -1,5 +1,6 @@
 export class Player {
     id
+    username
     color
     energy
     start
@@ -8,6 +9,8 @@ export class Player {
      * The list of points where the player has put a card.
      */
     history
+
+    hand
 
     constructor(id, start) {
         if (!id) {
@@ -19,6 +22,7 @@ export class Player {
         this.energy = 3
         this.cards = Array.of()
         this.history = Array.of()
+        this.hand = Array.of()
     }
 
     get position() {
@@ -30,7 +34,5 @@ export class Player {
         }
         return pos
     }
-
-
 
 }
