@@ -1,195 +1,50 @@
 package es.us.dp1.l2_03_24_25.endofline.card.builder;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.jpatterns.gof.BuilderPattern;
 
 import es.us.dp1.l2_03_24_25.endofline.card.Card;
+import es.us.dp1.l2_03_24_25.endofline.user.User;
 
 @BuilderPattern.ConcreteBuilder(participants = { Card.class })
 public class BattleRoyaleCardBuilder extends AbstractCardBuilder {
 
     @Override
-    public Card build(Integer numPlayers, Integer i) {
-        Card card = new Card();
-        card.setMatch(match);
-        card.setPlayer(player);
-        card.setPlacedDate(LocalDateTime.now());
-        card.setRawCard(rawCard);
-        initializeCard(card, numPlayers, i);
-        return card;
-    }
-
-    private void initializeCard(Card card, Integer numPlayers, Integer i) {
-        switch (numPlayers) {
-            // TODO: case 1 no existe, solo está para pruebas
-            case 1:
-                card.setY(3);
-                card.setX(3);
-                card.setRotation(0);
-                break;
-            case 2:
-                if (i == 0) {
-                    card.setY(3);
-                    card.setX(2);
-                    card.setRotation(0);
-                } else if (i == 1) {
-                    card.setY(3);
-                    card.setX(4);
-                    card.setRotation(0);
-                }
-                break;
-            case 3:
-                if (i == 0) {
-                    card.setY(3);
-                    card.setX(2);
-                    card.setRotation(3);
-                } else if (i == 1) {
-                    card.setY(3);
-                    card.setX(4);
-                    card.setRotation(1);
-                } else if (i == 2) {
-                    card.setY(2);
-                    card.setX(3);
-                    card.setRotation(0);
-                }
-                break;
-            case 4:
-                if (i == 0) {
-                    card.setY(4);
-                    card.setX(3);
-                    card.setRotation(3);
-                } else if (i == 1) {
-                    card.setY(4);
-                    card.setX(5);
-                    card.setRotation(1);
-                } else if (i == 2) {
-                    card.setY(3);
-                    card.setX(4);
-                    card.setRotation(0);
-                } else if (i == 3) {
-                    card.setY(5);
-                    card.setX(4);
-                    card.setRotation(2);
-                }
-                break;
-            case 5:
-                if (i == 0) {
-                    card.setY(3);
-                    card.setX(3);
-                    card.setRotation(0);
-                } else if (i == 1) {
-                    card.setY(3);
-                    card.setX(5);
-                    card.setRotation(0);
-                } else if (i == 2) {
-                    card.setY(5);
-                    card.setX(3);
-                    card.setRotation(2);
-                } else if (i == 3) {
-                    card.setY(5);
-                    card.setX(5);
-                    card.setRotation(2);
-                } else if (i == 4) {
-                    card.setY(4);
-                    card.setX(6);
-                    card.setRotation(1);
-                }
-                break;
-            case 6:
-                if (i == 0) {
-                    card.setY(5);
-                    card.setX(3);
-                    card.setRotation(3);
-                } else if (i == 1) {
-                    card.setY(4);
-                    card.setX(4);
-                    card.setRotation(0);
-                } else if (i == 2) {
-                    card.setY(4);
-                    card.setX(6);
-                    card.setRotation(0);
-                } else if (i == 3) {
-                    card.setY(6);
-                    card.setX(4);
-                    card.setRotation(2);
-                } else if (i == 4) {
-                    card.setY(6);
-                    card.setX(6);
-                    card.setRotation(2);
-                } else if (i == 5) {
-                    card.setY(5);
-                    card.setX(7);
-                    card.setRotation(1);
-                }
-                break;
-            case 7:
-                if (i == 0) {
-                    card.setY(5);
-                    card.setX(4);
-                    card.setRotation(3);
-                } else if (i == 1) {
-                    card.setY(3);
-                    card.setX(4);
-                    card.setRotation(0);
-                } else if (i == 2) {
-                    card.setY(3);
-                    card.setX(6);
-                    card.setRotation(0);
-                } else if (i == 3) {
-                    card.setY(4);
-                    card.setX(7);
-                    card.setRotation(1);
-                } else if (i == 4) {
-                    card.setY(6);
-                    card.setX(7);
-                    card.setRotation(1);
-                } else if (i == 5) {
-                    card.setY(7);
-                    card.setX(6);
-                    card.setRotation(2);
-                } else if (i == 6) {
-                    card.setY(7);
-                    card.setX(4);
-                    card.setRotation(2);
-                }
-                break;
-            case 8:
-                if (i == 0) {
-                    card.setY(7);
-                    card.setX(4);
-                    card.setRotation(3);
-                } else if (i == 1) {
-                    card.setY(5);
-                    card.setX(4);
-                    card.setRotation(3);
-                } else if (i == 2) {
-                    card.setY(4);
-                    card.setX(5);
-                    card.setRotation(0);
-                } else if (i == 3) {
-                    card.setY(4);
-                    card.setX(7);
-                    card.setRotation(0);
-                } else if (i == 4) {
-                    card.setY(5);
-                    card.setX(8);
-                    card.setRotation(1);
-                } else if (i == 5) {
-                    card.setY(7);
-                    card.setX(8);
-                    card.setRotation(1);
-                } else if (i == 6) {
-                    card.setY(8);
-                    card.setX(7);
-                    card.setRotation(2);
-                } else if (i == 7) {
-                    card.setY(8);
-                    card.setX(5);
-                    card.setRotation(2);
-                }
-                break;
+    public List<Card> buildBoard(Integer numPlayers, List<User> players) {
+        List<Card> cartasIniciales = new ArrayList<>();
+        List<List<Integer>> allPositions = INITIAL_POSITIONS.get(numPlayers);
+        for (int i = 0; i < numPlayers; i++) {
+            Card card = new Card();
+            card.setMatch(match);
+            card.setPlayer(players.get(i));
+            card.setPlacedDate(LocalDateTime.now());
+            card.setRawCard(rawCard);
+            placeCard(card, allPositions, i);
+            cartasIniciales.add(card);
         }
+        return cartasIniciales;
+    }
+    
+    private final List<List<List<Integer>>> INITIAL_POSITIONS = List.of(
+        List.of(),
+        List.of(List.of(3,3,0)),
+        List.of(List.of(3,2,0), List.of(3,4,0)),
+        List.of(List.of(3,2,3), List.of(3,4,1), List.of(2,3,0)),
+        List.of(List.of(4,3,3), List.of(4,5,1), List.of(3,4,0), List.of(5,4,0)),
+        List.of(List.of(3,3,0), List.of(3,5,0), List.of(5,3,2), List.of(5,5,2), List.of(4,6,1)),
+        List.of(List.of(4,4,0), List.of(4,6,0), List.of(6,4,2), List.of(6,6,2), List.of(5,7,1), List.of(5,3,3)),
+        List.of(List.of(5,4,3), List.of(3,4,0), List.of(3,6,2), List.of(4,7,1), List.of(6,7,1), List.of(7,6,2), List.of(7,4,2)),
+        List.of(List.of(6,5,3), List.of(4,5,0), List.of(4,7,3), List.of(5,8,1), List.of(7,8,1), List.of(8,7,2), List.of(8,5,2), List.of(7,4,3))
+    );
+
+    private void placeCard(Card card, List<List<Integer>> allPositions, Integer i) {
+        List<Integer> position = allPositions.get(i);
+        card.setX(position.get(0));
+        card.setY(position.get(1));
+        card.setRotation(position.get(2));
     }
 
 }

@@ -147,10 +147,8 @@ public class CardService {
         Integer numPlayers = players.size();
         RawCard initial = rawCardRepository.findById(9).get();
         MatchMode mode = match.getMode();
-        for (int i = 0; i < numPlayers; i++) {
-            cardRepository.save(builder.ofType(mode).withMatch(match).withPlayer(players.get(i)).withRawCard(initial)
-                    .build(numPlayers, i));
-        }
+        cardRepository.saveAll(builder.ofType(mode).withMatch(match).withRawCard(initial)
+                    .buildBoard(numPlayers, players));
 
         /*
          * switch (numPlayers) {

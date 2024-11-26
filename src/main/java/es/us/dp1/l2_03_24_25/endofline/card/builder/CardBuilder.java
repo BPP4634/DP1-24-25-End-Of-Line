@@ -1,6 +1,7 @@
 package es.us.dp1.l2_03_24_25.endofline.card.builder;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import org.jpatterns.gof.BuilderPattern;
 
@@ -26,5 +27,5 @@ public interface CardBuilder {
 
     CardBuilder withRawCard(RawCard rawCard);
 
-    Card build(Integer numPlayers, Integer i);
+    List<Card> buildBoard(Integer numPlayers, List<User> players);
 }
