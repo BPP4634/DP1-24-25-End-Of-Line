@@ -19,8 +19,8 @@ public class BattleRoyaleCardBuilder extends AbstractCardBuilder {
         return card;
     }
 
-    private void initializeCard(Card card, Integer numPlayer, Integer i) {
-        switch (numPlayer) {
+    private void initializeCard(Card card, Integer numPlayers, Integer i) {
+        switch (numPlayers) {
             // TODO: case 1 no existe, solo está para pruebas
             case 1:
                 card.setY(3);
