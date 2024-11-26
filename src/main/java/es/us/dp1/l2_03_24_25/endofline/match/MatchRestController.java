@@ -60,6 +60,9 @@ class MatchRestController {
     // haya que modificar código, no solo rutas,
     // ya que se podrán unir varias
 
+    //TODO: también hay que corregir por ejemplo lo de joinable, watchable, eso debería ser una query
+    //dentro de la url, y unificarlo en un método
+
     @GetMapping
     public ResponseEntity<List<MatchDTO>> findAll() {
         List<MatchDTO> matches = matchService.findAll().stream().map(MatchDTO::new).toList();
@@ -125,27 +128,6 @@ class MatchRestController {
         Match match = matchService.findCurrentMatchOfPlayer(actualPlayer);
         Optional<Match> matchToSend = match == null ? Optional.empty() : Optional.of(match);
         return new ResponseEntity<>(matchToSend, HttpStatus.OK);
-    }
-
-    @PutMapping("/{matchId}/changeTurn/{playerId}")
-    public ResponseEntity<Match> changeTurn(@RequestBody @Valid List<Card> cartasColocadas,
-            @PathVariable("matchId") Integer matchId,
-            @PathVariable("playerId") Integer playerId) {
-        Match match = matchService.findMatchById(matchId);
-        User player = userService.findUserById(playerId);
-        Card lastCardPlaced = cardService.getLastCardPlaced(matchId, playerId);
-        List<Card> allCardsPlaced = cardService.getAllCardsPlaced(matchId);
-        Integer maxNumberOfCardsToPlace = match.getMaxNumberOfCardsToPlaceByRound();
-        Integer boardSize = match.getBoardSize();
-        cardService.validateTurn(cartasColocadas, lastCardPlaced, allCardsPlaced, maxNumberOfCardsToPlace, boardSize);
-        matchService.checkGameOver(match);
-        List<User> remainingPlayers = match.getMatchOrder();
-        if (matchService.checkEndOfMatch(remainingPlayers)) {
-            matchService.finishMatch(match);
-        } else {
-            matchService.updateNewTurn(match, player);
-        }
-        return new ResponseEntity<>(match, HttpStatus.OK);
     }
 
     @PostMapping
