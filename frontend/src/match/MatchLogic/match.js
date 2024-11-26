@@ -5,7 +5,7 @@ import { Point } from "./point"
 /* eslint-enable */
 import { mod } from "./utils"
 import { Cards } from "./cards"
-import playerColoring from "../static/images/cards/ColorCardTranslation"
+import playerColoring from "../../static/images/cards/ColorCardTranslation"
 
 /**
  * 
@@ -91,7 +91,7 @@ export class Match {
     /**
      * Sets the card in the position of the board, checking that it's a legal move.
      * 
-     * @param {Player} player the player
+     * @param {number} player the player
      * @param {Point} pos position
      * @param {Card} card the card
      */

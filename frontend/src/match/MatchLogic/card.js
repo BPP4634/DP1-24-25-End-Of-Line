@@ -2,13 +2,14 @@ import { isDirection } from "./directions"
 import { mod } from "./utils"
 
 export class Card {
+    id
     input
     outputs
     value
     src
     rotation
 
-    constructor(input, outputs, value, src, rotation) {
+    constructor(input, outputs, value, src, rotation, id) {
         if (!isDirection(input)) {
             throw new Error(`input ${input} is not a valid direction`)
         }
@@ -26,6 +27,7 @@ export class Card {
         this.value = value
         this.src = src
         this.rotation = rotation
+        this.id = id
     }
 
     /**
@@ -41,6 +43,7 @@ export class Card {
             this.value,
             this.src,
             this.rotation,
+            this.id,
         )
     }
 
@@ -49,6 +52,6 @@ export class Card {
     }
 
     clone() {
-        return new Card(this.input, this.outputs, this.value, this.src, this.rotation)
+        return new Card(this.input, this.outputs, this.value, this.src, this.rotation, this.id)
     }
 }

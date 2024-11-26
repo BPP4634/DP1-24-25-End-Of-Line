@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import tokenService from '../services/token.service.js'
-import useFetchState from '../util/useFetchState.js'
+import tokenService from '../../services/token.service.js'
+import useFetchState from '../../util/useFetchState.js'
 import { Match } from './match'
 import { getAllCardsPlaced, getHandCardsOfPlayer } from './deleteMe'
 

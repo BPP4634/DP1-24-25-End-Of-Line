@@ -1,12 +1,14 @@
 import '../static/css/match/match.css';
 import Board from './Board.js';
 import { useState, useEffect } from "react";
-import { useNavigate, useLocation, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { Button, Modal, ModalHeader, ModalBody, ModalFooter } from "reactstrap";
 import tokenService from '../services/token.service.js';
 import PlayerPOV from "./PlayerPOV.js";
-import { useMatch } from './useMatch'
+import { useMatch } from './MatchLogic/useMatch'
 import MatchInfo from './MatchInfo.js';
+import playerColoring from '../static/images/cards/ColorCardTranslation';
+import { mod } from './MatchLogic/utils';
 
 
 export default function Match() {
@@ -34,6 +36,17 @@ export default function Match() {
         const moves = match.getLegalPositions(0);// TODO: usar el player correcto
         setLegalMoves(moves)
     }, [match, selectedCard])
+
+    const handlePlaceCard = async (pos, rotation) => {
+        const card = selectedCard.clone()
+        card.src = playerColoring[match.players[0].color][card.id] // TODO: usar el player correcto
+        card.rotation = mod(rotation - 2, 4) * 90
+
+        match.makeMove(0, pos, card)
+        setSelectedCard(null)
+        setLegalMoves([])
+        // TODO: enviar movimiento
+    }
 
     async function makeEnergyMessage(energyType) {
         console.log("TODO: Petición de usar energía");
@@ -73,7 +86,7 @@ export default function Match() {
                         <br />
                         <PlayerPOV isModifiable={false} player={match.players[1]} />
                         <br />
-                        <Board size={match.size} cards={match.board} legalMoves={legalMoves} />
+                        <Board size={match.size} cards={match.board} legalMoves={legalMoves} onPlaceCard={handlePlaceCard} />
                         <br />
                         <PlayerPOV isModifiable={true} player={match.players[0]} selectedCard={selectedCard} onSelectCard={setSelectedCard} onSelectEnergy={toggleEnergySelectedFailure} />
                         <div className="button-match-container">
