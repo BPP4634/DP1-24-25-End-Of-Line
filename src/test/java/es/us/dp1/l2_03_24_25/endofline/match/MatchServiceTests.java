@@ -127,7 +127,7 @@ public class MatchServiceTests {
 
     @Test
     void shouldFindCurrentMatchOfPlayer() {
-        assertEquals(this.matchService.findCurrentMatchOfPlayer(j1).getId(), m1.getId());
+        assertEquals(this.matchService.findCurrentMatchOfPlayer(j1.getId()).getId(), m1.getId());
     }
 
     @Test
@@ -136,7 +136,7 @@ public class MatchServiceTests {
         paco.setId(39);
         paco.setUsername("Pakote");
         paco.setAuthority(aj2);
-        assertTrue(this.matchService.findCurrentMatchOfPlayer(paco)==null);
+        assertTrue(this.matchService.findCurrentMatchOfPlayer(paco.getId())==null);
     }
 
     @Test
