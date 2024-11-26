@@ -10,11 +10,11 @@ import es.us.dp1.l2_03_24_25.endofline.card.Card;
 import es.us.dp1.l2_03_24_25.endofline.match.MatchMode;
 
 @Component
-@BuilderPattern.Director(participants = { Card.class, CooperativoCardBuilder.class, BattleRoyaleCardBuilder.class })
+@BuilderPattern.Director(participants = { Card.class, BattleRoyaleCardBuilder.class })
 public class CardBuilderDirector {
 
     Map<MatchMode, CardBuilder> builders = Map.of(MatchMode.BATTLEROYALE, new BattleRoyaleCardBuilder(),
-            MatchMode.COOPERATIVO, new CooperativoCardBuilder());
+            MatchMode.COOPERATIVO, new BattleRoyaleCardBuilder());
 
     public CardBuilder ofType(MatchMode type) {
         if (!builders.containsKey(type))
