@@ -110,6 +110,8 @@ public class MatchControllerTests {
         .andExpect(jsonPath("$[?(@.id == 1)].name").value("Partida empezada"));
     }
 
+
+    //2 siguientes test a cambiar
     @Test
     void shouldFindWaiting() throws Exception {
         mockMvc.perform(get(BASE_URL + "/joinable")).andExpect(status().isOk()).andExpect(jsonPath("$.size()").value(1))

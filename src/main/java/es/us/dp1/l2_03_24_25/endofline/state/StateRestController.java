@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/states")
 public class StateRestController {
 
-    @GetMapping(value = "/{matchId}/{userId}")
+    @GetMapping(value = "/matches/{matchId}/users/{userId}")
     public ResponseEntity<State> findStateOfPlayerInMatch(
         @PathVariable("matchId") Integer matchId,
         @PathVariable("userId") Integer userId){

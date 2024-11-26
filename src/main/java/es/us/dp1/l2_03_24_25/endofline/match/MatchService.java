@@ -57,7 +57,7 @@ public class MatchService {
     }
 
     @Transactional(readOnly = true)
-    public List<Match> findByStatusEsperando() {
+    public List<Match> findJoinable() {
         return matchRepository.findByStatusEsperando();
     }
 
@@ -94,7 +94,7 @@ public class MatchService {
 
     @Transactional
     public Match addNewPlayer(Match match, User player) {
-        Boolean isNotPlaying = findCurrentMatchOfPlayer(player) == null;
+        Boolean isNotPlaying = findCurrentMatchOfPlayer(player.getId()) == null;
         if (isNotPlaying) {
             match.getPlayers().add(player);
         } else {
@@ -158,8 +158,8 @@ public class MatchService {
     }
 
     @Transactional(readOnly = true)
-    public Match findCurrentMatchOfPlayer(User player) {
-        Optional<Match> matchFound = matchRepository.findByPlayersIdAndEndDateIsNull(player.getId());
+    public Match findCurrentMatchOfPlayer(Integer userId) {
+        Optional<Match> matchFound = matchRepository.findByPlayersIdAndEndDateIsNull(userId);
         return matchFound.orElse(null);
     }
 

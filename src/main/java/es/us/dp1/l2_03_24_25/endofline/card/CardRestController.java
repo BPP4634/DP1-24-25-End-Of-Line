@@ -22,28 +22,28 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/v1/cards")
 public class CardRestController {
     
-    @GetMapping(value = "/{matchId}")
+    @GetMapping(value = "/matches/{matchId}")
     public ResponseEntity<List<Card>> findAllCardsInMatch(
         @PathVariable("matchId") Integer matchId,
         @RequestParam(name = "placed", required = true) Boolean placed, 
         @RequestParam(name = "orderBy", required = true) String orderBy){
         //TODO: hacer que devuelva todas las cartas de una partida, ordenadas por el atributo orderBy de la petición y según si están colocadas o no por el atributo placed
-        //Formato de ejemplo: localhost:8000/api/v1/cards/200?placed=true&orderBy=placedDate
+        //Formato de ejemplo: localhost:8000/api/v1/cards/matches/200?placed=true&orderBy=placedDate
         return new ResponseEntity<>(HttpStatus.NOT_IMPLEMENTED);
     }
 
-    @GetMapping(value = "/{matchId}/{userId}")
+    @GetMapping(value = "/matches/{matchId}/users/{userId}")
     public ResponseEntity<List<Card>> findCardsOfPlayerInMatch(
         @PathVariable("matchId") Integer matchId,
         @PathVariable("userId") Integer userId,
         @RequestParam(name = "placed", required = true) Boolean placed, 
         @RequestParam(name = "orderBy", required = true) String orderBy){
         //TODO: hacer que devuelva todas las cartas de un jugador en una partida, ordenadas por el atributo orderBy de la petición y según si están colocadas o no por el atributo placed
-        //Formato de ejemplo: localhost:8000/api/v1/cards/200/12?placed=false&orderBy=placedDate
+        //Formato de ejemplo: localhost:8000/api/v1/cards/matches/200/users/12?placed=false&orderBy=placedDate
         return new ResponseEntity<>(HttpStatus.NOT_IMPLEMENTED);
     }
 
-    @PutMapping("/{matchId}/{userId}")
+    @PutMapping("/matches/{matchId}/users/{userId}")
     public ResponseEntity<List<Card>> changeTurn(
             @RequestBody @Valid List<Card> newCards,
             @PathVariable("matchId") Integer matchId,
@@ -55,7 +55,7 @@ public class CardRestController {
         //2. No se sobrepasa el límite de cartas colocadas por ronda
         //3. El jugador que hace la petición es el al que le toca ahora en la partida
         //4. Detectar anomalía para disminuir el valor de energía del jugador si la energía es > 0
-        //Formato de ejemplo: localhost:8000/api/v1/cards/200/12
+        //Formato de ejemplo: localhost:8000/api/v1/cards/matches/200/users/12
         //Body: [Card(bla, bla, bla), Card(bla, bla, bla)]
 
         //He comentado el código por:

@@ -1,6 +1,9 @@
+import tokenService from "../services/token.service";
+
 export default async function retrieveUserIsPlaying(navigate, jwt, matchId, page) {
+    const actualUser = tokenService.getUser();
     try {
-        const response = await fetch("/api/v1/matches/actual", {
+        const response = await fetch("/api/v1/matches/users/" + actualUser.id + "?filter=started", {
             method: "GET",
             headers: {
                 "Content-Type": "application/json",
@@ -9,7 +12,8 @@ export default async function retrieveUserIsPlaying(navigate, jwt, matchId, page
             },
         })
         if (response.status === 200) {
-            const match = await response.json();
+            const jsonResponse = await response.json();
+            const match = jsonResponse[0];
             //Quitados los window alert ya que se muestran dos veces
             //TODO: arreglar que en los componentes que usan esta función, solo se muestre una vez el mensajito
             if(!matchId && match){

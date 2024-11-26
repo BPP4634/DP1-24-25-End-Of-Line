@@ -41,7 +41,7 @@ export default function Lobby( ) {
     })
 
     async function handleClickExit() {
-        const response = await fetch("/api/v1/matches/exit", {
+        const response = await fetch("/api/v1/matches/users/" + actualUser.id, {
             method: "DELETE",
             headers: {
                 "Content-Type": "application/json",
@@ -58,8 +58,8 @@ export default function Lobby( ) {
     }
 
     async function handleClickStart() {
-        const response = await fetch("/api/v1/matches/start/" + matchId, {
-            method: "PUT",
+        const response = await fetch("/api/v1/matches/" + matchId + "/start", {
+            method: "PATCH",
             headers: {
                 "Content-Type": "application/json",
                 Authorization: `Bearer ${jwt}`,

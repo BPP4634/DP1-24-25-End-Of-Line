@@ -21,13 +21,13 @@ export default function Profile() {
     const [detailsCreated, setDetailsCreated] = useState(false);
     const [matchesPlayed,] = useFetchState(
         [],
-        `/api/v1/matches/played/${userJWT.id}`,
+        `/api/v1/matches/users/${userJWT.id}?filter=played`,
         jwt,
         setMessage,
         setVisible);
     const [matchesCreated,] = useFetchState(
         [],
-        `/api/v1/matches/created/${userJWT.id}`,
+        `/api/v1/matches/users/${userJWT.id}?filter=created`,
         jwt,
         setMessage,
         setVisible);

@@ -18,6 +18,7 @@ export default function MatchStarted() {
     const navigate = useNavigate();
     const matchId = getIdFromUrl(2);
     const page = getIdFromUrl(1);
+    const actualUser = tokenService.getUser();
 
     const [cardSelected, setCardSelected] = useState(null);
     const [isEnergySelected, setIsEnergySelected] = useState(false);
@@ -299,7 +300,7 @@ export default function MatchStarted() {
     })
 
     async function handleClickExit() {
-        const response = await fetch("/api/v1/matches/exit", {
+        const response = await fetch("/api/v1/matches/users/" + actualUser.id, {
             method: "DELETE",
             headers: {
                 "Content-Type": "application/json",

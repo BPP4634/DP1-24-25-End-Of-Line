@@ -13,9 +13,10 @@ export default function MatchList() {
     const [message, setMessage] = useState(null)
     const [visible, setVisible] = useState(false)
     let status = getIdFromUrl(2)
+    const actualUser = tokenService.getUser();
     const [matches, setMatches] = useIntervalFetchState(
         [],
-        '/api/v1/matches' + (status ? '/' + status : ''),
+        '/api/v1/matches' + (status ? '?filter=' + status : ''),
         jwt,
         setMessage,
         setVisible,
@@ -28,13 +29,13 @@ export default function MatchList() {
 
     async function handleClickJoin(matchToJoin) {
         setMessage(null);
-        await fetch("/api/v1/matches/join/" + matchToJoin.id, {
+        await fetch("/api/v1/matches/" + matchToJoin.id + "/users/" + actualUser.id, {
             headers: {
                 "Content-Type": "application/json",
                 Authorization: `Bearer ${jwt}`,
                 Accept: "application/json"
             },
-            method: "PUT"
+            method: "POST"
         }).then(function (response) {
             if (response.status === 200) {
                 const matchJSON = response.json();

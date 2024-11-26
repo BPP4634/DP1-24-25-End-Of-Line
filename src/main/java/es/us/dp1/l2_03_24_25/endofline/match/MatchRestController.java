@@ -1,6 +1,7 @@
 package es.us.dp1.l2_03_24_25.endofline.match;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
@@ -10,11 +11,13 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -51,34 +54,22 @@ class MatchRestController {
     // global de esta clase
     // ya que en casi todos lo métodos se utiliza, para no repetir tanto código
 
-    // TODO: además de poner los nombres de las rutas en condiciones (siempre rutas
-    // con los elementos de tablas),
-    // corregir verbos http si hiciera falta y
-    // hacer que todos los métodos devuelvan el elemento modificado (a no ser que se
-    // elimine por completo)
-    // más que nada por convenio y según lo aprendido en el año pasado. Seguramente
-    // haya que modificar código, no solo rutas,
-    // ya que se podrán unir varias
-
-    //TODO: también hay que corregir por ejemplo lo de joinable, watchable, eso debería ser una query
-    //dentro de la url, y unificarlo en un método
+    // TODO: ver si todos los métodos de los servicios tienen que obtener el id del objeto o el objeto en sí, ya que ahora mismo hay una mezcla,
+    // hay métodos que obtienen un objeto y otros que obtienen solo el id 
 
     @GetMapping
-    public ResponseEntity<List<MatchDTO>> findAll() {
-        List<MatchDTO> matches = matchService.findAll().stream().map(MatchDTO::new).toList();
-        return new ResponseEntity<>(matches, HttpStatus.OK);
-    }
-
-    @GetMapping("/joinable")
-    public ResponseEntity<List<MatchDTO>> findWaiting() {
-        List<MatchDTO> matches = matchService.findByStatusEsperando().stream().map(MatchDTO::new).toList();
-        return new ResponseEntity<>(matches, HttpStatus.OK);
-    }
-
-    @GetMapping("/watchable")
-    public ResponseEntity<List<MatchDTO>> findWatchable() {
-        List<MatchDTO> matches = matchService.findWatchable().stream().map(MatchDTO::new).toList();
-        return new ResponseEntity<>(matches, HttpStatus.OK);
+    public ResponseEntity<List<MatchDTO>> findAll(
+        @RequestParam(name = "filter", required = false) String filter) {
+        List<Match> matches = new ArrayList<>();
+        if (filter == null) {
+            matches = matchService.findAll();   
+        }else if (filter.equals("joinable")) {
+            matches = matchService.findJoinable();
+        } else if (filter.equals("watchable")) {
+            matches = matchService.findWatchable();
+        } 
+        List<MatchDTO> matchesDTO = matches.stream().map(MatchDTO::new).toList();
+        return new ResponseEntity<>(matchesDTO, HttpStatus.OK);
     }
 
     @GetMapping(value = "/{matchId}")
@@ -91,27 +82,41 @@ class MatchRestController {
         return new ResponseEntity<>(m, HttpStatus.OK);
     }
 
-    @GetMapping(value = "/created/{userId}")
-    public ResponseEntity<List<MatchDTO>> findMatchesCreatedByUser(@PathVariable("userId") Integer userId) {
-        List<MatchDTO> matches = matchService.findMatchesCreatedByUser(userId).stream().map(MatchDTO::new).toList();
-        return new ResponseEntity<>(matches, HttpStatus.OK);
+    @GetMapping(value = "/users/{userId}")
+    public ResponseEntity<List<MatchDTO>> findMatchesOfUser(
+        @PathVariable("userId") Integer userId,
+        @RequestParam(name = "filter", required = true) String filter) {
+        List<Match> matches = new ArrayList<>();
+        if (filter.equals("created")) {
+            matches = matchService.findMatchesCreatedByUser(userId);
+        } else if (filter.equals("played")) {
+            matches = matchService.findMatchesPlayedByUser(userId);
+        } else if (filter.equals("started")){
+            matches = List.of(matchService.findCurrentMatchOfPlayer(userId));
+        } else {
+            //TODO: Excepción personalizada
+            throw new RuntimeException("No filter provided");
+        }
+        List<MatchDTO> matchesDTO = matches.stream().map(MatchDTO::new).toList();
+        return new ResponseEntity<>(matchesDTO, HttpStatus.OK);
     }
 
-    @GetMapping(value = "/played/{userId}")
-    public ResponseEntity<List<MatchDTO>> findMatchesPlayedByUser(@PathVariable("userId") Integer userId) {
-        List<MatchDTO> matches = matchService.findMatchesPlayedByUser(userId).stream().map(MatchDTO::new).toList();
-        return new ResponseEntity<>(matches, HttpStatus.OK);
-    }
-
-    @PutMapping(value = "/join/{matchId}")
-    public ResponseEntity<Match> addNewPlayer(@PathVariable("matchId") Integer matchId) {
+    @PostMapping(value = "/{matchId}/users/{userId}")
+    public ResponseEntity<Match> addNewPlayer(
+        @PathVariable("matchId") Integer matchId,
+        @PathVariable("userId") Integer userId) {
         Match matchToJoin = matchService.findMatchById(matchId);
-        User playerToJoin = userService.findCurrentUser();
+        User playerToJoin = userService.findUserById(userId);
+        User actualPlayer = userService.findCurrentUser();
+        if (!playerToJoin.equals(actualPlayer)) {
+            //TODO: Excepción personalizada
+            throw new RuntimeException("You cannot join external players");
+        }
         Match matchUpdated = matchService.addNewPlayer(matchToJoin, playerToJoin);
         return new ResponseEntity<>(matchUpdated, HttpStatus.OK);
     }
 
-    @PutMapping(value = "/start/{matchId}")
+    @PatchMapping(value = "/{matchId}/start")
     public ResponseEntity<Match> startMatch(@PathVariable("matchId") Integer matchId) {
         Match matchToStart = matchService.findMatchById(matchId);
         Date actualDate = Date.from(Instant.now());
@@ -120,16 +125,7 @@ class MatchRestController {
         return new ResponseEntity<>(matchStarted, HttpStatus.OK);
     }
 
-    // Aquí sí he dejado el optional para que en caso de que el jugador no esté
-    // jugando, no devuelva código de error
-    @GetMapping(value = "/actual")
-    public ResponseEntity<Optional<Match>> findMatchPlaying() {
-        User actualPlayer = userService.findCurrentUser();
-        Match match = matchService.findCurrentMatchOfPlayer(actualPlayer);
-        Optional<Match> matchToSend = match == null ? Optional.empty() : Optional.of(match);
-        return new ResponseEntity<>(matchToSend, HttpStatus.OK);
-    }
-
+    
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<Match> create(@RequestBody @Valid CreateMatch match) {
@@ -139,7 +135,7 @@ class MatchRestController {
         } catch (ResourceNotFoundException err) {
             throw new NotLoggedInException();
         }
-        if (matchService.findCurrentMatchOfPlayer(creator) != null) {
+        if (matchService.findCurrentMatchOfPlayer(creator.getId()) != null) {
             throw new MoreThanOneMatchException(creator.getUsername() + " is already in a Match");
         }
 
@@ -148,29 +144,21 @@ class MatchRestController {
         return new ResponseEntity<>(m, HttpStatus.CREATED);
     }
 
-    @DeleteMapping(value = "{matchId}")
+    @DeleteMapping(value = "/{matchId}")
     public ResponseEntity<MessageResponse> delete(@PathVariable("matchId") Integer id) {
         RestPreconditions.checkNotNull(matchService.findMatchById(id), "Match", "ID", id);
         matchService.deleteMatch(id);
         return new ResponseEntity<>(new MessageResponse("Match deleted!"), HttpStatus.NO_CONTENT);
     }
 
-    @DeleteMapping(value = "/{matchId}/player/{playerId}")
+    @DeleteMapping(value = "/{matchId}/users/{userId}")
     public ResponseEntity<MessageResponse> deletePlayerFromMatch(@PathVariable("matchId") Integer matchId,
-            @PathVariable("playerId") Integer playerId) {
+            @PathVariable("userId") Integer userId) {
         Match match = matchService.findMatchById(matchId);
-        User playerToExit = userService.findUserById(playerId);
+        User playerToExit = userService.findUserById(userId);
         User actualPlayer = userService.findCurrentUser();
         matchService.removePlayerFromMatch(match, playerToExit, actualPlayer);
         return new ResponseEntity<>(new MessageResponse("Player deleted from match!"), HttpStatus.OK);
-    }
-
-    @DeleteMapping(value = "/exit")
-    public ResponseEntity<MessageResponse> deleteOwnPlayerFromMatch() {
-        User playerToExit = userService.findCurrentUser();
-        Match match = matchService.findCurrentMatchOfPlayer(playerToExit);
-        matchService.removePlayerFromMatch(match, playerToExit, playerToExit);
-        return new ResponseEntity<>(new MessageResponse("You have exited the match"), HttpStatus.OK);
     }
 
 }
