@@ -49,6 +49,45 @@ public class CardService {
         return cardRepository.findAllCardsPlacedOfMatch(matchId);
     }
 
+    @Transactional(readOnly = true)
+    public List<Card> getAllCards(Integer matchId, Boolean placed, String orderBy) {
+        List<Card> cards;
+        Comparator<Card> comparator;
+        if (placed) {
+            cards = cardRepository.findAllCardsPlacedOfMatch(matchId);
+        } else {
+            cards = cardRepository.findAllCardsNotPlacedOfMatch(matchId);
+        }
+        if ("placedDate".equals(orderBy)) {
+            comparator = Comparator.comparing(Card::getPlacedDate);
+        } else {
+            throw new IllegalArgumentException("Unsupported orderBy param: " + orderBy);
+        }
+        return cards.stream().sorted(comparator).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<Card> getAllCardsOfPlayer(Integer matchId, Integer userId, Boolean placed, String orderBy) {
+        List<Card> cards;
+        Comparator<Card> comparator;
+        if (placed) {
+            cards = cardRepository.findAllCardsPlacedOfPlayer(matchId, userId);
+        } else {
+            cards = cardRepository.findAllCardsNotPlacedOfPlayer(matchId, userId);
+        }
+        if ("placedDate".equals(orderBy)) {
+            comparator = Comparator.comparing(Card::getPlacedDate);
+        } else {
+            throw new IllegalArgumentException("Unsupported orderBy param: " + orderBy);
+        }
+        return cards.stream().sorted(comparator).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<Card> getAllCardsNotPlacedOrderByParam(Integer matchId, String orderBy) {
+        return cardRepository.findAllCardsNotPlacedOfMatch(matchId);
+    }
+
     @Transactional
     public void chargeHand(Match match, User player) {
         for (long i = cardRepository.findNumberOfCardsNotPlacedOfPlayer(player.getId()); i < 5; i++) {
@@ -146,7 +185,8 @@ public class CardService {
         Integer numPlayers = players.size();
         RawCard initial = rawCardRepository.findById(9).get();
         MatchMode mode = match.getMode();
-        cardRepository.saveAll(builder.ofType(mode).withMatch(match).withRawCard(initial).buildBoard(numPlayers, players));
+        cardRepository
+                .saveAll(builder.ofType(mode).withMatch(match).withRawCard(initial).buildBoard(numPlayers, players));
     }
 
 }
