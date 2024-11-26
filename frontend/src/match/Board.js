@@ -1,28 +1,7 @@
 import '../static/css/match/board.css'
 
 
-export default function Board({ cards, legalMoves }) {
-
-
-    const match = {
-        boardSize: "MEDIUM"
-    }
-
-
-    function calculateBoardSize(boardSize) {
-        let size;
-        switch (boardSize) {
-            case "SMALL":
-                size = 7;
-                break;
-            case "MEDIUM":
-                size = 9;
-                break;
-        }
-        return size;
-    }
-
-    const size = calculateBoardSize(match.boardSize)
+export default function Board({ size, cards, legalMoves }) {
     const boardSize = "auto ".repeat(size);
 
     const boardTiles = cards.map((c, i) => {

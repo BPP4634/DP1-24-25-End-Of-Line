@@ -2,87 +2,79 @@ import cardCovered from "../static/images/cards/Cover.svg"
 import "../static/css/match/playerPOV.css"
 import arrowImage from "../static/images/misc/down_arrow.svg"
 import playerColoring from "../static/images/cards/ColorCardTranslation";
-import { Text } from 'react'
 
-export default function PlayerPOV({ playerData, parentStates}) {
-    const isModifiable = playerData.isModifiable;
-    const playerObject = playerData.playerObject;
-    const playerState = playerData.state;
-    const playerHandCards = playerData.handCards;
+export default function PlayerPOV({ isModifiable, player, selectedCard, onSelectCard, onSelectEnergy }) {
+    if (!player) return
 
-    const playerHandCardsSvg = playerColoring[playerHandCards[0].color];
-
-    const [cardSelected, setCardSelected] = isModifiable ? parentStates.cardSelected : [null, null];
-    const [isEnergySelected, setIsEnergySelected] = isModifiable ? parentStates.energySelected : [null, null];
-
+    const playerHandCardsSvg = playerColoring[player.color];
     const clickStyle = isModifiable ? "pointer" : "default";
 
-    function getRotationOfEnergyCard(value){
+    function getRotationOfEnergyCard(value) {
         return 270 - value * 90;
     }
 
-    async function handleExpandHand(){
-        if(isModifiable && playerHandCards.length < 5){
+    async function handleExpandHand() {
+        if (isModifiable && player.hand.length < 5) {
             console.log("TODO: Petición de robar cartas");
         }
         //Aquí debería de ir un fetch al backend para añadir cartas a mi mano después de que termine el turno del resto
     }
 
-    async function handleClickHand(cardClicked) {
-        if(isModifiable){
-            setCardSelected(cardClicked);
+    async function handleClickHand(card) {
+        if (isModifiable) {
+            onSelectCard(card)
         }
     }
 
     async function handleClickEnergy() {
-        if (isModifiable && playerState.energy !== 0){
-            setIsEnergySelected(true);
+        if (isModifiable && player.energy !== 0) {
+            onSelectEnergy(true);
         }
     }
 
-    const playerHand = playerHandCards.map((playerCard) => {
-        const rawCardId = playerCard.rawCard.id;
-        return(
+    const playerHand = player.hand.map((card) => {
+        const rawCardId = card.rawCard.id;
+        return (
             <>
-                <img src={playerHandCardsSvg[rawCardId]} onClick={() => handleClickHand(playerCard)} className="player-image" style={{cursor: clickStyle, border: cardSelected == playerCard ? "10px solid white" : "none"}}></img>
+                <img src={playerHandCardsSvg[rawCardId]} onClick={() => handleClickHand(card)} className="player-image" style={{ cursor: clickStyle, border: selectedCard == card ? "10px solid white" : "none" }}></img>
             </>
-            
-        ); 
+
+        );
     })
 
-    const playerEnergy = 
-    <>
-        <img src={playerHandCardsSvg[0]} className="player-image" onClick={() => handleClickEnergy()} style={{transform: `rotate(${getRotationOfEnergyCard(playerState.energy)}deg)`, cursor: playerState.energy == 0 || !isModifiable ? "default" : "pointer"}}></img>
-    </>
-    
-    
+    const playerEnergy =
+        <>
+            <img src={playerHandCardsSvg[0]} className="player-image" onClick={() => handleClickEnergy()} style={{ transform: `rotate(${getRotationOfEnergyCard(player.energy)}deg)`, cursor: player.energy == 0 || !isModifiable ? "default" : "pointer" }}></img>
+        </>
 
-    return(
+
+
+    return (
         <>
             <div className="main-container-player">
                 <div className="player-items">
                     <h3 className="username-text">
-                        {playerHandCards[0].color}:
+                        {player.color}:
                     </h3>
                     <h3 className="username-text">
-                        {playerObject.username}
+                        {player.username}
                     </h3>
                 </div>
                 <div className="player-items">
                     <h4 className="player-text">Mazo</h4>
-                    <div style={{width: "20px", height: "20px"}}/>
-                    <img src={cardCovered} onClick={() => handleExpandHand()} className="player-image" style={{cursor: clickStyle}}></img>
+                    <div style={{ width: "20px", height: "20px" }} />
+                    <img src={cardCovered} onClick={() => handleExpandHand()} className="player-image" style={{ cursor: clickStyle }}></img>
                 </div>
                 <div className="player-items">
                     <h4 className="player-text">Cartas</h4>
-                    <div style={{width: "20px", height: "20px"}}/>
+                    <div style={{ width: "20px", height: "20px" }} />
                     <div className="player-hand">
                         {playerHand}
                     </div>
                 </div>
-                <div className="player-items" style={{filter: playerState.energy == 0 ? "opacity(20%)": "none"}}>
+                <div className="player-items" style={{ filter: player.energy == 0 ? "opacity(20%)" : "none" }}>
                     <h4 className="player-text">Energía</h4>
-                    <img src={arrowImage} style={{width: "20px", height: "20px"}}/>
+                    <img src={arrowImage} style={{ width: "20px", height: "20px" }} />
                     {playerEnergy}
                 </div>
             </div>
