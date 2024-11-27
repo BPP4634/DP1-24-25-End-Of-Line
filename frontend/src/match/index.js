@@ -8,11 +8,14 @@ import PlayerPOV from "./PlayerPOV.js";
 import { useMatch } from './MatchLogic/useMatch'
 import MatchInfo from './MatchInfo.js';
 import playerColoring from '../static/images/cards/ColorCardTranslation';
+import retrieveUserIsPlaying from '../util/navigateToRightPlace.js';
 import { mod } from './MatchLogic/utils';
+import getIdFromUrl from '../util/getIdFromUrl.js';
 
 
 export default function Match() {
     const { matchId } = useParams()
+    const page = getIdFromUrl(1);
 
     const jwt = tokenService.getLocalAccessToken();
     const navigate = useNavigate();
@@ -53,7 +56,7 @@ export default function Match() {
     }
 
     useEffect(() => {
-        //retrieveUserIsPlaying(navigate, jwt, matchId, page);
+        retrieveUserIsPlaying(navigate, jwt, matchId, page);
     })
 
     async function handleClickExit() {
