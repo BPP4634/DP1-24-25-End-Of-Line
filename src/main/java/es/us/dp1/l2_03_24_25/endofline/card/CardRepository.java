@@ -8,7 +8,7 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface CardRepository extends CrudRepository<Card, Integer> {
-    
+
     List<Card> findAll();
 
     @Query("SELECT c FROM Card c WHERE :playerId = c.player.id AND :matchId = c.match.id AND c.x != null ORDER BY c.placedDate DESC LIMIT 1")
@@ -16,6 +16,15 @@ public interface CardRepository extends CrudRepository<Card, Integer> {
 
     @Query("SELECT c FROM Card c WHERE :matchId = c.match.id AND c.x IS NOT NULL")
     List<Card> findAllCardsPlacedOfMatch(Integer matchId);
+
+    @Query("SELECT c FROM Card c WHERE :matchId = c.match.id AND c.x IS NULL")
+    List<Card> findAllCardsNotPlacedOfMatch(Integer matchId);
+
+    @Query("SELECT c FROM Card c WHERE :matchId = c.match.id AND :playerId = c.player.id AND c.x IS NOT NULL")
+    List<Card> findAllCardsPlacedOfPlayer(Integer matchId, Integer playerId);
+
+    @Query("SELECT c FROM Card c WHERE :matchId = c.match.id AND :playerId = c.player.id AND c.x IS NULL")
+    List<Card> findAllCardsNotPlacedOfPlayer(Integer matchId, Integer playerId);
 
     @Query("SELECT COUNT(c) FROM Card c WHERE :playerId = c.player.id AND c.x IS NULL")
     Long findNumberOfCardsNotPlacedOfPlayer(Integer playerId);
