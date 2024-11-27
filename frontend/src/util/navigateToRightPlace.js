@@ -1,9 +1,9 @@
 import tokenService from "../services/token.service";
 
 export default async function retrieveUserIsPlaying(navigate, jwt, matchId, page) {
-    const actualUser = tokenService.getUser();
+    const userJWT = tokenService.getUser();
     try {
-        const response = await fetch("/api/v1/matches/users/" + actualUser.id + "?filter=started", {
+        const response = await fetch(`/api/v1/matches/users/${userJWT.id}?filter=started`, {
             method: "GET",
             headers: {
                 "Content-Type": "application/json",

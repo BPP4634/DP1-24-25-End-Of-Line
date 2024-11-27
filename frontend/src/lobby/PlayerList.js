@@ -16,7 +16,7 @@ export default function PlayerList(props) {
     const [alerts, setAlerts] = useState([]);
 
     async function handleKickButton(playerId) {
-        const response = await fetch("/api/v1/matches/" + match.id + "/player/" + playerId, {
+        const response = await fetch("/api/v1/matches/" + match.id + "/users/" + playerId, {
             method: "DELETE",
             headers: {
                 "Content-Type": "application/json",
