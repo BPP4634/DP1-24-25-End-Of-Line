@@ -47,8 +47,7 @@ public class StateService {
         return opState.isPresent() ? opState.get() : null;
     }
 
-    public void validateSelectedEnergy(State state, Integer maxNumberOfCardsToPlace, Card lastCardPlaced, Match match,
-            User player) {
+    public Integer validateSelectedEnergy(State state, Integer maxNumberOfCardsToPlace, Match match, User player) {
         EnergyType energyType = state.getEnergyType();
         if (state.getEnergy() > 0) {
             if (energyType != null) {
@@ -60,8 +59,8 @@ public class StateService {
                         maxNumberOfCardsToPlace -= 1;
                         break;
                     case REVERSE:
+                        Card lastCardPlaced = cardRepository.findLastCardPlacedOfPlayer(match.getId(), player.getId());
                         cardRepository.delete(lastCardPlaced);
-                        lastCardPlaced = cardRepository.findLastCardPlacedOfPlayer(match.getId(), player.getId());
                         break;
                     case EXTRA_GAS:
                         break;
@@ -73,6 +72,7 @@ public class StateService {
         } else {
             throw new InvalidStateException();
         }
+        return maxNumberOfCardsToPlace;
     }
 
 }
