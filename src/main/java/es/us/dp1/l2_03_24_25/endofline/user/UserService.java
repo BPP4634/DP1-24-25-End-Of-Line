@@ -17,7 +17,9 @@ package es.us.dp1.l2_03_24_25.endofline.user;
 
 import jakarta.validation.Valid;
 
+import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,16 +29,22 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import es.us.dp1.l2_03_24_25.endofline.card.Card;
+import es.us.dp1.l2_03_24_25.endofline.card.CardService;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
+import es.us.dp1.l2_03_24_25.endofline.match.Match;
 
 @Service
 public class UserService {
 
 	private UserRepository userRepository;
 
+		private CardService cardService;
+
 	@Autowired
-	public UserService(UserRepository userRepository) {
+	public UserService(UserRepository userRepository, CardService cardService) {
 		this.userRepository = userRepository;
+		this.cardService = cardService;
 
 	}
 
@@ -131,4 +139,18 @@ public class UserService {
 		// this.userRepository.deletePlayerRelation(id);
 		this.userRepository.delete(toDelete);
 	}
+
+		@Transactional
+    public List<User> orderPlayers(Match match, List<User> players) {
+		Comparator<User> cmp = Comparator.comparingInt(p -> p.getId());
+		if (match.getRound()>1) {
+			cmp = Comparator.comparingInt(p -> cardService.getLastCardPlaced(match.getId(), p.getId())
+				.getRawCard().getValue());
+		} else {
+			List<Card> initialHandCards = cardService.initialHandCard(match);
+			cmp = Comparator.comparingInt(p -> initialHandCards.get(players.indexOf(p)).getRawCard().getValue());
+			//cmp = Comparator.comparingInt(p -> p.getId());
+		}
+        return players.stream().sorted(cmp.reversed()).collect(Collectors.toList());
+    }
 }
