@@ -1,6 +1,6 @@
 import tokenService from "../services/token.service.js";
 import { useState } from "react";
-import useFetchState from '../util/useFetchState.js';
+import useIntervalFetchState from '../util/useIntervalFetchState.js';
 import getErrorModal from "../util/getErrorModal.js";
 import { Table, Button } from "reactstrap";
 import '../static/css/social/social.css'
@@ -13,7 +13,7 @@ export default function FriendList() {
     const [message, setMessage] = useState(null);
     const [visible, setVisible] = useState(false);
     const navigate = useNavigate();
-    const [friends, setFriends] = useFetchState(
+    const [friends, setFriends] = useIntervalFetchState(
         [],
         `/api/v1/profile/friends/${userJWT.id}`,
         jwt,
@@ -24,12 +24,29 @@ export default function FriendList() {
     );
     const [alerts, setAlerts] = useState([]);
 
+    async function handleClickUnfollow(friend) {
+        setMessage(null);
+        await fetch("/api/v1/profile/friends/unfollow/" + friend.id, {
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${jwt}`,
+                Accept: "application/json"
+            },
+            method: "PUT"
+        })
+    }
+
     const friendList = friends.map(friend => {
 
         return (
             <tr key={friend.id}>
                 <td className='text-center'>{friend.username}</td>
                 <td className="text-center">
+                    <Button
+                        size="sm"
+                        color="danger"
+                        aria-label={"follow request-" + friend.id}
+                        onClick={() => handleClickUnfollow(friend)}>Unfollow</Button>
                 </td>
             </tr>
         );

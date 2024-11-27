@@ -1,8 +1,8 @@
 import tokenService from "../services/token.service.js";
 import { useState } from "react";
-import useFetchState from '../util/useFetchState.js';
+import useIntervalFetchState from '../util/useIntervalFetchState.js';
 import getErrorModal from "../util/getErrorModal.js";
-import { Table, Button } from "reactstrap";
+import { Table, Button, ButtonGroup } from "reactstrap";
 import '../static/css/social/social.css'
 import { useNavigate } from 'react-router-dom';
 
@@ -13,7 +13,7 @@ export default function FriendRequestList() {
     const [message, setMessage] = useState(null);
     const [visible, setVisible] = useState(false);
     const navigate = useNavigate();
-    const [friendRequest, setFriendRequest] = useFetchState(
+    const [friendRequests, setFriendRequests] = useIntervalFetchState(
         [],
         `/api/v1/profile/friendrequests/${userJWT.id}`,
         jwt,
@@ -24,12 +24,48 @@ export default function FriendRequestList() {
     );
     const [alerts, setAlerts] = useState([]);
 
-    const friendRequestList = friendRequest.map(fr => {
+    async function handleClickAccept(userToFollow) {
+        setMessage(null);
+        await fetch("/api/v1/profile/friends/accept/" + userToFollow.id, {
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${jwt}`,
+                Accept: "application/json"
+            },
+            method: "PUT"
+        })
+    }
+
+    async function handleClickDeny(userToFollow) {
+        setMessage(null);
+        await fetch("/api/v1/profile/friends/deny/" + userToFollow.id, {
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${jwt}`,
+                Accept: "application/json"
+            },
+            method: "PUT"
+        })
+    }
+
+    const friendRequestList = friendRequests.map(fr => {
 
         return (
             <tr key={fr.id}>
                 <td className='text-center'>{fr.username}</td>
                 <td className="text-center">
+                    <ButtonGroup>
+                        <Button
+                            size="sm"
+                            color="primary"
+                            aria-label={"follow request-" + fr.id}
+                            onClick={() => handleClickAccept(fr)}>Accept</Button>
+                        <Button
+                            size="sm"
+                            color="danger"
+                            aria-label={"follow request-" + fr.id}
+                            onClick={() => handleClickDeny(fr)}>Deny</Button>
+                    </ButtonGroup>
                 </td>
             </tr>
         );

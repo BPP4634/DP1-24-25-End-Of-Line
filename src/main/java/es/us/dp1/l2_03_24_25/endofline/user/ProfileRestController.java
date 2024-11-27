@@ -93,6 +93,36 @@ public class ProfileRestController {
 		return new ResponseEntity<>(u, HttpStatus.OK);
 	}
 
+	@PutMapping(value = "friends/accept/{userToFollowId}")
+	@ResponseStatus(HttpStatus.OK)
+	public ResponseEntity<UserDTO> acceptFriendRequest(@PathVariable("userToFollowId") Integer userToFollowId) {
+		User currentUser = userService.findCurrentUser();
+		User userToFollow = userService.findUserById(userToFollowId);
+		User userUpdated = userService.acceptFriendRequest(currentUser, userToFollow);
+		UserDTO u = new UserDTO(userUpdated);
+		return new ResponseEntity<>(u, HttpStatus.OK);
+	}
+
+	@PutMapping(value = "friends/deny/{userToFollowId}")
+	@ResponseStatus(HttpStatus.OK)
+	public ResponseEntity<UserDTO> deleteFriendRequest(@PathVariable("userToFollowId") Integer userToFollowId) {
+		User currentUser = userService.findCurrentUser();
+		User userToFollow = userService.findUserById(userToFollowId);
+		User userUpdated = userService.deleteFriendRequest(currentUser, userToFollow);
+		UserDTO u = new UserDTO(userUpdated);
+		return new ResponseEntity<>(u, HttpStatus.OK);
+	}
+
+	@PutMapping(value = "friends/unfollow/{friendId}")
+	@ResponseStatus(HttpStatus.OK)
+	public ResponseEntity<UserDTO> deleteFriend(@PathVariable("friendId") Integer friendId) {
+		User currentUser = userService.findCurrentUser();
+		User userToFollow = userService.findUserById(friendId);
+		User userUpdated = userService.deleteFriend(currentUser, userToFollow);
+		UserDTO u = new UserDTO(userUpdated);
+		return new ResponseEntity<>(u, HttpStatus.OK);
+	}
+
 	@PutMapping(value = "{userId}")
 	@ResponseStatus(HttpStatus.OK)
 	public ResponseEntity<User> update(@PathVariable("userId") Integer id, @RequestBody @Valid User user) {

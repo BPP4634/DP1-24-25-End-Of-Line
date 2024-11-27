@@ -1,41 +1,56 @@
 import tokenService from "../services/token.service.js";
 import { useState } from "react";
-import useFetchState from '../util/useFetchState.js';
+import useIntervalFetchState from '../util/useIntervalFetchState.js';
 import getErrorModal from "../util/getErrorModal.js";
 import { Table, Button } from "reactstrap";
 import '../static/css/social/social.css'
 import { useNavigate } from 'react-router-dom';
 
 export default function UserList() {
+    const actualUser = tokenService.getUser();
     const jwt = tokenService.getLocalAccessToken();
     const [message, setMessage] = useState(null);
     const [visible, setVisible] = useState(false);
     const navigate = useNavigate();
-    const [users, setUsers] = useFetchState(
+    const [users,] = useIntervalFetchState(
         [],
         `/api/v1/profile`,
         jwt,
         setMessage,
         setVisible,
-        null
+        null,
+        500
     );
-    const [alerts, setAlerts] = useState([]);
+    const [alerts,] = useState([]);
 
     async function handleClickFollow(userToFollow) {
-
+        setMessage(null);
+        await fetch("/api/v1/profile/friendrequest/" + userToFollow.id, {
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${jwt}`,
+                Accept: "application/json"
+            },
+            method: "PUT"
+        })
     }
 
     const userList = users.map(user => {
+
+        const friendRequestList = user.friendRequests;
 
         return (
             <tr key={user.id}>
                 <td className='text-center'>{user.username}</td>
                 <td className="text-center">
-                    {<Button
-                        size="sm"
-                        color="primary"
-                        aria-label={"follow request-" + user.id}
-                        onClick={() => handleClickFollow(user)}>Send follow request</Button>}
+                    {!friendRequestList.includes(actualUser.username)
+                        && <Button
+                            size="sm"
+                            color="primary"
+                            aria-label={"follow request-" + user.id}
+                            onClick={() => handleClickFollow(user)}>Send follow request</Button>}
+                    {friendRequestList.includes(actualUser.username) &&
+                        <>Request sent!</>}
                 </td>
             </tr>
         );
