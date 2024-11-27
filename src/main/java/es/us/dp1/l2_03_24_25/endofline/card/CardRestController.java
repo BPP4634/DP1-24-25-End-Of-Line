@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.RestController;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.AccessDeniedException;
 import es.us.dp1.l2_03_24_25.endofline.match.Match;
 import es.us.dp1.l2_03_24_25.endofline.match.MatchService;
+import es.us.dp1.l2_03_24_25.endofline.state.State;
+import es.us.dp1.l2_03_24_25.endofline.state.StateService;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
 import es.us.dp1.l2_03_24_25.endofline.user.UserService;
 import jakarta.validation.Valid;
@@ -32,6 +34,9 @@ public class CardRestController {
 
     @Autowired
     private UserService userService;
+
+    @Autowired
+    private StateService stateService;
 
     // Formato de ejemplo: localhost:8000/api/v1/cards/matches/200?placed=true&orderBy=placedDate
     @GetMapping(value = "/matches/{matchId}")
@@ -73,9 +78,11 @@ public class CardRestController {
         if (currentUser.getId() == userId && matchOfPlayer.getId() == matchId) {
             Match match = matchService.findMatchById(matchId);
             User player = userService.findUserById(userId);
+            State state = stateService.getTurnOfPlayer(match, player);
             Card lastCardPlaced = cardService.getLastCardPlaced(matchId, userId);
             List<Card> allCardsPlaced = cardService.getAllCardsPlaced(matchId);
             Integer maxNumberOfCardsToPlace = match.getMaxNumberOfCardsToPlaceByRound();
+            stateService.validateSelectedEnergy(state, maxNumberOfCardsToPlace, lastCardPlaced, match, player);
             Integer boardSize = match.getBoardSize();
             cardService.validateTurn(newCards, lastCardPlaced, allCardsPlaced, maxNumberOfCardsToPlace, boardSize);
             matchService.checkGameOver(match);

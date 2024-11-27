@@ -39,7 +39,7 @@ public class UserService {
 
 	private UserRepository userRepository;
 
-		private CardService cardService;
+	private CardService cardService;
 
 	@Autowired
 	public UserService(UserRepository userRepository, CardService cardService) {
@@ -140,17 +140,17 @@ public class UserService {
 		this.userRepository.delete(toDelete);
 	}
 
-		@Transactional
-    public List<User> orderPlayers(Match match, List<User> players) {
+	@Transactional
+	public List<User> orderPlayers(Match match, List<User> players) {
 		Comparator<User> cmp = Comparator.comparingInt(p -> p.getId());
-		if (match.getRound()>1) {
+		if (match.getRound() > 1) {
 			cmp = Comparator.comparingInt(p -> cardService.getLastCardPlaced(match.getId(), p.getId())
-				.getRawCard().getValue());
+					.getRawCard().getValue());
 		} else {
 			List<Card> initialHandCards = cardService.initialHandCard(match);
 			cmp = Comparator.comparingInt(p -> initialHandCards.get(players.indexOf(p)).getRawCard().getValue());
-			//cmp = Comparator.comparingInt(p -> p.getId());
+			// cmp = Comparator.comparingInt(p -> p.getId());
 		}
-        return players.stream().sorted(cmp.reversed()).collect(Collectors.toList());
-    }
+		return players.stream().sorted(cmp.reversed()).collect(Collectors.toList());
+	}
 }
