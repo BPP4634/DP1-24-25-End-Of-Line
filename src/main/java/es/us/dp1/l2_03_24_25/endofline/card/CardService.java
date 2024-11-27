@@ -1,5 +1,6 @@
 package es.us.dp1.l2_03_24_25.endofline.card;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -91,15 +92,31 @@ public class CardService {
     @Transactional
     public void chargeHand(Match match, User player) {
         for (long i = cardRepository.findNumberOfCardsNotPlacedOfPlayer(player.getId()); i < 5; i++) {
-            Random r = new Random();
-            Card c = new Card();
-            c.setMatch(match);
-            c.setPlayer(player);
-            RawCard rc = new RawCard();
-            rc.setId(1 + r.nextInt(8));
-            c.setRawCard(rc);
-            cardRepository.save(c);
+            createNewCard(match, player);
         }
+    }
+
+    @Transactional
+    public List<Card> initialHandCard(Match match) {
+        List<Card> result = new ArrayList<>();
+        for (User player: match.getPlayers()) {
+            Card c = createNewCard(match, player);
+            result.add(c);
+        }
+        return result;
+    }
+
+    //TODO: builder?
+    private Card createNewCard(Match match, User player) {
+        Random r = new Random();
+        Card c = new Card();
+        c.setMatch(match);
+        c.setPlayer(player);
+        Integer rcId = 1 + r.nextInt(8);
+        RawCard rc = rawCardRepository.findById(rcId).get();
+        c.setRawCard(rc);
+        cardRepository.save(c);
+        return c;
     }
 
     @Transactional

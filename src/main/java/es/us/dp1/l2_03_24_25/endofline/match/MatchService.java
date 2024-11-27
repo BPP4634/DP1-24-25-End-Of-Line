@@ -25,6 +25,7 @@ import es.us.dp1.l2_03_24_25.endofline.match.payload.CreateMatch;
 import es.us.dp1.l2_03_24_25.endofline.state.State;
 import es.us.dp1.l2_03_24_25.endofline.state.StateService;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
+import es.us.dp1.l2_03_24_25.endofline.user.UserService;
 
 @Service
 public class MatchService {
@@ -35,14 +36,17 @@ public class MatchService {
 
     StateService stateService;
 
+    UserService userService;
+
     MatchBuilderDirector builder;
 
     @Autowired
     public MatchService(MatchRepository matchRepository, CardService cardService, StateService stateService,
-            MatchBuilderDirector builder) {
+            MatchBuilderDirector builder, UserService userService) {
         this.matchRepository = matchRepository;
         this.cardService = cardService;
         this.stateService = stateService;
+        this.userService = userService;
         this.builder = builder;
     }
 
@@ -138,15 +142,15 @@ public class MatchService {
                 matchToStart.setStartDate(actualDate);
                 List<User> players = new ArrayList<>(matchToStart.getPlayers());
                 cardService.initialCards(matchToStart, players);
-                // TODO: order players
                 matchToStart.setRound(1);
-                List<User> playersOrdered = new ArrayList<>(players);
+                List<User> matchOrder = userService.orderPlayers(matchToStart, players);
+                matchToStart.setMatchOrder(matchOrder);
+                List<User> playersOrdered = new ArrayList<>(new ArrayList<>(matchOrder));
                 for (User player : playersOrdered) {
                     stateService.saveServiceOfPlayerInMatch(player, matchToStart);
                     cardService.chargeHand(matchToStart, player);
                 }
                 stateService.startTurnOfPlayer(matchToStart, playersOrdered.get(0));
-                matchToStart.setMatchOrder(playersOrdered);
                 Match matchStarted = matchRepository.save(matchToStart);
                 return matchStarted;
             } else {
@@ -220,6 +224,7 @@ public class MatchService {
             match.setRound(match.getRound() + 1);
             match.setTurn(0);
             players.removeAll(match.getLosers());
+            match.setMatchOrder(userService.orderPlayers(match, players));
             for (User player : players) {
                 cardService.chargeHand(match, player);
             }
