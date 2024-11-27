@@ -7,6 +7,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import es.us.dp1.l2_03_24_25.endofline.card.Card;
+import es.us.dp1.l2_03_24_25.endofline.card.CardRepository;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.InvalidStateException;
 import es.us.dp1.l2_03_24_25.endofline.match.Match;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
 
@@ -15,9 +18,12 @@ public class StateService {
 
     StateRepository stateRepository;
 
+    CardRepository cardRepository;
+
     @Autowired
-    public StateService(StateRepository stateRepository) {
-        this.stateRepository=stateRepository;
+    public StateService(StateRepository stateRepository, CardRepository cardRepository) {
+        this.stateRepository = stateRepository;
+        this.cardRepository = cardRepository;
     }
 
     @Transactional
@@ -38,9 +44,35 @@ public class StateService {
     @Transactional(readOnly = true)
     public State getTurnOfPlayer(Match match, User player) {
         Optional<State> opState = stateRepository.findByMatchIdAndPlayerId(match.getId(), player.getId());
-        return opState.isPresent()?opState.get():null;
+        return opState.isPresent() ? opState.get() : null;
     }
 
+    public void validateSelectedEnergy(State state, Integer maxNumberOfCardsToPlace, Card lastCardPlaced, Match match,
+            User player) {
+        EnergyType energyType = state.getEnergyType();
+        if (state.getEnergy() > 0) {
+            if (energyType != null) {
+                switch (energyType) {
+                    case ACCELERATION:
+                        maxNumberOfCardsToPlace += 1;
+                        break;
+                    case BRAKE:
+                        maxNumberOfCardsToPlace -= 1;
+                        break;
+                    case REVERSE:
+                        cardRepository.delete(lastCardPlaced);
+                        lastCardPlaced = cardRepository.findLastCardPlacedOfPlayer(match.getId(), player.getId());
+                        break;
+                    case EXTRA_GAS:
+                        break;
+                }
+                state.setEnergy(state.getEnergy() - 1);
+                state.setEnergyType(null);
+                stateRepository.save(state);
+            }
+        } else {
+            throw new InvalidStateException();
+        }
+    }
 
-    
 }
