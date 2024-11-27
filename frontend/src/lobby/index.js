@@ -2,7 +2,7 @@ import '../App.css';
 import '../static/css/lobby/lobby.css';
 import tokenService from '../services/token.service.js';
 import { useState, useEffect } from "react";
-import { useNavigate, useParams, useLocation } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { Button } from "reactstrap";
 import getIdFromUrl from '../util/getIdFromUrl.js';
 import PlayerList from './PlayerList.js';
@@ -41,7 +41,7 @@ export default function Lobby( ) {
     })
 
     async function handleClickExit() {
-        const response = await fetch("/api/v1/matches/users/" + actualUser.id, {
+        const response = await fetch("/api/v1/matches/"+matchId+"/users/" + actualUser.id, {
             method: "DELETE",
             headers: {
                 "Content-Type": "application/json",

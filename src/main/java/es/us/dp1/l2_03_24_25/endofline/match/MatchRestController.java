@@ -4,7 +4,6 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -14,7 +13,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -22,8 +20,6 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.us.dp1.l2_03_24_25.endofline.auth.payload.response.MessageResponse;
-import es.us.dp1.l2_03_24_25.endofline.card.Card;
-import es.us.dp1.l2_03_24_25.endofline.card.CardService;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.MoreThanOneMatchException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.NotLoggedInException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
@@ -46,9 +42,6 @@ class MatchRestController {
 
     @Autowired
     private UserService userService;
-
-    @Autowired
-    private CardService cardService;
 
     // TODO: ver si se podría poner el objeto User, de user actual, como un atributo
     // global de esta clase
@@ -92,7 +85,10 @@ class MatchRestController {
         } else if (filter.equals("played")) {
             matches = matchService.findMatchesPlayedByUser(userId);
         } else if (filter.equals("started")){
-            matches = List.of(matchService.findCurrentMatchOfPlayer(userId));
+            Match possibleMatch = matchService.findCurrentMatchOfPlayer(userId);
+            if (possibleMatch!=null) {
+                matches.add(possibleMatch);
+            }
         } else {
             //TODO: Excepción personalizada
             throw new RuntimeException("No filter provided");
