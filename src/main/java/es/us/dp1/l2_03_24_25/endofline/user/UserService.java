@@ -80,6 +80,7 @@ public class UserService {
 	public List<User> findAllUsersExceptTheCurrentOne(User currentUser) {
 		List<User> res = userRepository.findAllUsers();
 		res.remove(currentUser);
+		res.removeAll(currentUser.getFriends());
 		return res;
 	}
 
@@ -98,7 +99,28 @@ public class UserService {
 
 	@Transactional
 	public User addFriendRequest(User currentUser, User requestedUser) {
-		currentUser.getFriendRequests().add(requestedUser);
+		requestedUser.getFriendRequests().add(currentUser);
+		return requestedUser;
+	}
+
+	@Transactional
+	public User acceptFriendRequest(User currentUser, User requestedUser) {
+		currentUser.getFriends().add(requestedUser);
+		requestedUser.getFriends().add(currentUser);
+		currentUser.getFriendRequests().remove(requestedUser);
+		return currentUser;
+	}
+
+	@Transactional
+	public User deleteFriendRequest(User currentUser, User requestedUser) {
+		currentUser.getFriendRequests().remove(requestedUser);
+		return currentUser;
+	}
+
+	@Transactional
+	public User deleteFriend(User currentUser, User requestedUser) {
+		currentUser.getFriends().remove(requestedUser);
+		requestedUser.getFriends().remove(currentUser);
 		return currentUser;
 	}
 
