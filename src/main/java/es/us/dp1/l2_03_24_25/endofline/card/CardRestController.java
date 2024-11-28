@@ -38,23 +38,26 @@ public class CardRestController {
     @Autowired
     private StateService stateService;
 
+
+    //TODO: he cambiado que el orderBy sea opcional, hay que implementarlo
     // Formato de ejemplo: localhost:8000/api/v1/cards/matches/200?placed=true&orderBy=placedDate
     @GetMapping(value = "/matches/{matchId}")
     public ResponseEntity<List<Card>> findAllCardsInMatch(
             @PathVariable("matchId") Integer matchId,
             @RequestParam(name = "placed", required = true) Boolean placed,
-            @RequestParam(name = "orderBy", required = true) String orderBy) {
+            @RequestParam(name = "orderBy", required = false) String orderBy) {
         List<Card> cards = cardService.getAllCards(matchId, placed, orderBy);
         return new ResponseEntity<>(cards, HttpStatus.OK);
     }
 
+    //TODO: he cambiado que el orderBy sea opcional, hay que implementarlo
     // Formato de ejemplo: localhost:8000/api/v1/cards/matches/200/users/12?placed=false&orderBy=placedDate
     @GetMapping(value = "/matches/{matchId}/users/{userId}")
     public ResponseEntity<List<Card>> findCardsOfPlayerInMatch(
             @PathVariable("matchId") Integer matchId,
             @PathVariable("userId") Integer userId,
             @RequestParam(name = "placed", required = true) Boolean placed,
-            @RequestParam(name = "orderBy", required = true) String orderBy) {
+            @RequestParam(name = "orderBy", required = false) String orderBy) {
         List<Card> cards = cardService.getAllCardsOfPlayer(matchId, userId, placed, orderBy);
         return new ResponseEntity<>(cards, HttpStatus.OK);
     }

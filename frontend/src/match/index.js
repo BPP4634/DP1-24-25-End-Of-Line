@@ -31,20 +31,23 @@ export default function Match() {
         toggleEnergySelectedFailure();
     };
 
-    const match = useMatch({ id: matchId })
+    const match = useMatch({ matchId: matchId, ownPlayerId: actualUser.id});
 
     useEffect(() => {
-        if (!match || !selectedCard) return
+        if (!match || !selectedCard){
+            setLegalMoves([]);
+            return;
+        }
 
-        const moves = match.getLegalPositions(0);// TODO: usar el player correcto
+        const moves = match.getLegalPositions(actualUser.id);// TODO: usar el player correcto
         setLegalMoves(moves)
     }, [match, selectedCard])
 
 
     //TODO: hay que hacer que la carta se quite de la mano del jugador
     const handlePlaceCard = async (pos, rotation) => {
-        const card = selectedCard.clone()
-        card.src = playerColoring[match.players[0].color][card.id] // TODO: usar el player correcto
+        const card = { ...selectedCard }
+        card.src = playerColoring[match.getPlayerById(actualUser.id).color][card.rawCard.id]
         card.rotation = mod(rotation - 2, 4) * 90
 
         match.makeMove(0, pos, card)
@@ -94,7 +97,7 @@ export default function Match() {
                         <br />
                         <Board size={match.size} cards={match.board} legalMoves={legalMoves} onPlaceCard={handlePlaceCard} />
                         <br />
-                        <PlayerPOV isModifiable={true} player={match.players[0]} selectedCard={selectedCard} onSelectCard={setSelectedCard} onSelectEnergy={toggleEnergySelectedFailure} />
+                        <PlayerPOV isModifiable={true} player={match.getPlayerById(actualUser.id)} selectedCard={selectedCard} onSelectCard={setSelectedCard} onSelectEnergy={toggleEnergySelectedFailure} />
                         <div className="button-match-container">
                             <Button outline color="danger" className="button-bottom"
                                 onClick={() => handleClickExit(matchId)}>

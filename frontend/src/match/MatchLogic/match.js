@@ -30,6 +30,8 @@ export class Match {
      */
     players
 
+    idOfActualPlayer
+
     matchOrder
     turn
     round
@@ -95,35 +97,35 @@ export class Match {
      * @param {Point} pos position
      * @param {Card} card the card
      */
-    makeMove(player, pos, card) {
+    makeMove(playerId, pos, card) {
         if (!card.input) {
             throw new Error(`card has no input: ${card.input}`)
         }
 
-        const moves = this.getLegalPositions(player)
+        const moves = this.getLegalPositions(playerId)
         const move = moves.find(m => m[0].equals(pos))
 
         if (!move) {
-            throw new Error(`illegal move ${card} on ${pos} for player ${player}`)
+            throw new Error(`illegal move ${card} on ${pos} for playerId ${playerId}`)
         }
 
         this.setCard(pos, card.rotateInput(move[1]))
-        this.players[player].history.push(pos)
+        this.getPlayerById(playerId).history.push(pos)
     }
 
-    getLastCardOfPlayer(player) {
-        const p = this.players[player]
+    getLastCardOfPlayer(playerId) {
+        const player = this.getPlayerById(playerId);
 
-        return this.board[this.getIndex(p.position)]
+        return this.board[this.getIndex(player.position)]
     }
 
-    getLegalPositions(player) {
-        const p = this.players[player]
+    getLegalPositions(playerId) {
+        const player = this.getPlayerById(playerId);
 
-        const lastCard = this.getLastCardOfPlayer(player)
+        const lastCard = this.getLastCardOfPlayer(playerId)
         const positions = lastCard.outputs.map(dir => {
             return [
-                p.position.go(dir, this.size),
+                player.position.go(dir, this.size),
                 mod(dir + 2, 4), // Mirror direction
             ]
         })
@@ -144,6 +146,10 @@ export class Match {
      */
     getIndex(pos) {
         return pos.y * this.size + pos.x
+    }
+
+    getPlayerById(playerId) {
+        return this.players.find(p => p.id === playerId);
     }
 
 }

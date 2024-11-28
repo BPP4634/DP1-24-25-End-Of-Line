@@ -76,6 +76,11 @@ public class CardService {
         } else {
             cards = cardRepository.findAllCardsNotPlacedOfPlayer(matchId, userId);
         }
+        //TODO: condición temporal para que funcionara frontend
+        if(orderBy == null){
+            return cards;
+        }
+
         if ("placedDate".equals(orderBy)) {
             comparator = Comparator.comparing(Card::getPlacedDate);
         } else {

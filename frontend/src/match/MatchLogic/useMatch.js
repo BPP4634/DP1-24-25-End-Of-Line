@@ -2,19 +2,18 @@ import { useEffect, useState } from 'react'
 import tokenService from '../../services/token.service.js'
 import useFetchState from '../../util/useFetchState.js'
 import { Match } from './match'
-import { getHandCardsOfPlayer } from './deleteMe'
 
 /**
  * @param {Object} match match
  * @param {number} match.id match id
  * @returns {Match} match
  */
-export function useMatch({ id }) {
+export function useMatch({ matchId, ownPlayerId }) {
     const jwt = tokenService.getLocalAccessToken();
 
     const [m] = useFetchState(
         null,
-        `/api/v1/matches/${id}`,
+        `/api/v1/matches/${matchId}`,
         jwt,
         null,
         null,
@@ -22,6 +21,30 @@ export function useMatch({ id }) {
     )
 
     const [match, setMatch] = useState(null)
+
+    async function getHandCardsOfPlayer(match, playerId) {
+        await fetch("/api/v1/cards/matches/" + match.id + "/users/ " + playerId + "?placed=false", {
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${jwt}`,
+                Accept: "application/json"
+            },
+            method: "GET"
+        }).then(function (response) {
+            if (response.status === 200) {
+                const handJSON = response.json();
+                handJSON.then((hand) => {
+                    match.getPlayerById(playerId).hand = hand;
+                    setMatch(match);
+                })
+            } else {
+                //TODO: hay que hacer que los errores se muestren por pantalla
+                return Promise.reject("Cannot get cards in hand")
+            }
+        }).catch((error) => {
+            console.log(error);
+        });
+    }
 
     async function getAllCardsPlaced(match) {
         await fetch("/api/v1/cards/matches/" + match.id + "?placed=true&orderBy=placedDate", {
@@ -36,7 +59,7 @@ export function useMatch({ id }) {
                 const cardsJSON = response.json();
                 cardsJSON.then((cards) => {
                     match.loadBoard(cards);
-                    setMatch(match);
+                    getHandCardsOfPlayer(match, ownPlayerId);
                 })
             } else {
                 //TODO: hay que hacer que los errores se muestren por pantalla
@@ -71,19 +94,13 @@ export function useMatch({ id }) {
 
         const match = new Match(getSizeOfBoard(m.players.length))
         match.id = m.id;
+        match.idOfActualPlayer = match.ownPlayerId;
         match.turn = m.turn
         match.round = m.round
         match.matchOrder = m.matchOrder;
 
+        //TODO: Estaría bien que no fueran dos fetch anidados o al menos cambiarle el nombre a la función inicial
         getAllCardsPlaced(match);
-        
-
-        // TODO: hacer de verdad
-        //match.players[0].hand = getHandCardsOfPlayer(4)
-        //match.players[1].hand = getHandCardsOfPlayer(5)
-        
-
-        
     }, [m])
 
     return match
