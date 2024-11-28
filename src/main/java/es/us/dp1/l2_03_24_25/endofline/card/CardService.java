@@ -50,7 +50,8 @@ public class CardService {
     public Card getLastCardPlaced(Match match, User player) {
         Card card;
         State state = stateService.getTurnOfPlayer(match, player);
-        if (state.getEnergyType().equals(EnergyType.REVERSE)) {
+        EnergyType energyType = state.getEnergyType();
+        if (energyType != null && energyType.equals(EnergyType.REVERSE)) {
             card = cardRepository.findPenultimateCardPlacedOfPlayer(match.getId(), player.getId());
         } else {
             card = cardRepository.findLastCardPlacedOfPlayer(match.getId(), player.getId());
@@ -89,8 +90,8 @@ public class CardService {
         } else {
             cards = cardRepository.findAllCardsNotPlacedOfPlayer(matchId, userId);
         }
-        //TODO: condición temporal para que funcionara frontend
-        if(orderBy == null){
+        // TODO: condición temporal para que funcionara frontend
+        if (orderBy == null) {
             return cards;
         }
 
