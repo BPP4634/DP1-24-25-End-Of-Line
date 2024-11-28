@@ -3,7 +3,7 @@ import "../static/css/match/playerPOV.css"
 import arrowImage from "../static/images/misc/down_arrow.svg"
 import playerColoring from "../static/images/cards/ColorCardTranslation";
 
-export default function PlayerPOV({ isModifiable, player, selectedCard, onSelectCard, onSelectEnergy }) {
+export default function PlayerPOV({ isModifiable, isVisible, player, selectedCard, onSelectCard, onSelectEnergy }) {
     if (!player) return
 
     const playerHandCardsSvg = playerColoring[player.color];
@@ -35,7 +35,7 @@ export default function PlayerPOV({ isModifiable, player, selectedCard, onSelect
     const playerHand = player.hand.map((card) => {
         return (
             <>
-                <img src={playerColoring[player.color][card.id]} onClick={() => handleClickHand(card)} className="player-image" style={{ cursor: clickStyle, border: selectedCard == card ? "3px solid white" : "none" }}></img>
+                <img src={card.src} onClick={() => handleClickHand(card)} className="player-image" style={{ cursor: clickStyle, border: selectedCard == card ? "3px solid white" : "none" }}></img>
             </>
 
         );
@@ -50,7 +50,7 @@ export default function PlayerPOV({ isModifiable, player, selectedCard, onSelect
 
     return (
         <>
-            <div className="main-container-player">
+            <div className="main-container-player" style={{visibility: isVisible ? "visible" : "hidden"}}>
                 <div className="player-items">
                     <h3 className="username-text">
                         {player.color}:

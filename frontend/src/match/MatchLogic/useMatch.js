@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import tokenService from '../../services/token.service.js'
 import useFetchState from '../../util/useFetchState.js'
 import { Match } from './match'
-import { Cards } from './cards.js'
+import { Card } from './card.js'
 
 /**
  * @param {Object} match match
@@ -35,9 +35,7 @@ export function useMatch({ matchId, ownPlayerId }) {
             if (response.status === 200) {
                 const handJSON = response.json();
                 handJSON.then((hand) => {
-                    const player = match.getPlayerById(playerId)
-                    player.hand = hand.map(c => Cards[c.rawCard.id]);
-                    player.placed = []
+                    match.getPlayerById(playerId).hand = hand.map(c => Card.initCard(c));
                     setMatch(match);
                 })
             } else {
@@ -63,6 +61,10 @@ export function useMatch({ matchId, ownPlayerId }) {
                 cardsJSON.then((cards) => {
                     match.loadBoard(cards);
                     getHandCardsOfPlayer(match, ownPlayerId);
+                    const playerPlaying = match.playerPlaying;
+                    if (playerPlaying.id !== ownPlayerId){
+                        getHandCardsOfPlayer(playerPlaying.id);
+                    }
                 })
             } else {
                 //TODO: hay que hacer que los errores se muestren por pantalla
@@ -105,6 +107,8 @@ export function useMatch({ matchId, ownPlayerId }) {
         //TODO: Estaría bien que no fueran dos fetch anidados o al menos cambiarle el nombre a la función inicial
         getAllCardsPlaced(match);
     }, [m])
+
+    // TODO: debería de hacerse que se obtuviera todo el rato el match y que se fuera actualizando solo los cambios
 
     return match
 }
