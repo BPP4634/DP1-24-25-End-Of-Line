@@ -28,4 +28,6 @@ public interface CardBuilder {
     CardBuilder withRawCard(RawCard rawCard);
 
     List<Card> buildBoard(Integer numPlayers, List<User> players);
+
+    Card build();
 }

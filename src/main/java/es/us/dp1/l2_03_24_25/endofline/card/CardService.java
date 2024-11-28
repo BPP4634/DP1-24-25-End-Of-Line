@@ -67,40 +67,29 @@ public class CardService {
     @Transactional(readOnly = true)
     public List<Card> getAllCards(Integer matchId, Boolean placed, String orderBy) {
         List<Card> cards;
-        Comparator<Card> comparator;
         if (placed) {
             cards = cardRepository.findAllCardsPlacedOfMatch(matchId);
         } else {
             cards = cardRepository.findAllCardsNotPlacedOfMatch(matchId);
         }
         if ("placedDate".equals(orderBy)) {
-            comparator = Comparator.comparing(Card::getPlacedDate);
-        } else {
-            throw new IllegalArgumentException("Unsupported orderBy param: " + orderBy);
+            cards = cards.stream().sorted(Comparator.comparing(Card::getPlacedDate)).toList();
         }
-        return cards.stream().sorted(comparator).toList();
+        return cards;
     }
 
     @Transactional(readOnly = true)
     public List<Card> getAllCardsOfPlayer(Integer matchId, Integer userId, Boolean placed, String orderBy) {
         List<Card> cards;
-        Comparator<Card> comparator;
         if (placed) {
             cards = cardRepository.findAllCardsPlacedOfPlayer(matchId, userId);
         } else {
             cards = cardRepository.findAllCardsNotPlacedOfPlayer(matchId, userId);
         }
-        // TODO: condición temporal para que funcionara frontend
-        if (orderBy == null) {
-            return cards;
-        }
-
         if ("placedDate".equals(orderBy)) {
-            comparator = Comparator.comparing(Card::getPlacedDate);
-        } else {
-            throw new IllegalArgumentException("Unsupported orderBy param: " + orderBy);
+            cards = cards.stream().sorted(Comparator.comparing(Card::getPlacedDate)).toList();
         }
-        return cards.stream().sorted(comparator).toList();
+        return cards;
     }
 
     @Transactional(readOnly = true)
@@ -125,17 +114,14 @@ public class CardService {
         return result;
     }
 
-    // TODO: builder?
     private Card createNewCard(Match match, User player) {
         Random r = new Random();
-        Card c = new Card();
-        c.setMatch(match);
-        c.setPlayer(player);
+        MatchMode mode = match.getMode();
         Integer rcId = 1 + r.nextInt(8);
         RawCard rc = rawCardRepository.findById(rcId).get();
-        c.setRawCard(rc);
-        cardRepository.save(c);
-        return c;
+        Card card = cardRepository
+                .save(builder.ofType(mode).withMatch(match).withPlayer(player).withRawCard(rc).build());
+        return card;
     }
 
     @Transactional

@@ -27,6 +27,15 @@ public class BattleRoyaleCardBuilder extends AbstractCardBuilder {
         }
         return cartasIniciales;
     }
+
+    @Override
+    public Card build() {
+        Card card = new Card();
+        card.setMatch(match);
+        card.setPlayer(player);
+        card.setRawCard(rawCard);
+        return card;
+    }
     
     private final List<List<List<Integer>>> INITIAL_POSITIONS = List.of(
         List.of(),
