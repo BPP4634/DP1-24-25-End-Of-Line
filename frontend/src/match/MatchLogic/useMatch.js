@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import tokenService from '../../services/token.service.js'
 import useFetchState from '../../util/useFetchState.js'
 import { Match } from './match'
-import { getAllCardsPlaced, getHandCardsOfPlayer } from './deleteMe'
+import { getHandCardsOfPlayer } from './deleteMe'
 
 /**
  * @param {Object} match match
@@ -23,22 +23,67 @@ export function useMatch({ id }) {
 
     const [match, setMatch] = useState(null)
 
+    async function getAllCardsPlaced(match) {
+        await fetch("/api/v1/cards/matches/" + match.id + "?placed=true&orderBy=placedDate", {
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${jwt}`,
+                Accept: "application/json"
+            },
+            method: "GET"
+        }).then(function (response) {
+            if (response.status === 200) {
+                const cardsJSON = response.json();
+                cardsJSON.then((cards) => {
+                    match.loadBoard(cards);
+                    setMatch(match);
+                })
+            } else {
+                //TODO: hay que hacer que los errores se muestren por pantalla
+                return Promise.reject("Cannot get cards placed")
+            }
+        }).catch((error) => {
+            console.log(error);
+        });
+    }
+
+    function getSizeOfBoard(numPlayers){
+        switch (numPlayers) {
+            case 1: //TODO: temporal
+            case 2:
+            case 3:
+                return 7;
+            case 4:
+            case 5:
+                return 9;
+            case 6:
+            case 7:
+                return 11;
+            default:
+                return 13;
+        }
+    }
+
     useEffect(() => {
         if (!m) {
             return
         }
 
-        const match = new Match(9)
-        match.loadBoard(getAllCardsPlaced())
+        const match = new Match(getSizeOfBoard(m.players.length))
+        match.id = m.id;
         match.turn = m.turn
         match.round = m.round
+        match.matchOrder = m.matchOrder;
+
+        getAllCardsPlaced(match);
+        
 
         // TODO: hacer de verdad
-        match.players[0].hand = getHandCardsOfPlayer(4)
-        match.players[1].hand = getHandCardsOfPlayer(5)
-        match.matchOrder = match.players
+        //match.players[0].hand = getHandCardsOfPlayer(4)
+        //match.players[1].hand = getHandCardsOfPlayer(5)
+        
 
-        setMatch(match)
+        
     }, [m])
 
     return match

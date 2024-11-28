@@ -35,7 +35,7 @@ export default function PlayerPOV({ isModifiable, player, selectedCard, onSelect
     const playerHand = player.hand.map((card) => {
         return (
             <>
-                <img src={playerColoring[player.color][card.id]} onClick={() => handleClickHand(card)} className="player-image" style={{ cursor: clickStyle, border: selectedCard == card ? "10px solid white" : "none" }}></img>
+                <img src={playerColoring[player.color][card.id]} onClick={() => handleClickHand(card)} className="player-image" style={{ cursor: clickStyle, border: selectedCard == card ? "3px solid white" : "none" }}></img>
             </>
 
         );

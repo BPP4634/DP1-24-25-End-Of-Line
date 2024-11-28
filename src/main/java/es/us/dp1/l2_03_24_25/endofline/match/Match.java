@@ -78,6 +78,7 @@ public class Match extends NamedEntity {
     @Transient
     public Integer getBoardSize() {
         switch (players.size()) {
+            case 1: //TODO: temporal
             case 2:
             case 3:
                 return 7;

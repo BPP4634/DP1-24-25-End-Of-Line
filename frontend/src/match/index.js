@@ -40,6 +40,8 @@ export default function Match() {
         setLegalMoves(moves)
     }, [match, selectedCard])
 
+
+    //TODO: hay que hacer que la carta se quite de la mano del jugador
     const handlePlaceCard = async (pos, rotation) => {
         const card = selectedCard.clone()
         card.src = playerColoring[match.players[0].color][card.id] // TODO: usar el player correcto
@@ -49,6 +51,7 @@ export default function Match() {
         setSelectedCard(null)
         setLegalMoves([])
         // TODO: enviar movimiento
+        // TODO: Manu, los movimientos no se envían de uno en uno, me tienes que guardar todos los movimientos hechos en un turno en una lista
     }
 
     async function makeEnergyMessage(energyType) {

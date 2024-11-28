@@ -46,7 +46,7 @@ export class Match {
         if (size % 2 === 0 || size < 3) {
             throw new Error('board size must be an odd integer >= 3')
         }
-
+        
         this.size = size
         this.board = Array.from({ length: this.size * this.size }, () => null)
         this.players = []
