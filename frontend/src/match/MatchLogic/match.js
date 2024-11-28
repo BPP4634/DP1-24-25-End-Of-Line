@@ -4,8 +4,6 @@ import { Card } from "./card"
 import { Point } from "./point"
 /* eslint-enable */
 import { mod } from "./utils"
-import { Cards } from "./cards"
-import playerColoring from "../../static/images/cards/ColorCardTranslation"
 
 /**
  * 
@@ -71,9 +69,7 @@ export class Match {
      */
     loadBoard(cards) {
         cards.forEach(c => {
-            const card = Cards[c.rawCard.id].rotateInput(c.rotation)
-            card.src = playerColoring[c.color][c.rawCard.id]
-            card.rotation = c.rotation * 90
+            const card = Card.initCard(c)
 
             const player = this.players.find(p => p.id === c.player.id)
             if (!player) {
@@ -98,10 +94,11 @@ export class Match {
      * @param {Card} card the card
      */
     makeMove(playerId, pos, card) {
+        
         if (!card.input) {
             throw new Error(`card has no input: ${card.input}`)
         }
-
+        
         const moves = this.getLegalPositions(playerId)
         const move = moves.find(m => m[0].equals(pos))
 
@@ -154,6 +151,19 @@ export class Match {
 
     getPlayerById(playerId) {
         return this.players.find(p => p.id === playerId);
+    }
+
+    get playerPlaying() {
+        return this.players.find(p => p.id === this.matchOrder[this.turn].id);
+    }
+
+    getMaxCardsToPlace() {
+        switch (this.round) {
+            case 1:
+                return 1;
+            default:
+                return 2;
+        }
     }
 
 }

@@ -1,15 +1,30 @@
 import { isDirection } from "./directions"
 import { mod } from "./utils"
+import playerColoring from "../../static/images/cards/ColorCardTranslation"
+import { Directions } from "./directions"
 
 export class Card {
     id
+    rawCardId
     input
     outputs
     value
     src
     rotation
 
-    constructor(input, outputs, value, src, rotation, id) {
+    static RawCards = Object.freeze({
+        9: new Card(null, [Directions.NORTH], null, null, null, null, 9),
+        2: new Card(Directions.SOUTH, [Directions.NORTH], 1, null, null, null, 2),
+        4: new Card(Directions.SOUTH, [Directions.WEST], 2, null, null, null, 4),
+        3: new Card(Directions.SOUTH, [Directions.EAST], 2, null, null, null, 3),
+        6: new Card(Directions.SOUTH, [Directions.WEST, Directions.NORTH], 3, null, null, null, 6),
+        5: new Card(Directions.SOUTH, [Directions.EAST, Directions.NORTH], 3, null, null, null, 5),
+        7: new Card(Directions.SOUTH, [Directions.WEST, Directions.EAST], 4, null, null, null, 7),
+        8: new Card(Directions.SOUTH, [Directions.WEST, Directions.NORTH, Directions.EAST], 5, null, null, null, 8),
+        1: new Card(Directions.SOUTH, [Directions.WEST, Directions.NORTH, Directions.EAST], 0, null, null, null, 1),
+    })
+
+    constructor(input, outputs, value, src, rotation, id, rawCardId) {
         if (!isDirection(input)) {
             throw new Error(`input ${input} is not a valid direction`)
         }
@@ -28,6 +43,7 @@ export class Card {
         this.src = src
         this.rotation = rotation
         this.id = id
+        this.rawCardId = rawCardId
     }
 
     /**
@@ -44,6 +60,7 @@ export class Card {
             this.src,
             this.rotation,
             this.id,
+            this.rawCardId,
         )
     }
 
@@ -52,6 +69,18 @@ export class Card {
     }
 
     clone() {
-        return new Card(this.input, this.outputs, this.value, this.src, this.rotation, this.id)
+        return new Card(this.input, this.outputs, this.value, this.src, this.rotation, this.id, this.rawCardId)
+    }
+
+    static initCard(c) {
+        if(c.rotation == null){
+            c.rotation = 2
+        }
+        
+        const card = this.RawCards[c.rawCard.id].rotateInput(c.rotation)
+        card.src = playerColoring[c.color][c.rawCard.id]
+        card.rotation = c.rotation * 90
+        card.id = c.id
+        return card
     }
 }

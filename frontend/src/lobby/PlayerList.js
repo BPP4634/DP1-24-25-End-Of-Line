@@ -52,7 +52,7 @@ export default function PlayerList(props) {
                             size="sm"
                             color="danger"
                             onClick={() => handleKickButton(player.id)}>
-                            Expulsar
+                            Kick
                         </Button>
                     </ButtonGroup>}
                 </td>}

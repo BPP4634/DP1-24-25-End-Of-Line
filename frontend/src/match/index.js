@@ -31,15 +31,19 @@ export default function Match() {
         toggleEnergySelectedFailure();
     };
 
+
     const match = useMatch({ matchId: matchId, ownPlayerId: currentUser.id });
 
     useEffect(() => {
+
+
         if (!match || !selectedCard) {
-            setLegalMoves([]);
+            if (!selectedCard) {
+                setLegalMoves([]);
+            } 
             return;
         }
-
-        const moves = match.getLegalPositions(currentUser.id);// TODO: usar el player correcto
+        const moves = match.getLegalPositions(currentUser.id);
         setLegalMoves(moves)
     }, [match, selectedCard, currentUser.id])
 
@@ -47,12 +51,17 @@ export default function Match() {
     //TODO: hay que hacer que la carta se quite de la mano del jugador
     const handlePlaceCard = async (pos, rotation) => {
         const card = selectedCard.clone()
-        card.src = playerColoring[match.getPlayerById(currentUser.id).color][card.id]
+        const ownPlayer = match.getPlayerById(currentUser.id);
+        const indexOfCard = ownPlayer.hand.indexOf(selectedCard);
+        if (indexOfCard > -1) { 
+            ownPlayer.hand.splice(indexOfCard, 1); 
+        }
         card.rotation = mod(rotation - 2, 4) * 90
 
         match.makeMove(currentUser.id, pos, card)
         setSelectedCard(null)
         setLegalMoves([])
+        
         // TODO: enviar movimiento
         // TODO: Manu, los movimientos no se envían de uno en uno, me tienes que guardar todos los movimientos hechos en un turno en una lista
     }
@@ -93,11 +102,11 @@ export default function Match() {
                 <div className="main-info-match-container">
                     {match && <>
                         <br />
-                        <PlayerPOV isModifiable={false} player={match.players[1]} />
+                        <PlayerPOV isModifiable={false} player={match.playerPlaying} isVisible={match.playerPlaying.id === currentUser.id ? false : true}/>
                         <br />
                         <Board size={match.size} cards={match.board} legalMoves={legalMoves} onPlaceCard={handlePlaceCard} />
                         <br />
-                        <PlayerPOV isModifiable={true} player={match.getPlayerById(currentUser.id)} selectedCard={selectedCard} onSelectCard={setSelectedCard} onSelectEnergy={toggleEnergySelectedFailure} />
+                        <PlayerPOV isModifiable={true} player={match.getPlayerById(currentUser.id)} selectedCard={selectedCard} onSelectCard={setSelectedCard} onSelectEnergy={toggleEnergySelectedFailure} isVisible={ true }/>
                         <div className="button-match-container">
                             <Button outline color="danger" className="button-bottom"
                                 onClick={() => handleClickExit(matchId)}>
