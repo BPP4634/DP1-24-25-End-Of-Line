@@ -48,7 +48,7 @@ export class Match {
         if (size % 2 === 0 || size < 3) {
             throw new Error('board size must be an odd integer >= 3')
         }
-        
+
         this.size = size
         this.board = Array.from({ length: this.size * this.size }, () => null)
         this.players = []
@@ -115,6 +115,10 @@ export class Match {
 
     getLastCardOfPlayer(playerId) {
         const player = this.getPlayerById(playerId);
+
+        if (!player) {
+            throw new Error(`player with id ${playerId} is not in the match`)
+        }
 
         return this.board[this.getIndex(player.position)]
     }

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import tokenService from '../../services/token.service.js'
 import useFetchState from '../../util/useFetchState.js'
 import { Match } from './match'
+import { Cards } from './cards.js'
 
 /**
  * @param {Object} match match
@@ -34,7 +35,7 @@ export function useMatch({ matchId, ownPlayerId }) {
             if (response.status === 200) {
                 const handJSON = response.json();
                 handJSON.then((hand) => {
-                    match.getPlayerById(playerId).hand = hand;
+                    match.getPlayerById(playerId).hand = hand.map(c => Cards[c.rawCard.id]);
                     setMatch(match);
                 })
             } else {
@@ -70,7 +71,7 @@ export function useMatch({ matchId, ownPlayerId }) {
         });
     }
 
-    function getSizeOfBoard(numPlayers){
+    function getSizeOfBoard(numPlayers) {
         switch (numPlayers) {
             case 1: //TODO: temporal
             case 2:

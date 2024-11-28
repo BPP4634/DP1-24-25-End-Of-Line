@@ -12,7 +12,7 @@ export default function Board({ size, cards, legalMoves, onPlaceCard }) {
             const s = move ? { backgroundColor: 'red' } : {}
             return <div className="empty-place" style={s} onClick={() => { move && onPlaceCard(pos, move[1]) }}></div>
         }
-        return <img src={card.src} style={{ rotate: `${card.rotation * 90}deg` }} className="card-placed-image" />
+        return <img src={card.src} style={{ rotate: `${card.rotation}deg` }} className="card-placed-image" />
     })
 
     return (

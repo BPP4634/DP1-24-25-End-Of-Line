@@ -19,7 +19,7 @@ export default function Match() {
 
     const jwt = tokenService.getLocalAccessToken();
     const navigate = useNavigate();
-    const actualUser = tokenService.getUser();
+    const currentUser = tokenService.getUser();
 
     const [selectedCard, setSelectedCard] = useState(null);
     const [isEnergySelected, setIsEnergySelected] = useState(false);
@@ -31,26 +31,26 @@ export default function Match() {
         toggleEnergySelectedFailure();
     };
 
-    const match = useMatch({ matchId: matchId, ownPlayerId: actualUser.id});
+    const match = useMatch({ matchId: matchId, ownPlayerId: currentUser.id });
 
     useEffect(() => {
-        if (!match || !selectedCard){
+        if (!match || !selectedCard) {
             setLegalMoves([]);
             return;
         }
 
-        const moves = match.getLegalPositions(actualUser.id);// TODO: usar el player correcto
+        const moves = match.getLegalPositions(currentUser.id);// TODO: usar el player correcto
         setLegalMoves(moves)
-    }, [match, selectedCard])
+    }, [match, selectedCard, currentUser.id])
 
 
     //TODO: hay que hacer que la carta se quite de la mano del jugador
     const handlePlaceCard = async (pos, rotation) => {
-        const card = { ...selectedCard }
-        card.src = playerColoring[match.getPlayerById(actualUser.id).color][card.rawCard.id]
+        const card = selectedCard.clone()
+        card.src = playerColoring[match.getPlayerById(currentUser.id).color][card.id]
         card.rotation = mod(rotation - 2, 4) * 90
 
-        match.makeMove(0, pos, card)
+        match.makeMove(currentUser.id, pos, card)
         setSelectedCard(null)
         setLegalMoves([])
         // TODO: enviar movimiento
@@ -66,7 +66,7 @@ export default function Match() {
     })
 
     async function handleClickExit() {
-        const response = await fetch("/api/v1/matches/"+matchId+"/users/" + actualUser.id, {
+        const response = await fetch("/api/v1/matches/" + matchId + "/users/" + currentUser.id, {
             method: "DELETE",
             headers: {
                 "Content-Type": "application/json",
@@ -97,7 +97,7 @@ export default function Match() {
                         <br />
                         <Board size={match.size} cards={match.board} legalMoves={legalMoves} onPlaceCard={handlePlaceCard} />
                         <br />
-                        <PlayerPOV isModifiable={true} player={match.getPlayerById(actualUser.id)} selectedCard={selectedCard} onSelectCard={setSelectedCard} onSelectEnergy={toggleEnergySelectedFailure} />
+                        <PlayerPOV isModifiable={true} player={match.getPlayerById(currentUser.id)} selectedCard={selectedCard} onSelectCard={setSelectedCard} onSelectEnergy={toggleEnergySelectedFailure} />
                         <div className="button-match-container">
                             <Button outline color="danger" className="button-bottom"
                                 onClick={() => handleClickExit(matchId)}>
