@@ -71,7 +71,7 @@ export class Match {
      */
     loadBoard(cards) {
         cards.forEach(c => {
-            const card = Cards[c.rawCard.id].clone()
+            const card = Cards[c.rawCard.id].rotateInput(c.rotation)
             card.src = playerColoring[c.color][c.rawCard.id]
             card.rotation = c.rotation * 90
 
