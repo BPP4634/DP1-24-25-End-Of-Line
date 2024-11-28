@@ -110,7 +110,7 @@ public class CardService {
 
     @Transactional
     public void chargeHand(Match match, User player) {
-        for (long i = cardRepository.findNumberOfCardsNotPlacedOfPlayer(player.getId()); i < 5; i++) {
+        for (long i = cardRepository.findNumberOfCardsNotPlacedOfPlayer(match.getId(),player.getId()); i < 5; i++) {
             createNewCard(match, player);
         }
     }
