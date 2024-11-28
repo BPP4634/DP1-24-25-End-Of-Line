@@ -73,7 +73,7 @@ export class Match {
         cards.forEach(c => {
             const card = Cards[c.rawCard.id].clone()
             card.src = playerColoring[c.color][c.rawCard.id]
-            card.rotation = c.rotation
+            card.rotation = c.rotation * 90
 
             const player = this.players.find(p => p.id === c.player.id)
             if (!player) {
