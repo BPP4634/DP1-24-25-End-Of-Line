@@ -35,7 +35,9 @@ export function useMatch({ matchId, ownPlayerId }) {
             if (response.status === 200) {
                 const handJSON = response.json();
                 handJSON.then((hand) => {
-                    match.getPlayerById(playerId).hand = hand.map(c => Cards[c.rawCard.id]);
+                    const player = match.getPlayerById(playerId)
+                    player.hand = hand.map(c => Cards[c.rawCard.id]);
+                    player.placed = []
                     setMatch(match);
                 })
             } else {
