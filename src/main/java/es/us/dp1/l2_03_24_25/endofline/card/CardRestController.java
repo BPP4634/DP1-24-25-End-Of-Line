@@ -81,8 +81,8 @@ public class CardRestController {
             State state = stateService.getTurnOfPlayer(match, player);
             List<Card> allCardsPlaced = cardService.getAllCardsPlaced(matchId);
             Integer maxNumberOfCardsToPlace = match.getMaxNumberOfCardsToPlaceByRound();
-            maxNumberOfCardsToPlace=stateService.validateSelectedEnergy(state, maxNumberOfCardsToPlace, match, player);
-            Card lastCardPlaced = cardService.getLastCardPlaced(matchId, userId);
+            maxNumberOfCardsToPlace = stateService.validateSelectedEnergy(state, maxNumberOfCardsToPlace, match, player);
+            Card lastCardPlaced = cardService.getLastCardPlaced(match, player);
             Integer boardSize = match.getBoardSize();
             cardService.validateTurn(newCards, lastCardPlaced, allCardsPlaced, maxNumberOfCardsToPlace, boardSize);
             matchService.checkGameOver(match);
