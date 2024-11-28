@@ -3,7 +3,7 @@ import "../static/css/match/playerPOV.css"
 import arrowImage from "../static/images/misc/down_arrow.svg"
 import playerColoring from "../static/images/cards/ColorCardTranslation";
 
-export default function PlayerPOV({ isModifiable, isVisible, player, selectedCard, onSelectCard, onSelectEnergy }) {
+export default function PlayerPOV({ isModifiable, isVisible, player, selectedCard, onSelectCard, onSelectEnergy, maxNumberOfCards}) {
     if (!player) return
 
     const playerHandCardsSvg = playerColoring[player.color];
@@ -20,8 +20,10 @@ export default function PlayerPOV({ isModifiable, isVisible, player, selectedCar
         //Aquí debería de ir un fetch al backend para añadir cartas a mi mano después de que termine el turno del resto
     }
 
+    //TODO: cuando se detecte que al actualizar el tablero, se llega al máximo, enviar petición
     async function handleClickHand(card) {
-        if (isModifiable) {
+        const isAllowedInThisTurn = player.placed.length < maxNumberOfCards;
+        if (isModifiable && isAllowedInThisTurn) {
             onSelectCard(selectedCard === card ? null : card)
         }
     }
