@@ -11,6 +11,7 @@ export class Player {
     history
 
     hand
+    placed
 
     constructor(id, start) {
         if (!id) {
@@ -23,6 +24,7 @@ export class Player {
         this.cards = Array.of()
         this.history = Array.of()
         this.hand = Array.of()
+        this.placed = Array.of()
     }
 
     get position() {

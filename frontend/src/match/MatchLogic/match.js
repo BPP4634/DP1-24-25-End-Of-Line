@@ -110,7 +110,10 @@ export class Match {
         }
 
         this.setCard(pos, card.rotateInput(move[1]))
-        this.getPlayerById(playerId).history.push(pos)
+
+        const player = this.getPlayerById(playerId)
+        player.history.push(pos)
+        player.placed.push({ card, pos })
     }
 
     getLastCardOfPlayer(playerId) {
