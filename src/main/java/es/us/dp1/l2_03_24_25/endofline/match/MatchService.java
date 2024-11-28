@@ -177,7 +177,7 @@ public class MatchService {
             markLoserFromMatch(match, playerNow);
         }
         for (User p : match.getMatchOrder()) {
-            Card lastPlacedCard = cardService.getLastCardPlaced(match.getId(), p.getId());
+            Card lastPlacedCard = cardService.getLastCardPlaced(match, p);
             Integer rotationLPC = lastPlacedCard.getRotation();
             Set<Integer> realOutputs = lastPlacedCard.getRawCard().getOutputs().stream().map(e -> (e+rotationLPC)%4)
                 .collect(Collectors.toSet());

@@ -144,7 +144,7 @@ public class UserService {
 	public List<User> orderPlayers(Match match, List<User> players) {
 		Comparator<User> cmp = Comparator.comparingInt(p -> p.getId());
 		if (match.getRound() > 1) {
-			cmp = Comparator.comparingInt(p -> cardService.getLastCardPlaced(match.getId(), p.getId())
+			cmp = Comparator.comparingInt(p -> cardService.getLastCardPlaced(match, p)
 					.getRawCard().getValue());
 		} else {
 			List<Card> initialHandCards = cardService.initialHandCard(match);

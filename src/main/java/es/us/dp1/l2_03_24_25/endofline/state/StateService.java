@@ -7,7 +7,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import es.us.dp1.l2_03_24_25.endofline.card.Card;
 import es.us.dp1.l2_03_24_25.endofline.card.CardRepository;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.InvalidStateException;
 import es.us.dp1.l2_03_24_25.endofline.match.Match;
@@ -58,11 +57,7 @@ public class StateService {
                     case BRAKE:
                         maxNumberOfCardsToPlace -= 1;
                         break;
-                    case REVERSE:
-                        Card lastCardPlaced = cardRepository.findLastCardPlacedOfPlayer(match.getId(), player.getId());
-                        cardRepository.delete(lastCardPlaced);
-                        break;
-                    case EXTRA_GAS:
+                    default:
                         break;
                 }
                 state.setEnergy(state.getEnergy() - 1);

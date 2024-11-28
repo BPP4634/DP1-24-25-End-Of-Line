@@ -14,6 +14,9 @@ public interface CardRepository extends CrudRepository<Card, Integer> {
     @Query("SELECT c FROM Card c WHERE :playerId = c.player.id AND :matchId = c.match.id AND c.x != null ORDER BY c.placedDate DESC LIMIT 1")
     Card findLastCardPlacedOfPlayer(Integer matchId, Integer playerId);
 
+    @Query("SELECT c FROM Card c WHERE :playerId = c.player.id AND :matchId = c.match.id AND c.x != null ORDER BY c.placedDate DESC LIMIT 1 OFFSET 1")
+    Card findPenultimateCardPlacedOfPlayer(Integer matchId, Integer playerId);
+
     @Query("SELECT c FROM Card c WHERE :matchId = c.match.id AND c.x IS NOT NULL")
     List<Card> findAllCardsPlacedOfMatch(Integer matchId);
 

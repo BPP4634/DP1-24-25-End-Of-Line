@@ -16,6 +16,9 @@ import es.us.dp1.l2_03_24_25.endofline.card.builder.CardBuilderDirector;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.InvalidCardException;
 import es.us.dp1.l2_03_24_25.endofline.match.Match;
 import es.us.dp1.l2_03_24_25.endofline.match.MatchMode;
+import es.us.dp1.l2_03_24_25.endofline.state.EnergyType;
+import es.us.dp1.l2_03_24_25.endofline.state.State;
+import es.us.dp1.l2_03_24_25.endofline.state.StateService;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
 
 @Service
@@ -25,13 +28,16 @@ public class CardService {
 
     RawCardRepository rawCardRepository;
 
+    StateService stateService;
+
     CardBuilderDirector builder;
 
     @Autowired
-    public CardService(CardRepository cardRepository, RawCardRepository rawCardRepository,
+    public CardService(CardRepository cardRepository, RawCardRepository rawCardRepository, StateService stateService,
             CardBuilderDirector builder) {
         this.cardRepository = cardRepository;
         this.rawCardRepository = rawCardRepository;
+        this.stateService = stateService;
         this.builder = builder;
     }
 
@@ -41,8 +47,15 @@ public class CardService {
     }
 
     @Transactional(readOnly = true)
-    public Card getLastCardPlaced(Integer matchId, Integer playerId) {
-        return cardRepository.findLastCardPlacedOfPlayer(matchId, playerId);
+    public Card getLastCardPlaced(Match match, User player) {
+        Card card;
+        State state = stateService.getTurnOfPlayer(match, player);
+        if (state.getEnergyType().equals(EnergyType.REVERSE)) {
+            card = cardRepository.findPenultimateCardPlacedOfPlayer(match.getId(), player.getId());
+        } else {
+            card = cardRepository.findLastCardPlacedOfPlayer(match.getId(), player.getId());
+        }
+        return card;
     }
 
     @Transactional(readOnly = true)
@@ -104,14 +117,14 @@ public class CardService {
     @Transactional
     public List<Card> initialHandCard(Match match) {
         List<Card> result = new ArrayList<>();
-        for (User player: match.getPlayers()) {
+        for (User player : match.getPlayers()) {
             Card c = createNewCard(match, player);
             result.add(c);
         }
         return result;
     }
 
-    //TODO: builder?
+    // TODO: builder?
     private Card createNewCard(Match match, User player) {
         Random r = new Random();
         Card c = new Card();
