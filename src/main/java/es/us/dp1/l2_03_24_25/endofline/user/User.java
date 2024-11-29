@@ -62,4 +62,7 @@ public class User extends BaseEntity {
 	@JsonIgnore
 	Set<User> friendRequests;
 
+	@NotNull
+	Boolean online;
+
 }

@@ -7,10 +7,12 @@ import es.us.dp1.l2_03_24_25.endofline.user.UserDTO;
 import jakarta.persistence.Id;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Getter
 @Setter
+@NoArgsConstructor
 public class CardDTO {
 
     @Id
@@ -32,10 +34,6 @@ public class CardDTO {
 
     @NotNull
     RawCard rawCard;
-
-    public CardDTO() {
-
-    }
 
     public CardDTO(Card c) {
         this.id = c.getId();
