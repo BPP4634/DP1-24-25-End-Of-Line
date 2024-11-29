@@ -46,7 +46,7 @@ public class StateService {
         return opState.isPresent() ? opState.get() : null;
     }
 
-    public Integer validateSelectedEnergy(State state, Integer maxNumberOfCardsToPlace, Match match, User player) {
+    public Integer validateSelectedEnergy(State state, Integer maxNumberOfCardsToPlace) {
         EnergyType energyType = state.getEnergyType();
         if (state.getEnergy() > 0) {
             if (energyType != null) {
@@ -60,7 +60,6 @@ public class StateService {
                     default:
                         break;
                 }
-                state.setEnergy(state.getEnergy() - 1);
                 state.setEnergyType(null);
                 stateRepository.save(state);
             }

@@ -41,7 +41,7 @@ public class BattleRoyaleCardBuilder extends AbstractCardBuilder {
         List.of(),
         List.of(List.of(3,3,0)),
         List.of(List.of(3,2,0), List.of(3,4,0)),
-        List.of(List.of(3,2,3), List.of(3,4,1), List.of(2,3,0)),
+        List.of(List.of(2,3,0), List.of(3,2,3), List.of(3,4,1)),
         List.of(List.of(3,4,0), List.of(4,3,3), List.of(4,5,1), List.of(5,4,2)),
         List.of(List.of(3,3,0), List.of(3,5,0), List.of(5,3,2), List.of(5,5,2), List.of(4,6,1)),
         List.of(List.of(4,4,0), List.of(4,6,0), List.of(5,7,1), List.of(6,4,2), List.of(6,6,2), List.of(5,3,3)),

@@ -57,7 +57,7 @@ export default function UserEdit() {
         if (json.message) {
           setMessage(json.message);
           setVisible(true);
-        } else window.location.href = "/dashboard";
+        } else window.location.href = "/dashboard/active";
       })
       .catch((message) => alert(message));
   }
@@ -138,7 +138,7 @@ export default function UserEdit() {
           <div className="custom-button-row">
             <button className="auth-button">Save</button>
             <Link
-              to={`/dashboard`}
+              to={`/dashboard/active`}
               className="auth-button"
               style={{ textDecoration: "none" }}
             >

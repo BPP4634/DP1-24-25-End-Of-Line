@@ -55,11 +55,15 @@ class MatchRestController {
         @RequestParam(name = "filter", required = false) String filter) {
         List<Match> matches = new ArrayList<>();
         if (filter == null) {
-            matches = matchService.findAll();   
+            matches = matchService.findAll();  
+        }else if (filter.equals("active")) {
+            matches = matchService.findActive();
         }else if (filter.equals("joinable")) {
             matches = matchService.findJoinable();
         } else if (filter.equals("watchable")) {
             matches = matchService.findWatchable();
+        } else if (filter.equals("finished")) {
+            matches = matchService.findFinished();
         } 
         List<MatchDTO> matchesDTO = matches.stream().map(MatchDTO::new).toList();
         return new ResponseEntity<>(matchesDTO, HttpStatus.OK);

@@ -7,7 +7,6 @@ import tokenService from '../services/token.service.js';
 import PlayerPOV from "./PlayerPOV.js";
 import { useMatch } from './MatchLogic/useMatch'
 import MatchInfo from './MatchInfo.js';
-import playerColoring from '../static/images/cards/ColorCardTranslation';
 import retrieveUserIsPlaying from '../util/navigateToRightPlace.js';
 import { mod } from './MatchLogic/utils';
 import getIdFromUrl from '../util/getIdFromUrl.js';
@@ -85,7 +84,7 @@ export default function Match() {
         })
 
         if (response.status === 200) {
-            navigate('/dashboard')
+            navigate('/dashboard/active')
         } else {
             window.alert("Invalid exit from match")
         }

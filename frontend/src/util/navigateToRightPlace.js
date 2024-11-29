@@ -27,7 +27,7 @@ export default async function retrieveUserIsPlaying(navigate, jwt, matchId, page
                 
             } else if (matchId){
                 if(!match) {
-                    navigate("/dashboard");
+                    navigate("/dashboard/active");
                     //window.alert("You aren't in a match!");
                 } else if (match.id != matchId){
                     if(match.startDate) {
@@ -36,9 +36,9 @@ export default async function retrieveUserIsPlaying(navigate, jwt, matchId, page
                         navigate("/lobby/" + match.id);
                     }
                     //window.alert("That wasn't your match!");
-                } else if (match.startDate && page !== "match"){
+                } else if (match.startDate && page != "match"){
                     navigate("/match/" + match.id);
-                } else if (!match.startDate && page !== "lobby"){
+                } else if (!match.startDate && page != "lobby"){
                     navigate("/lobby/" + match.id);
                 }
             } 

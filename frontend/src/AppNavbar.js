@@ -1,9 +1,8 @@
-import React, { useState, useEffect, act } from 'react';
-import { Navbar, NavbarBrand, NavLink, NavItem, Nav, NavbarText, NavbarToggler, Collapse, Modal, ModalHeader, ModalBody, ModalFooter, Button } from 'reactstrap';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { Navbar, NavbarBrand, NavLink, NavItem, Nav, NavbarToggler, Collapse, Modal, ModalHeader, ModalBody, ModalFooter, Button } from 'reactstrap';
+import { Link } from 'react-router-dom';
 import tokenService from './services/token.service';
 import jwt_decode from "jwt-decode";
-import getIdFromUrl from './util/getIdFromUrl';
 
 function AppNavbar() {
 
@@ -82,7 +81,7 @@ function AppNavbar() {
         userLinks = (
             <>
                 <NavItem>
-                    <NavLink style={{ color: "white" }} tag={Link} to="/dashboard">Dashboard</NavLink>
+                    <NavLink style={{ color: "white" }} tag={Link} to="/dashboard/active">Dashboard</NavLink>
                 </NavItem>
                 <NavItem>
                     <NavLink style={{ color: "white" }} tag={Link} to="/developers">Developers</NavLink>

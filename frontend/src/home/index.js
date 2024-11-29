@@ -19,7 +19,7 @@ export default function Home() {
         if (jwt) {
             const roles = getRolesFromJWT(jwt);
             if (roles.includes("ADMIN") || roles.includes("PLAYER")) {
-                navigate('/dashboard');
+                navigate('/dashboard/active');
             }
         } else {
             navigate('/login');
