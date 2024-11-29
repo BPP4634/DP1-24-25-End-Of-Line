@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import es.us.dp1.l2_03_24_25.endofline.card.builder.CardBuilderDirector;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.InvalidCardException;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
 import es.us.dp1.l2_03_24_25.endofline.match.Match;
 import es.us.dp1.l2_03_24_25.endofline.match.MatchMode;
 import es.us.dp1.l2_03_24_25.endofline.state.EnergyType;
@@ -46,6 +47,11 @@ public class CardService {
     public List<Card> getAll() {
         return (List<Card>) cardRepository.findAll();
     }
+
+    @Transactional(readOnly = true)
+	public Card findCardById(Integer id) {
+		return cardRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Card", "id", id));
+	}
 
     @Transactional(readOnly = true)
     public Card getLastCardPlaced(Match match, User player) {
