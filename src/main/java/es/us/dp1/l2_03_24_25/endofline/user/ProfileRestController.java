@@ -73,6 +73,16 @@ public class ProfileRestController {
 		return new ResponseEntity<>(friends, HttpStatus.OK);
 	}
 
+	@GetMapping(value = "friends/{id}/online")
+	public ResponseEntity<List<UserDTO>> findAllFriendsOnline(@PathVariable("id") Integer id) {
+		User user = userService.findUserById(id);
+		if (user == null) {
+			throw new ResourceNotFoundException("User " + id + " not found");
+		}
+		List<UserDTO> friends = user.getFriends().stream().filter(u->u.getOnline()).map(UserDTO::new).toList();
+		return new ResponseEntity<>(friends, HttpStatus.OK);
+	}
+
 	@GetMapping(value = "friendrequests/{id}")
 	public ResponseEntity<List<UserDTO>> findAllFriendRequests(@PathVariable("id") Integer id) {
 		User user = userService.findUserById(id);
