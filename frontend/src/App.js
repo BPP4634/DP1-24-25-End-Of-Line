@@ -83,8 +83,10 @@ function App() {
         userRoutes = (
             <>
                 {<Route path="/dashboard" element={<PrivateRoute><Dashboard /></PrivateRoute>} />}
+                {<Route path="/dashboard/active" element={<PrivateRoute><Dashboard /></PrivateRoute>} />}
                 {<Route path="/dashboard/joinable" element={<PrivateRoute><Dashboard /></PrivateRoute>} />}
                 {<Route path="/dashboard/watchable" element={<PrivateRoute><Dashboard /></PrivateRoute>} />}
+                {<Route path="/dashboard/finished" element={<PrivateRoute><Dashboard /></PrivateRoute>} />}
                 {<Route path="/lobby" exact={true} element={<PrivateRoute><Lobby /></PrivateRoute>} />}
                 {<Route path="/create" exact={true} element={<PrivateRoute><CreateMatch /></PrivateRoute>} />}
                 <Route path="/lobby/:lobbyid" exact={true} element={<PrivateRoute><Lobby /></PrivateRoute>} />

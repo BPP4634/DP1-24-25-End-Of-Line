@@ -51,7 +51,7 @@ export default function Lobby( ) {
         })
 
         if (response.status === 200) {
-            navigate('/dashboard')
+            navigate('/dashboard/active')
         } else {
             window.alert("Invalid exit from match")
         }

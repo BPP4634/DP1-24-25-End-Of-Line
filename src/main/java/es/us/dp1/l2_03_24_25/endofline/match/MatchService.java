@@ -71,6 +71,16 @@ public class MatchService {
     }
 
     @Transactional(readOnly = true)
+    public List<Match> findActive() {
+        return matchRepository.findActive();
+    }
+
+    @Transactional(readOnly = true)
+    public List<Match> findFinished() {
+        return matchRepository.findFinished();
+    }
+
+    @Transactional(readOnly = true)
     public Match findMatchById(Integer id) throws DataAccessException {
         return matchRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Match", "ID", id));
     }
@@ -169,7 +179,7 @@ public class MatchService {
 
     @Transactional
     public void checkGameOver(Match match) {
-        List<User> players = new ArrayList<>();
+        List<User> players = new ArrayList<>(match.getMatchOrder());
         User playerNow = players.get(match.getTurn());
         State sp = stateService.getTurnOfPlayer(match, playerNow);
         List<Card> allCardsPlaced = cardService.getAllCardsPlaced(match.getId());

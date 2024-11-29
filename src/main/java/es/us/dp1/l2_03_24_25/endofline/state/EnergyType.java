@@ -4,5 +4,6 @@ public enum EnergyType {
     ACCELERATION,
     BRAKE,
     REVERSE,
-    EXTRA_GAS
+    EXTRA_GAS,
+    JUMP_TEAMMATE
 }

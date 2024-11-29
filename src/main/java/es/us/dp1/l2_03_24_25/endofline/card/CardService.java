@@ -53,6 +53,7 @@ public class CardService {
         EnergyType energyType = state.getEnergyType();
         if (energyType != null && energyType.equals(EnergyType.REVERSE)) {
             card = cardRepository.findPenultimateCardPlacedOfPlayer(match.getId(), player.getId());
+            state.setEnergyType(null);
         } else {
             card = cardRepository.findLastCardPlacedOfPlayer(match.getId(), player.getId());
         }
@@ -72,9 +73,6 @@ public class CardService {
         } else {
             cards = cardRepository.findAllCardsNotPlacedOfMatch(matchId);
         }
-        if ("placedDate".equals(orderBy)) {
-            cards = cards.stream().sorted(Comparator.comparing(Card::getPlacedDate)).toList();
-        }
         return cards;
     }
 
@@ -85,9 +83,6 @@ public class CardService {
             cards = cardRepository.findAllCardsPlacedOfPlayer(matchId, userId);
         } else {
             cards = cardRepository.findAllCardsNotPlacedOfPlayer(matchId, userId);
-        }
-        if ("placedDate".equals(orderBy)) {
-            cards = cards.stream().sorted(Comparator.comparing(Card::getPlacedDate)).toList();
         }
         return cards;
     }
@@ -125,16 +120,35 @@ public class CardService {
     }
 
     @Transactional
-    public void validateTurn(List<Card> cards, Card lastPlacedCard, List<Card> allCardsPlaced,
-            Integer maxNumberOfCardsToPlaceByRound, Integer boardSize) {
+    public void validateTurn(List<Card> cards, Match match, User player) {
+        List<Card> allCardsPlaced = getAllCardsPlaced(match.getId());
+        Card lastPlacedCard = getLastCardPlaced(match, player);
+        Integer boardSize = match.getBoardSize();
+        State state = stateService.getTurnOfPlayer(match, player);
+        Integer maxNumberOfCardsToPlace = match.getMaxNumberOfCardsToPlaceByRound();
+        maxNumberOfCardsToPlace = stateService.validateSelectedEnergy(state, maxNumberOfCardsToPlace);
         Boolean isValidTurn = false;
         Collections.sort(cards, Comparator.comparing(Card::getPlacedDate));
-        if (cards.size() <= maxNumberOfCardsToPlaceByRound) {
+        if (cards.size() <= maxNumberOfCardsToPlace) {
             for (Card card : cards) {
+                if (cardDoesNotExist(card))
+                    break;
                 Set<Integer> impossiblePositions = getImpossiblePositions(allCardsPlaced, lastPlacedCard, boardSize);
                 if (impossiblePositions.size() == 4)
                     break;
                 Integer realInput = (2 + card.getRotation()) % 4;
+                Integer desp = 1;
+                if (state.getEnergyType() != null && state.getEnergyType().equals(EnergyType.JUMP_TEAMMATE)) {
+                    //TODO: saltar al compañero en cooperativo. Habria que:
+                    //-Setear desp a 2, para que mire una posicion mas alla de lo normal
+                    //-Que solo ocurra el salto cuando el adyacente es del mismo color
+                    //-Puede ocurrir cuando vas a colocar la primera o la segunda carta del turno, esto esta puesto
+                    //como si fuera para la primera
+                    //-Aplicar Metrica V3
+                    //-No se, me duelen los ojos de tanto mirar la pantalla
+                    //Seguramente haga falta una funcion auxiliar para esto porque va a ser un tochaco enorme
+                    state.setEnergyType(null);
+                }
                 List<Integer> outputsLastPlacedCard = lastPlacedCard.getRawCard().getOutputs();
                 for (Integer output : outputsLastPlacedCard) {
                     Integer realOutput = (lastPlacedCard.getRotation() + output) % 4;
@@ -143,18 +157,18 @@ public class CardService {
                         switch (realOutput) {
                             case 0:
                                 isValidTurn = card.getX() == lastPlacedCard.getX()
-                                        && card.getY() == inBoard(lastPlacedCard.getY() - 1, boardSize);
+                                        && card.getY() == inBoard(lastPlacedCard.getY() - desp, boardSize);
                                 break;
                             case 1:
-                                isValidTurn = card.getX() == inBoard(lastPlacedCard.getX() + 1, boardSize)
+                                isValidTurn = card.getX() == inBoard(lastPlacedCard.getX() + desp, boardSize)
                                         && card.getY() == lastPlacedCard.getY();
                                 break;
                             case 2:
                                 isValidTurn = card.getX() == lastPlacedCard.getX()
-                                        && card.getY() == inBoard(lastPlacedCard.getY() + 1, boardSize);
+                                        && card.getY() == inBoard(lastPlacedCard.getY() + desp, boardSize);
                                 break;
                             default:
-                                isValidTurn = card.getX() == inBoard(lastPlacedCard.getX() - 1, boardSize)
+                                isValidTurn = card.getX() == inBoard(lastPlacedCard.getX() - desp, boardSize)
                                         && card.getY() == lastPlacedCard.getY();
                                 break;
                         }
@@ -182,6 +196,17 @@ public class CardService {
             coor += boardSize;
         }
         return coor;
+    }
+
+    private Boolean cardDoesNotExist(Card card) {
+        Boolean doesNotExists = true;
+        Card savedCard = cardRepository.findById(card.getId()).orElse(null);
+        if (savedCard!=null && savedCard.getMatch().equals(card.getMatch())
+        && savedCard.getPlayer().equals(card.getPlayer())
+        && savedCard.getRawCard().equals(card.getRawCard())) {
+            doesNotExists = true;
+        }
+        return doesNotExists;
     }
 
     public Set<Integer> getImpossiblePositions(List<Card> allCardsPlaced, Card lastPlacedCard, Integer boardSize) {
