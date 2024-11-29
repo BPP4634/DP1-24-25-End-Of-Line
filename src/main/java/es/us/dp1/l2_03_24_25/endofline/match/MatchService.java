@@ -191,7 +191,7 @@ public class MatchService {
             Integer rotationLPC = lastPlacedCard.getRotation();
             Set<Integer> realOutputs = lastPlacedCard.getRawCard().getOutputs().stream().map(e -> (e+rotationLPC)%4)
                 .collect(Collectors.toSet());
-            Set<Integer> impossiblePositions = cardService.getImpossiblePositions(allCardsPlaced, lastPlacedCard, match.getBoardSize());
+            Set<Integer> impossiblePositions = cardService.getImpossiblePositions(allCardsPlaced, lastPlacedCard, match.getBoardSize(), 1);
             if (impossiblePositions.containsAll(realOutputs)) {
                 markLoserFromMatch(match, p);
             }
