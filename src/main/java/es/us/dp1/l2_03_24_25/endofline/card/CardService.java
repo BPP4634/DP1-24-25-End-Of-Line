@@ -139,8 +139,6 @@ public class CardService {
         if (cards.size() <= maxNumberOfCardsToPlace) {
             for (Card c : cards) {
                 Card card = findExistingCard(c);
-                if (card!=null)
-                    break;
                 Integer desp = 1;
                 isValidTurn = calculateValidTurnWithThisCard(card, allCardsPlaced, lastPlacedCard, boardSize, desp, isValidTurn);
                 if (!isValidTurn && state.getEnergyType() != null && state.getEnergyType().equals(EnergyType.JUMP_TEAMMATE)) {
@@ -154,11 +152,11 @@ public class CardService {
                         state.setEnergyType(null);
                     }
                 } else {
-                    throw new InvalidCardException();
+                    throw new InvalidCardException("The card could not be placed");
                 }
             }
         } else {
-            throw new InvalidCardException();
+            throw new InvalidCardException("There are more cards placed than allowed");
         }
     }
 
@@ -223,6 +221,8 @@ public class CardService {
             result.setY(card.getY());
             result.setRotation(card.getRotation());
             result.setPlacedDate(card.getPlacedDate());
+        } else {
+            throw new InvalidCardException("The card does not exist");
         }
         return result;
     }
