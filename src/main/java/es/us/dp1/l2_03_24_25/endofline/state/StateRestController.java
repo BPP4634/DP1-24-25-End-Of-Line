@@ -54,11 +54,12 @@ public class StateRestController {
             User user = userService.findUserById(userId);
             State state = stateService.getTurnOfPlayer(match, user);
             if (state!=null) {
-                if (state.getEnergy()-1>=0) {
+                if (state.getEnergy()>0) {
                     state.setEnergyType(EnergyType.valueOf(energyType));
                     state.setEnergy(state.getEnergy()-1);
                     return new ResponseEntity<>(state, HttpStatus.OK);
                 } else {
+                    //TODO: excepcion personalizada
                     throw new RuntimeException();
                 }
             } else {
