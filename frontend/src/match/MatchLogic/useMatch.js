@@ -9,8 +9,9 @@ import { Card } from './card.js'
  * @param {number} match.id match id
  * @returns {Match} match
  */
+const jwt = tokenService.getLocalAccessToken();
 export function useMatch({ matchId, ownPlayerId }) {
-    const jwt = tokenService.getLocalAccessToken();
+    
 
     const [m] = useFetchState(
         null,
@@ -111,4 +112,22 @@ export function useMatch({ matchId, ownPlayerId }) {
     // TODO: debería de hacerse que se obtuviera todo el rato el match y que se fuera actualizando solo los cambios
 
     return match
+}
+
+export async function sendMovesToBackend(matchId, playerId, cards){
+    const response = await fetch("/api/v1/matches/" + matchId + "/users/" + playerId, {
+        method: "PATCH",
+        headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${jwt}`,
+            Accept: "application/json"
+        },
+        body: cards
+    })
+
+    if (response.status === 200) {
+        window.alert("Turn sent");
+    } else {
+        window.alert("Invalid cards");
+    }
 }

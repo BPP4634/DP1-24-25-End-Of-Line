@@ -4,6 +4,7 @@ import { Card } from "./card"
 import { Point } from "./point"
 /* eslint-enable */
 import { mod } from "./utils"
+import { sendMovesToBackend } from "./useMatch"
 
 /**
  * 
@@ -107,10 +108,18 @@ export class Match {
         }
 
         this.setCard(pos, card.rotateInput(move[1]))
+        card.placedDate = new Date().toJSON();
 
         const player = this.getPlayerById(playerId)
         player.history.push(pos)
         player.placed.push({ card, pos })
+
+        if(player.placed.length === this.getMaxCardsToPlace()){
+            const cardsFormatted = player.placed.map(({ card, pos }) => {
+                return card.exportPlacedCard(pos)
+            })
+            sendMovesToBackend(this.id, playerId, cardsFormatted)
+        }
     }
 
     getLastCardOfPlayer(playerId) {
@@ -163,10 +172,9 @@ export class Match {
     getMaxCardsToPlace() {
         switch (this.round) {
             case 1:
-                return 1;
+                return 3;
             default:
                 return 2;
         }
     }
-
 }

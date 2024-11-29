@@ -133,6 +133,18 @@ public class UserService {
 	}
 
 	@Transactional
+	public void changeUserToOnline(User user) {
+		user.setOnline(true);
+		userRepository.save(user);
+	}
+
+	@Transactional
+	public void changeUserToOffline(User user) {
+		user.setOnline(false);
+		userRepository.save(user);
+	}
+
+	@Transactional
 	public void deleteUser(Integer id) {
 		User toDelete = findUserById(id);
 		// deleteRelations(id, toDelete.getAuthority().getAuthority());

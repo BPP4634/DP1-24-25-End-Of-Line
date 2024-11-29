@@ -10,7 +10,9 @@ function AppNavbar() {
     const [username, setUsername] = useState("");
     const [collapsed, setCollapsed] = useState(false);
     const [isModalOpen, setIsModalOpen] = useState(false);
-    const jwt = tokenService.getLocalAccessToken(); 
+    const jwt = tokenService.getLocalAccessToken();
+    const [message, setMessage] = useState(null);
+    const [visible, setVisible] = useState(false);
 
     const toggleNavbar = () => setCollapsed(!collapsed);
     const toggleModal = () => setIsModalOpen(!isModalOpen);
@@ -23,15 +25,35 @@ function AppNavbar() {
     }, [jwt]);
 
     function sendLogoutRequest() {
-            const jwt = window.localStorage.getItem("jwt");
-            if (jwt || typeof jwt === "undefined") {
-              tokenService.removeUser();
-              window.location.href = "/";
-            } else {
-              alert("There is no user logged in");
-            }
-          }
-    
+        const jwt = window.localStorage.getItem("jwt");
+        if (jwt || typeof jwt === "undefined") {
+            fetch(
+                "/api/v1/auth/logout",
+                {
+                    method: "POST",
+                    headers: {
+                        Authorization: `Bearer ${jwt}`,
+                        Accept: "application/json",
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify(username),
+                }
+            )
+                .then((response) => response.json())
+                .then((json) => {
+                    if (json.message) {
+                        setMessage(json.message);
+                        setVisible(true);
+                    }
+                    tokenService.removeUser();
+                    window.location.href = "/";
+                })
+                .catch((message) => alert(message));
+        } else {
+            alert("There is no user logged in");
+        }
+    }
+
 
     let adminLinks = <></>;
     let ownerLinks = <></>;
