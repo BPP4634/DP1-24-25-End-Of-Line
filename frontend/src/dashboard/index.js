@@ -6,13 +6,28 @@ import '../static/css/dashboard/dashboard.css';
 import tokenService from "../services/token.service";
 import retrieveUserIsPlaying from '../util/navigateToRightPlace';
 import getIdFromUrl from '../util/getIdFromUrl.js';
+import useFetchState from "../util/useFetchState";
+import { useState } from "react";
 
 const jwt = tokenService.getLocalAccessToken();
+const userJWT = tokenService.getUser();
 
 export default function Dashboard() {
     const navigate = useNavigate();
     const page = getIdFromUrl(2);
+    const [, setMessage] = useState(null);
+    const [, setVisible] = useState(false);
 
+    const [friends, setFriends] = useFetchState(
+        [],
+        `/api/v1/profile/friends/${userJWT.id}/online`,
+        jwt,
+        setMessage,
+        setVisible,
+        null
+    )
+
+    const friendsList = friends.map(f => f.username).join(", ");
 
     useEffect(() => {
         retrieveUserIsPlaying(navigate, jwt, null, null);
@@ -44,15 +59,15 @@ export default function Dashboard() {
 
     const colorButton = (filter) => {
         if (page)
-            return filter!==page?"primary":"secondary";
+            return filter !== page ? "primary" : "secondary";
         else
-            return filter?"primary":"secondary"
+            return filter ? "primary" : "secondary"
     }
 
     return (
         <div className='dashboard-page-container'>
-            <div className='filter-container-dashboard'> 
-                <ButtonGroup style={{marginTop: "70px"}}>
+            <div className='filter-container-dashboard'>
+                <ButtonGroup style={{ marginTop: "70px" }}>
                     <Button size="sm"
                         aria-label="active"
                         color={colorButton("active")}
@@ -80,13 +95,22 @@ export default function Dashboard() {
                         All</Button>
                 </ButtonGroup>
             </div>
-            <MatchList/>
+            <MatchList />
             <div className="button-dashboard-container">
                 <Button outline color="success" className="button-bottom-right"
                     style={{ textDecoration: "none" }}
                     onClick={buttonClick}>
                     Create match
                 </Button>
+            </div>
+            <div className="hero-div">
+                <h3 style={{ color: 'white' }}>
+                    {friendsList.length === 0
+                        ? "No friends are online"
+                        : friends.length === 1
+                            ? `${friendsList} is online`
+                            : `${friendsList} are online`}
+                </h3>
             </div>
         </div>
     );
