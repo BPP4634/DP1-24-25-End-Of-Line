@@ -43,7 +43,7 @@ public class CardService {
 
     @Transactional(readOnly = true)
     public List<Card> getAll() {
-        return cardRepository.findAll();
+        return (List<Card>) cardRepository.findAll();
     }
 
     @Transactional(readOnly = true)
@@ -94,7 +94,7 @@ public class CardService {
 
     @Transactional
     public void chargeHand(Match match, User player) {
-        for (long i = cardRepository.findNumberOfCardsNotPlacedOfPlayer(match.getId(),player.getId()); i < 5; i++) {
+        for (long i = cardRepository.findNumberOfCardsNotPlacedOfPlayer(match.getId(), player.getId()); i < 5; i++) {
             createNewCard(match, player);
         }
     }
@@ -139,14 +139,16 @@ public class CardService {
                 Integer realInput = (2 + card.getRotation()) % 4;
                 Integer desp = 1;
                 if (state.getEnergyType() != null && state.getEnergyType().equals(EnergyType.JUMP_TEAMMATE)) {
-                    //TODO: saltar al compañero en cooperativo. Habria que:
-                    //-Setear desp a 2, para que mire una posicion mas alla de lo normal
-                    //-Que solo ocurra el salto cuando el adyacente es del mismo color
-                    //-Puede ocurrir cuando vas a colocar la primera o la segunda carta del turno, esto esta puesto
-                    //como si fuera para la primera
-                    //-Aplicar Metrica V3
-                    //-No se, me duelen los ojos de tanto mirar la pantalla
-                    //Seguramente haga falta una funcion auxiliar para esto porque va a ser un tochaco enorme
+                    // TODO: saltar al compañero en cooperativo. Habria que:
+                    // -Setear desp a 2, para que mire una posicion mas alla de lo normal
+                    // -Que solo ocurra el salto cuando el adyacente es del mismo color
+                    // -Puede ocurrir cuando vas a colocar la primera o la segunda carta del turno,
+                    // esto esta puesto
+                    // como si fuera para la primera
+                    // -Aplicar Metrica V3
+                    // -No se, me duelen los ojos de tanto mirar la pantalla
+                    // Seguramente haga falta una funcion auxiliar para esto porque va a ser un
+                    // tochaco enorme
                     state.setEnergyType(null);
                 }
                 List<Integer> outputsLastPlacedCard = lastPlacedCard.getRawCard().getOutputs();
@@ -201,9 +203,9 @@ public class CardService {
     private Boolean cardDoesNotExist(Card card) {
         Boolean doesNotExists = true;
         Card savedCard = cardRepository.findById(card.getId()).orElse(null);
-        if (savedCard!=null && savedCard.getMatch().equals(card.getMatch())
-        && savedCard.getPlayer().equals(card.getPlayer())
-        && savedCard.getRawCard().equals(card.getRawCard())) {
+        if (savedCard != null && savedCard.getMatch().equals(card.getMatch())
+                && savedCard.getPlayer().equals(card.getPlayer())
+                && savedCard.getRawCard().equals(card.getRawCard())) {
             doesNotExists = true;
         }
         return doesNotExists;
