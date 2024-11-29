@@ -7,6 +7,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -130,58 +131,22 @@ public class CardService {
         Boolean isValidTurn = false;
         Collections.sort(cards, Comparator.comparing(Card::getPlacedDate));
         if (cards.size() <= maxNumberOfCardsToPlace) {
-            for (Card card : cards) {
-                if (cardDoesNotExist(card))
+            for (Card c : cards) {
+                Card card = findExistingCard(c);
+                if (card!=null)
                     break;
-                Set<Integer> impossiblePositions = getImpossiblePositions(allCardsPlaced, lastPlacedCard, boardSize);
-                if (impossiblePositions.size() == 4)
-                    break;
-                Integer realInput = (2 + card.getRotation()) % 4;
                 Integer desp = 1;
-                if (state.getEnergyType() != null && state.getEnergyType().equals(EnergyType.JUMP_TEAMMATE)) {
-                    // TODO: saltar al compañero en cooperativo. Habria que:
-                    // -Setear desp a 2, para que mire una posicion mas alla de lo normal
-                    // -Que solo ocurra el salto cuando el adyacente es del mismo color
-                    // -Puede ocurrir cuando vas a colocar la primera o la segunda carta del turno,
-                    // esto esta puesto
-                    // como si fuera para la primera
-                    // -Aplicar Metrica V3
-                    // -No se, me duelen los ojos de tanto mirar la pantalla
-                    // Seguramente haga falta una funcion auxiliar para esto porque va a ser un
-                    // tochaco enorme
-                    state.setEnergyType(null);
-                }
-                List<Integer> outputsLastPlacedCard = lastPlacedCard.getRawCard().getOutputs();
-                for (Integer output : outputsLastPlacedCard) {
-                    Integer realOutput = (lastPlacedCard.getRotation() + output) % 4;
-                    Boolean harmonize = Math.abs(realOutput - realInput) == 2;
-                    if (harmonize && !impossiblePositions.contains(realOutput)) {
-                        switch (realOutput) {
-                            case 0:
-                                isValidTurn = card.getX() == lastPlacedCard.getX()
-                                        && card.getY() == inBoard(lastPlacedCard.getY() - desp, boardSize);
-                                break;
-                            case 1:
-                                isValidTurn = card.getX() == inBoard(lastPlacedCard.getX() + desp, boardSize)
-                                        && card.getY() == lastPlacedCard.getY();
-                                break;
-                            case 2:
-                                isValidTurn = card.getX() == lastPlacedCard.getX()
-                                        && card.getY() == inBoard(lastPlacedCard.getY() + desp, boardSize);
-                                break;
-                            default:
-                                isValidTurn = card.getX() == inBoard(lastPlacedCard.getX() - desp, boardSize)
-                                        && card.getY() == lastPlacedCard.getY();
-                                break;
-                        }
-                    }
-                    if (isValidTurn) {
-                        break;
-                    }
+                isValidTurn = calculateValidTurnWithThisCard(card, allCardsPlaced, lastPlacedCard, boardSize, desp, isValidTurn);
+                if (!isValidTurn && state.getEnergyType() != null && state.getEnergyType().equals(EnergyType.JUMP_TEAMMATE)) {
+                    desp = 2;
+                    isValidTurn = calculateValidTurnWithThisCard(card, allCardsPlaced, lastPlacedCard, boardSize, desp, isValidTurn);
                 }
                 if (isValidTurn) {
                     cardRepository.save(card);
                     lastPlacedCard = card;
+                    if (desp==2) {
+                        state.setEnergyType(null);
+                    }
                 } else {
                     throw new InvalidCardException();
                 }
@@ -190,6 +155,49 @@ public class CardService {
             throw new InvalidCardException();
         }
     }
+
+    private Boolean calculateValidTurnWithThisCard(Card card, List<Card> allCardsPlaced, Card lastPlacedCard, Integer boardSize, Integer desp, Boolean isValidTurn) {
+        Set<Integer> impossiblePositions = new HashSet<>();
+        if (desp==1) {
+            impossiblePositions = getImpossiblePositions(allCardsPlaced, lastPlacedCard, boardSize, desp);
+        } else {
+            List<Card> allCardsPlacedOfSameColor = allCardsPlaced.stream().filter(e -> e.getColor().equals(lastPlacedCard.getColor())).collect(Collectors.toList());
+            impossiblePositions = getImpossiblePositionsCooperative(allCardsPlaced, allCardsPlacedOfSameColor, lastPlacedCard, boardSize);
+        }
+        if (impossiblePositions.size() == 4)
+            return isValidTurn;
+        Integer realInput = (2 + card.getRotation()) % 4;
+        List<Integer> outputsLastPlacedCard = lastPlacedCard.getRawCard().getOutputs();
+        for (Integer output : outputsLastPlacedCard) {
+            Integer realOutput = (lastPlacedCard.getRotation() + output) % 4;
+            Boolean harmonize = Math.abs(realOutput - realInput) == 2;
+            if (harmonize && !impossiblePositions.contains(realOutput)) {
+                switch (realOutput) {
+                    case 0:
+                        isValidTurn = card.getX() == lastPlacedCard.getX()
+                                && card.getY() == inBoard(lastPlacedCard.getY() - desp, boardSize);
+                        break;
+                    case 1:
+                        isValidTurn = card.getX() == inBoard(lastPlacedCard.getX() + desp, boardSize)
+                                && card.getY() == lastPlacedCard.getY();
+                        break;
+                    case 2:
+                        isValidTurn = card.getX() == lastPlacedCard.getX()
+                                && card.getY() == inBoard(lastPlacedCard.getY() + desp, boardSize);
+                        break;
+                    default:
+                        isValidTurn = card.getX() == inBoard(lastPlacedCard.getX() - desp, boardSize)
+                                && card.getY() == lastPlacedCard.getY();
+                        break;
+                }
+            }
+            if (isValidTurn) {
+                break;
+            }
+        }
+        return isValidTurn;
+    }
+
 
     private Integer inBoard(Integer coor, Integer boardSize) {
         if (coor >= boardSize) {
@@ -200,32 +208,41 @@ public class CardService {
         return coor;
     }
 
-    private Boolean cardDoesNotExist(Card card) {
-        Boolean doesNotExists = true;
+    private Card findExistingCard(Card card) {
+        Card result = null;
         Card savedCard = cardRepository.findById(card.getId()).orElse(null);
-        if (savedCard != null && savedCard.getMatch().equals(card.getMatch())
-                && savedCard.getPlayer().equals(card.getPlayer())
-                && savedCard.getRawCard().equals(card.getRawCard())) {
-            doesNotExists = true;
+        if (savedCard!=null) {
+            result = savedCard;
+            result.setX(card.getX());
+            result.setY(card.getY());
+            result.setRotation(card.getRotation());
+            result.setPlacedDate(card.getPlacedDate());
         }
-        return doesNotExists;
+        return result;
     }
 
-    public Set<Integer> getImpossiblePositions(List<Card> allCardsPlaced, Card lastPlacedCard, Integer boardSize) {
+    public Set<Integer> getImpossiblePositions(List<Card> allCardsPlaced, Card lastPlacedCard, Integer boardSize, Integer desp) {
         Set<Integer> impossiblePositions = new HashSet<>();
         Integer posX = lastPlacedCard.getX();
         Integer posY = lastPlacedCard.getY();
         for (Card placed : allCardsPlaced) {
-            if (placed.getX() == posX && placed.getY() == inBoard(posY - 1, boardSize)) {
+            if (placed.getX() == posX && placed.getY() == inBoard(posY - desp, boardSize)) {
                 impossiblePositions.add(0);
-            } else if (placed.getX() == inBoard(posX + 1, boardSize) && placed.getY() == posY) {
+            } else if (placed.getX() == inBoard(posX + desp, boardSize) && placed.getY() == posY) {
                 impossiblePositions.add(1);
-            } else if (placed.getX() == posX && placed.getY() == inBoard(posY + 1, boardSize)) {
+            } else if (placed.getX() == posX && placed.getY() == inBoard(posY + desp, boardSize)) {
                 impossiblePositions.add(2);
-            } else if (placed.getX() == inBoard(posX - 1, boardSize) && placed.getY() == posY) {
+            } else if (placed.getX() == inBoard(posX - desp, boardSize) && placed.getY() == posY) {
                 impossiblePositions.add(3);
             }
         }
+        return impossiblePositions;
+    }
+
+    public Set<Integer> getImpossiblePositionsCooperative(List<Card> allCardsPlaced, List<Card> allCardsPlacedOfSameColor, Card lastPlacedCard, Integer boardSize) {
+        Set<Integer> possiblePositions = getImpossiblePositions(allCardsPlacedOfSameColor, lastPlacedCard, boardSize, 1);
+        Set<Integer> impossiblePositions = getImpossiblePositions(allCardsPlaced, lastPlacedCard, boardSize, 2);
+        impossiblePositions.removeAll(possiblePositions);
         return impossiblePositions;
     }
 
