@@ -18,12 +18,6 @@ public class CardDTO {
     @Id
     Integer id;
 
-    @NotNull
-    MatchDTO match;
-
-    @NotNull
-    UserDTO player;
-
     Integer x;
 
     Integer y;
@@ -32,17 +26,11 @@ public class CardDTO {
 
     LocalDateTime placedDate;
 
-    @NotNull
-    RawCard rawCard;
-
     public CardDTO(Card c) {
         this.id = c.getId();
-        this.match = new MatchDTO(c.getMatch());
-        this.player = new UserDTO(c.getPlayer());
         this.x = c.getX();
         this.y = c.getY();
         this.rotation = c.getRotation();
         this.placedDate = c.getPlacedDate();
-        this.rawCard = c.getRawCard();
     }
 }

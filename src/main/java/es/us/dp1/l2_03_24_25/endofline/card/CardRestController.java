@@ -8,7 +8,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -34,7 +33,6 @@ public class CardRestController {
     @Autowired
     private UserService userService;
 
-
     // Formato de ejemplo: localhost:8000/api/v1/cards/matches/200?placed=true&orderBy=placedDate
     @GetMapping(value = "/matches/{matchId}")
     public ResponseEntity<List<Card>> findAllCardsInMatch(
@@ -58,13 +56,15 @@ public class CardRestController {
 
     @PatchMapping("/matches/{matchId}/users/{userId}")
     public ResponseEntity<List<Card>> changeTurn(
-            @RequestBody @Valid List<Card> newCards,
+            @RequestBody @Valid List<CardDTO> newCardsDTOs,
             @PathVariable("matchId") Integer matchId,
             @PathVariable("userId") Integer userId) {
         // Formato de ejemplo: localhost:8000/api/v1/cards/matches/200/users/12
         User currentUser = userService.findCurrentUser();
         Match matchOfPlayer = matchService.findCurrentMatchOfPlayer(userId);
-        if (userId.equals(currentUser.getId()) && matchOfPlayer!=null && matchOfPlayer.getId() == matchId) {
+        List<Card> newCards = newCardsDTOs.stream().map(c -> cardService.findCardById(c.getId())).toList();
+        Boolean playerInMatchIsOwnerOfNewCards = newCards.stream().allMatch(c-> c.getMatch().equals(matchOfPlayer) && c.getPlayer().equals(currentUser));
+        if (userId.equals(currentUser.getId()) && matchOfPlayer != null && matchOfPlayer.getId() == matchId && playerInMatchIsOwnerOfNewCards) {
             Match match = matchService.findMatchById(matchId);
             User player = userService.findUserById(userId);
             Integer turn = match.getTurn();
