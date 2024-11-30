@@ -7,10 +7,12 @@ import es.us.dp1.l2_03_24_25.endofline.user.UserDTO;
 import jakarta.persistence.Id;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Getter
 @Setter
+@NoArgsConstructor
 public class StateDTO {
 
     @Id
@@ -28,10 +30,6 @@ public class StateDTO {
     MatchDTO match;
 
     EnergyType energyType;
-
-    public StateDTO() {
-
-    }
 
     public StateDTO(State s) {
         this.id = s.getId();

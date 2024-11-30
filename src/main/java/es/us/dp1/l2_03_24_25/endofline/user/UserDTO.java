@@ -5,10 +5,12 @@ import java.util.stream.Collectors;
 
 import jakarta.persistence.Id;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Getter
 @Setter
+@NoArgsConstructor
 public class UserDTO {
 
     @Id
@@ -27,10 +29,6 @@ public class UserDTO {
     Set<String> friends;
 
     Set<String> friendRequests;
-
-    public UserDTO() {
-
-    }
 
     public UserDTO(User u) {
         this.id = u.getId();

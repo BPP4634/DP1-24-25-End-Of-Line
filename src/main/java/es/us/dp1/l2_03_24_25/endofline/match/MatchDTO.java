@@ -7,10 +7,12 @@ import es.us.dp1.l2_03_24_25.endofline.user.UserDTO;
 import jakarta.persistence.Id;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Getter
 @Setter
+@NoArgsConstructor
 public class MatchDTO {
 
     @Id
@@ -44,9 +46,6 @@ public class MatchDTO {
     List<UserDTO> matchOrder;
 
     List<UserDTO> losers;
-
-    public MatchDTO() {
-    }
 
     public MatchDTO(Match m) {
         this.id = m.getId();

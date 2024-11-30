@@ -47,24 +47,25 @@ class MatchRestController {
     // global de esta clase
     // ya que en casi todos lo métodos se utiliza, para no repetir tanto código
 
-    // TODO: ver si todos los métodos de los servicios tienen que obtener el id del objeto o el objeto en sí, ya que ahora mismo hay una mezcla,
-    // hay métodos que obtienen un objeto y otros que obtienen solo el id 
+    // TODO: ver si todos los métodos de los servicios tienen que obtener el id del
+    // objeto o el objeto en sí, ya que ahora mismo hay una mezcla,
+    // hay métodos que obtienen un objeto y otros que obtienen solo el id
 
     @GetMapping
     public ResponseEntity<List<MatchDTO>> findAll(
-        @RequestParam(name = "filter", required = false) String filter) {
+            @RequestParam(name = "filter", required = false) String filter) {
         List<Match> matches = new ArrayList<>();
         if (filter == null) {
-            matches = matchService.findAll();  
-        }else if (filter.equals("active")) {
+            matches = matchService.findAll();
+        } else if (filter.equals("active")) {
             matches = matchService.findActive();
-        }else if (filter.equals("joinable")) {
+        } else if (filter.equals("joinable")) {
             matches = matchService.findJoinable();
         } else if (filter.equals("watchable")) {
             matches = matchService.findWatchable();
         } else if (filter.equals("finished")) {
             matches = matchService.findFinished();
-        } 
+        }
         List<MatchDTO> matchesDTO = matches.stream().map(MatchDTO::new).toList();
         return new ResponseEntity<>(matchesDTO, HttpStatus.OK);
     }
@@ -81,20 +82,20 @@ class MatchRestController {
 
     @GetMapping(value = "/users/{userId}")
     public ResponseEntity<List<MatchDTO>> findMatchesOfUser(
-        @PathVariable("userId") Integer userId,
-        @RequestParam(name = "filter", required = true) String filter) {
+            @PathVariable("userId") Integer userId,
+            @RequestParam(name = "filter", required = true) String filter) {
         List<Match> matches = new ArrayList<>();
         if (filter.equals("created")) {
             matches = matchService.findMatchesCreatedByUser(userId);
         } else if (filter.equals("played")) {
             matches = matchService.findMatchesPlayedByUser(userId);
-        } else if (filter.equals("started")){
+        } else if (filter.equals("started")) {
             Match possibleMatch = matchService.findCurrentMatchOfPlayer(userId);
-            if (possibleMatch!=null) {
+            if (possibleMatch != null) {
                 matches.add(possibleMatch);
             }
         } else {
-            //TODO: Excepción personalizada
+            // TODO: Excepción personalizada
             throw new RuntimeException("No filter provided");
         }
         List<MatchDTO> matchesDTO = matches.stream().map(MatchDTO::new).toList();
@@ -102,30 +103,31 @@ class MatchRestController {
     }
 
     @PostMapping(value = "/{matchId}/users/{userId}")
-    public ResponseEntity<Match> addNewPlayer(
-        @PathVariable("matchId") Integer matchId,
-        @PathVariable("userId") Integer userId) {
+    public ResponseEntity<MatchDTO> addNewPlayer(
+            @PathVariable("matchId") Integer matchId,
+            @PathVariable("userId") Integer userId) {
         Match matchToJoin = matchService.findMatchById(matchId);
         User playerToJoin = userService.findUserById(userId);
         User actualPlayer = userService.findCurrentUser();
         if (!playerToJoin.equals(actualPlayer)) {
-            //TODO: Excepción personalizada
+            // TODO: Excepción personalizada
             throw new RuntimeException("You cannot join external players");
         }
         Match matchUpdated = matchService.addNewPlayer(matchToJoin, playerToJoin);
-        return new ResponseEntity<>(matchUpdated, HttpStatus.OK);
+        MatchDTO matchDTO = new MatchDTO(matchUpdated);
+        return new ResponseEntity<>(matchDTO, HttpStatus.OK);
     }
 
     @PatchMapping(value = "/{matchId}/start")
-    public ResponseEntity<Match> startMatch(@PathVariable("matchId") Integer matchId) {
+    public ResponseEntity<MatchDTO> startMatch(@PathVariable("matchId") Integer matchId) {
         Match matchToStart = matchService.findMatchById(matchId);
         Date actualDate = Date.from(Instant.now());
         User actualPlayer = userService.findCurrentUser();
         Match matchStarted = matchService.startMatch(matchToStart, actualDate, actualPlayer);
-        return new ResponseEntity<>(matchStarted, HttpStatus.OK);
+        MatchDTO matchDTO = new MatchDTO(matchStarted);
+        return new ResponseEntity<>(matchDTO, HttpStatus.OK);
     }
 
-    
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<Match> create(@RequestBody @Valid CreateMatch match) {
@@ -140,7 +142,6 @@ class MatchRestController {
         }
 
         Match m = matchService.initializeMatch(match, creator);
-
         return new ResponseEntity<>(m, HttpStatus.CREATED);
     }
 

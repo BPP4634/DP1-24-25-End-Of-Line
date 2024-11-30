@@ -15,9 +15,13 @@ import es.us.dp1.l2_03_24_25.endofline.match.Match;
 import es.us.dp1.l2_03_24_25.endofline.match.MatchService;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
 import es.us.dp1.l2_03_24_25.endofline.user.UserService;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
 @RequestMapping("/api/v1/states")
+@SecurityRequirement(name = "bearerAuth")
+@Tag(name = "States")
 public class StateRestController {
 
     @Autowired
@@ -30,21 +34,22 @@ public class StateRestController {
     private UserService userService;
 
     @GetMapping(value = "/matches/{matchId}/users/{userId}")
-    public ResponseEntity<State> findStateOfPlayerInMatch(
+    public ResponseEntity<StateDTO> findStateOfPlayerInMatch(
             @PathVariable("matchId") Integer matchId,
             @PathVariable("userId") Integer userId) {
-            Match match = matchService.findMatchById(matchId);
-            User user = userService.findUserById(userId);
-            State state = stateService.getTurnOfPlayer(match, user);
-            if (state!=null) {
-                return new ResponseEntity<>(state, HttpStatus.OK);
-            } else {
-                throw new ResourceNotFoundException("The player is not in that match");
-            }
+        Match match = matchService.findMatchById(matchId);
+        User user = userService.findUserById(userId);
+        State state = stateService.getTurnOfPlayer(match, user);
+        if (state != null) {
+            StateDTO stateDTO = new StateDTO(state);
+            return new ResponseEntity<>(stateDTO, HttpStatus.OK);
+        } else {
+            throw new ResourceNotFoundException("The player is not in that match");
+        }
     }
 
     @PatchMapping(value = "/matches/{matchId}/users/{userId}/energy/{energyType}")
-    public ResponseEntity<State> useEnergy(
+    public ResponseEntity<StateDTO> useEnergy(
             @PathVariable("matchId") Integer matchId,
             @PathVariable("userId") Integer userId,
             @PathVariable("energyType") String energyType) {
@@ -53,13 +58,14 @@ public class StateRestController {
             Match match = matchService.findMatchById(matchId);
             User user = userService.findUserById(userId);
             State state = stateService.getTurnOfPlayer(match, user);
-            if (state!=null) {
-                if (state.getEnergy()>0) {
+            if (state != null) {
+                if (state.getEnergy() > 0) {
                     state.setEnergyType(EnergyType.valueOf(energyType));
-                    state.setEnergy(state.getEnergy()-1);
-                    return new ResponseEntity<>(state, HttpStatus.OK);
+                    state.setEnergy(state.getEnergy() - 1);
+                    StateDTO stateDTO = new StateDTO(state);
+                    return new ResponseEntity<>(stateDTO, HttpStatus.OK);
                 } else {
-                    //TODO: excepcion personalizada
+                    // TODO: excepcion personalizada
                     throw new RuntimeException();
                 }
             } else {
