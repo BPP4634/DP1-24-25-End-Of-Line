@@ -5,6 +5,7 @@ import { Point } from "./point"
 /* eslint-enable */
 import { mod } from "./utils"
 import { sendMovesToBackend } from "./useMatch"
+import { getAllCardsPlaced, getHandCardsOfPlayer } from "./useMatch"
 
 /**
  * 
@@ -78,17 +79,18 @@ export class Match {
             const card = Card.initCard(c)
 
             const player = this.players.find(p => p.id === c.player.id)
-            if (!player) {
-                // Es una carta de inicio
-                const player = new Player(c.player.id, new Point(c.x, c.y))
-                player.username = c.player.username
-                player.color = c.color
-                this.players.push(player)
-                this.setCard(new Point(c.x, c.y), card)
-            } else {
-                // Otra carta
-                this.makeMove(this.players.indexOf(player), new Point(c.x, c.y), card)
-            }
+            if(!this.board[this.getIndex(new Point(c.x, c.y))])
+                if (!player) {
+                    // Es una carta de inicio
+                    const player = new Player(c.player.id, new Point(c.x, c.y))
+                    player.username = c.player.username
+                    player.color = c.color
+                    this.players.push(player)
+                    this.setCard(new Point(c.x, c.y), card)
+                } else {
+                    // Otra carta
+                    this.makeMove(this.players.indexOf(player), new Point(c.x, c.y), card)
+                }
         })
     }
 
@@ -192,7 +194,18 @@ export class Match {
         console.log(changed)
 
         if(changed && setMatch){
-            setMatch(this)
+            getAllCardsPlaced(this)
+                .then((cards) => {
+                    this.loadBoard(cards);
+                })
+                .then(() => {
+                    if (this.playerPlaying.id !== this.idOfActualPlayer){
+                        getHandCardsOfPlayer(this, this.playerPlaying.id);
+                    }
+                })
+                .then(() => {
+                    setMatch(this);
+                });
         }
     }
 

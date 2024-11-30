@@ -25,56 +25,6 @@ export function useMatch({ matchId, ownPlayerId }) {
 
     const [match, setMatch] = useState(null)
 
-    async function getHandCardsOfPlayer(match, playerId) {
-        await fetch("/api/v1/cards/matches/" + match.id + "/users/ " + playerId + "?placed=false", {
-            headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${jwt}`,
-                Accept: "application/json"
-            },
-            method: "GET"
-        }).then(function (response) {
-            if (response.status === 200) {
-                const handJSON = response.json();
-                handJSON.then((hand) => {
-                    match.getPlayerById(playerId).hand = hand.map(c => Card.initCard(c));
-                })
-            } else {
-                //TODO: hay que hacer que los errores se muestren por pantalla
-                return Promise.reject("Cannot get cards in hand")
-            }
-        }).catch((error) => {
-            console.log(error);
-        });
-    }
-
-    async function getAllCardsPlaced(match) {
-        const response = await fetch("/api/v1/cards/matches/" + match.id + "?placed=true&orderBy=placedDate", {
-            headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${jwt}`,
-                Accept: "application/json"
-            },
-            method: "GET"
-        })
-
-        const json = await response.json()
-
-        return json;
-        // TODO: hay que implementar este código ya que lo he quitado
-        /*.then(function (response) {
-            if (response.status === 200) {
-                const cardsJSON = response.json();
-                return cardsJSON;
-            } else {
-                //TODO: hay que hacer que los errores se muestren por pantalla
-                return Promise.reject("Cannot get cards placed")
-            }
-        }).catch((error) => {
-            console.log(error);
-        });*/
-    }
-
     function getSizeOfBoard(numPlayers) {
         switch (numPlayers) {
             case 1: //TODO: temporal
@@ -116,7 +66,6 @@ export function useMatch({ matchId, ownPlayerId }) {
                     }
                 })
                 .then(() => {
-                    console.log(newMatch)
                     setMatch(newMatch);
                 });
             
@@ -145,4 +94,54 @@ export async function sendMovesToBackend(matchId, playerId, cards){
     } else {
         window.alert("Invalid cards");
     }
+}
+
+export async function getAllCardsPlaced(match) {
+    const response = await fetch("/api/v1/cards/matches/" + match.id + "?placed=true&orderBy=placedDate", {
+        headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${jwt}`,
+            Accept: "application/json"
+        },
+        method: "GET"
+    })
+
+    const json = await response.json()
+
+    return json;
+    // TODO: hay que implementar este código ya que lo he quitado
+    /*.then(function (response) {
+        if (response.status === 200) {
+            const cardsJSON = response.json();
+            return cardsJSON;
+        } else {
+            //TODO: hay que hacer que los errores se muestren por pantalla
+            return Promise.reject("Cannot get cards placed")
+        }
+    }).catch((error) => {
+        console.log(error);
+    });*/
+}
+
+export async function getHandCardsOfPlayer(match, playerId) {
+    await fetch("/api/v1/cards/matches/" + match.id + "/users/ " + playerId + "?placed=false", {
+        headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${jwt}`,
+            Accept: "application/json"
+        },
+        method: "GET"
+    }).then(function (response) {
+        if (response.status === 200) {
+            const handJSON = response.json();
+            handJSON.then((hand) => {
+                match.getPlayerById(playerId).hand = hand.map(c => Card.initCard(c));
+            })
+        } else {
+            //TODO: hay que hacer que los errores se muestren por pantalla
+            return Promise.reject("Cannot get cards in hand")
+        }
+    }).catch((error) => {
+        console.log(error);
+    });
 }
