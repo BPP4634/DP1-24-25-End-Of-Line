@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import es.us.dp1.l2_03_24_25.endofline.card.Card;
 import es.us.dp1.l2_03_24_25.endofline.card.CardService;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.InvalidMatchStartException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.LessThanZeroMatch;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.MoreThanOneMatchException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.NotTheCreatorException;
@@ -131,10 +132,10 @@ public class MatchService {
                     matchRepository.delete(match);
                 }
             } else if (actualPlayer.equals(playerToRemove) && partidaEmpezada) {
-                markLoserFromMatch(match,playerToRemove);
+                markLoserFromMatch(match, playerToRemove);
                 if (partidaNoPuedeContinuar) {
                     match.setEndDate(Date.from(Instant.now()));
-                } 
+                }
                 matchRepository.save(match);
             } else {
                 throw new NotTheCreatorException(match.getName(), playerToRemove.getUsername(),
@@ -149,20 +150,24 @@ public class MatchService {
     public Match startMatch(Match matchToStart, Date actualDate, User actualPlayer) {
         if (matchToStart != null) {
             if (matchToStart.getCreator().equals(actualPlayer)) {
-                matchToStart.setStartDate(actualDate);
-                List<User> players = new ArrayList<>(matchToStart.getPlayers());
-                cardService.initialCards(matchToStart, players);
-                matchToStart.setRound(1);
-                List<User> matchOrder = userService.orderPlayers(matchToStart, players);
-                matchToStart.setMatchOrder(matchOrder);
-                List<User> playersOrdered = new ArrayList<>(new ArrayList<>(matchOrder));
-                for (User player : playersOrdered) {
-                    stateService.saveServiceOfPlayerInMatch(player, matchToStart);
-                    cardService.chargeHand(matchToStart, player);
+                if (matchToStart.players.size() > 1) {
+                    matchToStart.setStartDate(actualDate);
+                    List<User> players = new ArrayList<>(matchToStart.getPlayers());
+                    cardService.initialCards(matchToStart, players);
+                    matchToStart.setRound(1);
+                    List<User> matchOrder = userService.orderPlayers(matchToStart, players);
+                    matchToStart.setMatchOrder(matchOrder);
+                    List<User> playersOrdered = new ArrayList<>(new ArrayList<>(matchOrder));
+                    for (User player : playersOrdered) {
+                        stateService.saveServiceOfPlayerInMatch(player, matchToStart);
+                        cardService.chargeHand(matchToStart, player);
+                    }
+                    stateService.startTurnOfPlayer(matchToStart, playersOrdered.get(0));
+                    Match matchStarted = matchRepository.save(matchToStart);
+                    return matchStarted;
+                } else {
+                    throw new InvalidMatchStartException();
                 }
-                stateService.startTurnOfPlayer(matchToStart, playersOrdered.get(0));
-                Match matchStarted = matchRepository.save(matchToStart);
-                return matchStarted;
             } else {
                 throw new NotTheCreatorException(matchToStart.getName(), actualPlayer.getUsername());
             }
@@ -189,9 +194,10 @@ public class MatchService {
         for (User p : match.getMatchOrder()) {
             Card lastPlacedCard = cardService.getLastCardPlaced(match, p);
             Integer rotationLPC = lastPlacedCard.getRotation();
-            Set<Integer> realOutputs = lastPlacedCard.getRawCard().getOutputs().stream().map(e -> (e+rotationLPC)%4)
-                .collect(Collectors.toSet());
-            Set<Integer> impossiblePositions = cardService.getImpossiblePositions(allCardsPlaced, lastPlacedCard, match.getBoardSize(), 1);
+            Set<Integer> realOutputs = lastPlacedCard.getRawCard().getOutputs().stream().map(e -> (e + rotationLPC) % 4)
+                    .collect(Collectors.toSet());
+            Set<Integer> impossiblePositions = cardService.getImpossiblePositions(allCardsPlaced, lastPlacedCard,
+                    match.getBoardSize(), 1);
             if (impossiblePositions.containsAll(realOutputs)) {
                 markLoserFromMatch(match, p);
             }

@@ -16,7 +16,7 @@ public class CreateMatch {
     String name;
 
     @NotNull
-    @Min(1)
+    @Min(2)
     Integer maxPlayers;
 
     @NotNull
