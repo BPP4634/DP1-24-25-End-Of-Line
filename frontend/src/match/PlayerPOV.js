@@ -2,8 +2,10 @@ import cardCovered from "../static/images/cards/Cover.svg"
 import "../static/css/match/playerPOV.css"
 import arrowImage from "../static/images/misc/down_arrow.svg"
 import playerColoring from "../static/images/cards/ColorCardTranslation";
+import { getHandCardsOfPlayer } from "./MatchLogic/useMatch";
 
-export default function PlayerPOV({ isModifiable, isVisible, player, selectedCard, onSelectCard, onSelectEnergy, maxNumberOfCards}) {
+// TODO: unificar selectedCard y onSelectCard en un único parámetro
+export default function PlayerPOV({ isModifiable, isVisible, player, selectedCard, onSelectCard, onSelectEnergy, maxNumberOfCards, match}) {
     if (!player) return
 
     const playerHandCardsSvg = playerColoring[player.color];
@@ -15,9 +17,9 @@ export default function PlayerPOV({ isModifiable, isVisible, player, selectedCar
 
     async function handleExpandHand() {
         if (isModifiable && player.hand.length < 5) {
-            console.log("TODO: Petición de robar cartas");
+            getHandCardsOfPlayer(match, player.id)
+            //TODO: falta un setMatch, esta operación debería de tenerla el match dentro?
         }
-        // TODO: Aquí debería de ir un fetch al backend para añadir cartas a mi mano después de que termine el turno del resto
     }
 
     async function handleClickHand(card) {
