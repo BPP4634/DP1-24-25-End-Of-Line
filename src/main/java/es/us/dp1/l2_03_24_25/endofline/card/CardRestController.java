@@ -54,7 +54,7 @@ public class CardRestController {
         return new ResponseEntity<>(cards, HttpStatus.OK);
     }
 
-    @PatchMapping("/matches/{matchId}/users/{userId}")
+    @PatchMapping(value = "/matches/{matchId}/users/{userId}")
     public ResponseEntity<List<Card>> changeTurn(
             @RequestBody @Valid List<CardDTO> newCardsDTOs,
             @PathVariable("matchId") Integer matchId,

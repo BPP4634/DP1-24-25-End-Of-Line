@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import tokenService from '../../services/token.service.js'
+import useIntervalFetchState from '../../util/useIntervalFetchState.js'
 import useFetchState from '../../util/useFetchState.js'
 import { Match } from './match'
 import { Card } from './card.js'
@@ -12,14 +13,14 @@ import { Card } from './card.js'
 const jwt = tokenService.getLocalAccessToken();
 export function useMatch({ matchId, ownPlayerId }) {
     
-
-    const [m] = useFetchState(
+    const [m] = useIntervalFetchState(
         null,
         `/api/v1/matches/${matchId}`,
         jwt,
         null,
         null,
         null,
+        2000
     )
 
     const [match, setMatch] = useState(null)
@@ -37,7 +38,6 @@ export function useMatch({ matchId, ownPlayerId }) {
                 const handJSON = response.json();
                 handJSON.then((hand) => {
                     match.getPlayerById(playerId).hand = hand.map(c => Card.initCard(c));
-                    setMatch(match);
                 })
             } else {
                 //TODO: hay que hacer que los errores se muestren por pantalla
@@ -49,31 +49,30 @@ export function useMatch({ matchId, ownPlayerId }) {
     }
 
     async function getAllCardsPlaced(match) {
-        await fetch("/api/v1/cards/matches/" + match.id + "?placed=true&orderBy=placedDate", {
+        const response = await fetch("/api/v1/cards/matches/" + match.id + "?placed=true&orderBy=placedDate", {
             headers: {
                 "Content-Type": "application/json",
                 Authorization: `Bearer ${jwt}`,
                 Accept: "application/json"
             },
             method: "GET"
-        }).then(function (response) {
+        })
+
+        const json = await response.json()
+
+        return json;
+        // TODO: hay que implementar este código ya que lo he quitado
+        /*.then(function (response) {
             if (response.status === 200) {
                 const cardsJSON = response.json();
-                cardsJSON.then((cards) => {
-                    match.loadBoard(cards);
-                    getHandCardsOfPlayer(match, ownPlayerId);
-                    const playerPlaying = match.playerPlaying;
-                    if (playerPlaying.id !== ownPlayerId){
-                        getHandCardsOfPlayer(playerPlaying.id);
-                    }
-                })
+                return cardsJSON;
             } else {
                 //TODO: hay que hacer que los errores se muestren por pantalla
                 return Promise.reject("Cannot get cards placed")
             }
         }).catch((error) => {
             console.log(error);
-        });
+        });*/
     }
 
     function getSizeOfBoard(numPlayers) {
@@ -97,32 +96,48 @@ export function useMatch({ matchId, ownPlayerId }) {
         if (!m) {
             return
         }
+        if(!match){
+            const newMatch = new Match(getSizeOfBoard(m.players.length))
+            
+            newMatch.id = m.id;
+            newMatch.idOfActualPlayer = newMatch.ownPlayerId;
+            
+            newMatch.updateMatch(m, null)
 
-        const match = new Match(getSizeOfBoard(m.players.length))
-        match.id = m.id;
-        match.idOfActualPlayer = match.ownPlayerId;
-        match.turn = m.turn
-        match.round = m.round
-        match.matchOrder = m.matchOrder;
-
-        //TODO: Estaría bien que no fueran dos fetch anidados o al menos cambiarle el nombre a la función inicial
-        getAllCardsPlaced(match);
+            getAllCardsPlaced(newMatch)
+                .then((cards) => {
+                    newMatch.loadBoard(cards);
+                })
+                .then(() => {
+                    getHandCardsOfPlayer(newMatch, ownPlayerId);
+                    const playerPlaying = newMatch.playerPlaying;
+                    if (playerPlaying.id !== ownPlayerId){
+                        getHandCardsOfPlayer(newMatch, playerPlaying.id);
+                    }
+                })
+                .then(() => {
+                    console.log(newMatch)
+                    setMatch(newMatch);
+                });
+            
+        } else {
+            match.updateMatch(m, setMatch)
+        }
+       
     }, [m])
-
-    // TODO: debería de hacerse que se obtuviera todo el rato el match y que se fuera actualizando solo los cambios
 
     return match
 }
 
 export async function sendMovesToBackend(matchId, playerId, cards){
-    const response = await fetch("/api/v1/matches/" + matchId + "/users/" + playerId, {
+    const response = await fetch("/api/v1/cards/matches/" + matchId + "/users/" + playerId, {
         method: "PATCH",
         headers: {
             "Content-Type": "application/json",
             Authorization: `Bearer ${jwt}`,
             Accept: "application/json"
         },
-        body: cards
+        body: JSON.stringify(cards)
     })
 
     if (response.status === 200) {

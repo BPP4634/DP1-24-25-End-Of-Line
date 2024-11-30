@@ -17,10 +17,9 @@ export default function PlayerPOV({ isModifiable, isVisible, player, selectedCar
         if (isModifiable && player.hand.length < 5) {
             console.log("TODO: Petición de robar cartas");
         }
-        //Aquí debería de ir un fetch al backend para añadir cartas a mi mano después de que termine el turno del resto
+        // TODO: Aquí debería de ir un fetch al backend para añadir cartas a mi mano después de que termine el turno del resto
     }
 
-    //TODO: cuando se detecte que al actualizar el tablero, se llega al máximo, enviar petición
     async function handleClickHand(card) {
         const isAllowedInThisTurn = player.placed.length < maxNumberOfCards;
         if (isModifiable && isAllowedInThisTurn) {

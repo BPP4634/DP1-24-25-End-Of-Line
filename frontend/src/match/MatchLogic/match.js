@@ -40,6 +40,9 @@ export class Match {
     creator
     mode
 
+    loosers
+    winner
+
     constructor(size) {
         if (!size) {
             throw new Error('no board size')
@@ -54,6 +57,8 @@ export class Match {
         this.matchOrder = []
         this.turn = 0
         this.round = 0
+        this.loosers = []
+        this.winner = null
     }
 
     setCard(pos, card) {
@@ -118,7 +123,7 @@ export class Match {
             const cardsFormatted = player.placed.map(({ card, pos }) => {
                 return card.exportPlacedCard(pos)
             })
-            sendMovesToBackend(this.id, playerId, cardsFormatted)
+            sendMovesToBackend(this.id, playerId, cardsFormatted);
         }
     }
 
@@ -146,11 +151,6 @@ export class Match {
         return positions.filter(p => this.board[this.getIndex(p[0])] === null)
     }
 
-    get loosers() {
-        // TODO: hacer algo con esto
-        return []
-    }
-
     /**
      * Returns the index of the board for the point pos
      * 
@@ -172,9 +172,39 @@ export class Match {
     getMaxCardsToPlace() {
         switch (this.round) {
             case 1:
-                return 3;
+                return 1;
             default:
                 return 2;
+        }
+    }
+
+    updateMatch(newMatchData, setMatch){
+        let changed = false
+
+        if(newMatchData.turn !== this.turn) { this.turn = newMatchData.turn; changed = true }
+        if(newMatchData.winner !== this.winner) { this.winner = newMatchData.winner; changed = true }
+        if(newMatchData.round !== this.round) { this.round = newMatchData.round; changed = true }
+        if(!Match.areListOfPlayersEquals(newMatchData.matchOrder, this.matchOrder)) { this.matchOrder = newMatchData.matchOrder; changed = true }
+        if(!Match.areListOfPlayersEquals(newMatchData.loosers, this.loosers)) { this.loosers = newMatchData.loosers; changed = true }
+        
+        //TODO: hacer que se recargue la mano del jugador que le toca ahora
+
+        console.log(changed)
+
+        if(changed && setMatch){
+            setMatch(this)
+        }
+    }
+
+    static areListOfPlayersEquals(list1, list2){
+
+        if(!list1) list1 = []
+        if(!list2) list2 = []
+        if(list1.map((p) => p.id).join(',') === list2.map((p) => p.id).join(',')){
+            return true
+        }
+        else {
+            return false
         }
     }
 }

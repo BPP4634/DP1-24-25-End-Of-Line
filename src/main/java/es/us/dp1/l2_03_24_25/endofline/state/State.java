@@ -17,6 +17,8 @@ import lombok.Setter;
 @Entity
 public class State extends BaseEntity{
 
+    public State(){}
+
     public State(Integer energy, LocalDateTime startTime, User player, Match match, EnergyType energyType) {
         this.energy=energy;
         this.startTime=startTime;

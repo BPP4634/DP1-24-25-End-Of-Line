@@ -77,7 +77,6 @@ export class Card {
         if(c.rotation == null){
             c.rotation = 2
         }
-        if(c.placedDate) console.log(c.placedDate)
         const card = this.RawCards[c.rawCard.id].rotateInput(c.rotation)
         card.src = playerColoring[c.color][c.rawCard.id]
         card.rotation = c.rotation * 90
