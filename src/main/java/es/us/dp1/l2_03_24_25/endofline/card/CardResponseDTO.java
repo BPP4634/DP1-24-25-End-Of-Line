@@ -13,7 +13,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
-public class CardDTO {
+public class CardResponseDTO {
 
     @Id
     Integer id;
@@ -26,11 +26,24 @@ public class CardDTO {
 
     LocalDateTime placedDate;
 
-    public CardDTO(Card c) {
+    @NotNull
+    MatchDTO match;
+
+    @NotNull
+    UserDTO player;
+
+    @NotNull
+    RawCard rawCard;
+
+    public CardResponseDTO(Card c) {
         this.id = c.getId();
         this.x = c.getX();
         this.y = c.getY();
         this.rotation = c.getRotation();
         this.placedDate = c.getPlacedDate();
+        this.match = new MatchDTO(c.getMatch());
+        this.player = new UserDTO(c.getPlayer());
+        this.rawCard = c.getRawCard();
     }
+
 }

@@ -11,17 +11,15 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Getter
 @Setter
 @Entity
+@NoArgsConstructor
 @Table(name = "cards")
 public class Card extends BaseEntity {
-
-    public Card() {
-
-    }
 
     public Card(Match match, User player, int y, int x, int rotation, RawCard card, LocalDateTime placedDate) {
         this.match = match;
