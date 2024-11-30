@@ -83,7 +83,7 @@ export default function Lobby( ) {
             <PlayerList match={match}/>
             <br/>
             <div className="button-lobby-container">
-                {isCreator && <Button outline color="success" className="button-bottom"
+                {isCreator && match.players.length > 1 && <Button outline color="success" className="button-bottom"
                     onClick={() => handleClickStart(matchId)}>
                     Start match
                 </Button>}
