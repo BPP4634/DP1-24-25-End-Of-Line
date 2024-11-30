@@ -35,6 +35,8 @@ public class CardResponseDTO {
     @NotNull
     RawCard rawCard;
 
+    String color;
+
     public CardResponseDTO(Card c) {
         this.id = c.getId();
         this.x = c.getX();
@@ -44,6 +46,7 @@ public class CardResponseDTO {
         this.match = new MatchDTO(c.getMatch());
         this.player = new UserDTO(c.getPlayer());
         this.rawCard = c.getRawCard();
+        this.color = c.getColor();
     }
 
 }
