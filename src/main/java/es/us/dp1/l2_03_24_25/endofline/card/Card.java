@@ -31,6 +31,16 @@ public class Card extends BaseEntity {
         this.placedDate = placedDate;
     }
 
+    public Card(CardRequestDTO cardRequestDTO, Match match, User player) {
+        this.id=cardRequestDTO.getId();
+        this.match=match;
+        this.player=player;
+        this.x=cardRequestDTO.getX();
+        this.y=cardRequestDTO.getY();
+        this.rotation=cardRequestDTO.getRotation();
+        this.placedDate=cardRequestDTO.getPlacedDate();
+    }
+
     @NotNull
     @ManyToOne
     Match match;

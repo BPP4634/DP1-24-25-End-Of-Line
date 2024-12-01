@@ -23,6 +23,7 @@ import es.us.dp1.l2_03_24_25.endofline.exceptions.NotTheCreatorException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
 import es.us.dp1.l2_03_24_25.endofline.match.builder.MatchBuilderDirector;
 import es.us.dp1.l2_03_24_25.endofline.match.payload.CreateMatch;
+import es.us.dp1.l2_03_24_25.endofline.state.EnergyType;
 import es.us.dp1.l2_03_24_25.endofline.state.State;
 import es.us.dp1.l2_03_24_25.endofline.state.StateService;
 import es.us.dp1.l2_03_24_25.endofline.user.User;

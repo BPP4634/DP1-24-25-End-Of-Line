@@ -68,7 +68,7 @@ public class CardRestController {
         // Formato de ejemplo: localhost:8000/api/v1/cards/matches/200/users/12
         User currentUser = userService.findCurrentUser();
         Match matchOfPlayer = matchService.findCurrentMatchOfPlayer(userId);
-        List<Card> newCards = newcardRequestDTOs.stream().map(c -> cardService.findCardById(c.getId())).toList();
+        List<Card> newCards = newcardRequestDTOs.stream().map(c-> new Card(c, matchOfPlayer, currentUser)).toList();
         // TODO: Hacer esta comprobacion mas adelante Boolean playerInMatchIsOwnerOfNewCards = newCards.stream().allMatch(c-> c.getMatch().equals(matchOfPlayer) && c.getPlayer().equals(currentUser));
         if (userId.equals(currentUser.getId()) && matchOfPlayer != null && matchOfPlayer.getId() == matchId) {
             Match match = matchService.findMatchById(matchId);
