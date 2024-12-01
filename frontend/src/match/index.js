@@ -23,6 +23,8 @@ export default function Match() {
     const [selectedCard, setSelectedCard] = useState(null);
     const [isEnergySelected, setIsEnergySelected] = useState(false);
     const [legalMoves, setLegalMoves] = useState([])
+    const [isExitModalOpen, setIsExitModalOpen] = useState(false);
+    const toggleExitModal = () => setIsExitModalOpen(!isExitModalOpen);
 
     const toggleEnergySelectedFailure = () => setIsEnergySelected(!isEnergySelected);
     const toggleEnergySelectedSuccess = () => {
@@ -84,10 +86,9 @@ export default function Match() {
         } else {
             window.alert("Invalid exit from match")
         }
+        toggleExitModal();
     }
 
-
-    //TODO: exit match le faltaría confirmación
     return (
         <>
             <div className='match-page-container'>
@@ -104,7 +105,7 @@ export default function Match() {
                         <PlayerPOV isModifiable={true} player={match.getPlayerById(currentUser.id)} selectedCard={selectedCard} onSelectCard={setSelectedCard} onSelectEnergy={toggleEnergySelectedFailure} isVisible={ true } maxNumberOfCards={ match.getMaxCardsToPlace() }/>
                         <div className="button-match-container">
                             <Button outline color="danger" className="button-bottom"
-                                onClick={() => handleClickExit(matchId)}>
+                                onClick={toggleExitModal}>
                                 Exit match
                             </Button>
                         </div>
@@ -124,6 +125,18 @@ export default function Match() {
                     <Button color="success" onClick={toggleEnergySelectedSuccess}>Brake</Button>
                     <Button color="success" onClick={toggleEnergySelectedSuccess}>Reverse</Button>
                     <Button color="success" onClick={toggleEnergySelectedSuccess}>Extra gas</Button>
+                </ModalFooter>
+            </Modal>
+            <Modal isOpen={isExitModalOpen} toggle={toggleExitModal}>
+                <ModalHeader toggle={toggleExitModal}>
+                    Corred insensatos
+                </ModalHeader>
+                <ModalBody>
+                    ¿Seguro que quieres salir de la partida?
+                </ModalBody>
+                <ModalFooter>
+                    <Button color="danger" onClick={handleClickExit}>Sí, salir</Button>
+                    <Button color="secondary" onClick={toggleExitModal}>Cancelar</Button>
                 </ModalFooter>
             </Modal>
         </>
