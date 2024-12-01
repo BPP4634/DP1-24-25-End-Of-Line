@@ -101,7 +101,7 @@ export default function Match() {
                         <br />
                         <Board size={match.size} cards={match.board} legalMoves={legalMoves} onPlaceCard={handlePlaceCard} />
                         <br />
-                        <PlayerPOV isModifiable={ match.playerPlaying === currentUser } player={match.getPlayerById(currentUser.id)} selectedCard={selectedCard} onSelectCard={setSelectedCard} onSelectEnergy={toggleEnergySelectedFailure} isVisible={ true } maxNumberOfCards={ match.getMaxCardsToPlace() }/>
+                        <PlayerPOV isModifiable={true} player={match.getPlayerById(currentUser.id)} selectedCard={selectedCard} onSelectCard={setSelectedCard} onSelectEnergy={toggleEnergySelectedFailure} isVisible={ true } maxNumberOfCards={ match.getMaxCardsToPlace() }/>
                         <div className="button-match-container">
                             <Button outline color="danger" className="button-bottom"
                                 onClick={() => handleClickExit(matchId)}>

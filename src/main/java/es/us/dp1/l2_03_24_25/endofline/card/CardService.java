@@ -1,7 +1,6 @@
 package es.us.dp1.l2_03_24_25.endofline.card;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
@@ -59,10 +58,10 @@ public class CardService {
         State state = stateService.getTurnOfPlayer(match, player);
         EnergyType energyType = state.getEnergyType();
         if (energyType != null && energyType.equals(EnergyType.REVERSE)) {
-            card = cardRepository.findPenultimateCardPlacedOfPlayer(match.getId(), player.getId());
+            card = cardRepository.findAllCardsPlacedOfPlayer(match.getId(), player.getId()).get(1);
             state.setEnergyType(null);
         } else {
-            card = cardRepository.findLastCardPlacedOfPlayer(match.getId(), player.getId());
+            card = cardRepository.findAllCardsPlacedOfPlayer(match.getId(), player.getId()).get(0);
         }
         return card;
     }
@@ -135,7 +134,7 @@ public class CardService {
         Integer maxNumberOfCardsToPlace = match.getMaxNumberOfCardsToPlaceByRound();
         maxNumberOfCardsToPlace = stateService.validateSelectedEnergy(state, maxNumberOfCardsToPlace);
         Boolean isValidTurn = false;
-        Collections.sort(cards, Comparator.comparing(Card::getPlacedDate));
+        cards = cards.stream().sorted(Comparator.comparing(Card::getPlacedDate)).toList();
         if (cards.size() <= maxNumberOfCardsToPlace) {
             for (Card c : cards) {
                 Card card = findExistingCard(c);
