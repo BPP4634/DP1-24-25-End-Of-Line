@@ -18,7 +18,7 @@ public interface CardRepository extends CrudRepository<Card, Integer> {
     @Query(value = "SELECT c FROM Card c WHERE :matchId = c.match.id AND :playerId = c.player.id AND c.x IS NOT NULL ORDER BY c.placedDate")
     List<Card> findAllCardsPlacedOfPlayer(Integer matchId, Integer playerId);
 
-    @Query("SELECT c FROM Card c WHERE :matchId = c.match.id AND :playerId = c.player.id AND c.x IS NULL ORDER BY c.placedDate")
+    @Query("SELECT c FROM Card c WHERE :matchId = c.match.id AND :playerId = c.player.id AND c.x IS NULL")
     List<Card> findAllCardsNotPlacedOfPlayer(Integer matchId, Integer playerId);
 
     @Query("SELECT COUNT(c) FROM Card c WHERE :matchId = c.match.id AND :playerId = c.player.id AND c.x IS NULL")

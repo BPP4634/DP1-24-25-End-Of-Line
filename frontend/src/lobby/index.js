@@ -3,7 +3,7 @@ import '../static/css/lobby/lobby.css';
 import tokenService from '../services/token.service.js';
 import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { Button } from "reactstrap";
+import { Button, Modal, ModalHeader, ModalBody, ModalFooter } from "reactstrap";
 import getIdFromUrl from '../util/getIdFromUrl.js';
 import PlayerList from './PlayerList.js';
 import useIntervalFetchState from '../util/useIntervalFetchState.js';
@@ -18,6 +18,8 @@ export default function Lobby( ) {
     const page = getIdFromUrl(1);
     const [message, setMessage] = useState(null);
     const [visible, setVisible] = useState(false);
+    const [isExitModalOpen, setIsExitModalOpen] = useState(false);
+    const toggleExitModal = () => setIsExitModalOpen(!isExitModalOpen);
     const navigate = useNavigate();
     const props = useLocation();
     const initialMatch = props.state ? 
@@ -55,6 +57,7 @@ export default function Lobby( ) {
         } else {
             window.alert("Invalid exit from match")
         }
+        toggleExitModal();
     }
 
     async function handleClickStart() {
@@ -76,8 +79,8 @@ export default function Lobby( ) {
 
     const isCreator = match.creator.username === actualUser.username;
 
-    //TODO: Añadir confirmación al exit match (puede que al start match también)
     return (
+        <>
         <div className="lobby-page-container">
             <PlayerList match={match}/>
             <br/>
@@ -87,11 +90,20 @@ export default function Lobby( ) {
                     Start match
                 </Button>}
                 <Button outline color="danger" className="button-bottom"
-                    onClick={() => handleClickExit(matchId)}>
+                    onClick={toggleExitModal}>
                     Exit match
                 </Button>
             </div>
-            
         </div>
+        <Modal isOpen={isExitModalOpen} toggle={toggleExitModal}>
+            <ModalBody>
+                ¿Seguro que quieres salir de la partida?
+            </ModalBody>
+            <ModalFooter>
+                <Button color="danger" onClick={handleClickExit}>Sí, salir</Button>
+                <Button color="secondary" onClick={toggleExitModal}>Cancelar</Button>
+            </ModalFooter>
+        </Modal>
+    </>
     );
 }
