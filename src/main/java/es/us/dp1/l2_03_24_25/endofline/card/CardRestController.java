@@ -81,7 +81,7 @@ public class CardRestController {
                 if (matchService.checkEndOfMatch(remainingPlayers)) {
                     matchService.finishMatch(match);
                 } else {
-                    matchService.updateNewTurn(match, player);
+                    matchService.updateNewTurn(match);
                 }
             } else {
                 throw new AccessDeniedException();
