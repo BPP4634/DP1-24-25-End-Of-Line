@@ -114,8 +114,7 @@ export default function Match() {
                                 selectedCard={selectedCard} 
                                 onSelectCard={setSelectedCard} 
                                 onSelectEnergy={toggleEnergySelectedFailure} 
-                                isVisible={true} 
-                                maxNumberOfCards={match.getMaxCardsToPlace()} 
+                                isVisible={true}  
                                 match={match}
                             />
                             <div className="button-match-container">

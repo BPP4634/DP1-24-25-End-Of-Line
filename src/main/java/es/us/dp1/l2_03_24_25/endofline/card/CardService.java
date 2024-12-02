@@ -57,11 +57,13 @@ public class CardService {
         Card card;
         State state = stateService.getTurnOfPlayer(match, player);
         EnergyType energyType = state.getEnergyType();
+        List<Card> allCardsPlacedOfPlayer = cardRepository.findAllCardsPlacedOfPlayer(match.getId(), player.getId());
+        Integer chosenCard = allCardsPlacedOfPlayer.size()-1;
         if (energyType != null && energyType.equals(EnergyType.REVERSE)) {
-            card = cardRepository.findAllCardsPlacedOfPlayer(match.getId(), player.getId()).get(1);
+            card = allCardsPlacedOfPlayer.get(chosenCard-1);
             state.setEnergyType(null);
         } else {
-            card = cardRepository.findAllCardsPlacedOfPlayer(match.getId(), player.getId()).get(0);
+            card = allCardsPlacedOfPlayer.get(chosenCard);
         }
         return card;
     }

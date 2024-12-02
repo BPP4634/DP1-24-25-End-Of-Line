@@ -77,7 +77,6 @@ export class Match {
      * con las cartas de inicio al principio.
      */
     loadBoard(cards) {
-        cards = cards.sort((a, b) => a.id - b.id)
         cards.forEach(c => {
             const card = Card.initCard(c)
 
@@ -118,7 +117,9 @@ export class Match {
         }
 
         this.setCard(pos, card.rotateInput(move[1]))
-        card.placedDate = new Date().toJSON();
+        const truePlacedDate = new Date()
+        truePlacedDate.setHours(truePlacedDate.getHours()+1)
+        card.placedDate = truePlacedDate.toJSON();
 
         const player = this.getPlayerById(playerId)
         player.history.push(pos)
@@ -129,7 +130,7 @@ export class Match {
                     return card.exportPlacedCard(pos)
                 })
                 sendMovesToBackend(this.id, playerId, cardsFormatted);
-                console.log(cardsFormatted)
+                player.placed = []
             }
         }
 
