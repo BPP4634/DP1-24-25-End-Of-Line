@@ -28,21 +28,77 @@ A continuación se definen  todas las historias de usuario a implementar:
 |Mockups (prototipos en formato imagen de baja fidelidad) de la interfaz de usuario del sistema|
 |Decripción de las interacciones concretas a realizar con la interfaz de usuario del sistema para lleva a cabo la historia. |
 
-Issue | Nombre | Enlace a github | Descripción | Mockup | Instrucciones
------ | ------ | --------------- | ----------- | ------ | --------------
-HU-(ISSUE#33) | Crear una partida | https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/33 | Como creador de la partida quiero crear una nueva partida para poder jugar. | ![](https://i.imgur.com/GPQYO0Y.jpeg) | Para su implementación será necesario un menú desplegable en la pantalla principal del juego desde donde el creador establezca el modo de juego. A su vez una vez elegido el modo, aparecerá una casilla en la que tendrá que seleccionar el número de jugadores de la partida. A continuación, habrá un botón en el que se permita confirmar la creación de la partida con los detalles anteriores. Por último, se enviará al creador a una pantalla a modo de sala de espera. 
-HU-(ISSUE#34) | Iniciar una partida | https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/34 | Como creador de la partida quiero arrancar una partida para poder empezar a jugar con los jugadores que se hayan unido a ella. | ![](https://i.imgur.com/EujV9YL.jpeg) | El creador tendrá disponible un botón para comenzar la partida en el momento que quiera, sin necesidad de que se llegue al número de jugadores establecido anteriormente. Asimismo, en esta pantalla se podrá ver el nombre de los jugadores unidos a la partida en cuestión. El tamaño del tablero dependerá del número de jugadores que se hayan unido, no del número de jugadores máximo establecido.
-HU-(ISSUE#35) | Eliminar una partida | https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/35 | Como creador de la partida quiero poder eliminar la partida creada para poder cancelar el juego. | ![](https://i.imgur.com/dy7o7iU.jpeg) | Tras crear una partida, el creador podrá cancelar esta misma con un botón que para el creador será el mismo que el de salir de los jugadores que se unan. Este botón estará situado junto con el botón de comenzar la partida. De esta forma, con este botón podrá dejar de jugar si no quiere.
-HU-(ISSUE#36) | Expulsar a otro jugador | https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/36 | Como creador quiero poder expulsar a cualquier jugador que yo quiera antes de comenzar la partida. | ![](https://i.imgur.com/1IMZJXC.jpeg) | Mientras se espera a que se unan el número de jugadores necesarios para que el creador de la partida pueda arrancar esta, estará disponible un botón a la derecha de cada jugador para expulsarlo de la partida. Esta función solo estará para el creador de la partida.
-HU-(ISSUE#37) | Visualizar partidas jugadas | https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/37 | Como jugador quiero visualizar el listado de partidas que he jugado para saber qué partidas he jugado. | ![](https://i.imgur.com/l5mU0Wg.jpeg) | Para la implementación de esta funcionalidad, en el menú principal superior de la pantalla habrá una sección de “partidas jugadas”. En ella, cada jugador podrá ver un listado con las partidas que en el pasado ha jugado y creado. Cada casilla de cada partida incluirá un número identificador de dicha partida y una etiqueta para saber si el jugador la jugó o la creó.
-HU-(ISSUE#38) | Visualizar partidas activas en el momento | https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/38 | Como jugador quiero visualizar el listado de partidas creadas en ese momento para poder unirme a la partida que quiera. | ![](https://i.imgur.com/DfUBzKR.png) | Cada jugador podrá ver un listado de todas las partidas creadas actualmente en la pantalla principal del juego y podrá elegir a cuál unirse pulsando sobre la fila que contendrá toda la información de la partida. El jugador no podrá unirse a una partida ya comenzada o que haya llegado al máximo número de jugadores posible.
-HU-(ISSUE#39) | Salir de la partida | https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/39 | Como jugador quiero salir de la partida cuando quiera para poder dejar de jugar. | ![](https://i.imgur.com/z6YDgx9.jpeg) | Una vez se esté en la pantalla de juego, cada jugador tendrá disponible un botón para abandonar la sesión de la partida. Si un jugador abandonase una partida de solo 2 jugadores, esta acabaría automáticamente; mientras que si es de más de 2 jugadores continuaría eliminando de la partida al usuario que se ha salido. No obstante, si el jugador que sale de la partida es el creador de esta, la partida acabará para todos los demás jugadores.
-HU-(ISSUE#40) | Ver tiempo transcurrido | https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/40 | Como jugador quiero poder ver cuánto tiempo ha transcurrido en la partida. | ![](https://i.imgur.com/6bIQJc6.jpeg) | En cualquier modo de juego existirá un contador en la parte superior de la pantalla para poder saber cuánto tiempo lleva desarrollándose la partida. Este contador incluirá la información de horas, minutos y segundos.
-HU-(ISSUE#41) | Ver tiempo restante del turno | https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/41 | Como jugador quiero poder ver el tiempo restante en mi turno. | ![](https://i.imgur.com/LF2Zz9m.jpeg) | En multijugador, cada jugador podrá ver durante su turno cuánto tiempo le queda restante para actuar (en segundos). Si este tiempo termina antes de que el jugador juegue sus cartas, perderá la partida automáticamente.
-HU-(ISSUE#42) | Usar cartas | https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/42 | Como jugador quiero poder usar las cartas de mi mano libremente. | ![](https://i.imgur.com/1R30ooz.jpeg) | Al inicio de la fase de acción, cada jugador podrá (según el orden dado) hacer click en una de las cartas de su mano y luego en una de las posiciones que aparecen resaltadas en el tablero. Antes de colocarla en el tablero puede pulsar otra carta en la mano para colocar esta en vez de la anteriormente seleccionada (en caso de que el jugador se hubiera confundido al seleccionar la carta, o simplemente haya decidido jugar otra mejor). Una vez colocada en el tablero, no podrá cambiarla de posición ni poner una carta distinta en su lugar.
-HU-(ISSUE#43) | Usar energías | https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/43 | Como jugador quiero poder utilizar la energía libremente cuando sea posible. | ![](https://i.imgur.com/tUBuJ6S.jpeg) | Durante el turno de un jugador, este podrá pulsar su carta de energía. Al hacerlo, si su energía es mayor que 0, se desplegará un menú con los cuatro power-ups del juego (acelerón, frenazo, marcha atrás y gas extra). Al seleccionarlo, hará uso de dicho power-up y bajará en 1 el número de energía que tuviese.
-HU-(ISSUE#44) | Controlar partidas | https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/44 | Como administrador quiero ver el listado de partidas en curso para poder controlar el juego. | ![](https://i.imgur.com/DBbd4io.jpeg) | Un usuario con autoridad de administrador podrá acceder mediante el menú principal superior de la pantalla a una sección de “partidas en curso”. En ella, podrá ver un listado con las partidas que se están jugando en este momento. Cada casilla de cada partida incluirá un número identificador e información del nombre del jugador que ha creado la partida y pulsando sobre la partida le aparecerá un menú parecido al del lobby antes de la partida donde verá a los jugadores que hay en ella.
+ ### HU-(ISSUE#33): Crear una partida ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/33))
+|Como creador de la partida quiero crear una nueva partida para poder jugar.| 
+|-----|
+|![](https://i.imgur.com/GPQYO0Y.jpeg)|
+|Para su implementación será necesario un menú desplegable en la pantalla principal del juego desde donde el creador establezca el modo de juego. A su vez una vez elegido el modo, aparecerá una casilla en la que tendrá que seleccionar el número de jugadores de la partida. A continuación, habrá un botón en el que se permita confirmar la creación de la partida con los detalles anteriores. Por último, se enviará al creador a una pantalla a modo de sala de espera.|
 
+ ### HU-(ISSUE#34): Iniciar una partida ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/34))
+|Como creador de la partida quiero arrancar una partida para poder empezar a jugar con los jugadores que se hayan unido a ella.| 
+|-----|
+|![](https://i.imgur.com/EujV9YL.jpeg)|
+|El creador tendrá disponible un botón para comenzar la partida en el momento que quiera, sin necesidad de que se llegue al número de jugadores establecido anteriormente. Asimismo, en esta pantalla se podrá ver el nombre de los jugadores unidos a la partida en cuestión. El tamaño del tablero dependerá del número de jugadores que se hayan unido, no del número de jugadores máximo establecido.|
+
+ ### HU-(ISSUE#35): Eliminar una partida ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/35))
+|Como creador de la partida quiero poder eliminar la partida creada para poder cancelar el juego.| 
+|-----|
+|![](https://i.imgur.com/dy7o7iU.jpeg)|
+|Tras crear una partida, el creador podrá cancelar esta misma con un botón que para el creador será el mismo que el de salir de los jugadores que se unan. Este botón estará situado junto con el botón de comenzar la partida. De esta forma, con este botón podrá dejar de jugar si no quiere.|
+
+### **HU-(ISSUE#36): Expulsar a otro jugador** ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/36))  
+| Como creador quiero poder expulsar a cualquier jugador que yo quiera antes de comenzar la partida. |  
+|-----|  
+| ![](https://i.imgur.com/1IMZJXC.jpeg) |  
+| Mientras se espera a que se unan el número de jugadores necesarios para que el creador de la partida pueda arrancar esta, estará disponible un botón a la derecha de cada jugador para expulsarlo de la partida. Esta función solo estará para el creador de la partida. |
+
+### HU-(ISSUE#37): Visualizar partidas jugadas ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/37))
+| Como jugador quiero visualizar el listado de partidas que he jugado para saber qué partidas he jugado. |  
+|-----|  
+| ![](https://i.imgur.com/l5mU0Wg.jpeg) |  
+| Para la implementación de esta funcionalidad, en el menú principal superior de la pantalla habrá una sección de “partidas jugadas”. En ella, cada jugador podrá ver un listado con las partidas que en el pasado ha jugado y creado. Cada casilla de cada partida incluirá un número identificador de dicha partida y una etiqueta para saber si el jugador la jugó o la creó. |
+
+### HU-(ISSUE#38): Visualizar partidas activas en el momento ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/38))
+| Como jugador quiero visualizar el listado de partidas creadas en ese momento para poder unirme a la partida que quiera. |  
+|-----|  
+| ![](https://i.imgur.com/DfUBzKR.png) |  
+| Cada jugador podrá ver un listado de todas las partidas creadas actualmente en la pantalla principal del juego y podrá elegir a cuál unirse pulsando sobre la fila que contendrá toda la información de la partida. El jugador no podrá unirse a una partida ya comenzada o que haya llegado al máximo número de jugadores posible. |
+
+### HU-(ISSUE#39): Salir de la partida ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/39))  
+| Como jugador quiero salir de la partida cuando quiera para poder dejar de jugar. |  
+|-----|  
+| ![](https://i.imgur.com/z6YDgx9.jpeg) |  
+| Una vez se esté en la pantalla de juego, cada jugador tendrá disponible un botón para abandonar la sesión de la partida. Si un jugador abandonase una partida de solo 2 jugadores, esta acabaría automáticamente; mientras que si es de más de 2 jugadores continuaría eliminando de la partida al usuario que se ha salido. No obstante, si el jugador que sale de la partida es el creador de esta, la partida acabará para todos los demás jugadores. |
+
+### HU-(ISSUE#40): Ver tiempo transcurrido ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/40))
+| Como jugador quiero poder ver cuánto tiempo ha transcurrido en la partida. |  
+|-----|  
+| ![](https://i.imgur.com/6bIQJc6.jpeg) |  
+| En cualquier modo de juego existirá un contador en la parte superior de la pantalla para poder saber cuánto tiempo lleva desarrollándose la partida. Este contador incluirá la información de horas, minutos y segundos. |
+
+### HU-(ISSUE#41): Ver tiempo restante del turno ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/41))
+| Como jugador quiero poder ver el tiempo restante en mi turno. |  
+|-----|  
+| ![](https://i.imgur.com/LF2Zz9m.jpeg) |  
+| En multijugador, cada jugador podrá ver durante su turno cuánto tiempo le queda restante para actuar (en segundos). Si este tiempo termina antes de que el jugador juegue sus cartas, perderá la partida automáticamente. |
+
+### HU-(ISSUE#42): Usar cartas ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/42)) 
+| Como jugador quiero poder usar las cartas de mi mano libremente. |  
+|-----|  
+| ![](https://i.imgur.com/1R30ooz.jpeg) |  
+| Al inicio de la fase de acción, cada jugador podrá (según el orden dado) hacer click en una de las cartas de su mano y luego en una de las posiciones que aparecen resaltadas en el tablero. Antes de colocarla en el tablero puede pulsar otra carta en la mano para colocar esta en vez de la anteriormente seleccionada (en caso de que el jugador se hubiera confundido al seleccionar la carta, o simplemente haya decidido jugar otra mejor). Una vez colocada en el tablero, no podrá cambiarla de posición ni poner una carta distinta en su lugar. |
+
+### HU-(ISSUE#43): Usar energías ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/43))
+| Como jugador quiero poder utilizar la energía libremente cuando sea posible. |  
+|-----|  
+| ![](https://i.imgur.com/tUBuJ6S.jpeg) |  
+| Durante el turno de un jugador, este podrá pulsar su carta de energía. Al hacerlo, si su energía es mayor que 0, se desplegará un menú con los cuatro power-ups del juego (acelerón, frenazo, marcha atrás y gas extra). Al seleccionarlo, hará uso de dicho power-up y bajará en 1 el número de energía que tuviese. |
+
+### HU-(ISSUE#44): Controlar partidas ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/44))
+| Como administrador quiero ver el listado de partidas en curso para poder controlar el juego. |  
+|-----|  
+| ![](https://i.imgur.com/DBbd4io.jpeg) |  
+| Un usuario con autoridad de administrador podrá acceder mediante el menú principal superior de la pantalla a una sección de “partidas en curso”. En ella, podrá ver un listado con las partidas que se están jugando en este momento. Cada casilla de cada partida incluirá un número identificador e información del nombre del jugador que ha creado la partida y pulsando sobre la partida le aparecerá un menú parecido al del lobby antes de la partida donde verá a los jugadores que hay en ella. |
 
 ## Diagrama conceptual del sistema
 
