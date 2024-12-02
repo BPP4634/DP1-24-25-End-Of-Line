@@ -36,8 +36,6 @@ export default function Match() {
 
     const match = useMatch({ matchId: matchId, ownPlayerId: currentUser.id });
 
-    const isCreator = match.creator.username === currentUser.username;
-
     useEffect(() => {
         if (!match || !selectedCard) {
             if (!selectedCard) {
@@ -124,7 +122,7 @@ export default function Match() {
                                     outline 
                                     color="danger" 
                                     className="button-bottom"
-                                    onClick={isCreator ? toggleCreatorExitModal : toggleExitModal}
+                                    onClick={match.creator && match.creator.username === currentUser.username ? toggleCreatorExitModal : toggleExitModal}
                                 >
                                     Exit match
                                 </Button>
@@ -162,7 +160,7 @@ export default function Match() {
                     Como creador de la partida, si sales ahora, la partida finalizará para todos. ¿Estás seguro de que quieres salir?
                 </ModalBody>
                 <ModalFooter>
-                    <Button color="danger" onClick={() => {handleClickExit();toggleCreatorExitModal();}}>Sí, salir</Button>
+                    <Button color="danger" onClick={handleClickExit}>Sí, salir</Button>
                     <Button color="secondary" onClick={toggleCreatorExitModal}>Cancelar</Button>
                 </ModalFooter>
             </Modal>
