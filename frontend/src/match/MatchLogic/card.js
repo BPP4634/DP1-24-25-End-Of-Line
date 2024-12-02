@@ -74,10 +74,7 @@ export class Card {
     }
 
     static initCard(c) {
-        if(c.rotation == null){
-            c.rotation = 2
-        }
-        const card = this.RawCards[c.rawCard.id].rotateInput(c.rotation)
+        const card = this.RawCards[c.rawCard.id].rotate(c.rotation)
         card.src = playerColoring[c.color][c.rawCard.id]
         card.rotation = c.rotation * 90
         card.id = c.id

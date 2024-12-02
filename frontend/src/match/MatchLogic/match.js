@@ -75,6 +75,7 @@ export class Match {
      * con las cartas de inicio al principio.
      */
     loadBoard(cards) {
+        cards = cards.sort((a, b) => a.id - b.id)
         cards.forEach(c => {
             const card = Card.initCard(c)
 
@@ -89,7 +90,7 @@ export class Match {
                     this.setCard(new Point(c.x, c.y), card)
                 } else {
                     // Otra carta
-                    this.makeMove(this.players.indexOf(player), new Point(c.x, c.y), card)
+                    this.makeMove(player.id, new Point(c.x, c.y), card)
                 }
         })
     }
