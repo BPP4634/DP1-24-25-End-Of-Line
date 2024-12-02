@@ -5,15 +5,14 @@ import { useNavigate, useParams } from "react-router-dom";
 import { Button, Modal, ModalHeader, ModalBody, ModalFooter } from "reactstrap";
 import tokenService from '../services/token.service.js';
 import PlayerPOV from "./PlayerPOV.js";
-import { useMatch } from './MatchLogic/useMatch'
+import { useMatch } from './MatchLogic/useMatch';
 import MatchInfo from './MatchInfo.js';
 import retrieveUserIsPlaying from '../util/navigateToRightPlace.js';
 import { mod } from './MatchLogic/utils';
 import getIdFromUrl from '../util/getIdFromUrl.js';
 
-
 export default function Match() {
-    const { matchId } = useParams()
+    const { matchId } = useParams();
     const page = getIdFromUrl(1);
 
     const jwt = tokenService.getLocalAccessToken();
@@ -22,9 +21,12 @@ export default function Match() {
 
     const [selectedCard, setSelectedCard] = useState(null);
     const [isEnergySelected, setIsEnergySelected] = useState(false);
-    const [legalMoves, setLegalMoves] = useState([])
+    const [legalMoves, setLegalMoves] = useState([]);
     const [isExitModalOpen, setIsExitModalOpen] = useState(false);
+    const [isCreatorExitModalOpen, setIsCreatorExitModalOpen] = useState(false);
+
     const toggleExitModal = () => setIsExitModalOpen(!isExitModalOpen);
+    const toggleCreatorExitModal = () => setIsCreatorExitModalOpen(!isCreatorExitModalOpen);
 
     const toggleEnergySelectedFailure = () => setIsEnergySelected(!isEnergySelected);
     const toggleEnergySelectedSuccess = () => {
@@ -32,12 +34,11 @@ export default function Match() {
         toggleEnergySelectedFailure();
     };
 
-
     const match = useMatch({ matchId: matchId, ownPlayerId: currentUser.id });
 
+    const isCreator = match.creator.username === currentUser.username;
+
     useEffect(() => {
-
-
         if (!match || !selectedCard) {
             if (!selectedCard) {
                 setLegalMoves([]);
@@ -45,23 +46,22 @@ export default function Match() {
             return;
         }
         const moves = match.getLegalPositions(currentUser.id);
-        setLegalMoves(moves)
-    }, [match, selectedCard, currentUser.id])
+        setLegalMoves(moves);
+    }, [match, selectedCard, currentUser.id]);
 
     const handlePlaceCard = async (pos, rotation) => {
-        const card = selectedCard.clone()
+        const card = selectedCard.clone();
         const ownPlayer = match.getPlayerById(currentUser.id);
         const indexOfCard = ownPlayer.hand.indexOf(selectedCard);
         if (indexOfCard > -1) { 
             ownPlayer.hand.splice(indexOfCard, 1); 
         }
-        card.rotation = mod(rotation - 2, 4) * 90
+        card.rotation = mod(rotation - 2, 4) * 90;
 
-        match.makeMove(currentUser.id, pos, card)
-        setSelectedCard(null)
-        setLegalMoves([])
-        
-    }
+        match.makeMove(currentUser.id, pos, card);
+        setSelectedCard(null);
+        setLegalMoves([]);
+    };
 
     async function makeEnergyMessage(energyType) {
         console.log("TODO: Petición de usar energía");
@@ -69,7 +69,7 @@ export default function Match() {
 
     useEffect(() => {
         retrieveUserIsPlaying(navigate, jwt, matchId, page);
-    })
+    });
 
     async function handleClickExit() {
         const response = await fetch("/api/v1/matches/" + matchId + "/users/" + currentUser.id, {
@@ -79,12 +79,12 @@ export default function Match() {
                 Authorization: `Bearer ${jwt}`,
                 Accept: "application/json"
             },
-        })
+        });
 
         if (response.status === 200) {
-            navigate('/dashboard/active')
+            navigate('/dashboard/active');
         } else {
-            window.alert("Invalid exit from match")
+            window.alert("Invalid exit from match");
         }
         toggleExitModal();
     }
@@ -92,24 +92,45 @@ export default function Match() {
     return (
         <>
             <div className='match-page-container'>
-                <div className='match-status-container'>
-
-                </div>
+                <div className='match-status-container' />
                 <div className="main-info-match-container">
-                    {match && <>
-                        <br />
-                        <PlayerPOV isModifiable={false} player={match.playerPlaying} isVisible={match.playerPlaying.id === currentUser.id ? false : true}/>
-                        <br />
-                        <Board size={match.size} cards={match.board} legalMoves={legalMoves} onPlaceCard={handlePlaceCard} />
-                        <br />
-                        <PlayerPOV isModifiable={true} player={match.getPlayerById(currentUser.id)} selectedCard={selectedCard} onSelectCard={setSelectedCard} onSelectEnergy={toggleEnergySelectedFailure} isVisible={ true } maxNumberOfCards={ match.getMaxCardsToPlace() }/>
-                        <div className="button-match-container">
-                            <Button outline color="danger" className="button-bottom"
-                                onClick={toggleExitModal}>
-                                Exit match
-                            </Button>
-                        </div>
-                    </>}
+                    {match && (
+                        <>
+                            <br />
+                            <PlayerPOV 
+                                isModifiable={false} 
+                                player={match.playerPlaying} 
+                                isVisible={match.playerPlaying.id !== currentUser.id} 
+                            />
+                            <br />
+                            <Board 
+                                size={match.size} 
+                                cards={match.board} 
+                                legalMoves={legalMoves} 
+                                onPlaceCard={handlePlaceCard} 
+                            />
+                            <br />
+                            <PlayerPOV 
+                                isModifiable={true} 
+                                player={match.getPlayerById(currentUser.id)} 
+                                selectedCard={selectedCard} 
+                                onSelectCard={setSelectedCard} 
+                                onSelectEnergy={toggleEnergySelectedFailure} 
+                                isVisible={true} 
+                                maxNumberOfCards={match.getMaxCardsToPlace()} 
+                            />
+                            <div className="button-match-container">
+                                <Button 
+                                    outline 
+                                    color="danger" 
+                                    className="button-bottom"
+                                    onClick={isCreator ? toggleCreatorExitModal : toggleExitModal}
+                                >
+                                    Exit match
+                                </Button>
+                            </div>
+                        </>
+                    )}
                 </div>
                 <div className='match-status-container'>
                     {match && <MatchInfo match={match} />}
@@ -128,17 +149,24 @@ export default function Match() {
                 </ModalFooter>
             </Modal>
             <Modal isOpen={isExitModalOpen} toggle={toggleExitModal}>
-                <ModalHeader toggle={toggleExitModal}>
-                    Corred insensatos
-                </ModalHeader>
                 <ModalBody>
-                    ¿Seguro que quieres salir de la partida?
+                    Si sales ahora de la partida, se te sumará como derrota ¿Seguro que quieres salir de la partida ahora?
                 </ModalBody>
                 <ModalFooter>
                     <Button color="danger" onClick={handleClickExit}>Sí, salir</Button>
                     <Button color="secondary" onClick={toggleExitModal}>Cancelar</Button>
                 </ModalFooter>
             </Modal>
+            <Modal isOpen={isCreatorExitModalOpen} toggle={toggleCreatorExitModal}>
+                <ModalBody>
+                    Como creador de la partida, si sales ahora, la partida finalizará para todos. ¿Estás seguro de que quieres salir?
+                </ModalBody>
+                <ModalFooter>
+                    <Button color="danger" onClick={() => {handleClickExit();toggleCreatorExitModal();}}>Sí, salir</Button>
+                    <Button color="secondary" onClick={toggleCreatorExitModal}>Cancelar</Button>
+                </ModalFooter>
+            </Modal>
         </>
     );
 }
+
