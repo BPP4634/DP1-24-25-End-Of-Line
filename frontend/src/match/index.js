@@ -56,7 +56,7 @@ export default function Match() {
         }
         card.rotation = mod(rotation - 2, 4) * 90;
 
-        match.makeMove(currentUser.id, pos, card);
+        match.makeMove(currentUser.id, pos, card, true);
         setSelectedCard(null);
         setLegalMoves([]);
     };
@@ -109,13 +109,14 @@ export default function Match() {
                             />
                             <br />
                             <PlayerPOV 
-                                isModifiable={true} 
+                                isModifiable={ match.playerPlaying.id === currentUser.id } 
                                 player={match.getPlayerById(currentUser.id)} 
                                 selectedCard={selectedCard} 
                                 onSelectCard={setSelectedCard} 
                                 onSelectEnergy={toggleEnergySelectedFailure} 
                                 isVisible={true} 
                                 maxNumberOfCards={match.getMaxCardsToPlace()} 
+                                match={match}
                             />
                             <div className="button-match-container">
                                 <Button 

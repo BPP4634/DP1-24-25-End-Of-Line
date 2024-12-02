@@ -44,6 +44,8 @@ export class Match {
     loosers
     winner
 
+    setMatch //TODO: mirar mejor solución
+
     constructor(size) {
         if (!size) {
             throw new Error('no board size')
@@ -90,7 +92,7 @@ export class Match {
                     this.setCard(new Point(c.x, c.y), card)
                 } else {
                     // Otra carta
-                    this.makeMove(player.id, new Point(c.x, c.y), card)
+                    this.makeMove(player.id, new Point(c.x, c.y), card, false)
                 }
         })
     }
@@ -102,7 +104,7 @@ export class Match {
      * @param {Point} pos position
      * @param {Card} card the card
      */
-    makeMove(playerId, pos, card) {
+    makeMove(playerId, pos, card, isNewMove) {
         
         if (!card.input) {
             throw new Error(`card has no input: ${card.input}`)
@@ -120,14 +122,18 @@ export class Match {
 
         const player = this.getPlayerById(playerId)
         player.history.push(pos)
-        player.placed.push({ card, pos })
-
-        if(player.placed.length === this.getMaxCardsToPlace()){
-            const cardsFormatted = player.placed.map(({ card, pos }) => {
-                return card.exportPlacedCard(pos)
-            })
-            sendMovesToBackend(this.id, playerId, cardsFormatted);
+        if(isNewMove){
+            player.placed.push({ card, pos })
+            if(player.placed.length === this.getMaxCardsToPlace()){
+                const cardsFormatted = player.placed.map(({ card, pos }) => {
+                    return card.exportPlacedCard(pos)
+                })
+                sendMovesToBackend(this.id, playerId, cardsFormatted);
+                console.log(cardsFormatted)
+            }
         }
+
+        
     }
 
     getLastCardOfPlayer(playerId) {
@@ -190,9 +196,7 @@ export class Match {
         if(!Match.areListOfPlayersEquals(newMatchData.matchOrder, this.matchOrder)) { this.matchOrder = newMatchData.matchOrder; changed = true }
         if(!Match.areListOfPlayersEquals(newMatchData.loosers, this.loosers)) { this.loosers = newMatchData.loosers; changed = true }
         
-        //TODO: hacer que se recargue la mano del jugador que le toca ahora
-
-        console.log(changed)
+        //TODO: hacer que se recargue la mano del jugador que le toca ahora cuando pulse su mazo y que no le deje colocar cartas a no ser que clique ahí
 
         if(changed && setMatch){
             getAllCardsPlaced(this)
@@ -220,5 +224,10 @@ export class Match {
         else {
             return false
         }
+    }
+
+    //TODO: temporal?
+    refresh(match){
+        this.setMatch(match)
     }
 }

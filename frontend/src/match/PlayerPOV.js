@@ -18,7 +18,11 @@ export default function PlayerPOV({ isModifiable, isVisible, player, selectedCar
     async function handleExpandHand() {
         if (isModifiable && player.hand.length < 5) {
             getHandCardsOfPlayer(match, player.id)
+                .then(() => {
+                    match.refresh(match)
+                })
             //TODO: falta un setMatch, esta operación debería de tenerla el match dentro?
+            //TODO: LOS ATRIBUTOS SETMATCH Y MATCH SON TEMPORALES PARA QUE FUNCIONE
         }
     }
 

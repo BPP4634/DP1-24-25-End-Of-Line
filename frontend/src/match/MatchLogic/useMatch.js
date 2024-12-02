@@ -51,6 +51,7 @@ export function useMatch({ matchId, ownPlayerId }) {
             
             newMatch.id = m.id;
             newMatch.idOfActualPlayer = newMatch.ownPlayerId;
+            newMatch.setMatch = setMatch;
             
             newMatch.updateMatch(m, null)
 
