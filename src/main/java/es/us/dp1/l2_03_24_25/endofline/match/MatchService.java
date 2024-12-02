@@ -23,7 +23,6 @@ import es.us.dp1.l2_03_24_25.endofline.exceptions.NotTheCreatorException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
 import es.us.dp1.l2_03_24_25.endofline.match.builder.MatchBuilderDirector;
 import es.us.dp1.l2_03_24_25.endofline.match.payload.CreateMatch;
-import es.us.dp1.l2_03_24_25.endofline.state.EnergyType;
 import es.us.dp1.l2_03_24_25.endofline.state.State;
 import es.us.dp1.l2_03_24_25.endofline.state.StateService;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
@@ -218,11 +217,7 @@ public class MatchService {
 
     @Transactional
     public Boolean checkEndOfMatch(List<User> remainingPlayers) {
-        Boolean matchIsFinished = false;
-        if (remainingPlayers.size() == 1) {
-            matchIsFinished = true;
-        }
-        return matchIsFinished;
+        return remainingPlayers.size()==1;
     }
 
     @Transactional
@@ -233,11 +228,10 @@ public class MatchService {
     }
 
     @Transactional
-    public void updateNewTurn(Match match, User actualPlayer) {
+    public void updateNewTurn(Match match) {
         match.setTurn(match.getTurn() + 1);
-        Integer turn = match.getTurn();
         List<User> players = match.getMatchOrder();
-        if (turn >= players.size()) {
+        if (match.getTurn() >= players.size()) {
             match.setRound(match.getRound() + 1);
             match.setTurn(0);
             players.removeAll(match.getLosers());
@@ -246,7 +240,7 @@ public class MatchService {
                 cardService.chargeHand(match, player);
             }
         }
-        stateService.startTurnOfPlayer(match, players.get(turn));
+        stateService.startTurnOfPlayer(match, players.get(match.getTurn()));
         matchRepository.save(match);
     }
 

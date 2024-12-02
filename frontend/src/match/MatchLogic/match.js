@@ -106,7 +106,7 @@ export class Match {
      */
     makeMove(playerId, pos, card, isNewMove) {
         
-        if (!card.input) {
+        if (card.input===null) {
             throw new Error(`card has no input: ${card.input}`)
         }
         
