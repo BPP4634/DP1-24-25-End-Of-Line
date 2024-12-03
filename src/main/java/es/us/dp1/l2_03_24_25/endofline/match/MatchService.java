@@ -233,16 +233,24 @@ public class MatchService {
     public void updateNewTurn(Match match) {
         match.setTurn(match.getTurn() + 1);
         List<User> players = match.getMatchOrder();
+        Boolean matchIsEnded = false;
         if (match.getTurn() >= players.size()) {
             match.setRound(match.getRound() + 1);
             match.setTurn(0);
             players.removeAll(match.getLosers());
-            match.setMatchOrder(userService.orderPlayers(match, players));
-            for (User player : players) {
-                cardService.chargeHand(match, player);
+            if (checkEndOfMatch(players)) {
+                finishMatch(match);
+                matchIsEnded=true;
+            } else {
+                match.setMatchOrder(userService.orderPlayers(match, players));
+                for (User player : players) {
+                    cardService.chargeHand(match, player);
+                }
             }
         }
-        stateService.startTurnOfPlayer(match, players.get(match.getTurn()));
+        if (!matchIsEnded) {
+            stateService.startTurnOfPlayer(match, players.get(match.getTurn()));
+        }
         matchRepository.save(match);
     }
 

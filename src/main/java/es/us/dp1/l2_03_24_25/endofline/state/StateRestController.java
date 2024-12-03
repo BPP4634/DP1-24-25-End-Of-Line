@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import es.us.dp1.l2_03_24_25.endofline.card.CardService;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.AccessDeniedException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
 import es.us.dp1.l2_03_24_25.endofline.match.Match;
@@ -32,6 +33,9 @@ public class StateRestController {
 
     @Autowired
     private UserService userService;
+
+    @Autowired
+    private CardService cardService;
 
     @GetMapping(value = "/matches/{matchId}/users/{userId}")
     public ResponseEntity<StateDTO> findStateOfPlayerInMatch(
@@ -62,6 +66,10 @@ public class StateRestController {
                 if (state.getEnergy() > 0) {
                     state.setEnergyType(EnergyType.valueOf(energyType));
                     state.setEnergy(state.getEnergy() - 1);
+                    if (state.getEnergyType().equals(EnergyType.EXTRA_GAS)) {
+                        cardService.createNewCard(match, user);
+                        state.setEnergyType(null);
+                    }
                     StateDTO stateDTO = new StateDTO(state);
                     return new ResponseEntity<>(stateDTO, HttpStatus.OK);
                 } else {
