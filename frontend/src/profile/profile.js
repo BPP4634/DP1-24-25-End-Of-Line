@@ -33,7 +33,7 @@ export default function Profile() {
         setVisible);
     const [user,] = useFetchState(
         [],
-        `/api/v1/profile/${userJWT.id}`,
+        `/api/v1/users/profile/${userJWT.id}`,
         jwt,
         setMessage,
         setVisible);

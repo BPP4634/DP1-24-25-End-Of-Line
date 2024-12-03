@@ -1,9 +1,6 @@
 package es.us.dp1.l2_03_24_25.endofline.user;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.NoSuchElementException;
 import java.util.stream.StreamSupport;
@@ -59,6 +56,7 @@ public class UserRepositoryTests {
 	void shouldFindUserById() {
 		assertEquals(this.userRepository.findById(j1.getId()).get().getUsername(), j1.getUsername());
 	}
+
     @Test
 	void shouldNotFindUserById() {
 		assertThrows(NoSuchElementException.class, () -> this.userRepository.findById(j2.getId()).get());

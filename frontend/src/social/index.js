@@ -6,7 +6,7 @@ import { useState } from "react";
 
 export default function UserList() {
     const navigate = useNavigate();
-    const [message, setMessage] = useState(null);
+    const [message, ] = useState(null);
     const [visible, setVisible] = useState(false);
 
     const handleClickToUserList = () => {
