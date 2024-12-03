@@ -22,7 +22,7 @@ public class MatchRepositoryTests {
 
     private User j1,j2,j5;
     private Authorities aj1,aj2;
-    private Match m;
+    private Match m, mTerminada, mEmpezada, mCompleta, mEsperando;
 
     @BeforeEach
     void setup() {
@@ -61,6 +61,11 @@ public class MatchRepositoryTests {
         m.setCreator(j1);
         m.setPlayers(List.of(j1,j5));
 
+        //TODO: definir estos como objetos? Meterlos en cada funcion en vez del before each? Not sure
+        mEmpezada=matchRepository.findById(1).get();
+        mEsperando=matchRepository.findById(2).get();
+        mCompleta=matchRepository.findById(3).get();
+        mTerminada=matchRepository.findById(4).get();
     }
 
     @Test
@@ -72,4 +77,65 @@ public class MatchRepositoryTests {
     void shouldNotFindByPlayersIdAndEndDateIsNull() {
         assertThrows(NoSuchElementException.class, () -> this.matchRepository.findByPlayersIdAndEndDateIsNull(j2.getId()).get());
     }
+
+    @Test
+    void shouldFindByEndDateIsNotNull() {
+        assertTrue(this.matchRepository.findByEndDateIsNotNull().contains(mTerminada));
+    }
+
+    @Test
+    void shouldFindByStartDateIsNotNull() {
+        assertTrue(this.matchRepository.findByStartDateIsNotNull().contains(mEmpezada));
+    }
+
+    @Test
+    void shouldFindByStatusCompleto() {
+        assertTrue(this.matchRepository.findByStatusCompleto().contains(mCompleta));
+    }
+
+    @Test
+    void shouldFindByStatusEsperando() {
+        assertTrue(this.matchRepository.findByStatusEsperando().contains(mEsperando));
+    }
+
+    @Test
+    void shouldFindWatchable() {
+        List<Match> watchable = this.matchRepository.findWatchable();
+        assertTrue(watchable.contains(mEmpezada));
+        assertTrue(watchable.contains(mCompleta));
+    }
+
+    @Test
+    void shouldFindActive() {
+        List<Match> active = this.matchRepository.findActive();
+        assertTrue(active.contains(mEmpezada));
+        assertTrue(active.contains(mCompleta));
+        assertTrue(active.contains(mEmpezada));
+    }
+
+    @Test
+    void shouldFindFinished() {
+        assertTrue(this.matchRepository.findFinished().contains(mTerminada));
+    }
+
+    @Test
+    void shouldFindAllMatchesCreatedByUser() {
+        assertTrue(this.matchRepository.findAllMatchesCreatedByUser(10).contains(mTerminada));
+    }
+
+    @Test
+    void shouldAllMatchesPlayedByUser() {
+        assertTrue(this.matchRepository.findAllMatchesPlayedByUser(10).contains(mTerminada));
+        assertTrue(this.matchRepository.findAllMatchesPlayedByUser(11).contains(mTerminada));
+    }
+
+    @Test
+    void shouldGetByStatus() {
+        assertTrue(this.matchRepository.getByStatus(MatchStatus.COMPLETO).contains(mCompleta));
+        assertTrue(this.matchRepository.getByStatus(MatchStatus.EMPEZADO).contains(mEmpezada));
+        assertTrue(this.matchRepository.getByStatus(MatchStatus.ESPERANDO).contains(mEsperando));
+        assertTrue(this.matchRepository.getByStatus(MatchStatus.TERMINADO).contains(mTerminada));
+    }
+    
+
 }
