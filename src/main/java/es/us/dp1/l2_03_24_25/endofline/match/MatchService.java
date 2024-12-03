@@ -191,7 +191,7 @@ public class MatchService {
         if (sp.getStartTime().isAfter(LocalDateTime.now().plusSeconds(60))) {
             markLoserFromMatch(match, playerNow);
         }
-        for (User p : match.getMatchOrder()) {
+        for (User p : players) {
             Card lastPlacedCard = cardService.getLastCardPlaced(match, p);
             Integer rotationLPC = lastPlacedCard.getRotation();
             Set<Integer> realOutputs = lastPlacedCard.getRawCard().getOutputs().stream().map(e -> (e + rotationLPC) % 4)
@@ -207,7 +207,9 @@ public class MatchService {
     @Transactional
     public void markLoserFromMatch(Match match, User loser) {
         if (match != null && match.getMatchOrder().contains(loser)) {
-            match.getLosers().add(loser);
+            List<User> losers = match.getLosers();
+            losers.add(loser);
+            match.setLosers(losers);
             loser.setMatchesLost(loser.getMatchesLost() + 1);
             matchRepository.save(match);
         } else {
