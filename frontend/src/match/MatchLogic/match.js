@@ -125,7 +125,8 @@ export class Match {
         player.history.push(pos)
         if(isNewMove){
             player.placed.push({ card, pos })
-            if(player.placed.length === this.getMaxCardsToPlace()){
+            const legalMoves = this.getLegalPositions(playerId)
+            if (player.placed.length === this.getMaxCardsToPlace() || legalMoves.length === 0) {
                 const cardsFormatted = player.placed.map(({ card, pos }) => {
                     return card.exportPlacedCard(pos)
                 })
