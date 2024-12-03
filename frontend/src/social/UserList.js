@@ -6,15 +6,16 @@ import { Table, Button } from "reactstrap";
 import '../static/css/social/social.css'
 import { useNavigate } from 'react-router-dom';
 
+const userJWT = tokenService.getUser();
+
 export default function UserList() {
-    const actualUser = tokenService.getUser();
     const jwt = tokenService.getLocalAccessToken();
     const [message, setMessage] = useState(null);
     const [visible, setVisible] = useState(false);
     const navigate = useNavigate();
     const [users,] = useIntervalFetchState(
         [],
-        `/api/v1/profile`,
+        `/api/v1/users/${userJWT.id}/friends?following=false`,
         jwt,
         setMessage,
         setVisible,
@@ -25,7 +26,7 @@ export default function UserList() {
 
     async function handleClickFollow(userToFollow) {
         setMessage(null);
-        await fetch("/api/v1/profile/friendrequest/" + userToFollow.id, {
+        await fetch(`/api/v1/users/${userJWT.id}/friendrequests/${userToFollow.id}?accept=false&send=true`, {
             headers: {
                 "Content-Type": "application/json",
                 Authorization: `Bearer ${jwt}`,
@@ -43,13 +44,13 @@ export default function UserList() {
             <tr key={user.id}>
                 <td className='text-center'>{user.username}</td>
                 <td className="text-center">
-                    {!friendRequestList.includes(actualUser.username)
+                    {!friendRequestList.includes(userJWT.username)
                         && <Button
                             size="sm"
                             color="primary"
                             aria-label={"follow request-" + user.id}
                             onClick={() => handleClickFollow(user)}>Send follow request</Button>}
-                    {friendRequestList.includes(actualUser.username) &&
+                    {friendRequestList.includes(userJWT.username) &&
                         <>Request sent!</>}
                 </td>
             </tr>

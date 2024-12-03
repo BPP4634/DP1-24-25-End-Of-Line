@@ -22,13 +22,13 @@ export default function UserEdit() {
   const [visible, setVisible] = useState(false);
   const [user, setUser] = useFetchState(
     emptyItem,
-    `/api/v1/profile/${userJWT.id}`,
+    `/api/v1/users/profile/${userJWT.id}`,
     jwt,
     setMessage,
     setVisible,
     userJWT.id
   );
-  const auths = useFetchData(`/api/v1/profile/authorities`, jwt);
+  const auths = useFetchData(`/api/v1/users/authorities`, jwt);
 
   function handleChange(event) {
     const target = event.target;
@@ -43,7 +43,7 @@ export default function UserEdit() {
   function handleSubmit(event) {
     event.preventDefault();
 
-    fetch("/api/v1/profile/" + user.id, {
+    fetch("/api/v1/users/profile/" + user.id, {
       method: "PUT",
       headers: {
         Authorization: `Bearer ${jwt}`,

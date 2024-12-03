@@ -13,20 +13,20 @@ export default function FriendRequestList() {
     const [message, setMessage] = useState(null);
     const [visible, setVisible] = useState(false);
     const navigate = useNavigate();
-    const [friendRequests, setFriendRequests] = useIntervalFetchState(
+    const [friendRequests,] = useIntervalFetchState(
         [],
-        `/api/v1/profile/friendrequests/${userJWT.id}`,
+        `/api/v1/users/${userJWT.id}/friendrequests`,
         jwt,
         setMessage,
         setVisible,
         null,
         500
     );
-    const [alerts, setAlerts] = useState([]);
+    const [alerts,] = useState([]);
 
     async function handleClickAccept(userToFollow) {
         setMessage(null);
-        await fetch("/api/v1/profile/friends/accept/" + userToFollow.id, {
+        await fetch(`/api/v1/users/${userJWT.id}/friendrequests/${userToFollow.id}?accept=true&send=false`, {
             headers: {
                 "Content-Type": "application/json",
                 Authorization: `Bearer ${jwt}`,
@@ -38,7 +38,7 @@ export default function FriendRequestList() {
 
     async function handleClickDeny(userToFollow) {
         setMessage(null);
-        await fetch("/api/v1/profile/friends/deny/" + userToFollow.id, {
+        await fetch(`/api/v1/users/${userJWT.id}/friendrequests/${userToFollow.id}?accept=false&send=false`, {
             headers: {
                 "Content-Type": "application/json",
                 Authorization: `Bearer ${jwt}`,

@@ -35,6 +35,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import es.us.dp1.l2_03_24_25.endofline.auth.payload.response.MessageResponse;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.AccessDeniedException;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
 import es.us.dp1.l2_03_24_25.endofline.util.RestPreconditions;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -64,6 +65,67 @@ class UserRestController {
 		return new ResponseEntity<>(res, HttpStatus.OK);
 	}
 
+	@GetMapping(value = "profile/{userId}")
+	public ResponseEntity<UserDTO> findOwnUserById(
+			@PathVariable("userId") Integer userId) {
+		User user = userService.findUserById(userId);
+		if (user == null) {
+			throw new ResourceNotFoundException("User " + userId + " not found");
+		}
+		User currentUser = userService.findCurrentUser();
+		UserDTO u;
+		if (currentUser.getId().equals(userId)) {
+			u = new UserDTO(user);
+		} else {
+			throw new AccessDeniedException();
+		}
+		return new ResponseEntity<>(u, HttpStatus.OK);
+	}
+
+	@GetMapping(value = "{userId}/friends")
+	public ResponseEntity<List<UserDTO>> findAllUsers(
+			@PathVariable("userId") Integer userId,
+			@RequestParam(name = "following", required = true) Boolean following,
+			@RequestParam(name = "online", required = false) Boolean online) {
+		List<User> users = null;
+		User user = userService.findUserById(userId);
+		if (user == null) {
+			throw new ResourceNotFoundException("User " + userId + " not found");
+		}
+		User currentUser = userService.findCurrentUser();
+		if (currentUser.getId().equals(userId)) {
+			if (!following) {
+				users = userService.findAllNoFollowingUsers(user);
+			} else if (following) {
+				users = userService.findAllFriends(user);
+			} else if (following && online) {
+				users = userService.findAllFriendsOnline(user);
+			}
+		} else {
+			throw new AccessDeniedException();
+		}
+		List<UserDTO> res = users.stream().map(UserDTO::new).toList();
+		return new ResponseEntity<>(res, HttpStatus.OK);
+	}
+
+	@GetMapping(value = "{userId}/friendrequests")
+	public ResponseEntity<List<UserDTO>> findAllFriendRequests(
+			@PathVariable("userId") Integer userId) {
+		List<User> users;
+		User user = userService.findUserById(userId);
+		if (user == null) {
+			throw new ResourceNotFoundException("User " + userId + " not found");
+		}
+		User currentUser = userService.findCurrentUser();
+		if (currentUser.getId().equals(userId)) {
+			users = userService.findAllFriendRequests(user);
+		} else {
+			throw new AccessDeniedException();
+		}
+		List<UserDTO> res = users.stream().map(UserDTO::new).toList();
+		return new ResponseEntity<>(res, HttpStatus.OK);
+	}
+
 	@GetMapping("authorities")
 	public ResponseEntity<List<Authorities>> findAllAuths() {
 		List<Authorities> res = (List<Authorities>) authService.findAll();
@@ -87,6 +149,73 @@ class UserRestController {
 	public ResponseEntity<User> update(@PathVariable("userId") Integer id, @RequestBody @Valid User user) {
 		RestPreconditions.checkNotNull(userService.findUserById(id), "User", "ID", id);
 		return new ResponseEntity<>(this.userService.updateUser(user, id), HttpStatus.OK);
+	}
+
+	@PutMapping(value = "{userId}/friendrequests/{userToFollowId}")
+	@ResponseStatus(HttpStatus.OK)
+	public ResponseEntity<UserDTO> updateFriendRequest(
+			@PathVariable("userId") Integer userId,
+			@PathVariable("userToFollowId") Integer userToFollowId,
+			@RequestParam(name = "accept", required = true) Boolean accept,
+			@RequestParam(name = "send", required = true) Boolean send) {
+		User user = userService.findUserById(userId);
+		if (user == null) {
+			throw new ResourceNotFoundException("User " + userId + " not found");
+		}
+		User userToFollow = userService.findUserById(userToFollowId);
+		if (userToFollow == null) {
+			throw new ResourceNotFoundException("User " + userToFollowId + " not found");
+		}
+		User currentUser = userService.findCurrentUser();
+		if (currentUser.getId().equals(userId)) {
+			if (accept && !send) {
+				user = userService.acceptFriendRequest(user, userToFollow);
+			} else if (!accept && !send) {
+				user = userService.deleteFriendRequest(user, userToFollow);
+			} else if (!accept && send) {
+				user = userService.addFriendRequest(user, userToFollow);
+			}
+		} else {
+			throw new AccessDeniedException();
+		}
+		UserDTO userUpdated = new UserDTO(user);
+		return new ResponseEntity<>(userUpdated, HttpStatus.OK);
+	}
+
+	@PutMapping(value = "{userId}/friends/{friendId}")
+	@ResponseStatus(HttpStatus.OK)
+	public ResponseEntity<UserDTO> deleteFriend(
+			@PathVariable("userId") Integer userId,
+			@PathVariable("friendId") Integer friendId) {
+		User user = userService.findUserById(userId);
+		if (user == null) {
+			throw new ResourceNotFoundException("User " + userId + " not found");
+		}
+		User friend = userService.findUserById(friendId);
+		if (friend == null) {
+			throw new ResourceNotFoundException("User " + friendId + " not found");
+		}
+		User currentUser = userService.findCurrentUser();
+		if (currentUser.getId().equals(userId)) {
+			user = userService.deleteFriend(user, friend);
+		} else {
+			throw new AccessDeniedException();
+		}
+		UserDTO userUpdated = new UserDTO(user);
+		return new ResponseEntity<>(userUpdated, HttpStatus.OK);
+	}
+
+	@PutMapping(value = "/profile/{userId}")
+	@ResponseStatus(HttpStatus.OK)
+	public ResponseEntity<User> updateOwnUserProfile(
+			@PathVariable("userId") Integer userId,
+			@RequestBody @Valid User user) {
+		User currentUser = userService.findCurrentUser();
+		if (!currentUser.getId().equals(userId)) {
+			throw new AccessDeniedException();
+		}
+		RestPreconditions.checkNotNull(userService.findUserById(userId), "User", "ID", userId);
+		return new ResponseEntity<>(this.userService.updateUser(user, userId), HttpStatus.OK);
 	}
 
 	@DeleteMapping(value = "{userId}")
