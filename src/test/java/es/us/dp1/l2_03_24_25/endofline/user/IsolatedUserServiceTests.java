@@ -14,20 +14,31 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import es.us.dp1.l2_03_24_25.endofline.card.Card;
+import es.us.dp1.l2_03_24_25.endofline.card.CardService;
+import es.us.dp1.l2_03_24_25.endofline.card.RawCard;
+import es.us.dp1.l2_03_24_25.endofline.match.Match;
+
 @ExtendWith(MockitoExtension.class)
 public class IsolatedUserServiceTests {
 
     UserService us;
 
     @Mock
+    CardService cs;
+
+    @Mock
     UserRepository ur;
 
     private User u1, u2, u3, u4;
+    private Match m1, m2;
+    private Card c1, c2, c3;
+    private RawCard r1, r2, r3;
 
     @BeforeEach
     public void setup() {
 
-        us = new UserService(ur, null, null);
+        us = new UserService(ur, cs, null);
 
         u1 = new User();
 
@@ -48,11 +59,46 @@ public class IsolatedUserServiceTests {
 
         u2.setFriendRequests(new HashSet<>(Set.of(u4)));
 
+        m1 = new Match();
+        m1.setRound(0);
+        m2 = new Match();
+        m2.setRound(5);
+
+        r1 = new RawCard();
+        r1.setValue(1);
+        r2 = new RawCard();
+        r2.setValue(2);
+        r3 = new RawCard();
+        r3.setValue(3);
+
+        c1 = new Card();
+        c1.setRawCard(r1);
+        c2 = new Card();
+        c2.setRawCard(r2);
+        c3 = new Card();
+        c3.setRawCard(r3);
+
+    }
+
+    @Test
+    public void shouldOrderPlayersForRoundNumberGreaterThanOne() {
+        when(cs.getLastCardPlaced(m2, u1)).thenReturn(c1);
+        when(cs.getLastCardPlaced(m2, u2)).thenReturn(c2);
+        when(cs.getLastCardPlaced(m2, u3)).thenReturn(c3);
+        List<User> orderedPlayers = us.orderPlayers(m2, List.of(u1,u2,u3));
+        assertEquals(orderedPlayers, List.of(u3,u2,u1));
+    }
+
+    @Test
+    public void shouldOrderPlayersForInitialRound() {
+        when(cs.initialHandCard(m1)).thenReturn(new ArrayList<>(List.of(c1,c2,c3)));
+        List<User> orderedPlayers = us.orderPlayers(m1, List.of(u1,u2,u3));
+        assertEquals(orderedPlayers, List.of(u3,u2,u1));
     }
 
     @Test
     public void shouldFindAllNoFollowingUsers() {
-        when(us.findAllNoFollowingUsers(u2)).thenReturn(new ArrayList<>(List.of(u3)));
+        when(ur.findAll()).thenReturn(new ArrayList<>(List.of(u1, u2, u3, u4)));
         List<User> noFriends = us.findAllNoFollowingUsers(u2);
         assertFalse(noFriends.contains(u1));
         assertTrue(noFriends.contains(u3));
