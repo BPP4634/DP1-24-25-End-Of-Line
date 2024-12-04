@@ -5,7 +5,7 @@ import playerColoring from "../static/images/cards/ColorCardTranslation";
 import { getHandCardsOfPlayer } from "./MatchLogic/useMatch";
 
 // TODO: unificar selectedCard y onSelectCard en un único parámetro
-export default function PlayerPOV({ isModifiable, isVisible, player, selectedCard, onSelectCard, onSelectEnergy, maxNumberOfCards, match}) {
+export default function PlayerPOV({ isModifiable, isVisible, player, selectedCard, onSelectCard, onSelectEnergy, match}) {
     if (!player) return
 
     const playerHandCardsSvg = playerColoring[player.color];
@@ -18,12 +18,16 @@ export default function PlayerPOV({ isModifiable, isVisible, player, selectedCar
     async function handleExpandHand() {
         if (isModifiable && player.hand.length < 5) {
             getHandCardsOfPlayer(match, player.id)
+                .then(() => {
+                    match.refresh(match)
+                })
             //TODO: falta un setMatch, esta operación debería de tenerla el match dentro?
+            //TODO: LOS ATRIBUTOS SETMATCH Y MATCH SON TEMPORALES PARA QUE FUNCIONE
         }
     }
 
     async function handleClickHand(card) {
-        const isAllowedInThisTurn = player.placed.length < maxNumberOfCards;
+        const isAllowedInThisTurn = player.placed.length < match.getMaxCardsToPlace();
         if (isModifiable && isAllowedInThisTurn) {
             onSelectCard(selectedCard === card ? null : card)
         }

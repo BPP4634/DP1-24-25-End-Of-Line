@@ -76,12 +76,12 @@ public class CardRestController {
             Integer turn = match.getTurn();
             List<User> remainingPlayers = match.getMatchOrder();
             if (remainingPlayers.get(turn).equals(player)) {
-                cardService.validateTurn(newCards, match, player);
                 matchService.checkGameOver(match);
+                cardService.validateTurn(newCards, match, player);
                 if (matchService.checkEndOfMatch(remainingPlayers)) {
                     matchService.finishMatch(match);
                 } else {
-                    matchService.updateNewTurn(match, player);
+                    matchService.updateNewTurn(match);
                 }
             } else {
                 throw new AccessDeniedException();
