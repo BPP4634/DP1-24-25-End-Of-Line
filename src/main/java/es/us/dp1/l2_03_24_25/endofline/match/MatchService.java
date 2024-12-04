@@ -56,29 +56,20 @@ public class MatchService {
         return (List<Match>) matchRepository.findAll();
     }
 
-    @Transactional(readOnly = true)
-    public List<Match> findAllByStatus(MatchStatus status) {
-        return matchRepository.getByStatus(status);
-    }
-
-    @Transactional(readOnly = true)
-    public List<Match> findJoinable() {
-        return matchRepository.findByStatusEsperando();
-    }
-
-    @Transactional(readOnly = true)
-    public List<Match> findWatchable() {
-        return matchRepository.findWatchable();
-    }
-
-    @Transactional(readOnly = true)
-    public List<Match> findActive() {
-        return matchRepository.findActive();
-    }
-
-    @Transactional(readOnly = true)
-    public List<Match> findFinished() {
-        return matchRepository.findFinished();
+    public List<Match> findAllByFilter(String filter) {
+        List<Match> matches = new ArrayList<>();
+        if (filter == null) {
+            return findAll();
+        } else if (filter.equals("active")) {
+            return matchRepository.findActive();
+        } else if (filter.equals("joinable")) {
+            return matchRepository.findByStatusEsperando();
+        } else if (filter.equals("watchable")) {
+            return matchRepository.findWatchable();
+        } else if (filter.equals("finished")) {
+            return matchRepository.findFinished();
+        }
+        return matches;
     }
 
     @Transactional(readOnly = true)

@@ -1,5 +1,6 @@
 package es.us.dp1.l2_03_24_25.endofline.match;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
@@ -8,6 +9,8 @@ import java.util.NoSuchElementException;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 
@@ -61,7 +64,6 @@ public class MatchRepositoryTests {
         m.setCreator(j1);
         m.setPlayers(List.of(j1,j5));
 
-        //TODO: definir estos como objetos? Meterlos en cada funcion en vez del before each? Not sure
         mEmpezada=matchRepository.findById(1).get();
         mEsperando=matchRepository.findById(2).get();
         mCompleta=matchRepository.findById(3).get();
@@ -80,27 +82,36 @@ public class MatchRepositoryTests {
 
     @Test
     void shouldFindByEndDateIsNotNull() {
-        assertTrue(this.matchRepository.findByEndDateIsNotNull().contains(mTerminada));
+        List<Match> endDateIsNotNull = this.matchRepository.findByEndDateIsNotNull();
+        assertEquals(endDateIsNotNull.size(), 1);
+        assertTrue(endDateIsNotNull.contains(mTerminada));
     }
 
     @Test
     void shouldFindByStartDateIsNotNull() {
+        List<Match> startDateIsNotNull = this.matchRepository.findByStartDateIsNotNull();
+        assertEquals(startDateIsNotNull.size(), 2);
         assertTrue(this.matchRepository.findByStartDateIsNotNull().contains(mEmpezada));
     }
 
     @Test
     void shouldFindByStatusCompleto() {
+        List<Match> statusCompleto = this.matchRepository.findByStatusCompleto();
+        assertEquals(statusCompleto.size(), 1);
         assertTrue(this.matchRepository.findByStatusCompleto().contains(mCompleta));
     }
 
     @Test
     void shouldFindByStatusEsperando() {
+        List<Match> statusEsperando = this.matchRepository.findByStatusEsperando();
+        assertEquals(statusEsperando.size(), 1);
         assertTrue(this.matchRepository.findByStatusEsperando().contains(mEsperando));
     }
 
     @Test
     void shouldFindWatchable() {
         List<Match> watchable = this.matchRepository.findWatchable();
+        assertEquals(watchable.size(), 2);
         assertTrue(watchable.contains(mEmpezada));
         assertTrue(watchable.contains(mCompleta));
     }
@@ -108,6 +119,7 @@ public class MatchRepositoryTests {
     @Test
     void shouldFindActive() {
         List<Match> active = this.matchRepository.findActive();
+        assertEquals(active.size(), 3);
         assertTrue(active.contains(mEmpezada));
         assertTrue(active.contains(mCompleta));
         assertTrue(active.contains(mEmpezada));
@@ -115,26 +127,38 @@ public class MatchRepositoryTests {
 
     @Test
     void shouldFindFinished() {
-        assertTrue(this.matchRepository.findFinished().contains(mTerminada));
+        List<Match> findFinished = this.matchRepository.findFinished();
+        assertEquals(findFinished.size(), 1);
+        assertTrue(findFinished.contains(mTerminada));
     }
 
     @Test
     void shouldFindAllMatchesCreatedByUser() {
-        assertTrue(this.matchRepository.findAllMatchesCreatedByUser(10).contains(mTerminada));
+        List<Match> allMatchesCreatedByUser = this.matchRepository.findAllMatchesCreatedByUser(10);
+        assertEquals(allMatchesCreatedByUser.size(), 1);
+        assertTrue(allMatchesCreatedByUser.contains(mTerminada));
     }
 
-    @Test
-    void shouldAllMatchesPlayedByUser() {
-        assertTrue(this.matchRepository.findAllMatchesPlayedByUser(10).contains(mTerminada));
-        assertTrue(this.matchRepository.findAllMatchesPlayedByUser(11).contains(mTerminada));
+    @ParameterizedTest
+    @ValueSource(ints = { 1,2,3,5,7,8,9,11,12,13,14,15,16,17,18,19,20,22,23,24,25,26 })
+    void shouldNotFindAllMatchesCreatedByUser(int id) {
+        List<Match> allMatchesCreatedByUser = this.matchRepository.findAllMatchesCreatedByUser(id);
+        assertEquals(allMatchesCreatedByUser.size(), 0);
     }
 
-    @Test
-    void shouldGetByStatus() {
-        assertTrue(this.matchRepository.getByStatus(MatchStatus.COMPLETO).contains(mCompleta));
-        assertTrue(this.matchRepository.getByStatus(MatchStatus.EMPEZADO).contains(mEmpezada));
-        assertTrue(this.matchRepository.getByStatus(MatchStatus.ESPERANDO).contains(mEsperando));
-        assertTrue(this.matchRepository.getByStatus(MatchStatus.TERMINADO).contains(mTerminada));
+    @ParameterizedTest
+    @ValueSource(ints = { 10, 11 })
+    void shouldFindAllMatchesPlayedByUser(int id) {
+        List<Match> allMatchesPlayedByUser = this.matchRepository.findAllMatchesPlayedByUser(id);
+        assertEquals(allMatchesPlayedByUser.size(), 1);
+        assertTrue(allMatchesPlayedByUser.contains(mTerminada));
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = { 14,15,16,17,18,19 })
+    void shouldNotFindAllMatchesPlayedByUser(int id) {
+        List<Match> allMatchesPlayedByUser = this.matchRepository.findAllMatchesPlayedByUser(id);
+        assertEquals(allMatchesPlayedByUser.size(), 0);
     }
     
 

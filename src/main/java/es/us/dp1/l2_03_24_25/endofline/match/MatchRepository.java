@@ -34,17 +34,4 @@ public interface MatchRepository extends CrudRepository<Match, Integer> {
     @Query("SELECT m FROM Match m WHERE m.endDate IS NOT NULL AND :userId IN (SELECT p.id FROM m.players p)")
     List<Match> findAllMatchesPlayedByUser(Integer userId);
 
-    default List<Match> getByStatus(final MatchStatus status) {
-        return switch (status) {
-            case TERMINADO ->
-                findByEndDateIsNotNull();
-            case EMPEZADO ->
-                findByStartDateIsNotNull();
-            case COMPLETO ->
-                findByStatusCompleto();
-            case ESPERANDO ->
-                findByStatusEsperando();
-        };
-    }
-
 }
