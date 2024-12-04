@@ -55,6 +55,7 @@ export default function Match() {
             return;
         }
         const moves = match.getLegalPositions(currentUser.id);
+        setLegalMoves(moves);
         if (moves.length === 0) {
             setIsLoseScreenVisible(true);
         } else {
@@ -176,11 +177,10 @@ export default function Match() {
                 </div>
                 <div className='match-status-container'>
                     {match && <MatchInfo match={match} />}
-                </div>
-                <div 
+                 </div>
+                { isLoseScreenVisible && <div 
                     id="lose-screen" 
                     style={{
-                        visibility: isLoseScreenVisible? "visible":"hidden",
                         position: "fixed",
                         top: 0,
                         left: 0,
@@ -197,7 +197,7 @@ export default function Match() {
                         <img src={respawn} style={{ cursor: "pointer", width:"135%" }} onClick={spectate} />
                         <img src={tittle} style={{ cursor: "pointer", width:"135%" }} onClick={toggleExitModalLost} />
                     </div>
-                </div>
+                </div>}
             </div>
 
             <Modal isOpen={isEnergySelected} toggle={toggleEnergySelectedFailure}>
