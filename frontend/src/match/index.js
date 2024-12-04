@@ -23,9 +23,12 @@ export default function Match() {
     const [isEnergySelected, setIsEnergySelected] = useState(false);
     const [legalMoves, setLegalMoves] = useState([]);
     const [isExitModalOpen, setIsExitModalOpen] = useState(false);
+    const [isExitModalLostOpen, setIsExitModalLostOpen] = useState(false);
     const [isCreatorExitModalOpen, setIsCreatorExitModalOpen] = useState(false);
+    const [isLoseScreenVisible, setIsLoseScreenVisible] = useState(false);
 
     const toggleExitModal = () => setIsExitModalOpen(!isExitModalOpen);
+    const toggleExitModalLost = () => setIsExitModalLostOpen(!isExitModalLostOpen);
     const toggleCreatorExitModal = () => setIsCreatorExitModalOpen(!isCreatorExitModalOpen);
 
     const toggleEnergySelectedFailure = () => setIsEnergySelected(!isEnergySelected);
@@ -35,24 +38,41 @@ export default function Match() {
     };
 
     const match = useMatch({ matchId: matchId, ownPlayerId: currentUser.id });
+    const minecraftSound = new Audio('../static/audios/critic.mp3');
+    const minecraftSong = new Audio('../static/audios/minecraft.mp3');
 
     useEffect(() => {
         if (!match || !selectedCard) {
             if (!selectedCard) {
                 setLegalMoves([]);
-            } 
+            }
             return;
         }
         const moves = match.getLegalPositions(currentUser.id);
-        setLegalMoves(moves);
+        if (moves.length === 0) {
+            setIsLoseScreenVisible(true);
+        } else {
+            setIsLoseScreenVisible(false);
+        }
     }, [match, selectedCard, currentUser.id]);
+
+    useEffect(() => {
+        if (isLoseScreenVisible) {
+            minecraftSound.play();
+            minecraftSong.play();
+        }
+    }, [isLoseScreenVisible]);
+
+    const spectate = () => {
+        setIsLoseScreenVisible(false);
+    };
 
     const handlePlaceCard = async (pos, rotation) => {
         const card = selectedCard.clone();
         const ownPlayer = match.getPlayerById(currentUser.id);
         const indexOfCard = ownPlayer.hand.indexOf(selectedCard);
-        if (indexOfCard > -1) { 
-            ownPlayer.hand.splice(indexOfCard, 1); 
+        if (indexOfCard > -1) {
+            ownPlayer.hand.splice(indexOfCard, 1);
         }
         card.rotation = mod(rotation - 2, 4) * 90;
 
@@ -85,6 +105,24 @@ export default function Match() {
             window.alert("Invalid exit from match");
         }
         toggleExitModal();
+    }
+
+    async function handleClickExitLost() {
+        const response = await fetch("/api/v1/matches/" + matchId + "/users/" + currentUser.id, {
+            method: "DELETE",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${jwt}`,
+                Accept: "application/json"
+            },
+        });
+
+        if (response.status === 200) {
+            navigate('/dashboard/active');
+        } else {
+            window.alert("Invalid exit from match");
+        }
+        toggleExitModalLost();
     }
 
     return (
@@ -133,7 +171,15 @@ export default function Match() {
                 <div className='match-status-container'>
                     {match && <MatchInfo match={match} />}
                 </div>
+                <div id="lose-screen" style={{visibility: "true", position: "fixed", top: 0, left: 0, width: "100vw", height: "100vh", backgroundColor: "rgba(255, 0, 0, 0.7)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", zIndex: 1000}}>
+                    <img src="../static/images/loseScreen/youDied.png" style={{ marginBottom: "50px" }}/>
+                    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "20px" }}>
+                        <img src="../../static/images/loseScreen/respawn.png" style={{ cursor: "pointer" }} onClick={spectate} />
+                        <img src="../../static/images/loseScreen/tittleScreen.png" style={{ cursor: "pointer" }} onClick={toggleExitModalLost} />
+                    </div>
+                </div>
             </div>
+
             <Modal isOpen={isEnergySelected} toggle={toggleEnergySelectedFailure}>
                 <ModalHeader toggle={toggleEnergySelectedFailure}>Energy selected</ModalHeader>
                 <ModalBody>
@@ -148,23 +194,33 @@ export default function Match() {
             </Modal>
             <Modal isOpen={isExitModalOpen} toggle={toggleExitModal}>
                 <ModalBody>
-                    Si sales ahora de la partida, se te sumará como derrota ¿Seguro que quieres salir de la partida ahora?
+                    If you leave, this match will be saved as lost. Do you still want to leave?
                 </ModalBody>
                 <ModalFooter>
-                    <Button color="danger" onClick={handleClickExit}>Sí, salir</Button>
-                    <Button color="secondary" onClick={toggleExitModal}>Cancelar</Button>
+                    <Button color="danger" onClick={handleClickExit}>Yes, leave</Button>
+                    <Button color="secondary" onClick={toggleExitModal}>Cancel</Button>
+                </ModalFooter>
+            </Modal>
+            <Modal isOpen={isExitModalLostOpen} toggle={toggleExitModalLost}>
+                <ModalBody>
+                    This button will lead you back to the dashboard. Do you still want to continue?
+                </ModalBody>
+                <ModalFooter>
+                    <Button color="danger" onClick={handleClickExitLost}>Yes</Button>
+                    <Button color="secondary" onClick={toggleExitModalLost}>No</Button>
                 </ModalFooter>
             </Modal>
             <Modal isOpen={isCreatorExitModalOpen} toggle={toggleCreatorExitModal}>
                 <ModalBody>
-                    Como creador de la partida, si sales ahora, la partida finalizará para todos. ¿Estás seguro de que quieres salir?
+                    As the creator, if you leave now, this match will be deleted for everyone. Do you really want to leave?
                 </ModalBody>
                 <ModalFooter>
-                    <Button color="danger" onClick={handleClickExit}>Sí, salir</Button>
-                    <Button color="secondary" onClick={toggleCreatorExitModal}>Cancelar</Button>
+                    <Button color="danger" onClick={handleClickExit}>Yes, leave</Button>
+                    <Button color="secondary" onClick={toggleCreatorExitModal}>Cancel</Button>
                 </ModalFooter>
             </Modal>
         </>
     );
 }
+
 

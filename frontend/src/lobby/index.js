@@ -97,11 +97,11 @@ export default function Lobby( ) {
         </div>
         <Modal isOpen={isExitModalOpen} toggle={toggleExitModal}>
             <ModalBody>
-                ¿Seguro que quieres salir de la partida?
+                ¿Do you really want to exit the match?
             </ModalBody>
             <ModalFooter>
-                <Button color="danger" onClick={handleClickExit}>Sí, salir</Button>
-                <Button color="secondary" onClick={toggleExitModal}>Cancelar</Button>
+                <Button color="danger" onClick={handleClickExit}>Yes, leave</Button>
+                <Button color="secondary" onClick={toggleExitModal}>Cancel</Button>
             </ModalFooter>
         </Modal>
     </>
