@@ -48,6 +48,7 @@ class UserRestController {
 
 	private final UserService userService;
 	private final AuthoritiesService authService;
+	private static final String ADMIN = "ADMIN";
 
 	@Autowired
 	public UserRestController(UserService userService, AuthoritiesService authService) {
@@ -58,28 +59,16 @@ class UserRestController {
 	@GetMapping
 	public ResponseEntity<List<User>> findAll(@RequestParam(required = false) String auth) {
 		List<User> res;
-		if (auth != null) {
-			res = (List<User>) userService.findAllByAuthority(auth);
-		} else
-			res = (List<User>) userService.findAll();
-		return new ResponseEntity<>(res, HttpStatus.OK);
-	}
-
-	@GetMapping(value = "profile/{userId}")
-	public ResponseEntity<UserDTO> findOwnUserById(
-			@PathVariable("userId") Integer userId) {
-		User user = userService.findUserById(userId);
-		if (user == null) {
-			throw new ResourceNotFoundException("User " + userId + " not found");
-		}
 		User currentUser = userService.findCurrentUser();
-		UserDTO u;
-		if (currentUser.getId().equals(userId)) {
-			u = new UserDTO(user);
+		if (currentUser.hasAuthority(ADMIN)) {
+			if (auth != null) {
+				res = (List<User>) userService.findAllByAuthority(auth);
+			} else
+				res = (List<User>) userService.findAll();
 		} else {
 			throw new AccessDeniedException();
 		}
-		return new ResponseEntity<>(u, HttpStatus.OK);
+		return new ResponseEntity<>(res, HttpStatus.OK);
 	}
 
 	@GetMapping(value = "{userId}/friends")
@@ -134,20 +123,59 @@ class UserRestController {
 
 	@GetMapping(value = "{id}")
 	public ResponseEntity<User> findById(@PathVariable("id") Integer id) {
-		return new ResponseEntity<>(userService.findUserById(id), HttpStatus.OK);
+		User user = userService.findUserById(id);
+		if (user == null) {
+			throw new ResourceNotFoundException("User " + id + " not found");
+		}
+		User currentUser = userService.findCurrentUser();
+		User res;
+		if (currentUser.hasAuthority(ADMIN)) {
+			res = userService.findUserById(id);
+		} else {
+			throw new AccessDeniedException();
+		}
+		return new ResponseEntity<>(res, HttpStatus.OK);
+	}
+
+	@GetMapping(value = "profile/{userId}")
+	public ResponseEntity<UserDTO> findOwnUserById(
+			@PathVariable("userId") Integer userId) {
+		User user = userService.findUserById(userId);
+		if (user == null) {
+			throw new ResourceNotFoundException("User " + userId + " not found");
+		}
+		User currentUser = userService.findCurrentUser();
+		UserDTO u;
+		if (currentUser.getId().equals(userId)) {
+			u = new UserDTO(user);
+		} else {
+			throw new AccessDeniedException();
+		}
+		return new ResponseEntity<>(u, HttpStatus.OK);
 	}
 
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	public ResponseEntity<User> create(@RequestBody @Valid User user) {
-		User savedUser = userService.saveUser(user);
+		User currentUser = userService.findCurrentUser();
+		User savedUser;
+		if (currentUser.hasAuthority(ADMIN)) {
+			savedUser = userService.saveUser(user);
+		} else {
+			throw new AccessDeniedException();
+		}
 		return new ResponseEntity<>(savedUser, HttpStatus.CREATED);
 	}
 
 	@PutMapping(value = "{userId}")
 	@ResponseStatus(HttpStatus.OK)
 	public ResponseEntity<User> update(@PathVariable("userId") Integer id, @RequestBody @Valid User user) {
-		RestPreconditions.checkNotNull(userService.findUserById(id), "User", "ID", id);
+		User currentUser = userService.findCurrentUser();
+		if (currentUser.hasAuthority(ADMIN)) {
+			RestPreconditions.checkNotNull(userService.findUserById(id), "User", "ID", id);
+		} else {
+			throw new AccessDeniedException();
+		}
 		return new ResponseEntity<>(this.userService.updateUser(user, id), HttpStatus.OK);
 	}
 
@@ -207,7 +235,7 @@ class UserRestController {
 
 	@PutMapping(value = "/profile/{userId}")
 	@ResponseStatus(HttpStatus.OK)
-	public ResponseEntity<User> updateOwnUserProfile(
+	public ResponseEntity<UserDTO> updateOwnUserProfile(
 			@PathVariable("userId") Integer userId,
 			@RequestBody @Valid User user) {
 		User currentUser = userService.findCurrentUser();
@@ -215,18 +243,24 @@ class UserRestController {
 			throw new AccessDeniedException();
 		}
 		RestPreconditions.checkNotNull(userService.findUserById(userId), "User", "ID", userId);
-		return new ResponseEntity<>(this.userService.updateUser(user, userId), HttpStatus.OK);
+		UserDTO updatedUser = new UserDTO(this.userService.updateUser(user, userId));
+		return new ResponseEntity<>(updatedUser, HttpStatus.OK);
 	}
 
 	@DeleteMapping(value = "{userId}")
 	@ResponseStatus(HttpStatus.OK)
 	public ResponseEntity<MessageResponse> delete(@PathVariable("userId") int id) {
-		RestPreconditions.checkNotNull(userService.findUserById(id), "User", "ID", id);
-		if (userService.findCurrentUser().getId() != id) {
-			userService.deleteUser(id);
-			return new ResponseEntity<>(new MessageResponse("User deleted!"), HttpStatus.OK);
-		} else
-			throw new AccessDeniedException("You can't delete yourself!");
+		User currentUser = userService.findCurrentUser();
+		if (currentUser.hasAuthority(ADMIN)) {
+			RestPreconditions.checkNotNull(userService.findUserById(id), "User", "ID", id);
+			if (userService.findCurrentUser().getId() != id) {
+				userService.deleteUser(id);
+				return new ResponseEntity<>(new MessageResponse("User deleted!"), HttpStatus.OK);
+			} else
+				throw new AccessDeniedException("You can't delete yourself!");
+		} else {
+			throw new AccessDeniedException();
+		}
 	}
 
 }
