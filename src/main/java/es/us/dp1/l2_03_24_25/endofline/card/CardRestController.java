@@ -70,7 +70,7 @@ public class CardRestController {
         Match matchOfPlayer = matchService.findCurrentMatchOfPlayer(userId);
         List<Card> newCards = newcardRequestDTOs.stream().map(c-> new Card(c, matchOfPlayer, currentUser)).toList();
         // TODO: Hacer esta comprobacion mas adelante Boolean playerInMatchIsOwnerOfNewCards = newCards.stream().allMatch(c-> c.getMatch().equals(matchOfPlayer) && c.getPlayer().equals(currentUser));
-        if (userId.equals(currentUser.getId()) && matchOfPlayer != null && matchOfPlayer.getId() == matchId) {
+        if (userId.equals(currentUser.getId()) && matchOfPlayer != null && matchOfPlayer.getId().equals(matchId)) {
             Match match = matchService.findMatchById(matchId);
             User player = userService.findUserById(userId);
             Integer turn = match.getTurn();
