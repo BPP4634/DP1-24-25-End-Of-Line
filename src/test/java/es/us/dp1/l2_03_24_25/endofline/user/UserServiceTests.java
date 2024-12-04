@@ -6,7 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -124,6 +126,46 @@ class UserServiceTests {
 
         int finalCount = ((Collection<User>) this.userService.findAll()).size();
         assertEquals(count + 1, finalCount);
+    }
+
+    @Test
+    @Transactional
+    public void shouldDeleteUser() {
+
+        User user1 = new User();
+        user1.setUsername("Pepe");
+        user1.setPassword("password");
+        user1.setAuthority(authService.findByAuthority("ADMIN"));
+
+        User user2 = new User();
+        user2.setUsername("Maria");
+        user2.setPassword("password");
+        user2.setAuthority(authService.findByAuthority("PLAYER"));
+        user2.setFriends(new HashSet<>(Set.of()));
+
+        User user3 = new User();
+        user3.setUsername("Lola");
+        user3.setPassword("password");
+        user3.setAuthority(authService.findByAuthority("PLAYER"));
+        user3.setFriends(new HashSet<>(Set.of()));
+
+        user1.setFriendRequests(new HashSet<>());
+        user1.setFriends(new HashSet<>(Set.of(user2, user3)));
+        user2.setFriendRequests(new HashSet<>(Set.of(user3)));
+        user2.setFriends(new HashSet<>(Set.of(user1)));
+        user3.setFriendRequests(new HashSet<>());
+        user3.setFriends(new HashSet<>(Set.of(user1)));
+
+        this.userService.saveUser(user1);
+        this.userService.saveUser(user2);
+        this.userService.saveUser(user3);
+
+        int count = ((Collection<User>) this.userService.findAll()).size();
+
+        userService.deleteUser(user2.getId());
+
+        int finalCount = ((Collection<User>) this.userService.findAll()).size();
+        assertEquals(count - 1, finalCount);
     }
 
     // @Test

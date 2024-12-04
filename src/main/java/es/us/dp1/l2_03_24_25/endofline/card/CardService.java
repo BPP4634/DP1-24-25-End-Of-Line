@@ -117,7 +117,8 @@ public class CardService {
         return result;
     }
 
-    private Card createNewCard(Match match, User player) {
+    @Transactional
+    public Card createNewCard(Match match, User player) {
         Random r = new Random();
         MatchMode mode = match.getMode();
         Integer rcId = 1 + r.nextInt(8);

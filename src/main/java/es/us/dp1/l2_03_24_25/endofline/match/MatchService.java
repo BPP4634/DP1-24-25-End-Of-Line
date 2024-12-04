@@ -56,29 +56,20 @@ public class MatchService {
         return (List<Match>) matchRepository.findAll();
     }
 
-    @Transactional(readOnly = true)
-    public List<Match> findAllByStatus(MatchStatus status) {
-        return matchRepository.getByStatus(status);
-    }
-
-    @Transactional(readOnly = true)
-    public List<Match> findJoinable() {
-        return matchRepository.findByStatusEsperando();
-    }
-
-    @Transactional(readOnly = true)
-    public List<Match> findWatchable() {
-        return matchRepository.findWatchable();
-    }
-
-    @Transactional(readOnly = true)
-    public List<Match> findActive() {
-        return matchRepository.findActive();
-    }
-
-    @Transactional(readOnly = true)
-    public List<Match> findFinished() {
-        return matchRepository.findFinished();
+    public List<Match> findAllByFilter(String filter) {
+        List<Match> matches = new ArrayList<>();
+        if (filter == null) {
+            return findAll();
+        } else if (filter.equals("active")) {
+            return matchRepository.findActive();
+        } else if (filter.equals("joinable")) {
+            return matchRepository.findByStatusEsperando();
+        } else if (filter.equals("watchable")) {
+            return matchRepository.findWatchable();
+        } else if (filter.equals("finished")) {
+            return matchRepository.findFinished();
+        }
+        return matches;
     }
 
     @Transactional(readOnly = true)
@@ -233,16 +224,24 @@ public class MatchService {
     public void updateNewTurn(Match match) {
         match.setTurn(match.getTurn() + 1);
         List<User> players = match.getMatchOrder();
+        Boolean matchIsEnded = false;
         if (match.getTurn() >= players.size()) {
             match.setRound(match.getRound() + 1);
             match.setTurn(0);
             players.removeAll(match.getLosers());
-            match.setMatchOrder(userService.orderPlayers(match, players));
-            for (User player : players) {
-                cardService.chargeHand(match, player);
+            if (checkEndOfMatch(players)) {
+                finishMatch(match);
+                matchIsEnded=true;
+            } else {
+                match.setMatchOrder(userService.orderPlayers(match, players));
+                for (User player : players) {
+                    cardService.chargeHand(match, player);
+                }
             }
         }
-        stateService.startTurnOfPlayer(match, players.get(match.getTurn()));
+        if (!matchIsEnded) {
+            stateService.startTurnOfPlayer(match, players.get(match.getTurn()));
+        }
         matchRepository.save(match);
     }
 

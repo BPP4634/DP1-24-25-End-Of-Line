@@ -18,9 +18,9 @@ export default function Dashboard() {
     const [, setMessage] = useState(null);
     const [, setVisible] = useState(false);
 
-    const [friends, setFriends] = useFetchState(
+    const [friends,] = useFetchState(
         [],
-        `/api/v1/profile/friends/${userJWT.id}/online`,
+        `/api/v1/users/${userJWT.id}/friends?following=true&online=true`,
         jwt,
         setMessage,
         setVisible,

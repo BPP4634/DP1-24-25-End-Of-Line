@@ -30,6 +30,8 @@ public class UserDTO {
 
     Set<String> friendRequests;
 
+    Boolean online;
+
     public UserDTO(User u) {
         this.id = u.getId();
         this.username = u.getUsername();
@@ -37,7 +39,8 @@ public class UserDTO {
         this.matchesWon = u.getMatchesWon();
         this.matchesPlayed = u.getMatchesPlayed();
         this.matchesLost = u.getMatchesLost();
-        this.friends = u.getFriends().stream().map(f->f.getUsername()).collect(Collectors.toSet());
-        this.friendRequests = u.getFriendRequests().stream().map(f->f.getUsername()).collect(Collectors.toSet());
+        this.friends = u.getFriends() != null ? u.getFriends().stream().map(f->f.getUsername()).collect(Collectors.toSet()) : null;
+        this.friendRequests = u.getFriendRequests() != null ? u.getFriendRequests().stream().map(f->f.getUsername()).collect(Collectors.toSet()) : null;
+        this.online = u.getOnline() != null ? u.getOnline() : null;
     }
 }

@@ -26,6 +26,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -41,10 +42,13 @@ public class UserService {
 
 	private CardService cardService;
 
+	private PasswordEncoder passwordEncoder;
+
 	@Autowired
-	public UserService(UserRepository userRepository, CardService cardService) {
+	public UserService(UserRepository userRepository, CardService cardService, PasswordEncoder passwordEncoder) {
 		this.userRepository = userRepository;
 		this.cardService = cardService;
+		this.passwordEncoder = passwordEncoder;
 
 	}
 
@@ -84,14 +88,6 @@ public class UserService {
 		return userRepository.findAll();
 	}
 
-	@Transactional(readOnly = true)
-	public List<User> findAllUsersExceptTheCurrentOne(User currentUser) {
-		List<User> res = userRepository.findAllUsers();
-		res.remove(currentUser);
-		res.removeAll(currentUser.getFriends());
-		return res;
-	}
-
 	public Iterable<User> findAllByAuthority(String auth) {
 		return userRepository.findAllByAuthority(auth);
 	}
@@ -99,6 +95,7 @@ public class UserService {
 	@Transactional
 	public User updateUser(@Valid User user, Integer idToUpdate) {
 		User toUpdate = findUserById(idToUpdate);
+		user.setPassword(passwordEncoder.encode(user.getPassword()));
 		BeanUtils.copyProperties(user, toUpdate, "id");
 		userRepository.save(toUpdate);
 
@@ -106,49 +103,15 @@ public class UserService {
 	}
 
 	@Transactional
-	public User addFriendRequest(User currentUser, User requestedUser) {
-		requestedUser.getFriendRequests().add(currentUser);
-		return requestedUser;
-	}
-
-	@Transactional
-	public User acceptFriendRequest(User currentUser, User requestedUser) {
-		currentUser.getFriends().add(requestedUser);
-		requestedUser.getFriends().add(currentUser);
-		currentUser.getFriendRequests().remove(requestedUser);
-		return currentUser;
-	}
-
-	@Transactional
-	public User deleteFriendRequest(User currentUser, User requestedUser) {
-		currentUser.getFriendRequests().remove(requestedUser);
-		return currentUser;
-	}
-
-	@Transactional
-	public User deleteFriend(User currentUser, User requestedUser) {
-		currentUser.getFriends().remove(requestedUser);
-		requestedUser.getFriends().remove(currentUser);
-		return currentUser;
-	}
-
-	@Transactional
-	public void changeUserToOnline(User user) {
-		user.setOnline(true);
-		userRepository.save(user);
-	}
-
-	@Transactional
-	public void changeUserToOffline(User user) {
-		user.setOnline(false);
-		userRepository.save(user);
-	}
-
-	@Transactional
 	public void deleteUser(Integer id) {
 		User toDelete = findUserById(id);
 		// deleteRelations(id, toDelete.getAuthority().getAuthority());
 		// this.userRepository.deletePlayerRelation(id);
+		
+		List<User> users = (List<User>) findAll();
+		users.stream().filter(u -> u.getFriendRequests().contains(toDelete)).forEach(u -> u.getFriendRequests().remove(toDelete));
+		users.stream().filter(u -> u.getFriends().contains(toDelete)).forEach(u -> u.getFriends().remove(toDelete));
+
 		this.userRepository.delete(toDelete);
 	}
 
@@ -164,5 +127,79 @@ public class UserService {
 			// cmp = Comparator.comparingInt(p -> p.getId());
 		}
 		return players.stream().sorted(cmp.reversed()).collect(Collectors.toList());
+	}
+
+	@Transactional(readOnly = true)
+	public List<User> findAllNoFollowingUsers(User user) {
+		List<User> res = (List<User>) userRepository.findAll();
+		res.remove(user);
+		res.removeAll(user.getFriends());
+		return res;
+	}
+
+	@Transactional(readOnly = true)
+	public List<User> findAllFriends(User user) {
+		List<User> res = user.getFriends().stream().toList();
+		return res;
+	}
+
+	@Transactional(readOnly = true)
+	public List<User> findAllFriendsOnline(User user) {
+		List<User> res = user.getFriends().stream().filter(f -> f.getOnline()).toList();
+		return res;
+	}
+
+	@Transactional(readOnly = true)
+	public List<User> findAllFriendRequests(User user) {
+		List<User> res = user.getFriendRequests().stream().toList();
+		return res;
+	}
+
+	@Transactional
+	public User addFriendRequest(User user, User requestedUser) {
+		requestedUser.getFriendRequests().add(user);
+		userRepository.save(requestedUser);
+		return user;
+	}
+
+	@Transactional
+	public User acceptFriendRequest(User user, User requestedUser) {
+		user.getFriends().add(requestedUser);
+		requestedUser.getFriends().add(user);
+		user.getFriendRequests().remove(requestedUser);
+		if (requestedUser.getFriendRequests().contains(user)) {
+			requestedUser.getFriendRequests().remove(user);
+		}
+		userRepository.save(user);
+		userRepository.save(requestedUser);
+		return user;
+	}
+
+	@Transactional
+	public User deleteFriendRequest(User user, User requestedUser) {
+		user.getFriendRequests().remove(requestedUser);
+		userRepository.save(user);
+		return user;
+	}
+
+	@Transactional
+	public User deleteFriend(User user, User friend) {
+		user.getFriends().remove(friend);
+		friend.getFriends().remove(user);
+		userRepository.save(user);
+		userRepository.save(friend);
+		return user;
+	}
+
+	@Transactional
+	public void changeUserToOnline(User user) {
+		user.setOnline(true);
+		userRepository.save(user);
+	}
+
+	@Transactional
+	public void changeUserToOffline(User user) {
+		user.setOnline(false);
+		userRepository.save(user);
 	}
 }
