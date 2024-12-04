@@ -61,7 +61,7 @@ class UserControllerTests {
 	@Autowired
 	private MockMvc mockMvc;
 
-	private Authorities auth;
+	private Authorities auth, auth1, auth2;
 	private User user, logged;
 
 	@BeforeEach
@@ -69,6 +69,14 @@ class UserControllerTests {
 		auth = new Authorities();
 		auth.setId(TEST_AUTH_ID);
 		auth.setAuthority("VET");
+
+		auth1 = new Authorities();
+		auth1.setId(TEST_AUTH_ID);
+		auth1.setAuthority("ADMIN");
+
+		auth2 = new Authorities();
+		auth2.setId(TEST_AUTH_ID);
+		auth2.setAuthority("PLAYER");
 
 		user = new User();
 		user.setId(1);
@@ -95,6 +103,8 @@ class UserControllerTests {
 	@Test
 	@WithMockUser("admin")
 	void shouldFindAll() throws Exception {
+		logged.setAuthority(auth1);
+
 		User sara = new User();
 		sara.setId(2);
 		sara.setUsername("Sara");
@@ -112,8 +122,29 @@ class UserControllerTests {
 	}
 
 	@Test
+	@WithMockUser("player")
+	void shouldNotFindAll() throws Exception {
+		logged.setAuthority(auth2);
+
+		User sara = new User();
+		sara.setId(2);
+		sara.setUsername("Sara");
+
+		User juan = new User();
+		juan.setId(3);
+		juan.setUsername("Juan");
+
+		when(this.userService.findAll()).thenReturn(List.of(user, sara, juan));
+
+		mockMvc.perform(get(BASE_URL)).andExpect(status().isForbidden())
+				.andExpect(result -> assertTrue(result.getResolvedException() instanceof AccessDeniedException));
+	}
+
+	@Test
 	@WithMockUser("admin")
 	void shouldFindAllWithAuthority() throws Exception {
+		logged.setAuthority(auth1);
+
 		Authorities aux = new Authorities();
 		aux.setId(2);
 		aux.setAuthority("AUX");
@@ -136,7 +167,32 @@ class UserControllerTests {
 	}
 
 	@Test
-	@WithMockUser("admin")
+	@WithMockUser("player")
+	void shouldNotFindAllWithAuthority() throws Exception {
+		logged.setAuthority(auth2);
+
+		Authorities aux = new Authorities();
+		aux.setId(2);
+		aux.setAuthority("AUX");
+
+		User sara = new User();
+		sara.setId(2);
+		sara.setUsername("Sara");
+		sara.setAuthority(aux);
+
+		User juan = new User();
+		juan.setId(3);
+		juan.setUsername("Juan");
+		juan.setAuthority(auth);
+
+		when(this.userService.findAllByAuthority(auth.getAuthority())).thenReturn(List.of(user, juan));
+
+		mockMvc.perform(get(BASE_URL).param("auth", "VET")).andExpect(status().isForbidden())
+				.andExpect(result -> assertTrue(result.getResolvedException() instanceof AccessDeniedException));
+	}
+
+	@Test
+	@WithMockUser("user")
 	void shouldFindAllAuths() throws Exception {
 		Authorities aux = new Authorities();
 		aux.setId(2);
@@ -152,7 +208,10 @@ class UserControllerTests {
 	@Test
 	@WithMockUser("admin")
 	void shouldReturnUser() throws Exception {
+		logged.setAuthority(auth1);
+
 		when(this.userService.findUserById(TEST_USER_ID)).thenReturn(user);
+
 		mockMvc.perform(get(BASE_URL + "/{id}", TEST_USER_ID)).andExpect(status().isOk())
 				.andExpect(jsonPath("$.id").value(TEST_USER_ID))
 				.andExpect(jsonPath("$.username").value(user.getUsername()))
@@ -160,8 +219,21 @@ class UserControllerTests {
 	}
 
 	@Test
+	@WithMockUser("player")
+	void shouldNotReturnUser() throws Exception {
+		logged.setAuthority(auth2);
+
+		when(this.userService.findUserById(TEST_USER_ID)).thenReturn(user);
+
+		mockMvc.perform(get(BASE_URL + "/{id}", TEST_USER_ID)).andExpect(status().isForbidden())
+				.andExpect(result -> assertTrue(result.getResolvedException() instanceof AccessDeniedException));
+	}
+
+	@Test
 	@WithMockUser("admin")
 	void shouldReturnNotFoundUser() throws Exception {
+		logged.setAuthority(auth1);
+
 		when(this.userService.findUserById(TEST_USER_ID)).thenThrow(ResourceNotFoundException.class);
 		mockMvc.perform(get(BASE_URL + "/{id}", TEST_USER_ID)).andExpect(status().isNotFound());
 	}
@@ -169,6 +241,8 @@ class UserControllerTests {
 	@Test
 	@WithMockUser("admin")
 	void shouldCreateUser() throws Exception {
+		logged.setAuthority(auth1);
+
 		User aux = new User();
 		aux.setUsername("Prueba");
 		aux.setPassword("Prueba");
@@ -179,8 +253,25 @@ class UserControllerTests {
 	}
 
 	@Test
+	@WithMockUser("player")
+	void shouldNotCreateUser() throws Exception {
+		logged.setAuthority(auth2);
+
+		User aux = new User();
+		aux.setUsername("Prueba");
+		aux.setPassword("Prueba");
+		aux.setAuthority(auth);
+
+		mockMvc.perform(post(BASE_URL).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+				.content(objectMapper.writeValueAsString(aux))).andExpect(status().isForbidden())
+				.andExpect(result -> assertTrue(result.getResolvedException() instanceof AccessDeniedException));
+	}
+
+	@Test
 	@WithMockUser("admin")
 	void shouldUpdateUser() throws Exception {
+		logged.setAuthority(auth1);
+
 		user.setUsername("UPDATED");
 		user.setPassword("CHANGED");
 
@@ -193,8 +284,26 @@ class UserControllerTests {
 	}
 
 	@Test
+	@WithMockUser("player")
+	void shouldNotUpdateUser() throws Exception {
+		logged.setAuthority(auth2);
+
+		user.setUsername("UPDATED");
+		user.setPassword("CHANGED");
+
+		when(this.userService.findUserById(TEST_USER_ID)).thenReturn(user);
+		when(this.userService.updateUser(any(User.class), any(Integer.class))).thenReturn(user);
+
+		mockMvc.perform(put(BASE_URL + "/{id}", TEST_USER_ID).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+				.content(objectMapper.writeValueAsString(user))).andExpect(status().isForbidden())
+				.andExpect(result -> assertTrue(result.getResolvedException() instanceof AccessDeniedException));
+	}
+
+	@Test
 	@WithMockUser("admin")
 	void shouldReturnNotFoundUpdateUser() throws Exception {
+		logged.setAuthority(auth1);
+
 		user.setUsername("UPDATED");
 		user.setPassword("UPDATED");
 
@@ -209,6 +318,7 @@ class UserControllerTests {
 	@WithMockUser("admin")
 	void shouldDeleteOtherUser() throws Exception {
 		logged.setId(2);
+		logged.setAuthority(auth1);
 
 		when(this.userService.findUserById(TEST_USER_ID)).thenReturn(user);
 		doNothing().when(this.userService).deleteUser(TEST_USER_ID);
@@ -218,15 +328,41 @@ class UserControllerTests {
 	}
 
 	@Test
-	@WithMockUser("admin")
-	void shouldNotDeleteLoggedUser() throws Exception {
-		logged.setId(TEST_USER_ID);
+	@WithMockUser("player")
+	void shouldNotDeleteOtherUser() throws Exception {
+		logged.setId(2);
+		logged.setAuthority(auth2);
 
 		when(this.userService.findUserById(TEST_USER_ID)).thenReturn(user);
 		doNothing().when(this.userService).deleteUser(TEST_USER_ID);
 
 		mockMvc.perform(delete(BASE_URL + "/{id}", TEST_USER_ID).with(csrf())).andExpect(status().isForbidden())
 				.andExpect(result -> assertTrue(result.getResolvedException() instanceof AccessDeniedException));
+	}
+
+	@Test
+	@WithMockUser("admin")
+	void shouldNotDeleteLoggedUser() throws Exception {
+		logged.setId(TEST_USER_ID);
+		logged.setAuthority(auth1);
+
+		when(this.userService.findUserById(TEST_USER_ID)).thenReturn(user);
+		doNothing().when(this.userService).deleteUser(TEST_USER_ID);
+
+		mockMvc.perform(delete(BASE_URL + "/{id}", TEST_USER_ID).with(csrf())).andExpect(status().isForbidden())
+				.andExpect(result -> assertTrue(result.getResolvedException() instanceof AccessDeniedException));
+	}
+
+	@Test
+	@WithMockUser("admin")
+	void shouldReturnNotFoundDeleteUser() throws Exception {
+		logged.setId(2);
+		logged.setAuthority(auth1);
+
+		when(this.userService.findUserById(TEST_USER_ID)).thenThrow(ResourceNotFoundException.class);
+		doNothing().when(this.userService).deleteUser(TEST_USER_ID);
+
+		mockMvc.perform(delete(BASE_URL + "/{id}", TEST_USER_ID).with(csrf())).andExpect(status().isNotFound());
 	}
 
 }
