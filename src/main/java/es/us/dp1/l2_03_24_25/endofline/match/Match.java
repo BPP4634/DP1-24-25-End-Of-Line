@@ -14,6 +14,8 @@ import lombok.Setter;
 import java.util.Date;
 import java.util.List;
 
+import org.hibernate.annotations.Formula;
+
 import es.us.dp1.l2_03_24_25.endofline.model.NamedEntity;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
 
@@ -74,6 +76,12 @@ public class Match extends NamedEntity {
     public Boolean isJoinable() {
         return getStatus().equals(MatchStatus.ESPERANDO);
     }
+
+    @Formula("(max_players - select count(mp.players_id) from matches_players mp where mp.match_id=id) = 0")
+    Boolean joinable;
+
+    @Formula("max_players - select count(mp.players_id) from matches_players mp where mp.match_id=id")
+    Integer joinability;
 
     @Transient
     public Integer getBoardSize() {

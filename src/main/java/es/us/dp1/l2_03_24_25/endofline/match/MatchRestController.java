@@ -5,6 +5,9 @@ import java.util.Date;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Sort.Order;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -26,6 +29,7 @@ import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
 import es.us.dp1.l2_03_24_25.endofline.match.payload.CreateMatch;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
 import es.us.dp1.l2_03_24_25.endofline.user.UserService;
+import es.us.dp1.l2_03_24_25.endofline.util.AuxForPageable;
 import es.us.dp1.l2_03_24_25.endofline.util.RestPreconditions;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -53,8 +57,17 @@ class MatchRestController {
 
     @GetMapping
     public ResponseEntity<List<MatchDTO>> findAll(
-            @RequestParam(name = "filter", required = false) String filter) {
-        List<Match> matches = matchService.findAllByFilter(filter);
+            @RequestParam(name = "filter", required = false) String filter,
+            @RequestParam(name = "page", required = false) Integer page,
+            @RequestParam(name = "size", required = false) Integer size) {
+        Sort sortForMatches = Sort.by(
+            Order.asc("endDate"),
+            Order.asc("startDate"),
+            Order.asc("joinable"),
+            Order.asc("joinability")
+        );
+        Pageable pageable = AuxForPageable.obtainPage(page, size, sortForMatches);
+        List<Match> matches = matchService.findAllByFilter(filter, pageable);
         List<MatchDTO> matchesDTO = matches.stream().map(MatchDTO::new).toList();
         return new ResponseEntity<>(matchesDTO, HttpStatus.OK);
     }
@@ -72,8 +85,14 @@ class MatchRestController {
     @GetMapping(value = "/users/{userId}")
     public ResponseEntity<List<MatchDTO>> findMatchesOfUser(
             @PathVariable("userId") Integer userId,
-            @RequestParam(name = "filter", required = true) String filter) {
-        List<Match> matches = matchService.findMatchesOfUser(userId, filter);
+            @RequestParam(name = "filter", required = true) String filter,
+            @RequestParam(name = "page", required = false) Integer page,
+            @RequestParam(name = "size", required = false) Integer size) {
+        Sort sortForMatches = Sort.by(
+            Order.desc("startDate")
+        );
+        Pageable pageable = AuxForPageable.obtainPage(page, size, sortForMatches);
+        List<Match> matches = matchService.findMatchesOfUser(userId, filter, pageable);
         List<MatchDTO> matchesDTO = matches.stream().map(MatchDTO::new).toList();
         return new ResponseEntity<>(matchesDTO, HttpStatus.OK);
     }
