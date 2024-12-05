@@ -46,13 +46,12 @@ export default function Match() {
     const match = useMatch({ matchId: matchId, ownPlayerId: currentUser.id });
     const minecraftSound = new Audio(critic);
     const minecraftSong = new Audio(minecraft);
-    const moves = match.getLegalPositions(currentUser.id);
-    if (moves.length === 0) {
+    if (!match && match.getLegalPositions(currentUser.id).length === 0) {
         setIsLoseScreenVisible(true);
     } else {
         setIsLoseScreenVisible(false);
     }
-
+    
     useEffect(() => {
         if (!match || !selectedCard) {
             if (!selectedCard) {
@@ -63,7 +62,7 @@ export default function Match() {
         const moves = match.getLegalPositions(currentUser.id);
         setLegalMoves(moves);
     }, [match, selectedCard, currentUser.id]);
-
+   
     useEffect(() => {
         if (isLoseScreenVisible) {
             minecraftSound.play();
