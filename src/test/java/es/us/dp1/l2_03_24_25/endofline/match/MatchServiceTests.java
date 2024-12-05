@@ -171,4 +171,14 @@ public class MatchServiceTests {
         assertEquals(this.matchService.findAll(pageable).size(), count);
         assertThrows(ResourceNotFoundException.class, () -> this.matchService.findMatchById(m1.getId()));
 	}
+
+    /*TODO
+     * findAllByFilter
+     * findMatchesOfUser
+     * initializeMatch
+     * startMatch
+     * checkGameOver
+     * finishMatch
+     * updateNewTurn
+     */
 }

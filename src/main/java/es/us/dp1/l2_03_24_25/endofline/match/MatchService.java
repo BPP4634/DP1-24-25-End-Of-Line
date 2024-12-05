@@ -57,6 +57,7 @@ public class MatchService {
         return (List<Match>) matchRepository.findAll(pageable);
     }
 
+    @Transactional(readOnly = true)
     public List<Match> findAllByFilter(String filter, Pageable pageable) {
         List<Match> matches = new ArrayList<>();
         if (filter == null) {
@@ -202,8 +203,7 @@ public class MatchService {
         }
     }
 
-    @Transactional
-    public void markLoserFromMatch(Match match, User loser) {
+    private void markLoserFromMatch(Match match, User loser) {
         if (match != null && match.getMatchOrder().contains(loser)) {
             List<User> losers = match.getLosers();
             losers.add(loser);
@@ -213,11 +213,6 @@ public class MatchService {
         } else {
             throw new LessThanZeroMatch("No puedes perder una partida si no estas en ninguna.");
         }
-    }
-
-    @Transactional
-    public Boolean checkEndOfMatch(List<User> remainingPlayers) {
-        return remainingPlayers.size()==1;
     }
 
     @Transactional
@@ -236,7 +231,7 @@ public class MatchService {
             match.setRound(match.getRound() + 1);
             match.setTurn(0);
             players.removeAll(match.getLosers());
-            if (checkEndOfMatch(players)) {
+            if (players.size()==1) {
                 finishMatch(match);
                 matchIsEnded=true;
             } else {
