@@ -1,7 +1,6 @@
 package es.us.dp1.l2_03_24_25.endofline.match;
 
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -22,6 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 import es.us.dp1.l2_03_24_25.endofline.auth.payload.response.MessageResponse;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.MoreThanOneMatchException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.NotLoggedInException;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.NotTheUserException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
 import es.us.dp1.l2_03_24_25.endofline.match.payload.CreateMatch;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
@@ -73,20 +73,7 @@ class MatchRestController {
     public ResponseEntity<List<MatchDTO>> findMatchesOfUser(
             @PathVariable("userId") Integer userId,
             @RequestParam(name = "filter", required = true) String filter) {
-        List<Match> matches = new ArrayList<>();
-        if (filter.equals("created")) {
-            matches = matchService.findMatchesCreatedByUser(userId);
-        } else if (filter.equals("played")) {
-            matches = matchService.findMatchesPlayedByUser(userId);
-        } else if (filter.equals("started")) {
-            Match possibleMatch = matchService.findCurrentMatchOfPlayer(userId);
-            if (possibleMatch != null) {
-                matches.add(possibleMatch);
-            }
-        } else {
-            // TODO: Excepción personalizada
-            throw new RuntimeException("No filter provided");
-        }
+        List<Match> matches = matchService.findMatchesOfUser(userId, filter);
         List<MatchDTO> matchesDTO = matches.stream().map(MatchDTO::new).toList();
         return new ResponseEntity<>(matchesDTO, HttpStatus.OK);
     }
@@ -99,8 +86,7 @@ class MatchRestController {
         User playerToJoin = userService.findUserById(userId);
         User actualPlayer = userService.findCurrentUser();
         if (!playerToJoin.equals(actualPlayer)) {
-            // TODO: Excepción personalizada
-            throw new RuntimeException("You cannot join external players");
+            throw new NotTheUserException(matchToJoin.getName(),playerToJoin.getUsername(),actualPlayer.getUsername());
         }
         Match matchUpdated = matchService.addNewPlayer(matchToJoin, playerToJoin);
         MatchDTO matchDTO = new MatchDTO(matchUpdated);
