@@ -13,6 +13,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.transaction.annotation.Transactional;
 
 import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
@@ -29,6 +31,7 @@ public class MatchServiceTests {
     private User j1, j2, j3, j5, j6;
     private Authorities aj1,aj2;
     private Match m1, m2;
+    private Pageable pageable;
 
     @BeforeEach
     void setup() {
@@ -92,11 +95,13 @@ public class MatchServiceTests {
         ArrayList<User> m2Players = new ArrayList<>(); m2Players.add(j6);
         m2.setPlayers(m2Players);
 
+        pageable=PageRequest.of(0, Integer.MAX_VALUE);
+
     }
 
     @Test
     void shouldFindAll() {
-        assertTrue(this.matchService.findAll().stream().map(m -> m.getId()).toList().contains(m1.getId()));
+        assertTrue(this.matchService.findAll(pageable).stream().map(m -> m.getId()).toList().contains(m1.getId()));
     }
 
     @Test
@@ -142,28 +147,28 @@ public class MatchServiceTests {
     @Test
 	@Transactional
 	void shouldSaveMatch() {
-		int count = this.matchService.findAll().size();
+		int count = this.matchService.findAll(pageable).size();
 		this.matchService.saveMatch(m2);
 		assertNotEquals(0, m2.getId().longValue());
 		assertNotNull(m2.getId());
 
-		int finalCount = this.matchService.findAll().size();
+		int finalCount = this.matchService.findAll(pageable).size();
 		assertEquals(count + 1, finalCount);
 	}
 
     @Test
 	@Transactional
 	void shouldDeleteMatch() {
-		int count = this.matchService.findAll().size();
+		int count = this.matchService.findAll(pageable).size();
 		this.matchService.saveMatch(m2);
 		assertNotEquals(0, m2.getId().longValue());
 		assertNotNull(m2.getId());
 
-		int finalCount = this.matchService.findAll().size();
+		int finalCount = this.matchService.findAll(pageable).size();
 		assertEquals(count + 1, finalCount);
 
         this.matchService.deleteMatch(m1.getId());
-        assertEquals(this.matchService.findAll().size(), count);
+        assertEquals(this.matchService.findAll(pageable).size(), count);
         assertThrows(ResourceNotFoundException.class, () -> this.matchService.findMatchById(m1.getId()));
 	}
 }

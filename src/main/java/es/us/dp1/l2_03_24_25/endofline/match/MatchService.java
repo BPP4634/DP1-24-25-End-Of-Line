@@ -11,6 +11,7 @@ import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -52,22 +53,22 @@ public class MatchService {
     }
 
     @Transactional(readOnly = true)
-    public List<Match> findAll() {
-        return (List<Match>) matchRepository.findAll();
+    public List<Match> findAll(Pageable pageable) {
+        return (List<Match>) matchRepository.findAll(pageable);
     }
 
-    public List<Match> findAllByFilter(String filter) {
+    public List<Match> findAllByFilter(String filter, Pageable pageable) {
         List<Match> matches = new ArrayList<>();
         if (filter == null) {
-            return findAll();
+            return findAll(pageable);
         } else if (filter.equals("active")) {
-            return matchRepository.findByEndDateIsNull();
+            return matchRepository.findByEndDateIsNull(pageable);
         } else if (filter.equals("joinable")) {
-            return matchRepository.findByStatusEsperando();
+            return matchRepository.findByStatusEsperando(pageable);
         } else if (filter.equals("watchable")) {
-            return matchRepository.findWatchable();
+            return matchRepository.findWatchable(pageable);
         } else if (filter.equals("finished")) {
-            return matchRepository.findByEndDateIsNotNull();
+            return matchRepository.findByEndDateIsNotNull(pageable);
         }
         return matches;
     }
@@ -78,12 +79,12 @@ public class MatchService {
     }
 
     @Transactional(readOnly = true)
-    public List<Match> findMatchesOfUser(Integer userId, String filter) {
+    public List<Match> findMatchesOfUser(Integer userId, String filter, Pageable pageable) {
         List<Match> matches = new ArrayList<>();
         if (filter.equals("created")) {
-            matches = matchRepository.findByCreatorIdAndEndDateIsNotNull(userId);
+            matches = matchRepository.findByCreatorIdAndEndDateIsNotNull(userId, pageable);
         } else if (filter.equals("played")) {
-            matches = matchRepository.findAllMatchesPlayedByUser(userId);
+            matches = matchRepository.findAllMatchesPlayedByUser(userId, pageable);
         } else if (filter.equals("started")) {
             Match possibleMatch = findCurrentMatchOfPlayer(userId);
             if (possibleMatch != null) {

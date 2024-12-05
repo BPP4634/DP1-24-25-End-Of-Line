@@ -13,6 +13,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 import es.us.dp1.l2_03_24_25.endofline.user.Authorities;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
@@ -26,6 +28,7 @@ public class MatchRepositoryTests {
     private User j1,j2,j5;
     private Authorities aj1,aj2;
     private Match m, mTerminada, mEmpezada, mCompleta, mEsperando;
+    Pageable pageable;
 
     @BeforeEach
     void setup() {
@@ -68,6 +71,8 @@ public class MatchRepositoryTests {
         mEsperando=matchRepository.findById(2).get();
         mCompleta=matchRepository.findById(3).get();
         mTerminada=matchRepository.findById(4).get();
+
+        pageable=PageRequest.of(0, Integer.MAX_VALUE);
     }
 
     @Test
@@ -82,35 +87,35 @@ public class MatchRepositoryTests {
 
     @Test
     void shouldFindByEndDateIsNotNull() {
-        List<Match> endDateIsNotNull = this.matchRepository.findByEndDateIsNotNull();
+        List<Match> endDateIsNotNull = this.matchRepository.findByEndDateIsNotNull(pageable);
         assertEquals(endDateIsNotNull.size(), 1);
         assertTrue(endDateIsNotNull.contains(mTerminada));
     }
 
     @Test
     void shouldFindByStartDateIsNotNull() {
-        List<Match> startDateIsNotNull = this.matchRepository.findByStartDateIsNotNull();
+        List<Match> startDateIsNotNull = this.matchRepository.findByStartDateIsNotNull(pageable);
         assertEquals(startDateIsNotNull.size(), 2);
-        assertTrue(this.matchRepository.findByStartDateIsNotNull().contains(mEmpezada));
+        assertTrue(this.matchRepository.findByStartDateIsNotNull(pageable).contains(mEmpezada));
     }
 
     @Test
     void shouldFindByStatusCompleto() {
-        List<Match> statusCompleto = this.matchRepository.findByStatusCompleto();
+        List<Match> statusCompleto = this.matchRepository.findByStatusCompleto(pageable);
         assertEquals(statusCompleto.size(), 1);
-        assertTrue(this.matchRepository.findByStatusCompleto().contains(mCompleta));
+        assertTrue(this.matchRepository.findByStatusCompleto(pageable).contains(mCompleta));
     }
 
     @Test
     void shouldFindByStatusEsperando() {
-        List<Match> statusEsperando = this.matchRepository.findByStatusEsperando();
+        List<Match> statusEsperando = this.matchRepository.findByStatusEsperando(pageable);
         assertEquals(statusEsperando.size(), 1);
-        assertTrue(this.matchRepository.findByStatusEsperando().contains(mEsperando));
+        assertTrue(this.matchRepository.findByStatusEsperando(pageable).contains(mEsperando));
     }
 
     @Test
     void shouldFindWatchable() {
-        List<Match> watchable = this.matchRepository.findWatchable();
+        List<Match> watchable = this.matchRepository.findWatchable(pageable);
         assertEquals(watchable.size(), 2);
         assertTrue(watchable.contains(mEmpezada));
         assertTrue(watchable.contains(mCompleta));
@@ -118,7 +123,7 @@ public class MatchRepositoryTests {
 
     @Test
     void shouldFindActive() {
-        List<Match> active = this.matchRepository.findByEndDateIsNull();
+        List<Match> active = this.matchRepository.findByEndDateIsNull(pageable);
         assertEquals(active.size(), 3);
         assertTrue(active.contains(mEmpezada));
         assertTrue(active.contains(mCompleta));
@@ -127,14 +132,14 @@ public class MatchRepositoryTests {
 
     @Test
     void shouldFindFinished() {
-        List<Match> findFinished = this.matchRepository.findByEndDateIsNotNull();
+        List<Match> findFinished = this.matchRepository.findByEndDateIsNotNull(pageable);
         assertEquals(findFinished.size(), 1);
         assertTrue(findFinished.contains(mTerminada));
     }
 
     @Test
     void shouldFindAllMatchesCreatedByUser() {
-        List<Match> allMatchesCreatedByUser = this.matchRepository.findByCreatorIdAndEndDateIsNotNull(10);
+        List<Match> allMatchesCreatedByUser = this.matchRepository.findByCreatorIdAndEndDateIsNotNull(10,pageable);
         assertEquals(allMatchesCreatedByUser.size(), 1);
         assertTrue(allMatchesCreatedByUser.contains(mTerminada));
     }
@@ -142,14 +147,14 @@ public class MatchRepositoryTests {
     @ParameterizedTest
     @ValueSource(ints = { 1,2,3,5,7,8,9,11,12,13,14,15,16,17,18,19,20,22,23,24,25,26 })
     void shouldNotFindAllMatchesCreatedByUser(int id) {
-        List<Match> allMatchesCreatedByUser = this.matchRepository.findByCreatorIdAndEndDateIsNotNull(id);
+        List<Match> allMatchesCreatedByUser = this.matchRepository.findByCreatorIdAndEndDateIsNotNull(id,pageable);
         assertEquals(allMatchesCreatedByUser.size(), 0);
     }
 
     @ParameterizedTest
     @ValueSource(ints = { 10, 11 })
     void shouldFindAllMatchesPlayedByUser(int id) {
-        List<Match> allMatchesPlayedByUser = this.matchRepository.findAllMatchesPlayedByUser(id);
+        List<Match> allMatchesPlayedByUser = this.matchRepository.findAllMatchesPlayedByUser(id,pageable);
         assertEquals(allMatchesPlayedByUser.size(), 1);
         assertTrue(allMatchesPlayedByUser.contains(mTerminada));
     }
@@ -157,7 +162,7 @@ public class MatchRepositoryTests {
     @ParameterizedTest
     @ValueSource(ints = { 14,15,16,17,18,19 })
     void shouldNotFindAllMatchesPlayedByUser(int id) {
-        List<Match> allMatchesPlayedByUser = this.matchRepository.findAllMatchesPlayedByUser(id);
+        List<Match> allMatchesPlayedByUser = this.matchRepository.findAllMatchesPlayedByUser(id,pageable);
         assertEquals(allMatchesPlayedByUser.size(), 0);
     }
     
