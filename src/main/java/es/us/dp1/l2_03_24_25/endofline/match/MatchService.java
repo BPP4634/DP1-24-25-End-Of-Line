@@ -61,13 +61,13 @@ public class MatchService {
         if (filter == null) {
             return findAll();
         } else if (filter.equals("active")) {
-            return matchRepository.findActive();
+            return matchRepository.findByEndDateIsNull();
         } else if (filter.equals("joinable")) {
             return matchRepository.findByStatusEsperando();
         } else if (filter.equals("watchable")) {
             return matchRepository.findWatchable();
         } else if (filter.equals("finished")) {
-            return matchRepository.findFinished();
+            return matchRepository.findByEndDateIsNotNull();
         }
         return matches;
     }
@@ -81,7 +81,7 @@ public class MatchService {
     public List<Match> findMatchesOfUser(Integer userId, String filter) {
         List<Match> matches = new ArrayList<>();
         if (filter.equals("created")) {
-            matches = matchRepository.findAllMatchesCreatedByUser(userId);
+            matches = matchRepository.findByCreatorIdAndEndDateIsNotNull(userId);
         } else if (filter.equals("played")) {
             matches = matchRepository.findAllMatchesPlayedByUser(userId);
         } else if (filter.equals("started")) {

@@ -118,7 +118,7 @@ public class MatchRepositoryTests {
 
     @Test
     void shouldFindActive() {
-        List<Match> active = this.matchRepository.findActive();
+        List<Match> active = this.matchRepository.findByEndDateIsNull();
         assertEquals(active.size(), 3);
         assertTrue(active.contains(mEmpezada));
         assertTrue(active.contains(mCompleta));
@@ -127,14 +127,14 @@ public class MatchRepositoryTests {
 
     @Test
     void shouldFindFinished() {
-        List<Match> findFinished = this.matchRepository.findFinished();
+        List<Match> findFinished = this.matchRepository.findByEndDateIsNotNull();
         assertEquals(findFinished.size(), 1);
         assertTrue(findFinished.contains(mTerminada));
     }
 
     @Test
     void shouldFindAllMatchesCreatedByUser() {
-        List<Match> allMatchesCreatedByUser = this.matchRepository.findAllMatchesCreatedByUser(10);
+        List<Match> allMatchesCreatedByUser = this.matchRepository.findByCreatorIdAndEndDateIsNotNull(10);
         assertEquals(allMatchesCreatedByUser.size(), 1);
         assertTrue(allMatchesCreatedByUser.contains(mTerminada));
     }
@@ -142,7 +142,7 @@ public class MatchRepositoryTests {
     @ParameterizedTest
     @ValueSource(ints = { 1,2,3,5,7,8,9,11,12,13,14,15,16,17,18,19,20,22,23,24,25,26 })
     void shouldNotFindAllMatchesCreatedByUser(int id) {
-        List<Match> allMatchesCreatedByUser = this.matchRepository.findAllMatchesCreatedByUser(id);
+        List<Match> allMatchesCreatedByUser = this.matchRepository.findByCreatorIdAndEndDateIsNotNull(id);
         assertEquals(allMatchesCreatedByUser.size(), 0);
     }
 
