@@ -9,9 +9,16 @@ import org.springframework.data.repository.CrudRepository;
 public interface MatchRepository extends CrudRepository<Match, Integer> {
     Optional<Match> findByPlayersIdAndEndDateIsNull(Integer id);
 
+    List<Match> findByEndDateIsNull();
+
     List<Match> findByEndDateIsNotNull();
 
     List<Match> findByStartDateIsNotNull();
+
+    List<Match> findByCreatorIdAndEndDateIsNotNull(Integer userId);
+
+    @Query("SELECT m FROM Match m WHERE m.endDate IS NOT NULL AND :userId IN (SELECT p.id FROM m.players p)")
+    List<Match> findAllMatchesPlayedByUser(Integer userId);
 
     @Query("SELECT m FROM Match m WHERE size(m.players) = m.maxPlayers AND m.startDate IS NULL AND m.endDate IS NULL")
     List<Match> findByStatusCompleto();
@@ -21,17 +28,5 @@ public interface MatchRepository extends CrudRepository<Match, Integer> {
 
     @Query("SELECT m FROM Match m WHERE m.startDate IS NOT NULL AND m.endDate IS NULL OR (size(m.players) = m.maxPlayers AND m.startDate IS NULL AND m.endDate IS NULL)")
     List<Match> findWatchable();
-
-    @Query("SELECT m FROM Match m WHERE m.endDate IS NULL")
-    List<Match> findActive();
-
-    @Query("SELECT m FROM Match m WHERE m.endDate IS NOT NULL")
-    List<Match> findFinished();
-
-    @Query("SELECT m FROM Match m WHERE m.creator.id = :userId AND m.endDate IS NOT NULL")
-	List<Match> findAllMatchesCreatedByUser(Integer userId);
-
-    @Query("SELECT m FROM Match m WHERE m.endDate IS NOT NULL AND :userId IN (SELECT p.id FROM m.players p)")
-    List<Match> findAllMatchesPlayedByUser(Integer userId);
 
 }
