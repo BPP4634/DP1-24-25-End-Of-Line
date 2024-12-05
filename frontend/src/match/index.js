@@ -46,6 +46,12 @@ export default function Match() {
     const match = useMatch({ matchId: matchId, ownPlayerId: currentUser.id });
     const minecraftSound = new Audio(critic);
     const minecraftSong = new Audio(minecraft);
+    const moves = match.getLegalPositions(currentUser.id);
+    if (moves.length === 0) {
+        setIsLoseScreenVisible(true);
+    } else {
+        setIsLoseScreenVisible(false);
+    }
 
     useEffect(() => {
         if (!match || !selectedCard) {
@@ -56,11 +62,6 @@ export default function Match() {
         }
         const moves = match.getLegalPositions(currentUser.id);
         setLegalMoves(moves);
-        if (moves.length === 0) {
-            setIsLoseScreenVisible(true);
-        } else {
-            setIsLoseScreenVisible(false);
-        }
     }, [match, selectedCard, currentUser.id]);
 
     useEffect(() => {
@@ -133,7 +134,26 @@ export default function Match() {
     }
 
     return (
-        <>
+        <>  { isLoseScreenVisible && <div 
+            id="lose-screen" 
+            style={{
+                position: "fixed",
+                top: 0,
+                left: 0,
+                width: "100vw",
+                height: "100vh",
+                backgroundColor: "rgba(255, 0, 0, 0.7)",
+                display: "flex",
+                flexDirection: "column", 
+                alignItems: "center", 
+                justifyContent: "center", 
+                zIndex: 1000}}>
+                <img src={youDied}style={{ marginBottom: "100px", width:"17%" }} />
+                <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "20px" }}>
+                    <img src={respawn} style={{ cursor: "pointer", width:"135%" }} onClick={spectate} />
+                    <img src={tittle} style={{ cursor: "pointer", width:"135%" }} onClick={toggleExitModalLost} />
+                </div>
+            </div>}
             <div className='match-page-container'>
                 <div className='match-status-container' />
                 <div className="main-info-match-container">
@@ -178,26 +198,6 @@ export default function Match() {
                 <div className='match-status-container'>
                     {match && <MatchInfo match={match} />}
                  </div>
-                { isLoseScreenVisible && <div 
-                    id="lose-screen" 
-                    style={{
-                        position: "fixed",
-                        top: 0,
-                        left: 0,
-                        width: "100vw",
-                        height: "100vh",
-                        backgroundColor: "rgba(255, 0, 0, 0.7)",
-                        display: "flex",
-                        flexDirection: "column", 
-                        alignItems: "center", 
-                        justifyContent: "center", 
-                        zIndex: 1000}}>
-                    <img src={youDied}style={{ marginBottom: "100px", width:"17%" }} />
-                    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "20px" }}>
-                        <img src={respawn} style={{ cursor: "pointer", width:"135%" }} onClick={spectate} />
-                        <img src={tittle} style={{ cursor: "pointer", width:"135%" }} onClick={toggleExitModalLost} />
-                    </div>
-                </div>}
             </div>
 
             <Modal isOpen={isEnergySelected} toggle={toggleEnergySelectedFailure}>
