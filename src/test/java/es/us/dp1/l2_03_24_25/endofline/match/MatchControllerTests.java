@@ -4,7 +4,6 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -114,13 +113,13 @@ public class MatchControllerTests {
     //2 siguientes test a cambiar
     @Test
     void shouldFindWaiting() throws Exception {
-        mockMvc.perform(get(BASE_URL + "/joinable")).andExpect(status().isOk()).andExpect(jsonPath("$.size()").value(1))
+        mockMvc.perform(get(BASE_URL + "?filter=joinable")).andExpect(status().isOk()).andExpect(jsonPath("$.size()").value(1))
         .andExpect(jsonPath("$[?(@.id == 2)].name").value("Partida esperando"));
     }
 
     @Test
     void shouldFindStarted() throws Exception {
-        mockMvc.perform(get(BASE_URL + "/watchable")).andExpect(status().isOk()).andExpect(jsonPath("$.size()").value(2))
+        mockMvc.perform(get(BASE_URL + "?filter=watchable")).andExpect(status().isOk()).andExpect(jsonPath("$.size()").value(2))
                 .andExpect(jsonPath("$[?(@.id == 1)].name").value("Partida empezada"));
     }
 
@@ -138,15 +137,6 @@ public class MatchControllerTests {
 	}
 
     @Test
-    @WithMockUser(username = "player1")
-    void shouldFindMatchCurrentUserPlaying() throws Exception {
-        mockMvc.perform(get(BASE_URL + "/actual")).andExpect(jsonPath("$.id").value(m1.getId()))
-        .andExpect(jsonPath("$.name").value(m1.getName()))
-        .andExpect(jsonPath("$.mode").value(m1.getMode().toString()));
-    }
-
-    
-    @Test
     @WithMockUser(value = "admin1", authorities = { "ADMIN" })
 	void shouldCreateMatch() throws Exception {
 		mockMvc.perform(post(BASE_URL).with(csrf()).contentType(MediaType.APPLICATION_JSON)
@@ -156,37 +146,33 @@ public class MatchControllerTests {
     @Test
     @WithMockUser(value = "bpp4634")
     void shouldAddNewPlayer() throws Exception {
-
-        mockMvc.perform(put(BASE_URL + "/join/{matchId}", m1.getId()).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+        mockMvc.perform(post(BASE_URL + "/{matchId}/users/{userId}", 2, 15).with(csrf()).contentType(MediaType.APPLICATION_JSON)
 				.content(objectMapper.writeValueAsString(m1))).andExpect(status().isOk())
-				.andExpect(jsonPath("$.name").value("Partida empezada"));
+				.andExpect(jsonPath("$.name").value("Partida esperando"));
 	}
 
     @Test
 	void shouldDeleteOwnPlayerFromMatch() throws Exception {
-
 		mockMvc.perform(delete(BASE_URL + "/exit").with(csrf()));
     }
 
     @Test
 	void shouldDeleteMatch() throws Exception {
-
 		mockMvc.perform(delete(BASE_URL + "/{matchId}", 4).with(csrf())).andExpect(status().isNoContent());
     }
 
     @Test
     void shouldDeleteOtherPlayerFromMatch() throws Exception {
-
-		mockMvc.perform(delete(BASE_URL + "/{matchId}/player/{playerId}",m1.getId(),j1.getId()).with(csrf()));
+		mockMvc.perform(delete(BASE_URL + "/{matchId}/users/{playerId}",m1.getId(),j1.getId()).with(csrf()));
     }
 
     @Test
     void shouldNotDeleteOtherPlayerFromNotFoundMatch() throws Exception {
-		mockMvc.perform(delete(BASE_URL + "/{matchId}/player/{playerId}",m2.getId(),j1.getId()).with(csrf())).andExpect(status().isNotFound());
+		mockMvc.perform(delete(BASE_URL + "/{matchId}/users/{playerId}",m2.getId(),j1.getId()).with(csrf())).andExpect(status().isNotFound());
     }
 
     @Test
     void shouldNotDeleteOtherNotFoundPlayerFromMatch() throws Exception {
-		mockMvc.perform(delete(BASE_URL + "/{matchId}/player/{playerId}",m1.getId(),j6.getId()).with(csrf())).andExpect(status().isNotFound());
+		mockMvc.perform(delete(BASE_URL + "/{matchId}/users/{playerId}",m1.getId(),j6.getId()).with(csrf())).andExpect(status().isNotFound());
     }
 }

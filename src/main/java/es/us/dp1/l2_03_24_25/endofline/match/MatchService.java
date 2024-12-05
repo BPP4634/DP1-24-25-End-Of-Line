@@ -78,13 +78,19 @@ public class MatchService {
     }
 
     @Transactional(readOnly = true)
-    public List<Match> findMatchesCreatedByUser(Integer userId) throws DataAccessException {
-        return matchRepository.findAllMatchesCreatedByUser(userId);
-    }
-
-    @Transactional(readOnly = true)
-    public List<Match> findMatchesPlayedByUser(Integer userId) throws DataAccessException {
-        return matchRepository.findAllMatchesPlayedByUser(userId);
+    public List<Match> findMatchesOfUser(Integer userId, String filter) {
+        List<Match> matches = new ArrayList<>();
+        if (filter.equals("created")) {
+            matches = matchRepository.findAllMatchesCreatedByUser(userId);
+        } else if (filter.equals("played")) {
+            matches = matchRepository.findAllMatchesPlayedByUser(userId);
+        } else if (filter.equals("started")) {
+            Match possibleMatch = findCurrentMatchOfPlayer(userId);
+            if (possibleMatch != null) {
+                matches.add(possibleMatch);
+            }
+        }
+        return matches;
     }
 
     @Transactional

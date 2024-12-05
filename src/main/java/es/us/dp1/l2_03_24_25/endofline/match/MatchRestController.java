@@ -73,20 +73,7 @@ class MatchRestController {
     public ResponseEntity<List<MatchDTO>> findMatchesOfUser(
             @PathVariable("userId") Integer userId,
             @RequestParam(name = "filter", required = true) String filter) {
-        List<Match> matches = new ArrayList<>();
-        if (filter.equals("created")) {
-            matches = matchService.findMatchesCreatedByUser(userId);
-        } else if (filter.equals("played")) {
-            matches = matchService.findMatchesPlayedByUser(userId);
-        } else if (filter.equals("started")) {
-            Match possibleMatch = matchService.findCurrentMatchOfPlayer(userId);
-            if (possibleMatch != null) {
-                matches.add(possibleMatch);
-            }
-        } else {
-            // TODO: Excepción personalizada
-            throw new RuntimeException("No filter provided");
-        }
+        List<Match> matches = matchService.findMatchesOfUser(userId, filter);
         List<MatchDTO> matchesDTO = matches.stream().map(MatchDTO::new).toList();
         return new ResponseEntity<>(matchesDTO, HttpStatus.OK);
     }
