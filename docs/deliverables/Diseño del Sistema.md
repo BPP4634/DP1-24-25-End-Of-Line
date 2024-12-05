@@ -151,6 +151,85 @@ Las dos posibles consecuencias que hemos debatido anteriormente son:
 
 Nos decantamos por la opción b ya que es mucho más ventajosa para un mayor grupo de jugadores.
 
+# Decisión 5: Clase player
+Como grupo tenemos la obligación de crear o asignar una clase que corresponda a las personas que participen en una partida
+
+**Alternativa 5.a:** Se crea una clase Player (Player.java).
+*Ventajas:* 
+• Se crean clases específicas para quién se una al proyecto tenga una más fácil comprensión de este.
+• Distribuye funciones, haciendo que una clase no cargue con todo.
+*Inconvenientes:*
+• Complicación en la elaboración de código al interrumpir relaciones con otras clases.
+• Muchos errores de Compilación al complicar la implementación.
+**Alternativa 5.b:** Se usa la clase User previamente creada.
+*Ventajas:* 
+• El código no tiene tanto conflicto.
+• Menos clases que crear o modificar
+*Inconvenientes:*
+• El código de una clase es muy prolongado
+• Menos organización, búsqueda de métodos requiere un poco más de trabajo.
+
+Nos decantamos por la opción b ya que nos facilita la elaboración de código, lo que vemos mucho más primordial que la buena organización de archivos. De todas maneras, si no se tiene una variable que player necesite y User no, no haría falta la creación de esta.
+
+# Decisión 6: Colores de jugadores
+Como grupo queremos que los jugadores sepan distinguirse tanto a ellos mismos como al resto de jugadores. Hay varias alternativas que tuvimos en cuenta para el diseño de colores:
+
+**Alternativa 6.a:** 8 colores simples, con colores de línea que queden bien estéticamente con el color de línea.
+*Ventajas:* 
+• Mayor distinción de jugadores.
+• Facilita trabajo a los programadores al coger cartas directamente del juego oficial.
+*Inconvenientes:*
+• Quién tenga problemas visuales como epilepsia o daltonismo no podría jugar.
+**Alternativa 6.b:** Aplicación de símbolos para cada jugador y poner las cartas blancas y negras.
+*Ventajas:* 
+• Los que tienen problemas como el daltonismo pueden jugar.
+*Inconvenientes:*
+• Fácil elaboración de cartas para el encargado o encargada de estas.
+• Una más difícil distinción de jugadores.
+**Alternativa 6.c:** Colorear solo las líneas dejando el fondo de un mismo color visible y no dañino.
+*Ventajas:* 
+• Los que tienen problemas como la epilepsia pueden jugar.
+*Inconvenientes:*
+• Fácil elaboración de cartas para el encargado o encargada de estas.
+• El daltonismo, un problema aún más abundante, sigue sin poder jugar.
+
+Nos fijamos en que podíamos crear las cartas con el mismo color de fondo y diferente de línea, añadiendo también símbolos para que así tanto el daltónico como el que tiene epilepsia (o derivados) puedan jugar. Es decir, nos decantamos en una laboriosa combinación de las alternativas b y c.
+
+# Decisión 7: Creación de partidas
+Como grupo queremos facilitar la elaboración de código. Para la creación de partidas había dos posibilidades:
+
+**Alternativa 7.a:** Todo se hacía en la clase Match.
+*Ventajas:* 
+• Todo lo relacionado con Match se encontraba en una sola clase, sin necesidad de distribuir, lo que hacía más lógico el código.
+*Inconvenientes:*
+• Algunas variables en Match no tenían nada que ver una con la otra. Esto acabó en confusión y difícil elaboración de código.
+**Alternativa 7.b:** Se creaba una nueva clase createMatch.
+*Ventajas:* 
+• El código no tiene tanto conflicto.
+• Más simplicidad.
+*Inconvenientes:*
+• Organización de directorios más confusos.
+
+Nos decantamos por la opción b ya que nos facilita la elaboración de código, lo que vemos mucho más primordial que la buena organización de directorios. Las desventajas que tiene la opción a es mucho mayor y más relevantes que la opción b.
+
+# Decisión 8: La clase turno
+Como grupo queremos facilitar la elaboración de código. Para el turno de un jugador había dos diferentes opciones:
+
+**Alternativa 8.a:** Se crea una clase Turn (Turn.java).
+*Ventajas:* 
+• Organización de directorios más lógica.
+• Es visible la relación de componentes del mapa conceptual.
+*Inconvenientes:*
+• Complicación en la elaboración de código de cómo una partida en juego funciona.
+• Mucha variable para lo que se buscaba hacer.
+**Alternativa 8.b:** Se mete en la clase Match una nueva variable turn.
+*Ventajas:* 
+• Elaboración del código más simple, fácil.
+*Inconvenientes:*
+• Muchas componentes del mapa conceptual ya no se ven en los directorios de forma clara.
+
+Al principio no contemplamos la opción b, pero cuándo se fue trabajando en la parte de cómo iba a funcionar una partida. Se vio claramente que sería mucho más fácil trabajar con la opción mencionada antes que con la primera.
+
 
 
 ## Refactorizaciones aplicadas
