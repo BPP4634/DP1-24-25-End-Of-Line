@@ -1,6 +1,6 @@
 import React, { useState } from "react"
 import { Alert } from "reactstrap"
-import "../static/css/match/match.css"
+import "../static/css/dashboard/createMatch.css"
 import FormGenerator from "../components/formGenerator/formGenerator"
 import { createMatchForm } from "./form/createMatchForm"
 import tokenService from "../services/token.service"
@@ -52,15 +52,17 @@ export default function CreateMatch() {
             <></>
         )}
         <div className="create-match-page-container">
-            <h2 className="text-center">New Match</h2>
-            <FormGenerator
-                ref={createMatchFormRef}
-                inputs={createMatchForm}
-                onSubmit={handleSubmit}
-                buttonText="Create match"
-                listenEnterKey
-                buttonClassName="auth-button"
-            />
+            <div className="create-match-form-container">
+                    <h2 className="text-center">New Match</h2>
+                    <FormGenerator
+                        ref={createMatchFormRef}
+                        inputs={createMatchForm}
+                        onSubmit={handleSubmit}
+                        buttonText="Create match"
+                        listenEnterKey
+                        buttonClassName="create-match-button"
+                    />
+            </div>
         </div>
     </>
 }
