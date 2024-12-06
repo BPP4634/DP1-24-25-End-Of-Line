@@ -107,9 +107,10 @@ public class UserService {
 		User toDelete = findUserById(id);
 		// deleteRelations(id, toDelete.getAuthority().getAuthority());
 		// this.userRepository.deletePlayerRelation(id);
-		
+
 		List<User> users = (List<User>) findAll();
-		users.stream().filter(u -> u.getFriendRequests().contains(toDelete)).forEach(u -> u.getFriendRequests().remove(toDelete));
+		users.stream().filter(u -> u.getFriendRequests().contains(toDelete))
+				.forEach(u -> u.getFriendRequests().remove(toDelete));
 		users.stream().filter(u -> u.getFriends().contains(toDelete)).forEach(u -> u.getFriends().remove(toDelete));
 
 		this.userRepository.delete(toDelete);
@@ -117,14 +118,13 @@ public class UserService {
 
 	@Transactional
 	public List<User> orderPlayers(Match match, List<User> players) {
-		Comparator<User> cmp = Comparator.comparingInt(p -> p.getId());
+		Comparator<User> cmp;
 		if (match.getRound() > 1) {
 			cmp = Comparator.comparingInt(p -> cardService.getLastCardPlaced(match, p)
 					.getRawCard().getValue());
 		} else {
 			List<Card> initialHandCards = cardService.initialHandCard(match);
 			cmp = Comparator.comparingInt(p -> initialHandCards.get(players.indexOf(p)).getRawCard().getValue());
-			// cmp = Comparator.comparingInt(p -> p.getId());
 		}
 		return players.stream().sorted(cmp.reversed()).collect(Collectors.toList());
 	}

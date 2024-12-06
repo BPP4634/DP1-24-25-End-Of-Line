@@ -43,7 +43,7 @@ public class CardRestController {
             @PathVariable("matchId") Integer matchId,
             @RequestParam(name = "placed", required = true) Boolean placed,
             @RequestParam(name = "orderBy", required = false) String orderBy) {
-        List<Card> cards = cardService.getAllCards(matchId, placed, orderBy);
+        List<Card> cards = cardService.getAllCards(matchId, placed);
         List<CardResponseDTO> cardResponseDTOs = cards.stream().map(c -> new CardResponseDTO(c)).toList();
         return new ResponseEntity<>(cardResponseDTOs, HttpStatus.OK);
     }
@@ -55,7 +55,7 @@ public class CardRestController {
             @PathVariable("userId") Integer userId,
             @RequestParam(name = "placed", required = true) Boolean placed,
             @RequestParam(name = "orderBy", required = false) String orderBy) {
-        List<Card> cards = cardService.getAllCardsOfPlayer(matchId, userId, placed, orderBy);
+        List<Card> cards = cardService.getAllCardsOfPlayer(matchId, userId, placed);
         List<CardResponseDTO> cardResponseDTOs = cards.stream().map(c -> new CardResponseDTO(c)).toList();
         return new ResponseEntity<>(cardResponseDTOs, HttpStatus.OK);
     }
@@ -69,7 +69,6 @@ public class CardRestController {
         User currentUser = userService.findCurrentUser();
         Match matchOfPlayer = matchService.findCurrentMatchOfPlayer(userId);
         List<Card> newCards = newcardRequestDTOs.stream().map(c-> new Card(c, matchOfPlayer, currentUser)).toList();
-        // TODO: Hacer esta comprobacion mas adelante Boolean playerInMatchIsOwnerOfNewCards = newCards.stream().allMatch(c-> c.getMatch().equals(matchOfPlayer) && c.getPlayer().equals(currentUser));
         if (userId.equals(currentUser.getId()) && matchOfPlayer != null && matchOfPlayer.getId().equals(matchId)) {
             Match match = matchService.findMatchById(matchId);
             User player = userService.findUserById(userId);

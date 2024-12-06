@@ -186,7 +186,7 @@ public class MatchService {
         List<User> players = new ArrayList<>(match.getMatchOrder());
         User playerNow = players.get(match.getTurn());
         State sp = stateService.getTurnOfPlayer(match, playerNow);
-        List<Card> allCardsPlaced = cardService.getAllCardsPlaced(match.getId());
+        List<Card> allCardsPlaced = cardService.getAllCards(match.getId(), true);
         if (sp.getStartTime().isAfter(LocalDateTime.now().plusSeconds(60))) {
             markLoserFromMatch(match, playerNow);
         }
