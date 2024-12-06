@@ -50,7 +50,7 @@ export function useMatch({ matchId, ownPlayerId }) {
             const newMatch = new Match(getSizeOfBoard(m.players.length))
             
             newMatch.id = m.id;
-            newMatch.idOfActualPlayer = newMatch.ownPlayerId;
+            newMatch.idOfActualPlayer = ownPlayerId;
             newMatch.setMatch = setMatch;
             
             newMatch.updateMatch(m, null)

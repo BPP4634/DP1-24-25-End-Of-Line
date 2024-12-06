@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import '../static/css/match/matchOrder.css'
 import arrowImage from "../static/images/misc/down_arrow.svg"
+import useBlinkingEffect from "./MatchLogic/useBlinkingEffect.js"
 
 export default function MatchInfo({ match }) {
 
@@ -8,16 +9,7 @@ export default function MatchInfo({ match }) {
 
     const actualPlayers = match.players.length - match.loosers.length;
 
-    useEffect(() => {
-        if (blinkingEffect) {
-            setTimeout(() => {
-                setBlinkingEffect(false);
-                setTimeout(() => {
-                    setBlinkingEffect(true);
-                }, 700);
-            }, 700);
-        }
-    }, [blinkingEffect])
+    useBlinkingEffect({blinkingEffect: blinkingEffect, setBlinkingEffect: setBlinkingEffect })
 
     const playersPlaying = match.matchOrder.map((player, index) => {
         const isPlayerTurn = index === match.turn;
