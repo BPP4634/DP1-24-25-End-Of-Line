@@ -206,10 +206,12 @@ public class MatchService {
     private void markLoserFromMatch(Match match, User loser) {
         if (match != null && match.getMatchOrder().contains(loser)) {
             List<User> losers = match.getLosers();
-            losers.add(loser);
-            match.setLosers(losers);
-            loser.setMatchesLost(loser.getMatchesLost() + 1);
-            matchRepository.save(match);
+            if (!losers.contains(loser)) {
+                losers.add(loser);
+                match.setLosers(losers);
+                loser.setMatchesLost(loser.getMatchesLost() + 1);
+                matchRepository.save(match);
+            }
         } else {
             throw new LessThanZeroMatch("No puedes perder una partida si no estas en ninguna.");
         }
@@ -243,6 +245,11 @@ public class MatchService {
         }
         if (!matchIsEnded) {
             stateService.startTurnOfPlayer(match, players.get(match.getTurn()));
+            checkGameOver(match);
+            User nextPlayer = players.get(match.getTurn());
+            if (match.getLosers().contains(nextPlayer)) {
+                updateNewTurn(match);
+            }
         }
         matchRepository.save(match);
     }

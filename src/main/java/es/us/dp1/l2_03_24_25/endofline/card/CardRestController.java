@@ -78,7 +78,7 @@ public class CardRestController {
             if (remainingPlayers.get(turn).equals(player)) {
                 cardService.validateTurn(newCards, match, player);
                 matchService.checkGameOver(match);
-                if (remainingPlayers.size()==1) {
+                if (remainingPlayers.size() < 2) {
                     matchService.finishMatch(match);
                 } else {
                     matchService.updateNewTurn(match);
