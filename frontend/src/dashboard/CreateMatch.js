@@ -1,10 +1,11 @@
-import React, { useState } from "react"
+import React, { useEffect, useState } from "react"
 import { Alert } from "reactstrap"
 import "../static/css/dashboard/createMatch.css"
 import FormGenerator from "../components/formGenerator/formGenerator"
 import { createMatchForm } from "./form/createMatchForm"
 import tokenService from "../services/token.service"
 import { useNavigate } from 'react-router-dom'
+import retrieveUserIsPlaying from "../util/navigateToRightPlace"
 
 
 export default function CreateMatch() {
@@ -44,6 +45,10 @@ export default function CreateMatch() {
             setMessage(error);
         });
     }
+
+    useEffect(() => {
+        retrieveUserIsPlaying(navigate)
+    })
 
     return <>
         {message ? (

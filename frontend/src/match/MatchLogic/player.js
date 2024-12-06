@@ -3,6 +3,7 @@ export class Player {
     username
     color
     energy
+    energyUsing
     start
 
     /**
@@ -35,6 +36,13 @@ export class Player {
             pos = this.history[this.history.length - 1]
         }
         return pos
+    }
+
+    getMaxCardsInHand(){
+        switch(this.energyUsing){
+            case "EXTRA_GAS": return 6
+            default: return 5
+        }
     }
 
 }

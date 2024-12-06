@@ -12,6 +12,7 @@ import { mod } from './MatchLogic/utils';
 import getIdFromUrl from '../util/getIdFromUrl.js';
 import LoserNotification from './LoserNotification.js';
 import WinnerNotification from './WinnerNotification.js';
+import { beautifyEnergy } from './MatchLogic/utils';
 
 
 export default function Match() {
@@ -37,8 +38,8 @@ export default function Match() {
     const toggleCreatorExitModal = () => setIsCreatorExitModalOpen(!isCreatorExitModalOpen);
 
     const toggleEnergySelectedFailure = () => setIsEnergySelected(!isEnergySelected);
-    const toggleEnergySelectedSuccess = () => {
-        makeEnergyMessage();
+    const toggleEnergySelectedSuccess = (energyUsed) => {
+        makeEnergyMessage(energyUsed);
         toggleEnergySelectedFailure();
     };
 
@@ -82,7 +83,23 @@ export default function Match() {
     };
 
     async function makeEnergyMessage(energyType) {
-        console.log("TODO: Petición de usar energía");
+        const actualPlayer = match.getPlayerById(currentUser.id)
+        actualPlayer.energy -= 1
+        actualPlayer.energyUsing = energyType
+
+        const response = await fetch("/api/v1/states/matches/" + matchId + "/users/" + currentUser.id + "/energy/" + energyType, {
+            method: "PATCH",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${jwt}`,
+                Accept: "application/json"
+            },
+        })
+
+        if (response.status !== 200) {
+            window.alert("Something wrong happened when patching energy");
+        } 
+
     }
 
     useEffect(() => {
@@ -129,6 +146,12 @@ export default function Match() {
         toggleExitModalLost();
     }
 
+    const listOfEnergies = ["ACCELERATION", "BRAKE", "REVERSE", "EXTRA_GAS"]
+
+    const energyOptions = listOfEnergies.map((energy) => {
+        return <Button color="success" onClick={() => toggleEnergySelectedSuccess(energy)}>{beautifyEnergy(energy)}</Button>
+    })
+
     //TODO: arreglar que por la parte de abajo salga una franja blanca
 
     return (
@@ -174,7 +197,7 @@ export default function Match() {
                             <br />
                             <PlayerPOV 
                                 isModifiable={ match.playerPlaying.id === currentUser.id } 
-                                player={ isPlaying ? match.getPlayerById(currentUser.id) : match.players[0] } 
+                                player={ isPlaying ? match.getPlayerById(currentUser.id) : match.playerPlaying } 
                                 selectedCardState={[selectedCard, setSelectedCard]}
                                 onSelectEnergy={toggleEnergySelectedFailure} 
                                 isVisible={ isPlaying }  
@@ -194,10 +217,7 @@ export default function Match() {
                     You have selected the energy card
                 </ModalBody>
                 <ModalFooter>
-                    <Button color="success" onClick={toggleEnergySelectedSuccess}>Speed up</Button>
-                    <Button color="success" onClick={toggleEnergySelectedSuccess}>Brake</Button>
-                    <Button color="success" onClick={toggleEnergySelectedSuccess}>Reverse</Button>
-                    <Button color="success" onClick={toggleEnergySelectedSuccess}>Extra gas</Button>
+                    {energyOptions}
                 </ModalFooter>
             </Modal>
             <Modal isOpen={isExitModalOpen} toggle={toggleExitModal}>

@@ -4,7 +4,7 @@ import { Card } from "./card"
 import { Point } from "./point"
 /* eslint-enable */
 import { mod } from "./utils"
-import { sendMovesToBackend } from "./useMatch"
+import { getAllInfoFromPlayer, sendMovesToBackend } from "./useMatch"
 import { getAllCardsPlaced, getHandCardsOfPlayer } from "./useMatch"
 
 /**
@@ -126,7 +126,7 @@ export class Match {
         if(isNewMove){
             player.placed.push({ card, pos })
             const legalMoves = this.getLegalPositions(playerId)
-            if (player.placed.length === this.getMaxCardsToPlace() || legalMoves.length === 0) {
+            if (player.placed.length === this.getMaxCardsToPlace(playerId) || legalMoves.length === 0) {
                 const cardsFormatted = player.placed.map(({ card, pos }) => card.exportPlacedCard(pos))
                 sendMovesToBackend(this, player.id, cardsFormatted);
             }
@@ -177,14 +177,26 @@ export class Match {
         return this.players.find(p => p.id === this.matchOrder[this.turn].id);
     }
 
-    getMaxCardsToPlace() {
+    getMaxCardsToPlace(playerId) {
+        const requestedPlayer = this.getPlayerById(playerId)
+        
+        let modifier
+
+        switch (requestedPlayer.energyUsing){
+            case "ACCELERATION": modifier = 1; break;
+            case "BRAKE": modifier = -1; break;
+            default: modifier = 0; break;
+        }
+
         switch (this.round) {
             case 1:
-                return 1;
+                return 1 + modifier;
             default:
-                return 2;
+                return 2 + modifier;
         }
     }
+
+
 
     updateMatch(newMatchData, needsRefresh){
         let changed = false
@@ -204,7 +216,7 @@ export class Match {
                 })
                 .then(() => {
                     if (this.playerPlaying.id !== this.idOfActualPlayer){
-                        getHandCardsOfPlayer(this, this.playerPlaying.id);
+                        getAllInfoFromPlayer(this, this.playerPlaying.id);
                     }
                 })
                 .then(() => {

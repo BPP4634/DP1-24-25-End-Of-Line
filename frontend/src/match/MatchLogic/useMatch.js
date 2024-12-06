@@ -57,13 +57,12 @@ export function useMatch({ matchId, ownPlayerId }) {
             getAllCardsPlaced(newMatch)
                 .then((cards) => {
                     newMatch.loadBoard(cards);
-
                 })
                 .then(() => {
-                    getHandCardsOfPlayer(newMatch, ownPlayerId);
+                    getAllInfoFromPlayer(newMatch, ownPlayerId);
                     const playerPlaying = newMatch.playerPlaying;
                     if (playerPlaying.id !== ownPlayerId){
-                        getHandCardsOfPlayer(newMatch, playerPlaying.id);
+                        getAllInfoFromPlayer(newMatch, playerPlaying.id);
                     }
                 })
                 .then(() => {
@@ -94,7 +93,9 @@ export async function sendMovesToBackend(match, playerId, cards){
         }
         getMatch(match.id).then((m) => {
             match.updateMatch(m, true)
-            match.getPlayerById(playerId).placed = []
+            const playerUpdating = match.getPlayerById(playerId)
+            playerUpdating.placed = []
+            playerUpdating.energyUsing = null
         })
         
     })
@@ -143,6 +144,11 @@ export async function getMatch(matchId) {
     return json;
 }
 
+export async function getAllInfoFromPlayer(match, playerId) {
+    await getHandCardsOfPlayer(match, playerId)
+    await getStateOfPlayer(match, playerId)
+}
+
 export async function getHandCardsOfPlayer(match, playerId) {
     await fetch("/api/v1/cards/matches/" + match.id + "/users/ " + playerId + "?placed=false", {
         headers: {
@@ -160,6 +166,32 @@ export async function getHandCardsOfPlayer(match, playerId) {
         } else {
             //TODO: hay que hacer que los errores se muestren por pantalla
             return Promise.reject("Cannot get cards in hand")
+        }
+    }).catch((error) => {
+        console.log(error);
+    });
+}
+
+export async function getStateOfPlayer(match, playerId){
+    await fetch("/api/v1/states/matches/"+ match.id + "/users/" + playerId, {
+        headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${jwt}`,
+            Accept: "application/json"
+        },
+        method: "GET"
+    }).then(function (response) {
+        if (response.status === 200) {
+            const handJSON = response.json();
+            handJSON.then((state) => {
+                const player = match.getPlayerById(playerId)
+                //TODO: falta el tiempo inicial del turno para el timeout
+                player.energy = state.energy
+                player.energyUsing = state.energyType
+            })
+        } else {
+            //TODO: hay que hacer que los errores se muestren por pantalla
+            return Promise.reject("Cannot get state of player")
         }
     }).catch((error) => {
         console.log(error);

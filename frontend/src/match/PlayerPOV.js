@@ -5,20 +5,22 @@ import playerColoring from "../static/images/cards/ColorCardTranslation";
 import { getHandCardsOfPlayer } from "./MatchLogic/useMatch";
 import { useEffect, useState } from "react";
 import useBlinkingEffect from "./MatchLogic/useBlinkingEffect";
+import { beautifyEnergy } from "./MatchLogic/utils";
 
 export default function PlayerPOV({ isModifiable, isVisible, player, selectedCardState, onSelectEnergy, match}) {
 
     const playerHandCardsSvg = playerColoring[player.color];
-    const needToDraw = isModifiable && player.placed.length === 0 && player.hand.length < 5
+    const needToDraw = isModifiable && player.placed.length === 0 && player.hand.length < player.getMaxCardsInHand()
+    const canUseEnergy = player.placed.length === 0 && !player.energyUsing && !selectedCardState[0] && match.round >= 3
     const clickStyle = isModifiable && !needToDraw ? "pointer" : "default";
-    const isAllowedInThisTurn = player.placed.length < match.getMaxCardsToPlace();
+    const isAllowedInThisTurn = player.placed.length < match.getMaxCardsToPlace(player.id);
 
     function getRotationOfEnergyCard(value) {
         return 270 - value * 90;
     }
 
     async function handleExpandHand() {
-        if (isModifiable && player.hand.length < 5 && needToDraw) {
+        if (isModifiable && player.hand.length < player.getMaxCardsInHand() && needToDraw) {
             getHandCardsOfPlayer(match, player.id)
                 .then(() => {
                     match.refresh(match)
@@ -33,7 +35,7 @@ export default function PlayerPOV({ isModifiable, isVisible, player, selectedCar
     }
 
     async function handleClickEnergy() {
-        if (isModifiable && player.energy !== 0 && !needToDraw) {
+        if (isModifiable && player.energy !== 0 && !needToDraw && canUseEnergy) {
             onSelectEnergy(true);
         }
     }
@@ -49,11 +51,13 @@ export default function PlayerPOV({ isModifiable, isVisible, player, selectedCar
 
     const playerEnergy =
         <>
-            <img src={playerHandCardsSvg[0]} className="player-image" onClick={() => handleClickEnergy()} style={{ transform: `rotate(${getRotationOfEnergyCard(player.energy)}deg)`, cursor: player.energy == 0 || !isModifiable || needToDraw ? "default" : "pointer" }}></img>
+            <img src={playerHandCardsSvg[0]} className="player-image" onClick={() => handleClickEnergy()} style={{ transform: `rotate(${getRotationOfEnergyCard(player.energy)}deg)`, cursor: player.energy == 0 || !isModifiable || needToDraw || !canUseEnergy ? "default" : "pointer" }}></img>
         </>
+
 
     return (
         <>
+            {isModifiable && player.energyUsing && <h4 className="player-text">Now using: {beautifyEnergy(player.energyUsing)}</h4>}
             <div className="main-container-player" style={{visibility: isVisible ? "visible" : "hidden", filter: (!isModifiable && player.id === match.idOfActualPlayer) || !isAllowedInThisTurn? "opacity(20%)" : "none"}}>
                 <div className="player-items">
                     <h3 className="username-text">
@@ -75,7 +79,7 @@ export default function PlayerPOV({ isModifiable, isVisible, player, selectedCar
                         {playerHand}
                     </div>
                 </div>
-                <div className="player-items" style={{ filter: player.energy === 0 || needToDraw ? "opacity(20%)" : "none" }}>
+                <div className="player-items" style={{ filter: player.energy === 0 || needToDraw || !canUseEnergy ? "opacity(20%)" : "none" }}>
                     <h4 className="player-text">Energía</h4>
                     <img src={arrowImage} style={{ width: "20px", height: "20px" }} />
                     {playerEnergy}
