@@ -41,10 +41,10 @@ export class Match {
     creator
     mode
 
-    loosers
+    losers
     winner
 
-    setMatch //TODO: mirar mejor solución
+    setMatch
 
     constructor(size) {
         if (!size) {
@@ -60,7 +60,7 @@ export class Match {
         this.matchOrder = []
         this.turn = 0
         this.round = 0
-        this.loosers = []
+        this.losers = []
         this.winner = null
     }
 
@@ -127,11 +127,8 @@ export class Match {
             player.placed.push({ card, pos })
             const legalMoves = this.getLegalPositions(playerId)
             if (player.placed.length === this.getMaxCardsToPlace() || legalMoves.length === 0) {
-                const cardsFormatted = player.placed.map(({ card, pos }) => {
-                    return card.exportPlacedCard(pos)
-                })
-                sendMovesToBackend(this.id, playerId, cardsFormatted);
-                player.placed = []
+                const cardsFormatted = player.placed.map(({ card, pos }) => card.exportPlacedCard(pos))
+                sendMovesToBackend(this, player.id, cardsFormatted);
             }
         }
 
@@ -189,18 +186,18 @@ export class Match {
         }
     }
 
-    updateMatch(newMatchData, setMatch){
+    updateMatch(newMatchData, needsRefresh){
         let changed = false
 
         if(newMatchData.turn !== this.turn) { this.turn = newMatchData.turn; changed = true }
         if(newMatchData.winner !== this.winner) { this.winner = newMatchData.winner; changed = true }
         if(newMatchData.round !== this.round) { this.round = newMatchData.round; changed = true }
         if(!Match.areListOfPlayersEquals(newMatchData.matchOrder, this.matchOrder)) { this.matchOrder = newMatchData.matchOrder; changed = true }
-        if(!Match.areListOfPlayersEquals(newMatchData.loosers, this.loosers)) { this.loosers = newMatchData.loosers; changed = true }
+        if(!Match.areListOfPlayersEquals(newMatchData.losers, this.losers)) { this.losers = newMatchData.losers; changed = true }
         
         //TODO: hacer que se recargue la mano del jugador que le toca ahora cuando pulse su mazo y que no le deje colocar cartas a no ser que clique ahí
 
-        if(changed && setMatch){
+        if(changed && needsRefresh){
             getAllCardsPlaced(this)
                 .then((cards) => {
                     this.loadBoard(cards);
@@ -211,7 +208,7 @@ export class Match {
                     }
                 })
                 .then(() => {
-                    setMatch(this);
+                    this.refresh(this);
                 });
         }
     }
@@ -228,7 +225,6 @@ export class Match {
         }
     }
 
-    //TODO: temporal?
     refresh(match){
         this.setMatch(match)
     }

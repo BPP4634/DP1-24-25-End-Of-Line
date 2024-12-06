@@ -5,15 +5,14 @@ import useBlinkingEffect from "./MatchLogic/useBlinkingEffect.js"
 
 export default function MatchInfo({ match }) {
 
-    const [blinkingEffect, setBlinkingEffect] = useState(true);
 
-    const actualPlayers = match.players.length - match.loosers.length;
+    const actualPlayers = match.players.length - match.losers.length;
 
-    useBlinkingEffect({blinkingEffect: blinkingEffect, setBlinkingEffect: setBlinkingEffect })
+    const blinkingEffect = useBlinkingEffect()
 
     const playersPlaying = match.matchOrder.map((player, index) => {
         const isPlayerTurn = index === match.turn;
-        const hasPlayerLost = match.loosers.some((loser) => loser.id === player.id)
+        const hasPlayerLost = match.losers.some((loser) => loser.id === player.id)
         return (
             <div className='match-order-player'>
                 <h5 className='match-order-player-text' style={{ textDecoration: hasPlayerLost ? "line-through" : "none" }}>

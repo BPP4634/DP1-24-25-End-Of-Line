@@ -1,6 +1,8 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
-export default function useBlinkingEffect({ blinkingEffect, setBlinkingEffect }){
+export default function useBlinkingEffect(){
+    const [blinkingEffect, setBlinkingEffect] = useState(true)
+
     useEffect(() => {
         if (blinkingEffect) {
             setTimeout(() => {

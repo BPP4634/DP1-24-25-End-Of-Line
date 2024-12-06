@@ -30,7 +30,7 @@ export default function Dashboard() {
     const friendsList = friends.map(f => f.username).join(", ");
 
     useEffect(() => {
-        retrieveUserIsPlaying(navigate, jwt, null, null);
+        retrieveUserIsPlaying(navigate, null, null);
     })
 
     const onlyActive = () => {

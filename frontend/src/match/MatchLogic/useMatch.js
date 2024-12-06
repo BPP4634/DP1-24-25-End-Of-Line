@@ -27,7 +27,6 @@ export function useMatch({ matchId, ownPlayerId }) {
 
     function getSizeOfBoard(numPlayers) {
         switch (numPlayers) {
-            case 1: //TODO: temporal
             case 2:
             case 3:
                 return 7;
@@ -53,11 +52,12 @@ export function useMatch({ matchId, ownPlayerId }) {
             newMatch.idOfActualPlayer = ownPlayerId;
             newMatch.setMatch = setMatch;
             
-            newMatch.updateMatch(m, null)
+            newMatch.updateMatch(m, false)
 
             getAllCardsPlaced(newMatch)
                 .then((cards) => {
                     newMatch.loadBoard(cards);
+
                 })
                 .then(() => {
                     getHandCardsOfPlayer(newMatch, ownPlayerId);
@@ -71,7 +71,7 @@ export function useMatch({ matchId, ownPlayerId }) {
                 });
             
         } else {
-            match.updateMatch(m, setMatch)
+            match.updateMatch(m, true)
         }
        
     }, [m])
@@ -79,8 +79,8 @@ export function useMatch({ matchId, ownPlayerId }) {
     return match
 }
 
-export async function sendMovesToBackend(matchId, playerId, cards){
-    const response = await fetch("/api/v1/cards/matches/" + matchId + "/users/" + playerId, {
+export async function sendMovesToBackend(match, playerId, cards){
+    const response = await fetch("/api/v1/cards/matches/" + match.id + "/users/" + playerId, {
         method: "PATCH",
         headers: {
             "Content-Type": "application/json",
@@ -88,11 +88,18 @@ export async function sendMovesToBackend(matchId, playerId, cards){
             Accept: "application/json"
         },
         body: JSON.stringify(cards)
+    }).then((response) => {
+        if (response.status !== 200) {
+            window.alert("Invalid cards");
+        }
+        getMatch(match.id).then((m) => {
+            match.updateMatch(m, true)
+            match.getPlayerById(playerId).placed = []
+        })
+        
     })
 
-    if (response.status !== 200) {
-        window.alert("Invalid cards");
-    }
+    
 }
 
 export async function getAllCardsPlaced(match) {
@@ -120,6 +127,20 @@ export async function getAllCardsPlaced(match) {
     }).catch((error) => {
         console.log(error);
     });*/
+}
+
+export async function getMatch(matchId) {
+    const response = await fetch("/api/v1/matches/" + matchId, {
+        headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${jwt}`,
+            Accept: "application/json"
+        },
+        method: "GET"
+    })
+
+    const json = await response.json();
+    return json;
 }
 
 export async function getHandCardsOfPlayer(match, playerId) {

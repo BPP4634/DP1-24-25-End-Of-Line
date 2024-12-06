@@ -57,7 +57,7 @@ export default function MatchList() {
     }
 
     const handleClickWatch = (matchToWatch) => {
-        //TODO
+        navigate("/match/" + matchToWatch.id + "/spectate")
     }
 
     const roles = tokenService.getUser()?.roles;

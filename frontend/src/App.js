@@ -89,8 +89,9 @@ function App() {
                 {<Route path="/dashboard/finished" element={<PrivateRoute><Dashboard /></PrivateRoute>} />}
                 {<Route path="/lobby" exact={true} element={<PrivateRoute><Lobby /></PrivateRoute>} />}
                 {<Route path="/create" exact={true} element={<PrivateRoute><CreateMatch /></PrivateRoute>} />}
-                <Route path="/lobby/:lobbyid" exact={true} element={<PrivateRoute><Lobby /></PrivateRoute>} />
+                <Route path="/lobby/:matchId" exact={true} element={<PrivateRoute><Lobby /></PrivateRoute>} />
                 <Route path="/match/:matchId" exact={true} element={<PrivateRoute><Match /></PrivateRoute>} />
+                <Route path="/match/:matchId/spectate" exact={true} element={<PrivateRoute><Match /></PrivateRoute>} />
                 <Route path="/logout" element={<Logout />} />
                 <Route path="/login" element={<Login />} />
                 <Route path="/developers" element={<DeveloperList />} />

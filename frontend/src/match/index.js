@@ -10,16 +10,14 @@ import MatchInfo from './MatchInfo.js';
 import retrieveUserIsPlaying from '../util/navigateToRightPlace.js';
 import { mod } from './MatchLogic/utils';
 import getIdFromUrl from '../util/getIdFromUrl.js';
-import youDied from '../static/images/loseScreen/youDied.png';
-import respawn from '../static/images/loseScreen/respawn.png';
-import tittle from '../static/images/loseScreen/tittleScreen.png';
-import critic from '../static/audios/critic.mp3';
-import minecraft from '../static/audios/minecraft.mp3';
+import LoserNotification from './LoserNotification.js';
+import WinnerNotification from './WinnerNotification.js';
 
 
 export default function Match() {
     const { matchId } = useParams();
     const page = getIdFromUrl(1);
+    const isPlaying = getIdFromUrl(3) === "spectate" ? false : true;
 
     const jwt = tokenService.getLocalAccessToken();
     const navigate = useNavigate();
@@ -31,7 +29,8 @@ export default function Match() {
     const [isExitModalOpen, setIsExitModalOpen] = useState(false);
     const [isExitModalLostOpen, setIsExitModalLostOpen] = useState(false);
     const [isCreatorExitModalOpen, setIsCreatorExitModalOpen] = useState(false);
-    const [isLoseScreenVisible, setIsLoseScreenVisible] = useState(false);
+    const [isLoserScreenVisible, setIsLoserScreenVisible] = useState(false);
+    const [isWinnerScreenVisible, setIsWinnerScreenVisible] = useState(false);
 
     const toggleExitModal = () => setIsExitModalOpen(!isExitModalOpen);
     const toggleExitModalLost = () => setIsExitModalLostOpen(!isExitModalLostOpen);
@@ -43,29 +42,29 @@ export default function Match() {
         toggleEnergySelectedFailure();
     };
 
-    const match = useMatch({ matchId: matchId, ownPlayerId: currentUser.id });
-    const minecraftSound = new Audio(critic);
-    const minecraftSong = new Audio(minecraft);
+    const match = useMatch({ matchId: matchId, ownPlayerId: isPlaying ? currentUser.id : null });
+    
 
     
     useEffect(() => {
         if (!match || !selectedCard) {
             if (match) {
                 setLegalMoves([]);
-                if (match.getLegalPositions(currentUser.id).length === 0) {
-                    setIsLoseScreenVisible(true);
-                    minecraftSound.play();
-                    minecraftSong.play();
+                if (match.losers.find((p) => p.id === currentUser.id)) {
+                    setIsLoserScreenVisible(true);
+                } else if(match.winner && match.winner.id === currentUser.id){
+                    setIsWinnerScreenVisible(true);
                 }
             }
             return;
         }
         const moves = match.getLegalPositions(currentUser.id);
         setLegalMoves(moves);
-    }, [match, selectedCard, currentUser.id]);
+    }, [match, selectedCard]);
 
-    const spectate = () => {
-        setIsLoseScreenVisible(false);
+    const handleSpectateButton = () => {
+        setIsLoserScreenVisible(false);
+        navigate("/match/" + matchId + "/spectate")
     };
 
     const handlePlaceCard = async (pos, rotation) => {
@@ -87,23 +86,27 @@ export default function Match() {
     }
 
     useEffect(() => {
-        retrieveUserIsPlaying(navigate, jwt, matchId, page);
+        retrieveUserIsPlaying(navigate, matchId, page, !isPlaying);
     });
 
     async function handleClickExit() {
-        const response = await fetch("/api/v1/matches/" + matchId + "/users/" + currentUser.id, {
-            method: "DELETE",
-            headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${jwt}`,
-                Accept: "application/json"
-            },
-        });
+        if(isPlaying){
+            const response = await fetch("/api/v1/matches/" + matchId + "/users/" + currentUser.id, {
+                method: "DELETE",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${jwt}`,
+                    Accept: "application/json"
+                },
+            });
 
-        if (response.status === 200) {
-            navigate('/dashboard/active');
+            if (response.status === 200) {
+                navigate('/dashboard/active');
+            } else {
+                window.alert("Invalid exit from match");
+            }
         } else {
-            window.alert("Invalid exit from match");
+            navigate('/dashboard/active');
         }
         toggleExitModal();
     }
@@ -126,39 +129,29 @@ export default function Match() {
         toggleExitModalLost();
     }
 
+    //TODO: arreglar que por la parte de abajo salga una franja blanca
+
     return (
-        <>  { isLoseScreenVisible && <div 
-            id="lose-screen" 
-            style={{
-                position: "fixed",
-                top: 0,
-                left: 0,
-                width: "100vw",
-                height: "100vh",
-                backgroundColor: "rgba(255, 0, 0, 0.7)",
-                display: "flex",
-                flexDirection: "column", 
-                alignItems: "center", 
-                justifyContent: "center", 
-                zIndex: 1000}}>
-                <img src={youDied}style={{ marginBottom: "100px", width:"17%" }} />
-                <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "20px" }}>
-                    <img src={respawn} style={{ cursor: "pointer", width:"135%" }} onClick={spectate} />
-                    <img src={tittle} style={{ cursor: "pointer", width:"135%" }} onClick={toggleExitModalLost} />
-                </div>
-            </div>}
+        <>  { match && (
+            <>
+                <LoserNotification isVisible={ isLoserScreenVisible} handleExit={ toggleExitModalLost } handleSpectate={ handleSpectateButton } />
+                <WinnerNotification isVisible={ isWinnerScreenVisible }/>
+            </>)}
             <div className='match-page-container'>
                 <div className='match-status-container'>
-                    <div className="button-match-container">
-                        <Button 
-                            outline 
-                            color="danger" 
-                            className="button-bottom"
-                            onClick={match.creator && match.creator.username === currentUser.username ? toggleCreatorExitModal : toggleExitModal}
-                        >
-                            Exit match
-                        </Button>
-                    </div>
+                    {match && ( 
+                    <>
+                        <div className="button-match-container">
+                            <Button 
+                                outline 
+                                color="danger" 
+                                className="button-bottom"
+                                onClick={match.creator && match.creator.username === currentUser.username ? toggleCreatorExitModal : toggleExitModal}
+                            >
+                                Exit match
+                            </Button>  
+                        </div>
+                    </>)}
                 </div>
                 <div className="main-info-match-container">
                     {match && (
@@ -168,6 +161,8 @@ export default function Match() {
                                 isModifiable={false} 
                                 player={match.playerPlaying} 
                                 isVisible={match.playerPlaying.id !== currentUser.id} 
+                                match={match}
+                                selectedCardState={[selectedCard, setSelectedCard]}
                             />
                             <br />
                             <Board 
@@ -179,11 +174,10 @@ export default function Match() {
                             <br />
                             <PlayerPOV 
                                 isModifiable={ match.playerPlaying.id === currentUser.id } 
-                                player={match.getPlayerById(currentUser.id)} 
-                                selectedCard={selectedCard} 
-                                onSelectCard={setSelectedCard} 
+                                player={ isPlaying ? match.getPlayerById(currentUser.id) : match.players[0] } 
+                                selectedCardState={[selectedCard, setSelectedCard]}
                                 onSelectEnergy={toggleEnergySelectedFailure} 
-                                isVisible={true}  
+                                isVisible={ isPlaying }  
                                 match={match}
                             />
                         </>
@@ -208,7 +202,9 @@ export default function Match() {
             </Modal>
             <Modal isOpen={isExitModalOpen} toggle={toggleExitModal}>
                 <ModalBody>
-                    If you leave, this match will be saved as lost. Do you still want to leave?
+                    { isPlaying ? 
+                        "If you leave, this match will be saved as lost. Do you still want to leave?" :
+                        "Are you sure you want to leave spectating this match?"}
                 </ModalBody>
                 <ModalFooter>
                     <Button color="danger" onClick={handleClickExit}>Yes, leave</Button>

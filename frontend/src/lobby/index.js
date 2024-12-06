@@ -2,7 +2,7 @@ import '../App.css';
 import '../static/css/lobby/lobby.css';
 import tokenService from '../services/token.service.js';
 import { useState, useEffect } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, useParams} from "react-router-dom";
 import { Button, Modal, ModalHeader, ModalBody, ModalFooter } from "reactstrap";
 import getIdFromUrl from '../util/getIdFromUrl.js';
 import PlayerList from './PlayerList.js';
@@ -14,7 +14,7 @@ const jwt = tokenService.getLocalAccessToken();
 
 export default function Lobby( ) {
     const actualUser = tokenService.getUser();
-    const matchId = getIdFromUrl(2);
+    const { matchId } = useParams();
     const page = getIdFromUrl(1);
     const [message, setMessage] = useState(null);
     const [visible, setVisible] = useState(false);
@@ -39,7 +39,7 @@ export default function Lobby( ) {
     );
 
     useEffect(() => {
-        retrieveUserIsPlaying(navigate, jwt, matchId, page);
+        retrieveUserIsPlaying(navigate, matchId, page);
     })
 
     async function handleClickExit() {
@@ -97,7 +97,7 @@ export default function Lobby( ) {
         </div>
         <Modal isOpen={isExitModalOpen} toggle={toggleExitModal}>
             <ModalBody>
-                ¿Do you really want to exit the match?
+                Do you really want to exit the match?
             </ModalBody>
             <ModalFooter>
                 <Button color="danger" onClick={handleClickExit}>Yes, leave</Button>

@@ -1,34 +1,36 @@
 import tokenService from "../services/token.service";
 
-export default async function retrieveUserIsPlaying(navigate, jwt, matchId, page) {
+export default async function retrieveUserIsPlaying(navigate, matchId, page, isSpectating) {
+    //TODO: arreglar que en los componentes que usan esta función, solo se muestre una vez el mensajito
     const userJWT = tokenService.getUser();
     try {
         const response = await fetch(`/api/v1/matches/users/${userJWT.id}?filter=started`, {
             method: "GET",
             headers: {
                 "Content-Type": "application/json",
-                Authorization: `Bearer ${jwt}`,
+                Authorization: `Bearer ${userJWT}`,
                 Accept: "application/json"
             },
         })
         if (response.status === 200) {
             const jsonResponse = await response.json();
             const match = jsonResponse[0];
-            //Quitados los window alert ya que se muestran dos veces
-            //TODO: arreglar que en los componentes que usan esta función, solo se muestre una vez el mensajito
+
+            //El jugador está en el dashboard y está metido en partida
             if(!matchId && match){
                 //window.alert("You're already in a match!")
                 if(match.startDate){
-                    //TODO: no hacer que redirija aquí todo el tiempo
                     navigate("/match/" + match.id);
                 } else {
                     navigate("/lobby/" + match.id);
                 }
-                
+            //El jugador está en lobby o match
             } else if (matchId){
-                if(!match) {
+                //Pero el jugador no está en partida
+                if(!match && !isSpectating) {
                     navigate("/dashboard/active");
                     //window.alert("You aren't in a match!");
+                //Pero el jugador no está en la partida que le corresponde
                 } else if (match.id != matchId){
                     if(match.startDate) {
                         navigate("/match/" + match.id);
@@ -36,14 +38,19 @@ export default async function retrieveUserIsPlaying(navigate, jwt, matchId, page
                         navigate("/lobby/" + match.id);
                     }
                     //window.alert("That wasn't your match!");
+                //Pero el jugador está en el lobby y la partida ya está empezada
                 } else if (match.startDate && page != "match"){
                     navigate("/match/" + match.id);
+                //Pero el jugador está en la partida y la partida no ha empezado
                 } else if (!match.startDate && page != "lobby"){
                     navigate("/lobby/" + match.id);
+                //Pero el jugador está en una partida y quiere mirar su misma partida
+                } else if (match.startDate && page === "match" && isSpectating){
+                    navigate("/match/" + match.id)
                 }
             } 
         } else {
-            window.alert("Something wrong happened")
+            window.alert("Something wrong happened when retrieving the match you are in!")
         }
     } catch (err) {
         console.error(err)
