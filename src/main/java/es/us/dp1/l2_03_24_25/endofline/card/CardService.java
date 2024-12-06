@@ -13,8 +13,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import es.us.dp1.l2_03_24_25.endofline.card.builder.CardBuilderDirector;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.AccessDeniedException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.InvalidCardException;
-import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
 import es.us.dp1.l2_03_24_25.endofline.match.Match;
 import es.us.dp1.l2_03_24_25.endofline.match.MatchMode;
 import es.us.dp1.l2_03_24_25.endofline.state.EnergyType;
@@ -43,24 +43,14 @@ public class CardService {
     }
 
     @Transactional(readOnly = true)
-    public List<Card> getAll() {
-        return (List<Card>) cardRepository.findAll();
-    }
-
-    @Transactional(readOnly = true)
-	public Card findCardById(Integer id) {
-		return cardRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Card", "id", id));
-	}
-
-    @Transactional(readOnly = true)
     public Card getLastCardPlaced(Match match, User player) {
         Card card;
         State state = stateService.getTurnOfPlayer(match, player);
         EnergyType energyType = state.getEnergyType();
         List<Card> allCardsPlacedOfPlayer = cardRepository.findAllCardsPlacedOfPlayer(match.getId(), player.getId());
-        Integer chosenCard = allCardsPlacedOfPlayer.size()-1;
+        Integer chosenCard = allCardsPlacedOfPlayer.size() - 1;
         if (energyType != null && energyType.equals(EnergyType.REVERSE)) {
-            card = allCardsPlacedOfPlayer.get(chosenCard-1);
+            card = allCardsPlacedOfPlayer.get(chosenCard - 1);
             state.setEnergyType(null);
         } else {
             card = allCardsPlacedOfPlayer.get(chosenCard);
@@ -69,12 +59,7 @@ public class CardService {
     }
 
     @Transactional(readOnly = true)
-    public List<Card> getAllCardsPlaced(Integer matchId) {
-        return cardRepository.findAllCardsPlacedOfMatch(matchId);
-    }
-
-    @Transactional(readOnly = true)
-    public List<Card> getAllCards(Integer matchId, Boolean placed, String orderBy) {
+    public List<Card> getAllCards(Integer matchId, Boolean placed) {
         List<Card> cards;
         if (placed) {
             cards = cardRepository.findAllCardsPlacedOfMatch(matchId);
@@ -85,7 +70,7 @@ public class CardService {
     }
 
     @Transactional(readOnly = true)
-    public List<Card> getAllCardsOfPlayer(Integer matchId, Integer userId, Boolean placed, String orderBy) {
+    public List<Card> getAllCardsOfPlayer(Integer matchId, Integer userId, Boolean placed) {
         List<Card> cards;
         if (placed) {
             cards = cardRepository.findAllCardsPlacedOfPlayer(matchId, userId);
@@ -93,11 +78,6 @@ public class CardService {
             cards = cardRepository.findAllCardsNotPlacedOfPlayer(matchId, userId);
         }
         return cards;
-    }
-
-    @Transactional(readOnly = true)
-    public List<Card> getAllCardsNotPlacedOrderByParam(Integer matchId, String orderBy) {
-        return cardRepository.findAllCardsNotPlacedOfMatch(matchId);
     }
 
     @Transactional
@@ -129,46 +109,59 @@ public class CardService {
     }
 
     @Transactional
-    public void validateTurn(List<Card> cards, Match match, User player) {
-        List<Card> allCardsPlaced = getAllCardsPlaced(match.getId());
+    public Boolean validateTurn(List<Card> cards, Match match, User player) {
+        List<Card> allCardsPlaced = getAllCards(match.getId(), true);
         Card lastPlacedCard = getLastCardPlaced(match, player);
         Integer boardSize = match.getBoardSize();
         State state = stateService.getTurnOfPlayer(match, player);
         Integer maxNumberOfCardsToPlace = match.getMaxNumberOfCardsToPlaceByRound();
         maxNumberOfCardsToPlace = stateService.validateSelectedEnergy(state, maxNumberOfCardsToPlace);
         Boolean isValidTurn = false;
+        Boolean playerInMatchIsOwnerOfNewCards = cards.stream()
+                .allMatch(c -> c.getMatch().getId().equals(match.getId()) && c.getPlayer().getId().equals(player.getId()));
         cards = cards.stream().sorted(Comparator.comparing(Card::getPlacedDate)).toList();
-        if (cards.size() <= maxNumberOfCardsToPlace) {
-            for (Card c : cards) {
-                Card card = findExistingCard(c);
-                Integer desp = 1;
-                isValidTurn = calculateValidTurnWithThisCard(card, allCardsPlaced, lastPlacedCard, boardSize, desp, isValidTurn);
-                if (!isValidTurn && state.getEnergyType() != null && state.getEnergyType().equals(EnergyType.JUMP_TEAMMATE)) {
-                    desp = 2;
-                    isValidTurn = calculateValidTurnWithThisCard(card, allCardsPlaced, lastPlacedCard, boardSize, desp, isValidTurn);
-                }
-                if (isValidTurn) {
-                    cardRepository.save(card);
-                    lastPlacedCard = card;
-                    if (desp==2) {
-                        state.setEnergyType(null);
+        if (playerInMatchIsOwnerOfNewCards) {
+            if (cards.size() <= maxNumberOfCardsToPlace) {
+                for (Card c : cards) {
+                    Card card = findExistingCard(c);
+                    Integer desp = 1;
+                    isValidTurn = calculateValidTurnWithThisCard(card, allCardsPlaced, lastPlacedCard, boardSize, desp,
+                            isValidTurn);
+                    if (!isValidTurn && state.getEnergyType() != null
+                            && state.getEnergyType().equals(EnergyType.JUMP_TEAMMATE)) {
+                        desp = 2;
+                        isValidTurn = calculateValidTurnWithThisCard(card, allCardsPlaced, lastPlacedCard, boardSize,
+                                desp, isValidTurn);
                     }
-                } else {
-                    throw new InvalidCardException("The card could not be placed");
+                    if (isValidTurn) {
+                        cardRepository.save(card);
+                        lastPlacedCard = card;
+                        if (desp == 2) {
+                            state.setEnergyType(null);
+                        }
+                    } else {
+                        throw new InvalidCardException("The card could not be placed");
+                    }
                 }
+            } else {
+                throw new InvalidCardException("There are more cards placed than allowed");
             }
         } else {
-            throw new InvalidCardException("There are more cards placed than allowed");
+            throw new AccessDeniedException("You do not own these cards");
         }
+        return isValidTurn;
     }
 
-    private Boolean calculateValidTurnWithThisCard(Card card, List<Card> allCardsPlaced, Card lastPlacedCard, Integer boardSize, Integer desp, Boolean isValidTurn) {
+    private Boolean calculateValidTurnWithThisCard(Card card, List<Card> allCardsPlaced, Card lastPlacedCard,
+            Integer boardSize, Integer desp, Boolean isValidTurn) {
         Set<Integer> impossiblePositions = new HashSet<>();
-        if (desp==1) {
+        if (desp == 1) {
             impossiblePositions = getImpossiblePositions(allCardsPlaced, lastPlacedCard, boardSize, desp);
         } else {
-            List<Card> allCardsPlacedOfSameColor = allCardsPlaced.stream().filter(e -> e.getColor().equals(lastPlacedCard.getColor())).collect(Collectors.toList());
-            impossiblePositions = getImpossiblePositionsCooperative(allCardsPlaced, allCardsPlacedOfSameColor, lastPlacedCard, boardSize);
+            List<Card> allCardsPlacedOfSameColor = allCardsPlaced.stream()
+                    .filter(e -> e.getColor().equals(lastPlacedCard.getColor())).collect(Collectors.toList());
+            impossiblePositions = getImpossiblePositionsCooperative(allCardsPlaced, allCardsPlacedOfSameColor,
+                    lastPlacedCard, boardSize);
         }
         if (impossiblePositions.size() == 4)
             return isValidTurn;
@@ -204,7 +197,6 @@ public class CardService {
         return isValidTurn;
     }
 
-
     private Integer inBoard(Integer coor, Integer boardSize) {
         if (coor >= boardSize) {
             coor -= boardSize;
@@ -214,10 +206,10 @@ public class CardService {
         return coor;
     }
 
-    private Card findExistingCard(Card card) {
+    public Card findExistingCard(Card card) {
         Card result = null;
         Card savedCard = cardRepository.findById(card.getId()).orElse(null);
-        if (savedCard!=null) {
+        if (savedCard != null) {
             result = savedCard;
             result.setX(card.getX());
             result.setY(card.getY());
@@ -229,7 +221,8 @@ public class CardService {
         return result;
     }
 
-    public Set<Integer> getImpossiblePositions(List<Card> allCardsPlaced, Card lastPlacedCard, Integer boardSize, Integer desp) {
+    public Set<Integer> getImpossiblePositions(List<Card> allCardsPlaced, Card lastPlacedCard, Integer boardSize,
+            Integer desp) {
         Set<Integer> impossiblePositions = new HashSet<>();
         Integer posX = lastPlacedCard.getX();
         Integer posY = lastPlacedCard.getY();
@@ -247,8 +240,10 @@ public class CardService {
         return impossiblePositions;
     }
 
-    public Set<Integer> getImpossiblePositionsCooperative(List<Card> allCardsPlaced, List<Card> allCardsPlacedOfSameColor, Card lastPlacedCard, Integer boardSize) {
-        Set<Integer> possiblePositions = getImpossiblePositions(allCardsPlacedOfSameColor, lastPlacedCard, boardSize, 1);
+    public Set<Integer> getImpossiblePositionsCooperative(List<Card> allCardsPlaced,
+            List<Card> allCardsPlacedOfSameColor, Card lastPlacedCard, Integer boardSize) {
+        Set<Integer> possiblePositions = getImpossiblePositions(allCardsPlacedOfSameColor, lastPlacedCard, boardSize,
+                1);
         Set<Integer> impossiblePositions = getImpossiblePositions(allCardsPlaced, lastPlacedCard, boardSize, 2);
         impossiblePositions.removeAll(possiblePositions);
         return impossiblePositions;
