@@ -148,7 +148,18 @@ export default function Match() {
                 </div>
             </div>}
             <div className='match-page-container'>
-                <div className='match-status-container' />
+                <div className='match-status-container'>
+                    <div className="button-match-container">
+                        <Button 
+                            outline 
+                            color="danger" 
+                            className="button-bottom"
+                            onClick={match.creator && match.creator.username === currentUser.username ? toggleCreatorExitModal : toggleExitModal}
+                        >
+                            Exit match
+                        </Button>
+                    </div>
+                </div>
                 <div className="main-info-match-container">
                     {match && (
                         <>
@@ -175,16 +186,6 @@ export default function Match() {
                                 isVisible={true}  
                                 match={match}
                             />
-                            <div className="button-match-container">
-                                <Button 
-                                    outline 
-                                    color="danger" 
-                                    className="button-bottom"
-                                    onClick={match.creator && match.creator.username === currentUser.username ? toggleCreatorExitModal : toggleExitModal}
-                                >
-                                    Exit match
-                                </Button>
-                            </div>
                         </>
                     )}
                 </div>

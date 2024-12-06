@@ -90,9 +90,7 @@ export async function sendMovesToBackend(matchId, playerId, cards){
         body: JSON.stringify(cards)
     })
 
-    if (response.status === 200) {
-        window.alert("Turn sent");
-    } else {
+    if (response.status !== 200) {
         window.alert("Invalid cards");
     }
 }
