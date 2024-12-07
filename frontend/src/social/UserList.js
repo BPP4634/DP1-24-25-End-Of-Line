@@ -15,7 +15,7 @@ export default function UserList() {
     const navigate = useNavigate();
     const [users,] = useIntervalFetchState(
         [],
-        `/api/v1/users/${userJWT.id}/friends?following=false`,
+        `/api/v1/users/${userJWT.id}/friends?following=false&online=false`,
         jwt,
         setMessage,
         setVisible,
