@@ -37,7 +37,8 @@ public class CardRestController {
     @Autowired
     private UserService userService;
 
-    // Formato de ejemplo: localhost:8000/api/v1/cards/matches/200?placed=true&orderBy=placedDate
+    // Formato de ejemplo:
+    // localhost:8000/api/v1/cards/matches/200?placed=true&orderBy=placedDate
     @GetMapping(value = "/matches/{matchId}")
     public ResponseEntity<List<CardResponseDTO>> findAllCardsInMatch(
             @PathVariable("matchId") Integer matchId,
@@ -49,7 +50,8 @@ public class CardRestController {
         return new ResponseEntity<>(cardResponseDTOs, HttpStatus.OK);
     }
 
-    // Formato de ejemplo: localhost:8000/api/v1/cards/matches/200/users/12?placed=false&orderBy=placedDate
+    // Formato de ejemplo:
+    // localhost:8000/api/v1/cards/matches/200/users/12?placed=false&orderBy=placedDate
     @GetMapping(value = "/matches/{matchId}/users/{userId}")
     public ResponseEntity<List<CardResponseDTO>> findCardsOfPlayerInMatch(
             @PathVariable("matchId") Integer matchId,
@@ -80,9 +82,7 @@ public class CardRestController {
             if (remainingPlayers.get(turn).equals(player)) {
                 cardService.validateTurn(newCards, match, player);
                 matchService.checkGameOver(match);
-                if (remainingPlayers.size() < 2) {
-                    matchService.finishMatch(match);
-                } else {
+                if (match.getEndDate() == null) {
                     matchService.updateNewTurn(match);
                 }
             } else {

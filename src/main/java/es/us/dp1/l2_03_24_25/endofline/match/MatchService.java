@@ -203,6 +203,10 @@ public class MatchService {
                 markLoserFromMatch(match, p);
             }
         }
+        players.removeAll(match.getLosers());
+        if (players.size() < 2) {
+            finishMatch(match);
+        }
     }
 
     private void markLoserFromMatch(Match match, User loser) {
