@@ -13,6 +13,7 @@ import getIdFromUrl from '../util/getIdFromUrl.js';
 import LoserNotification from './LoserNotification.js';
 import WinnerNotification from './WinnerNotification.js';
 import { beautifyEnergy } from './MatchLogic/utils';
+import PlayerSelection from './PlayerSelection.js';
 
 
 export default function Match() {
@@ -25,6 +26,8 @@ export default function Match() {
     const currentUser = tokenService.getUser();
 
     const [selectedCard, setSelectedCard] = useState(null);
+    const [autoWatch, setAutoWatch] = useState(true)
+    const [playerSelected, setPlayerSelected] = useState(null);
     const [isEnergySelected, setIsEnergySelected] = useState(false);
     const [legalMoves, setLegalMoves] = useState([]);
     const [isExitModalOpen, setIsExitModalOpen] = useState(false);
@@ -48,12 +51,19 @@ export default function Match() {
 
     
     useEffect(() => {
+        
+        //TODO: arreglar este código espaguetti
+
+        if(match && !playerSelected){
+            setPlayerSelected(match.playerPlaying)
+        } 
+
         if (!match || !selectedCard) {
             if (match) {
                 setLegalMoves([]);
-                if (match.losers.find((p) => p.id === currentUser.id)) {
+                if (!isLoserScreenVisible && match.losers.find((p) => p.id === currentUser.id)) {
                     setIsLoserScreenVisible(true);
-                } else if(match.winner && match.winner.id === currentUser.id){
+                } else if(!isWinnerScreenVisible && match.winner && match.winner.id === currentUser.id){
                     setIsWinnerScreenVisible(true);
                 }
             }
@@ -164,6 +174,7 @@ export default function Match() {
                 <div className='match-status-container'>
                     {match && ( 
                     <>
+                        <PlayerSelection match={match} playerSelectedState={[playerSelected, setPlayerSelected]} autoWatchState={[autoWatch, setAutoWatch]}/>
                         <div className="button-match-container">
                             <Button 
                                 outline 
@@ -174,27 +185,28 @@ export default function Match() {
                                 Exit match
                             </Button>  
                         </div>
+
                     </>)}
                 </div>
                 <div className="main-info-match-container">
                     {match && (
                         <>
-                            <br />
+                            <div style={{height: "20px", width: "100%"}}/>
                             <PlayerPOV 
                                 isModifiable={false} 
-                                player={match.playerPlaying} 
-                                isVisible={match.playerPlaying.id !== currentUser.id} 
+                                player={autoWatch ? match.playerPlaying : playerSelected} 
+                                isVisible={autoWatch ? match.playerPlaying.id !== currentUser.id : playerSelected.id !== currentUser.id} 
                                 match={match}
                                 selectedCardState={[selectedCard, setSelectedCard]}
                             />
-                            <br />
+                            <div style={{height: "20px", width: "100%"}}/>
                             <Board 
                                 size={match.size} 
                                 cards={match.board} 
                                 legalMoves={legalMoves} 
                                 onPlaceCard={handlePlaceCard} 
                             />
-                            <br />
+                            <div style={{height: "20px", width: "100%"}}/>
                             <PlayerPOV 
                                 isModifiable={ match.playerPlaying.id === currentUser.id } 
                                 player={ isPlaying ? match.getPlayerById(currentUser.id) : match.playerPlaying } 
@@ -208,7 +220,8 @@ export default function Match() {
                 </div>
                 <div className='match-status-container'>
                     {match && <MatchInfo match={match} />}
-                 </div>
+                </div>
+
             </div>
 
             <Modal isOpen={isEnergySelected} toggle={toggleEnergySelectedFailure}>

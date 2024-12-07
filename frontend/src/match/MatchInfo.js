@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react'
 import '../static/css/match/matchOrder.css'
 import arrowImage from "../static/images/misc/down_arrow.svg"
 import useBlinkingEffect from "./MatchLogic/useBlinkingEffect.js"
 
 export default function MatchInfo({ match }) {
 
+    //TODO: dividir en 2 componentes
+
+    
 
     const actualPlayers = match.players.length - match.losers.length;
 
@@ -25,7 +27,7 @@ export default function MatchInfo({ match }) {
 
     return (
         <>
-            <div className='match-order-container' style={{ marginBottom: "100px" }}>
+            <div className='match-order-container'>
                 <h4 className='match-round-text'>Round {match.round}</h4>
                 <h4 className='match-players-text'>{actualPlayers} of {match.players.length} players left</h4>
             </div>
