@@ -65,9 +65,9 @@ public class IsolatedCardServiceTests {
     CardBuilder cb;
 
     private Card c1, c2, c3, c4;
-    private Match m1, m2;
+    private Match m1, m2, m3;
     private User u1, u2, u3, u4;
-    private State s1, s2, s3;
+    private State s1, s2, s3, s4;
     private RawCard r1, r2, r3, r4, r5, r6, r7, r8, r9;
     private List<Match> matches;
     private List<User> users;
@@ -109,6 +109,12 @@ public class IsolatedCardServiceTests {
         m2.setPlayers(new ArrayList<>(List.of(u1, u2, u3, u4)));
         matches.add(m2);
 
+        m3 = new Match();
+        m3.setId(3);
+        m3.setMode(MatchMode.COOPERATIVO);
+        m3.setPlayers(new ArrayList<>(List.of(u1, u2, u3, u4)));
+        matches.add(m3);
+
         c1 = new Card();
         c1.setId(1);
         c1.setMatch(m1);
@@ -147,6 +153,12 @@ public class IsolatedCardServiceTests {
         s3.setMatch(m1);
         s3.setPlayer(u2);
         states.add(s3);
+
+        s4 = new State();
+        s4.setMatch(m3);
+        s4.setPlayer(u1);
+        s4.setEnergyType(EnergyType.JUMP_TEAMMATE);
+        states.add(s4);
 
         rawCards = new ArrayList<>();
 
@@ -256,6 +268,60 @@ public class IsolatedCardServiceTests {
     }
 
     @ParameterizedTest
+    @CsvFileSource(files = "src/test/resources/testNoValidTurn.csv", numLinesToSkip = 1)
+    public void shouldNotValidateTurn(int allPlacedCardsId, int cardsToPlaceId) {
+        List<Card> allPlacedCards = readCards("src/test/resources/allPlacedCards.csv", matches, users,
+                rawCards).get(allPlacedCardsId);
+        List<Card> cardsToPlace = readCards("src/test/resources/cardsToPlace.csv", matches, users, rawCards)
+                .get(cardsToPlaceId);
+        Integer matchId = allPlacedCards.stream().map(c -> c.getMatch().getId()).findFirst().get();
+        Integer userId = cardsToPlace.stream().map(c -> c.getPlayer().getId()).findFirst().get();
+        when(cr.findAllCardsPlacedOfMatch(matchId)).thenReturn(new ArrayList<>(allPlacedCards));
+        Match match = matches.stream().filter(m -> m.getId().equals(matchId)).findFirst().get();
+        User user = users.stream().filter(u -> u.getId().equals(userId)).findFirst().get();
+        State state = states.stream()
+                .filter(s -> s.getMatch().getId().equals(matchId) && s.getPlayer().getId().equals(userId)).findFirst()
+                .get();
+        when(ss.getTurnOfPlayer(match, user)).thenReturn(state);
+        List<Card> allPlacedAllCardsOfPlayer = allPlacedCards.stream().filter(c -> c.getPlayer().getId().equals(userId))
+                .toList();
+        when(cr.findAllCardsPlacedOfPlayer(matchId, userId)).thenReturn(new ArrayList<>(allPlacedAllCardsOfPlayer));
+        when(ss.validateSelectedEnergy(state, match.getMaxNumberOfCardsToPlaceByRound())).thenReturn(2);
+        for (Card c : cardsToPlace) {
+            when(cr.findById(c.getId())).thenReturn(Optional.of(c));
+        }
+        InvalidCardException exception = assertThrows(InvalidCardException.class,
+                () -> cs.validateTurn(cardsToPlace, match, user));
+        assertEquals("The card could not be placed", exception.getMessage());
+    }
+
+    @ParameterizedTest
+    @CsvFileSource(files = "src/test/resources/testValidateTurn.csv", numLinesToSkip = 1)
+    public void shouldNotValidateTurnBecauseCardsDoNotExist(int allPlacedCardsId, int cardsToPlaceId, String valid) {
+        List<Card> allPlacedCards = readCards("src/test/resources/allPlacedCards.csv", matches, users,
+                rawCards).get(allPlacedCardsId);
+        List<Card> cardsToPlace = readCards("src/test/resources/cardsToPlace.csv", matches, users, rawCards)
+                .get(cardsToPlaceId);
+        Integer matchId = allPlacedCards.stream().map(c -> c.getMatch().getId()).findFirst().get();
+        Integer userId = cardsToPlace.stream().map(c -> c.getPlayer().getId()).findFirst().get();
+        when(cr.findAllCardsPlacedOfMatch(matchId)).thenReturn(new ArrayList<>(allPlacedCards));
+        Match match = matches.stream().filter(m -> m.getId().equals(matchId)).findFirst().get();
+        User user = users.stream().filter(u -> u.getId().equals(userId)).findFirst().get();
+        State state = states.stream()
+                .filter(s -> s.getMatch().getId().equals(matchId) && s.getPlayer().getId().equals(userId)).findFirst()
+                .get();
+        when(ss.getTurnOfPlayer(match, user)).thenReturn(state);
+        List<Card> allPlacedAllCardsOfPlayer = allPlacedCards.stream().filter(c -> c.getPlayer().getId().equals(userId))
+                .toList();
+        when(cr.findAllCardsPlacedOfPlayer(matchId, userId)).thenReturn(new ArrayList<>(allPlacedAllCardsOfPlayer));
+        when(ss.validateSelectedEnergy(state, match.getMaxNumberOfCardsToPlaceByRound())).thenReturn(2);
+        when(cr.findById(anyInt())).thenReturn(Optional.empty());
+        InvalidCardException exception = assertThrows(InvalidCardException.class,
+                () -> cs.validateTurn(cardsToPlace, match, user));
+        assertEquals("The card does not exist", exception.getMessage());
+    }
+
+    @ParameterizedTest
     @CsvFileSource(files = "src/test/resources/testValidateTurn.csv", numLinesToSkip = 1)
     public void shouldValidateTurn(int allPlacedCardsId, int cardsToPlaceId, String valid) {
         Boolean res = valid.equals("true") ? true : false;
@@ -343,6 +409,28 @@ public class IsolatedCardServiceTests {
         Set<Integer> impossiblePositions = cs.getImpossiblePositions(allCardsPlaced, lastPlacedCard, boardSize, desp);
         assertTrue(impossiblePositions.containsAll(comparar));
         assertTrue(comparar.containsAll(impossiblePositions));
+
+    }
+
+    @ParameterizedTest
+    @CsvFileSource(files = "src/test/resources/testImpossiblePositionsCooperative.csv", numLinesToSkip = 1)
+    public void shouldGetImpossiblePositionsCooperative(int allPlacedCardsId, int boardSize, String res) {
+        Set<Integer> comparar = new HashSet<>();
+        for (int i = 0; i < res.length(); i++) {
+            Integer value = Integer.valueOf(String.valueOf(res.charAt(i)));
+            if (value != 5)
+                comparar.add(value);
+        }
+        List<Card> allCardsPlaced = readCards("src/test/resources/allPlacedCards.csv", matches, users,
+                rawCards).get(allPlacedCardsId);
+        Card lastPlacedCard = allCardsPlaced.stream().sorted(Comparator.comparing(Card::getPlacedDate).reversed())
+                .findFirst().get();
+        List<Card> allCardsPlacedOfSameColor = allCardsPlaced.stream()
+                .filter(c -> c.getColor().equals(lastPlacedCard.getColor())).toList();
+        Set<Integer> impossiblePositionsCooperative = cs.getImpossiblePositionsCooperative(allCardsPlaced,
+                allCardsPlacedOfSameColor, lastPlacedCard, boardSize);
+        assertTrue(impossiblePositionsCooperative.containsAll(comparar));
+        assertTrue(comparar.containsAll(impossiblePositionsCooperative));
 
     }
 
