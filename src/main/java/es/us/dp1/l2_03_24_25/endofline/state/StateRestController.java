@@ -70,6 +70,7 @@ public class StateRestController {
                         cardService.createNewCard(match, user);
                         state.setEnergyType(null);
                     }
+                    stateService.saveState(state);
                     StateDTO stateDTO = new StateDTO(state);
                     return new ResponseEntity<>(stateDTO, HttpStatus.OK);
                 } else {

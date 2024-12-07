@@ -1,6 +1,5 @@
 package es.us.dp1.l2_03_24_25.endofline.statistics;
 
-import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -13,7 +12,6 @@ import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabas
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 
-import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
 import es.us.dp1.l2_03_24_25.endofline.statistic.Achievement;
 import es.us.dp1.l2_03_24_25.endofline.statistic.AchievementService;
 import es.us.dp1.l2_03_24_25.endofline.statistic.Metric;

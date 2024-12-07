@@ -143,6 +143,13 @@ public class CardService {
                         throw new InvalidCardException("The card could not be placed");
                     }
                 }
+                Integer rot = lastPlacedCard.getRotation(); 
+                if (cards.size() < maxNumberOfCardsToPlace &&
+                    getImpossiblePositions(allCardsPlaced, lastPlacedCard, boardSize, maxNumberOfCardsToPlace)
+                        .containsAll(lastPlacedCard.getRawCard().getOutputs().stream()
+                        .map(o -> (rot+o)%4).collect(Collectors.toSet()))) {
+                        throw new InvalidCardException("You have not placed enough cards");
+                }
             } else {
                 throw new InvalidCardException("There are more cards placed than allowed");
             }
