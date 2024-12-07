@@ -74,8 +74,8 @@ class UserRestController {
 	@GetMapping(value = "{userId}/friends")
 	public ResponseEntity<List<UserDTO>> findAllUsers(
 			@PathVariable("userId") Integer userId,
-			@RequestParam(name = "following", required = true) Boolean following,
-			@RequestParam(name = "online", required = false) Boolean online) {
+			@RequestParam(name = "following", required = true) String following,
+			@RequestParam(name = "online", required = true) String online) {
 		List<User> users = null;
 		User user = userService.findUserById(userId);
 		if (user == null) {
@@ -83,11 +83,11 @@ class UserRestController {
 		}
 		User currentUser = userService.findCurrentUser();
 		if (currentUser.getId().equals(userId)) {
-			if (!following) {
+			if (following.equals("false")) {
 				users = userService.findAllNoFollowingUsers(user);
-			} else if (following) {
+			} else if (following.equals("true") && online.equals("false")) {
 				users = userService.findAllFriends(user);
-			} else if (following && online) {
+			} else if (following.equals("true") && online.equals("true")) {
 				users = userService.findAllFriendsOnline(user);
 			}
 		} else {
@@ -184,8 +184,8 @@ class UserRestController {
 	public ResponseEntity<UserDTO> updateFriendRequest(
 			@PathVariable("userId") Integer userId,
 			@PathVariable("userToFollowId") Integer userToFollowId,
-			@RequestParam(name = "accept", required = true) Boolean accept,
-			@RequestParam(name = "send", required = true) Boolean send) {
+			@RequestParam(name = "accept", required = true) String accept,
+			@RequestParam(name = "send", required = true) String send) {
 		User user = userService.findUserById(userId);
 		if (user == null) {
 			throw new ResourceNotFoundException("User " + userId + " not found");
@@ -196,11 +196,11 @@ class UserRestController {
 		}
 		User currentUser = userService.findCurrentUser();
 		if (currentUser.getId().equals(userId)) {
-			if (accept && !send) {
+			if (accept.equals("true") && send.equals("false")) {
 				user = userService.acceptFriendRequest(user, userToFollow);
-			} else if (!accept && !send) {
+			} else if (accept.equals("false") && send.equals("false")) {
 				user = userService.deleteFriendRequest(user, userToFollow);
-			} else if (!accept && send) {
+			} else if (accept.equals("false") && send.equals("true")) {
 				user = userService.addFriendRequest(user, userToFollow);
 			}
 		} else {
