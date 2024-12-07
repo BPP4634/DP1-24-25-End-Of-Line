@@ -80,14 +80,15 @@ public class MatchService {
     }
 
     @Transactional(readOnly = true)
-    public List<Match> findMatchesOfUser(Integer userId, String filter, Pageable pageable) {
+    public List<Match> findMatchesOfUser(User user, String filter, Pageable pageable) {
+        Integer userId = user.getId();
         List<Match> matches = new ArrayList<>();
         if (filter.equals("created")) {
             matches = matchRepository.findByCreatorIdAndEndDateIsNotNull(userId, pageable);
         } else if (filter.equals("played")) {
             matches = matchRepository.findAllMatchesPlayedByUser(userId, pageable);
         } else if (filter.equals("started")) {
-            Match possibleMatch = findCurrentMatchOfPlayer(userId);
+            Match possibleMatch = findCurrentMatchOfPlayer(user);
             if (possibleMatch != null) {
                 matches.add(possibleMatch);
             }
@@ -108,7 +109,7 @@ public class MatchService {
 
     @Transactional
     public Match addNewPlayer(Match match, User player) {
-        Boolean isNotPlaying = findCurrentMatchOfPlayer(player.getId()) == null;
+        Boolean isNotPlaying = findCurrentMatchOfPlayer(player) == null;
         if (isNotPlaying) {
             match.getPlayers().add(player);
         } else {
@@ -176,7 +177,8 @@ public class MatchService {
     }
 
     @Transactional(readOnly = true)
-    public Match findCurrentMatchOfPlayer(Integer userId) {
+    public Match findCurrentMatchOfPlayer(User user) {
+        Integer userId = user.getId();
         Optional<Match> matchFound = matchRepository.findByPlayersIdAndEndDateIsNull(userId);
         return matchFound.orElse(null);
     }
@@ -260,9 +262,8 @@ public class MatchService {
     }
 
     @Transactional
-    public void deleteMatch(Integer id) throws DataAccessException {
-        Match toDelete = findMatchById(id);
-        matchRepository.delete(toDelete);
+    public void deleteMatch(Match match) throws DataAccessException {
+        matchRepository.delete(match);
     }
 
 }

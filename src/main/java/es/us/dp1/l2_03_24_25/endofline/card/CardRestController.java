@@ -70,11 +70,11 @@ public class CardRestController {
             @PathVariable("userId") Integer userId) {
         // Formato de ejemplo: localhost:8000/api/v1/cards/matches/200/users/12
         User currentUser = userService.findCurrentUser();
-        Match matchOfPlayer = matchService.findCurrentMatchOfPlayer(userId);
+        User player = userService.findUserById(userId);
+        Match matchOfPlayer = matchService.findCurrentMatchOfPlayer(player);
         List<Card> newCards = newcardRequestDTOs.stream().map(c -> new Card(c, matchOfPlayer, currentUser)).toList();
         if (userId.equals(currentUser.getId()) && matchOfPlayer != null && matchOfPlayer.getId().equals(matchId)) {
             Match match = matchService.findMatchById(matchId);
-            User player = userService.findUserById(userId);
             Integer turn = match.getTurn();
             List<User> remainingPlayers = match.getMatchOrder();
             if (remainingPlayers.get(turn).equals(player)) {

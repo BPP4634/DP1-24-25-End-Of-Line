@@ -132,7 +132,7 @@ public class MatchServiceTests {
 
     @Test
     void shouldFindCurrentMatchOfPlayer() {
-        assertEquals(this.matchService.findCurrentMatchOfPlayer(j1.getId()).getId(), m1.getId());
+        assertEquals(this.matchService.findCurrentMatchOfPlayer(j1).getId(), m1.getId());
     }
 
     @Test
@@ -141,7 +141,7 @@ public class MatchServiceTests {
         paco.setId(39);
         paco.setUsername("Pakote");
         paco.setAuthority(aj2);
-        assertTrue(this.matchService.findCurrentMatchOfPlayer(paco.getId())==null);
+        assertTrue(this.matchService.findCurrentMatchOfPlayer(paco)==null);
     }
 
     @Test
@@ -167,7 +167,7 @@ public class MatchServiceTests {
 		int finalCount = this.matchService.findAll(pageable).size();
 		assertEquals(count + 1, finalCount);
 
-        this.matchService.deleteMatch(m1.getId());
+        this.matchService.deleteMatch(m1);
         assertEquals(this.matchService.findAll(pageable).size(), count);
         assertThrows(ResourceNotFoundException.class, () -> this.matchService.findMatchById(m1.getId()));
 	}

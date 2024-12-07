@@ -92,7 +92,8 @@ class MatchRestController {
             Order.desc("startDate")
         );
         Pageable pageable = AuxForPageable.obtainPage(page, size, sortForMatches);
-        List<Match> matches = matchService.findMatchesOfUser(userId, filter, pageable);
+        User player = userService.findUserById(userId);
+        List<Match> matches = matchService.findMatchesOfUser(player, filter, pageable);
         List<MatchDTO> matchesDTO = matches.stream().map(MatchDTO::new).toList();
         return new ResponseEntity<>(matchesDTO, HttpStatus.OK);
     }
@@ -131,7 +132,7 @@ class MatchRestController {
         } catch (ResourceNotFoundException err) {
             throw new NotLoggedInException();
         }
-        if (matchService.findCurrentMatchOfPlayer(creator.getId()) != null) {
+        if (matchService.findCurrentMatchOfPlayer(creator) != null) {
             throw new MoreThanOneMatchException(creator.getUsername() + " is already in a Match");
         }
 
@@ -141,8 +142,9 @@ class MatchRestController {
 
     @DeleteMapping(value = "/{matchId}")
     public ResponseEntity<MessageResponse> delete(@PathVariable("matchId") Integer id) {
-        RestPreconditions.checkNotNull(matchService.findMatchById(id), "Match", "ID", id);
-        matchService.deleteMatch(id);
+        Match match = matchService.findMatchById(id);
+        RestPreconditions.checkNotNull(match, "Match", "ID", id);
+        matchService.deleteMatch(match);
         return new ResponseEntity<>(new MessageResponse("Match deleted!"), HttpStatus.NO_CONTENT);
     }
 
