@@ -186,7 +186,7 @@ public class MatchService {
         List<User> players = new ArrayList<>(match.getMatchOrder());
         User playerNow = players.get(match.getTurn());
         State sp = stateService.getTurnOfPlayer(match, playerNow);
-        List<Card> allCardsPlaced = cardService.getAllCards(match.getId(), true);
+        List<Card> allCardsPlaced = cardService.getAllCards(match, true);
         if (sp.getStartTime().isAfter(LocalDateTime.now().plusSeconds(60))) {
             markLoserFromMatch(match, playerNow);
         }
@@ -233,9 +233,9 @@ public class MatchService {
             match.setRound(match.getRound() + 1);
             match.setTurn(0);
             players.removeAll(match.getLosers());
-            if (players.size()==1) {
+            if (players.size() == 1) {
                 finishMatch(match);
-                matchIsEnded=true;
+                matchIsEnded = true;
             } else {
                 match.setMatchOrder(userService.orderPlayers(match, players));
                 for (User player : players) {

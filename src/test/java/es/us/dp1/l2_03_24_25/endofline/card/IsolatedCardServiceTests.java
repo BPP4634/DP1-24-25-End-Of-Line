@@ -208,28 +208,28 @@ public class IsolatedCardServiceTests {
     @Test
     public void shouldGetAllPlacedCardsOfMatch() {
         when(cr.findAllCardsPlacedOfMatch(m1.getId())).thenReturn(new ArrayList<>(List.of(c1)));
-        List<Card> cards = cs.getAllCards(m1.getId(), true);
+        List<Card> cards = cs.getAllCards(m1, true);
         assertFalse(cards.contains(c2));
     }
 
     @Test
     public void shouldGetAllNotPlacedCardsOfMatch() {
         when(cr.findAllCardsNotPlacedOfMatch(m1.getId())).thenReturn(new ArrayList<>(List.of(c2, c3)));
-        List<Card> cards = cs.getAllCards(m1.getId(), false);
+        List<Card> cards = cs.getAllCards(m1, false);
         assertFalse(cards.contains(c1));
     }
 
     @Test
     public void shouldGetAllPlacedCardsOfPlayer() {
         when(cr.findAllCardsPlacedOfPlayer(m1.getId(), u1.getId())).thenReturn(new ArrayList<>(List.of(c1)));
-        List<Card> cards = cs.getAllCardsOfPlayer(m1.getId(), u1.getId(), true);
+        List<Card> cards = cs.getAllCardsOfPlayer(m1, u1, true);
         assertFalse(cards.contains(c2));
     }
 
     @Test
     public void shouldGetAllNotPlacedCardsOfPlayer() {
         when(cr.findAllCardsNotPlacedOfPlayer(m1.getId(), u1.getId())).thenReturn(new ArrayList<>(List.of(c2, c3)));
-        List<Card> cards = cs.getAllCardsOfPlayer(m1.getId(), u1.getId(), false);
+        List<Card> cards = cs.getAllCardsOfPlayer(m1, u1, false);
         assertFalse(cards.contains(c1));
     }
 
