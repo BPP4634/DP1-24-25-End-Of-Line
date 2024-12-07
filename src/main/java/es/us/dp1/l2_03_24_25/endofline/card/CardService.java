@@ -59,23 +59,23 @@ public class CardService {
     }
 
     @Transactional(readOnly = true)
-    public List<Card> getAllCards(Integer matchId, Boolean placed) {
+    public List<Card> getAllCards(Match match, Boolean placed) {
         List<Card> cards;
         if (placed) {
-            cards = cardRepository.findAllCardsPlacedOfMatch(matchId);
+            cards = cardRepository.findAllCardsPlacedOfMatch(match.getId());
         } else {
-            cards = cardRepository.findAllCardsNotPlacedOfMatch(matchId);
+            cards = cardRepository.findAllCardsNotPlacedOfMatch(match.getId());
         }
         return cards;
     }
 
     @Transactional(readOnly = true)
-    public List<Card> getAllCardsOfPlayer(Integer matchId, Integer userId, Boolean placed) {
+    public List<Card> getAllCardsOfPlayer(Match match, User user, Boolean placed) {
         List<Card> cards;
         if (placed) {
-            cards = cardRepository.findAllCardsPlacedOfPlayer(matchId, userId);
+            cards = cardRepository.findAllCardsPlacedOfPlayer(match.getId(), user.getId());
         } else {
-            cards = cardRepository.findAllCardsNotPlacedOfPlayer(matchId, userId);
+            cards = cardRepository.findAllCardsNotPlacedOfPlayer(match.getId(), user.getId());
         }
         return cards;
     }
@@ -110,7 +110,7 @@ public class CardService {
 
     @Transactional
     public Boolean validateTurn(List<Card> cards, Match match, User player) {
-        List<Card> allCardsPlaced = getAllCards(match.getId(), true);
+        List<Card> allCardsPlaced = getAllCards(match, true);
         Card lastPlacedCard = getLastCardPlaced(match, player);
         Integer boardSize = match.getBoardSize();
         State state = stateService.getTurnOfPlayer(match, player);
@@ -118,7 +118,8 @@ public class CardService {
         maxNumberOfCardsToPlace = stateService.validateSelectedEnergy(state, maxNumberOfCardsToPlace);
         Boolean isValidTurn = false;
         Boolean playerInMatchIsOwnerOfNewCards = cards.stream()
-                .allMatch(c -> c.getMatch().getId().equals(match.getId()) && c.getPlayer().getId().equals(player.getId()));
+                .allMatch(c -> c.getMatch().getId().equals(match.getId())
+                        && c.getPlayer().getId().equals(player.getId()));
         cards = cards.stream().sorted(Comparator.comparing(Card::getPlacedDate)).toList();
         if (playerInMatchIsOwnerOfNewCards) {
             if (cards.size() <= maxNumberOfCardsToPlace) {
@@ -143,12 +144,12 @@ public class CardService {
                         throw new InvalidCardException("The card could not be placed");
                     }
                 }
-                Integer rot = lastPlacedCard.getRotation(); 
+                Integer rot = lastPlacedCard.getRotation();
                 if (cards.size() < maxNumberOfCardsToPlace &&
-                    getImpossiblePositions(allCardsPlaced, lastPlacedCard, boardSize, maxNumberOfCardsToPlace)
-                        .containsAll(lastPlacedCard.getRawCard().getOutputs().stream()
-                        .map(o -> (rot+o)%4).collect(Collectors.toSet()))) {
-                        throw new InvalidCardException("You have not placed enough cards");
+                        getImpossiblePositions(allCardsPlaced, lastPlacedCard, boardSize, maxNumberOfCardsToPlace)
+                                .containsAll(lastPlacedCard.getRawCard().getOutputs().stream()
+                                        .map(o -> (rot + o) % 4).collect(Collectors.toSet()))) {
+                    throw new InvalidCardException("You have not placed enough cards");
                 }
             } else {
                 throw new InvalidCardException("There are more cards placed than allowed");

@@ -43,7 +43,8 @@ public class CardRestController {
             @PathVariable("matchId") Integer matchId,
             @RequestParam(name = "placed", required = true) Boolean placed,
             @RequestParam(name = "orderBy", required = false) String orderBy) {
-        List<Card> cards = cardService.getAllCards(matchId, placed);
+        Match match = matchService.findMatchById(matchId);
+        List<Card> cards = cardService.getAllCards(match, placed);
         List<CardResponseDTO> cardResponseDTOs = cards.stream().map(c -> new CardResponseDTO(c)).toList();
         return new ResponseEntity<>(cardResponseDTOs, HttpStatus.OK);
     }
@@ -55,7 +56,9 @@ public class CardRestController {
             @PathVariable("userId") Integer userId,
             @RequestParam(name = "placed", required = true) Boolean placed,
             @RequestParam(name = "orderBy", required = false) String orderBy) {
-        List<Card> cards = cardService.getAllCardsOfPlayer(matchId, userId, placed);
+        Match match = matchService.findMatchById(matchId);
+        User user = userService.findUserById(userId);
+        List<Card> cards = cardService.getAllCardsOfPlayer(match, user, placed);
         List<CardResponseDTO> cardResponseDTOs = cards.stream().map(c -> new CardResponseDTO(c)).toList();
         return new ResponseEntity<>(cardResponseDTOs, HttpStatus.OK);
     }
@@ -68,7 +71,7 @@ public class CardRestController {
         // Formato de ejemplo: localhost:8000/api/v1/cards/matches/200/users/12
         User currentUser = userService.findCurrentUser();
         Match matchOfPlayer = matchService.findCurrentMatchOfPlayer(userId);
-        List<Card> newCards = newcardRequestDTOs.stream().map(c-> new Card(c, matchOfPlayer, currentUser)).toList();
+        List<Card> newCards = newcardRequestDTOs.stream().map(c -> new Card(c, matchOfPlayer, currentUser)).toList();
         if (userId.equals(currentUser.getId()) && matchOfPlayer != null && matchOfPlayer.getId().equals(matchId)) {
             Match match = matchService.findMatchById(matchId);
             User player = userService.findUserById(userId);
