@@ -8,7 +8,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import es.us.dp1.l2_03_24_25.endofline.card.CardRepository;
-import es.us.dp1.l2_03_24_25.endofline.exceptions.InvalidStateException;
 import es.us.dp1.l2_03_24_25.endofline.match.Match;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
 
@@ -53,23 +52,19 @@ public class StateService {
 
     public Integer validateSelectedEnergy(State state, Integer maxNumberOfCardsToPlace) {
         EnergyType energyType = state.getEnergyType();
-        if (state.getEnergy() > 0) {
-            if (energyType != null) {
-                switch (energyType) {
-                    case ACCELERATION:
-                        maxNumberOfCardsToPlace += 1;
-                        break;
-                    case BRAKE:
-                        maxNumberOfCardsToPlace -= 1;
-                        break;
-                    default:
-                        break;
-                }
-                state.setEnergyType(null);
-                stateRepository.save(state);
+        if (energyType != null) {
+            switch (energyType) {
+                case ACCELERATION:
+                    maxNumberOfCardsToPlace += 1;
+                    break;
+                case BRAKE:
+                    maxNumberOfCardsToPlace -= 1;
+                    break;
+                default:
+                    break;
             }
-        } else {
-            throw new InvalidStateException();
+            state.setEnergyType(null);
+            stateRepository.save(state);
         }
         return maxNumberOfCardsToPlace;
     }

@@ -205,7 +205,7 @@ public class MatchService {
         }
         players.removeAll(match.getLosers());
         if (players.size() < 2) {
-            finishMatch(match);
+            finishMatch(match, players);
         }
     }
 
@@ -224,8 +224,13 @@ public class MatchService {
     }
 
     @Transactional
-    public void finishMatch(Match match) {
-        match.setWinner(match.getMatchOrder().get(0));
+    public void finishMatch(Match match, List<User> playersRemaining) {
+        if (playersRemaining.size() == 1) {
+            User winner = playersRemaining.get(0);
+            match.setWinner(winner);
+            winner.setMatchesWon(winner.getMatchesWon()+1);
+            userService.saveUser(winner);
+        }
         match.setEndDate(Date.from(Instant.now()));
         matchRepository.save(match);
     }
@@ -239,8 +244,8 @@ public class MatchService {
             match.setRound(match.getRound() + 1);
             match.setTurn(0);
             players.removeAll(match.getLosers());
-            if (players.size() == 1) {
-                finishMatch(match);
+            if (players.size() <= 1) {
+                finishMatch(match, players);
                 matchIsEnded = true;
             } else {
                 match.setMatchOrder(userService.orderPlayers(match, players));
