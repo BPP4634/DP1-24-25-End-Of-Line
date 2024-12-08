@@ -1,7 +1,5 @@
 package es.us.dp1.l2_03_24_25.endofline.match;
 
-import java.time.Instant;
-import java.util.Date;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,8 +20,11 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.us.dp1.l2_03_24_25.endofline.auth.payload.response.MessageResponse;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.InvalidMatchStartException;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.LessThanZeroMatch;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.MoreThanOneMatchException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.NotLoggedInException;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.NotTheCreatorException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.NotTheUserException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
 import es.us.dp1.l2_03_24_25.endofline.match.payload.CreateMatch;
@@ -56,7 +57,7 @@ class MatchRestController {
     // hay métodos que obtienen un objeto y otros que obtienen solo el id
 
     @GetMapping
-    public ResponseEntity<List<MatchDTO>> findAll(
+    public ResponseEntity<List<LimitedMatchDTO>> findAll(
             @RequestParam(name = "filter", required = false) String filter,
             @RequestParam(name = "page", required = false) Integer page,
             @RequestParam(name = "size", required = false) Integer size) {
@@ -68,7 +69,7 @@ class MatchRestController {
         );
         Pageable pageable = AuxForPageable.obtainPage(page, size, sortForMatches);
         List<Match> matches = matchService.findAllByFilter(filter, pageable);
-        List<MatchDTO> matchesDTO = matches.stream().map(MatchDTO::new).toList();
+        List<LimitedMatchDTO> matchesDTO = matches.stream().map(LimitedMatchDTO::new).toList();
         return new ResponseEntity<>(matchesDTO, HttpStatus.OK);
     }
 
@@ -99,7 +100,7 @@ class MatchRestController {
     }
 
     @PostMapping(value = "/{matchId}/users/{userId}")
-    public ResponseEntity<MatchDTO> addNewPlayer(
+    public ResponseEntity<LimitedMatchDTO> addNewPlayer(
             @PathVariable("matchId") Integer matchId,
             @PathVariable("userId") Integer userId) {
         Match matchToJoin = matchService.findMatchById(matchId);
@@ -109,23 +110,29 @@ class MatchRestController {
             throw new NotTheUserException(matchToJoin.getName(),playerToJoin.getUsername(),actualPlayer.getUsername());
         }
         Match matchUpdated = matchService.addNewPlayer(matchToJoin, playerToJoin);
-        MatchDTO matchDTO = new MatchDTO(matchUpdated);
+        LimitedMatchDTO matchDTO = new LimitedMatchDTO(matchUpdated);
         return new ResponseEntity<>(matchDTO, HttpStatus.OK);
     }
 
     @PatchMapping(value = "/{matchId}/start")
-    public ResponseEntity<MatchDTO> startMatch(@PathVariable("matchId") Integer matchId) {
+    public ResponseEntity<LimitedMatchDTO> startMatch(@PathVariable("matchId") Integer matchId) {
         Match matchToStart = matchService.findMatchById(matchId);
-        Date actualDate = Date.from(Instant.now());
         User actualPlayer = userService.findCurrentUser();
-        Match matchStarted = matchService.startMatch(matchToStart, actualDate, actualPlayer);
-        MatchDTO matchDTO = new MatchDTO(matchStarted);
+        if (matchToStart == null) {
+            throw new LessThanZeroMatch("No puedes empezar una partida si no estás en ninguna partida");
+        } else if (!matchToStart.getCreator().equals(actualPlayer)) {
+            throw new NotTheCreatorException(matchToStart.getName(), actualPlayer.getUsername());
+        } else if (matchToStart.players.size() <= 1) {
+            throw new InvalidMatchStartException();
+        }
+        Match matchStarted = matchService.startMatch(matchToStart);
+        LimitedMatchDTO matchDTO = new LimitedMatchDTO(matchStarted);
         return new ResponseEntity<>(matchDTO, HttpStatus.OK);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ResponseEntity<Match> create(@RequestBody @Valid CreateMatch match) {
+    public ResponseEntity<LimitedMatchDTO> create(@RequestBody @Valid CreateMatch match) {
         User creator;
         try {
             creator = userService.findCurrentUser();
@@ -137,7 +144,8 @@ class MatchRestController {
         }
 
         Match m = matchService.initializeMatch(match, creator);
-        return new ResponseEntity<>(m, HttpStatus.CREATED);
+        LimitedMatchDTO mDTO = new LimitedMatchDTO(m);
+        return new ResponseEntity<>(mDTO, HttpStatus.CREATED);
     }
 
     @DeleteMapping(value = "/{matchId}")

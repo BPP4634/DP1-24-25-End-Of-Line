@@ -2,8 +2,7 @@ package es.us.dp1.l2_03_24_25.endofline.state;
 
 import java.time.LocalDateTime;
 
-import es.us.dp1.l2_03_24_25.endofline.match.MatchDTO;
-import es.us.dp1.l2_03_24_25.endofline.user.UserDTO;
+import es.us.dp1.l2_03_24_25.endofline.user.LimitedUserDTO;
 import jakarta.persistence.Id;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
@@ -24,10 +23,7 @@ public class StateDTO {
     LocalDateTime startTime;
 
     @NotNull
-    UserDTO player;
-
-    @NotNull
-    MatchDTO match;
+    LimitedUserDTO player;
 
     EnergyType energyType;
 
@@ -35,8 +31,7 @@ public class StateDTO {
         this.id = s.getId();
         this.energy = s.getEnergy();
         this.startTime = s.getStartTime();
-        this.player = new UserDTO(s.getPlayer());
-        this.match = new MatchDTO(s.getMatch());
+        this.player = new LimitedUserDTO(s.getPlayer());
         this.energyType = s.getEnergyType();
     }
 

@@ -1,7 +1,7 @@
 import '../static/css/match/match.css';
 import Board from './Board.js';
 import { useState, useEffect } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { Button, Modal, ModalHeader, ModalBody, ModalFooter } from "reactstrap";
 import tokenService from '../services/token.service.js';
 import PlayerPOV from "./PlayerPOV.js";
@@ -25,6 +25,11 @@ export default function Match() {
     const navigate = useNavigate();
     const currentUser = tokenService.getUser();
 
+    const props = useLocation()
+    const initialMatch = props.state ? 
+                            props.state.match : 
+                            null;
+
     const [selectedCard, setSelectedCard] = useState(null);
     const [autoWatch, setAutoWatch] = useState(true)
     const [playerSelected, setPlayerSelected] = useState(null);
@@ -46,7 +51,7 @@ export default function Match() {
         toggleEnergySelectedFailure();
     };
 
-    const match = useMatch({ matchId: matchId, ownPlayerId: isPlaying ? currentUser.id : null });
+    const match = useMatch({ matchId: matchId, ownPlayerId: isPlaying ? currentUser.id : null, fastLoadMatch: initialMatch});
     
 
     

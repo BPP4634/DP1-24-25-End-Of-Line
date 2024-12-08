@@ -1,9 +1,8 @@
 package es.us.dp1.l2_03_24_25.endofline.match;
 
-import java.util.Date;
 import java.util.List;
 
-import es.us.dp1.l2_03_24_25.endofline.user.UserDTO;
+import es.us.dp1.l2_03_24_25.endofline.user.LimitedUserDTO;
 import jakarta.persistence.Id;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
@@ -21,10 +20,6 @@ public class MatchDTO {
     @NotNull
     String name;
 
-    Date startDate;
-
-    Date endDate;
-
     @NotNull
     MatchMode mode;
 
@@ -33,34 +28,32 @@ public class MatchDTO {
     @NotNull
     Integer maxPlayers;
 
-    UserDTO winner;
+    LimitedUserDTO winner;
 
-    UserDTO creator;
+    LimitedUserDTO creator;
 
-    List<UserDTO> players;
+    List<LimitedUserDTO> players;
 
     Integer round;
 
     Integer turn;
 
-    List<UserDTO> matchOrder;
+    List<LimitedUserDTO> matchOrder;
 
-    List<UserDTO> losers;
+    List<LimitedUserDTO> losers;
 
     public MatchDTO(Match m) {
         this.id = m.getId();
         this.name = m.getName();
-        this.startDate = m.getStartDate();
-        this.endDate = m.getEndDate();
         this.mode = m.getMode();
         this.status = m.getStatus();
         this.maxPlayers = m.getMaxPlayers();
-        this.winner = m.getWinner() != null ? new UserDTO(m.getWinner()) : null;
-        this.creator = m.getCreator() != null ? new UserDTO(m.getCreator()) : null;
-        this.players = m.getPlayers().stream().map(u -> new UserDTO(u)).toList();
+        this.winner = m.getWinner() != null ? new LimitedUserDTO(m.getWinner()) : null;
+        this.creator = m.getCreator() != null ? new LimitedUserDTO(m.getCreator()) : null;
+        this.players = m.getPlayers().stream().map(u -> new LimitedUserDTO(u)).toList();
         this.round = m.getRound();
         this.turn = m.getTurn();
-        this.matchOrder = m.getMatchOrder().stream().map(u -> new UserDTO(u)).toList();
-        this.losers = m.getLosers().stream().map(u -> new UserDTO(u)).toList();
+        this.matchOrder = m.getMatchOrder().stream().map(u -> new LimitedUserDTO(u)).toList();
+        this.losers = m.getLosers().stream().map(u -> new LimitedUserDTO(u)).toList();
     }
 }

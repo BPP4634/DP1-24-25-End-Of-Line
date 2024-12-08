@@ -2,8 +2,7 @@ package es.us.dp1.l2_03_24_25.endofline.card;
 
 import java.time.LocalDateTime;
 
-import es.us.dp1.l2_03_24_25.endofline.match.MatchDTO;
-import es.us.dp1.l2_03_24_25.endofline.user.UserDTO;
+import es.us.dp1.l2_03_24_25.endofline.user.LimitedUserDTO;
 import jakarta.persistence.Id;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
@@ -27,10 +26,7 @@ public class CardResponseDTO {
     LocalDateTime placedDate;
 
     @NotNull
-    MatchDTO match;
-
-    @NotNull
-    UserDTO player;
+    LimitedUserDTO player;
 
     @NotNull
     RawCard rawCard;
@@ -43,8 +39,7 @@ public class CardResponseDTO {
         this.y = c.getY();
         this.rotation = c.getRotation();
         this.placedDate = c.getPlacedDate();
-        this.match = new MatchDTO(c.getMatch());
-        this.player = new UserDTO(c.getPlayer());
+        this.player = new LimitedUserDTO(c.getPlayer());
         this.rawCard = c.getRawCard();
         this.color = c.getColor();
     }

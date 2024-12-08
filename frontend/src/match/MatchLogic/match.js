@@ -108,17 +108,18 @@ export class Match {
         if (card.input===null) {
             throw new Error(`card has no input: ${card.input}`)
         }
-        
-        const moves = this.getLegalPositions(playerId)
-        const move = moves.find(m => m[0].equals(pos))
 
-        if (!move) {
-            throw new Error(`illegal move ${card} on ${pos} for playerId ${playerId}`)
-        }
+        // No sé cuándo se ha usado la energía, así que no sé calcular si los movimientos son legales.
+        // const moves = this.getLegalPositions(playerId)
+        // const move = moves.find(m => m[0].equals(pos))
 
-        this.setCard(pos, card.rotateInput(move[1]))
+        // if (!move) {
+        //     throw new Error(`illegal move ${card} on ${pos} for playerId ${playerId}`)
+        // }
+        this.setCard(pos, card.rotateInput(mod((card.rotation / 90) + 2, 4)))
         const truePlacedDate = new Date()
         truePlacedDate.setHours(truePlacedDate.getHours()+1)
+        this.getPlayerById(playerId).energyUsing = null
         card.placedDate = truePlacedDate.toJSON();
 
         const player = this.getPlayerById(playerId)
