@@ -27,9 +27,6 @@ public class CardResponseDTO {
     LocalDateTime placedDate;
 
     @NotNull
-    MatchDTO match;
-
-    @NotNull
     UserDTO player;
 
     @NotNull
@@ -43,7 +40,6 @@ public class CardResponseDTO {
         this.y = c.getY();
         this.rotation = c.getRotation();
         this.placedDate = c.getPlacedDate();
-        this.match = new MatchDTO(c.getMatch());
         this.player = new UserDTO(c.getPlayer());
         this.rawCard = c.getRawCard();
         this.color = c.getColor();
