@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,8 +19,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.transaction.annotation.Transactional;
 
 import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
+import es.us.dp1.l2_03_24_25.endofline.match.payload.CreateMatch;
 import es.us.dp1.l2_03_24_25.endofline.user.Authorities;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
+import es.us.dp1.l2_03_24_25.endofline.user.UserService;
 
 @SpringBootTest
 @AutoConfigureTestDatabase
@@ -28,9 +31,12 @@ public class MatchServiceTests {
     @Autowired
     private MatchService matchService;
 
-    private User j1, j2, j3, j5, j6;
+    @Autowired
+    private UserService userService;
+
+    private User j1, j2, j3, j5, j6, j7;
     private Authorities aj1,aj2;
-    private Match m1, m2;
+    private Match m1, m2, mTerminada, mEmpezada, mCompleta, mEsperando;
     private Pageable pageable;
 
     @BeforeEach
@@ -70,6 +76,13 @@ public class MatchServiceTests {
         j5.setAuthority(aj1);
         j5.setMatchesWon(0);
 
+        j7 = new User();
+        j7.setId(10);
+        j7.setUsername("player7");
+        j7.setPassword("$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e");
+        j7.setAuthority(aj1);
+        j7.setMatchesWon(0);
+
         j6 = new User();
         j6.setId(15);
         j6.setUsername("bpp4634");
@@ -94,6 +107,11 @@ public class MatchServiceTests {
         m2.setCreator(j6);
         ArrayList<User> m2Players = new ArrayList<>(); m2Players.add(j6);
         m2.setPlayers(m2Players);
+
+        mEmpezada=matchService.findMatchById(1);
+        mEsperando=matchService.findMatchById(2);
+        mCompleta=matchService.findMatchById(3);
+        mTerminada=matchService.findMatchById(4);
 
         pageable=PageRequest.of(0, Integer.MAX_VALUE);
 
@@ -172,13 +190,50 @@ public class MatchServiceTests {
         assertThrows(ResourceNotFoundException.class, () -> this.matchService.findMatchById(m1.getId()));
 	}
 
+    @Test
+    void shouldFindAllByFilter() {
+        assertTrue(this.matchService.findAllByFilter("active",pageable).stream().map(m -> m.getId()).toList().contains(mEmpezada.getId()));
+        assertTrue(this.matchService.findAllByFilter("joinable",pageable).stream().map(m -> m.getId()).toList().contains(mEsperando.getId()));
+        assertTrue(this.matchService.findAllByFilter("watchable",pageable).stream().map(m -> m.getId()).toList().contains(mCompleta.getId()));
+        assertTrue(this.matchService.findAllByFilter("finished",pageable).stream().map(m -> m.getId()).toList().contains(mTerminada.getId()));
+    }
+
+    @Test
+    void shouldFindMatchesOfUser() {
+        assertTrue(this.matchService.findMatchesOfUser(j7,"created",pageable).stream().map(m -> m.getId()).toList().contains(mTerminada.getId()));
+        assertTrue(this.matchService.findMatchesOfUser(j7,"played",pageable).stream().map(m -> m.getId()).toList().contains(mTerminada.getId()));
+        assertTrue(this.matchService.findMatchesOfUser(j1,"started",pageable).stream().map(m -> m.getId()).toList().contains(mEmpezada.getId()));
+    }
+
+    @Test
+	@Transactional
+	void shouldInitializeMatch() {
+		this.matchService.saveMatch(m2);
+
+        CreateMatch m2C = new CreateMatch();
+        m2C.setMaxPlayers(8);m2C.setMode(MatchMode.BATTLEROYALE);m2C.setName("Hola");
+        this.matchService.initializeMatch(m2C, j6);
+		assertNotEquals(0, m2.getId().longValue());
+		assertNotNull(m2.getId());
+
+	}
+
+    
+    @Test
+	@Transactional
+	void shouldFinishMatch() {
+        Integer matchesWonBefore = j1.getMatchesWon();
+        matchService.finishMatch(m1,List.of(j1));
+        matchService.findMatchById(m1.getId());
+        userService.findUserById(j1.getId());
+        assertEquals(matchesWonBefore+1, j1.getMatchesWon());
+        assertTrue(m1.getEndDate()!=null);
+	}
+
     /*TODO
-     * findAllByFilter
-     * findMatchesOfUser
      * initializeMatch
      * startMatch
      * checkGameOver
-     * finishMatch
      * updateNewTurn
      */
 }
