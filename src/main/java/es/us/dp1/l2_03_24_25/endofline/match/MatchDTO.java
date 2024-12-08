@@ -1,9 +1,7 @@
 package es.us.dp1.l2_03_24_25.endofline.match;
 
-import java.util.Date;
 import java.util.List;
 
-import es.us.dp1.l2_03_24_25.endofline.user.LimitedUserDTO;
 import es.us.dp1.l2_03_24_25.endofline.user.LimitedUserDTO;
 import jakarta.persistence.Id;
 import jakarta.validation.constraints.NotNull;

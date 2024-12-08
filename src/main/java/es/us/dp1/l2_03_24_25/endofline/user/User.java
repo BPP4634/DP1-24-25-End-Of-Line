@@ -11,8 +11,6 @@ import jakarta.validation.constraints.NotNull;
 
 import java.util.Set;
 
-import org.hibernate.validator.internal.util.stereotypes.Lazy;
-
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import es.us.dp1.l2_03_24_25.endofline.model.BaseEntity;

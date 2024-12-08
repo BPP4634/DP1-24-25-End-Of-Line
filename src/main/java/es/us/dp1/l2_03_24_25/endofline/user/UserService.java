@@ -17,6 +17,7 @@ package es.us.dp1.l2_03_24_25.endofline.user;
 
 import jakarta.validation.Valid;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -126,7 +127,7 @@ public class UserService {
 			List<Card> initialHandCards = cardService.initialHandCard(match);
 			cmp = Comparator.comparingInt(p -> initialHandCards.get(players.indexOf(p)).getRawCard().getValue());
 		}
-		return players.stream().sorted(cmp.reversed()).collect(Collectors.toList());
+		return new ArrayList<>(players.stream().sorted(cmp.reversed()).collect(Collectors.toList()));
 	}
 
 	@Transactional(readOnly = true)

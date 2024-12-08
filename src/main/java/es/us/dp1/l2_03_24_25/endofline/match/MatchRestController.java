@@ -1,10 +1,7 @@
 package es.us.dp1.l2_03_24_25.endofline.match;
 
-import java.time.Instant;
-import java.util.Date;
 import java.util.List;
 
-import org.hibernate.query.spi.Limit;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -23,8 +20,11 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.us.dp1.l2_03_24_25.endofline.auth.payload.response.MessageResponse;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.InvalidMatchStartException;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.LessThanZeroMatch;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.MoreThanOneMatchException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.NotLoggedInException;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.NotTheCreatorException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.NotTheUserException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
 import es.us.dp1.l2_03_24_25.endofline.match.payload.CreateMatch;
@@ -117,9 +117,15 @@ class MatchRestController {
     @PatchMapping(value = "/{matchId}/start")
     public ResponseEntity<LimitedMatchDTO> startMatch(@PathVariable("matchId") Integer matchId) {
         Match matchToStart = matchService.findMatchById(matchId);
-        Date actualDate = Date.from(Instant.now());
         User actualPlayer = userService.findCurrentUser();
-        Match matchStarted = matchService.startMatch(matchToStart, actualDate, actualPlayer);
+        if (matchToStart == null) {
+            throw new LessThanZeroMatch("No puedes empezar una partida si no estás en ninguna partida");
+        } else if (!matchToStart.getCreator().equals(actualPlayer)) {
+            throw new NotTheCreatorException(matchToStart.getName(), actualPlayer.getUsername());
+        } else if (matchToStart.players.size() <= 1) {
+            throw new InvalidMatchStartException();
+        }
+        Match matchStarted = matchService.startMatch(matchToStart);
         LimitedMatchDTO matchDTO = new LimitedMatchDTO(matchStarted);
         return new ResponseEntity<>(matchDTO, HttpStatus.OK);
     }

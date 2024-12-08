@@ -1,11 +1,15 @@
 package es.us.dp1.l2_03_24_25.endofline.match;
 
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -18,8 +22,16 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.transaction.annotation.Transactional;
 
+import es.us.dp1.l2_03_24_25.endofline.card.Card;
+import es.us.dp1.l2_03_24_25.endofline.card.CardRepository;
+import es.us.dp1.l2_03_24_25.endofline.card.RawCard;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.LessThanZeroMatch;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.MoreThanOneMatchException;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.NotTheCreatorException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
 import es.us.dp1.l2_03_24_25.endofline.match.payload.CreateMatch;
+import es.us.dp1.l2_03_24_25.endofline.state.State;
+import es.us.dp1.l2_03_24_25.endofline.state.StateService;
 import es.us.dp1.l2_03_24_25.endofline.user.Authorities;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
 import es.us.dp1.l2_03_24_25.endofline.user.UserService;
@@ -33,6 +45,12 @@ public class MatchServiceTests {
 
     @Autowired
     private UserService userService;
+
+    @Autowired
+    private StateService stateService;
+
+    @Autowired
+    private CardRepository cardRepository;
 
     private User j1, j2, j3, j5, j6, j7;
     private Authorities aj1,aj2;
@@ -142,10 +160,27 @@ public class MatchServiceTests {
 
     @Test
     @Transactional
-    void shouldDeletePlayerFromMatch() {
+    void shouldNotAddNewPlayer() {
+        assertThrows(MoreThanOneMatchException.class, () -> this.matchService.addNewPlayer(m1, j1));
+    }
+
+    @Test
+    @Transactional
+    void shouldRemovePlayerFromMatch() {
         int original = m1.getPlayers().size();
-        this.matchService.removePlayerFromMatch(m1, j1, j1);
+        this.matchService.removePlayerFromMatch(m1, j5, j1);
         assertTrue(original>m1.getPlayers().size());
+        this.matchService.removePlayerFromMatch(m1, j1, j1);
+        assertThrows(ResourceNotFoundException.class, () -> this.matchService.findMatchById(m1.getId()));
+    }
+
+    @Test
+    @Transactional
+    void shouldNotRemovePlayerFromMatch() {
+        assertThrows(LessThanZeroMatch.class, () -> this.matchService.removePlayerFromMatch(m1, j6, j6));
+        assertThrows(LessThanZeroMatch.class, () -> this.matchService.removePlayerFromMatch(m2, j1, j1));
+        assertThrows(NotTheCreatorException.class, () -> this.matchService.removePlayerFromMatch(m1, j1, j5));
+
     }
 
     @Test
@@ -196,6 +231,7 @@ public class MatchServiceTests {
         assertTrue(this.matchService.findAllByFilter("joinable",pageable).stream().map(m -> m.getId()).toList().contains(mEsperando.getId()));
         assertTrue(this.matchService.findAllByFilter("watchable",pageable).stream().map(m -> m.getId()).toList().contains(mCompleta.getId()));
         assertTrue(this.matchService.findAllByFilter("finished",pageable).stream().map(m -> m.getId()).toList().contains(mTerminada.getId()));
+        assertTrue(this.matchService.findAllByFilter("yjrgfh",pageable).stream().map(m -> m.getId()).toList().isEmpty());
     }
 
     @Test
@@ -230,10 +266,51 @@ public class MatchServiceTests {
         assertTrue(m1.getEndDate()!=null);
 	}
 
-    /*TODO
-     * initializeMatch
-     * startMatch
-     * checkGameOver
-     * updateNewTurn
-     */
+    @Test
+	@Transactional
+	void shouldStartMatch() {
+        mCompleta=matchService.startMatch(mCompleta);
+        assertEquals(mCompleta.getMatchOrder().size(), 6);
+        assertEquals(mCompleta.getRound(), 1);
+        assertTrue(mCompleta.getStartDate()!=null);
+	}
+
+    @Test
+	@Transactional
+	void shouldCheckGameOver() {
+        mCompleta=matchService.startMatch(mCompleta);
+        User firstPlayer = mCompleta.getMatchOrder().get(0);
+        State statePlayer = stateService.getTurnOfPlayer(mCompleta,firstPlayer);
+        statePlayer.setStartTime(LocalDateTime.of(LocalDate.MIN, LocalTime.MIN));
+        stateService.saveState(statePlayer);
+        matchService.checkGameOver(mCompleta);
+        mCompleta=matchService.findMatchById(mCompleta.getId());
+        mCompleta.getLosers().contains(firstPlayer);
+	}
+
+    
+    @Test
+	@Transactional
+	void shouldUpdateNewTurn() {
+        mCompleta=matchService.startMatch(mCompleta);
+        List<User> matchOrderBefore = mCompleta.getMatchOrder();
+        RawCard rc = new RawCard();
+        rc.setId(1); rc.setValue(1); rc.setOutputs(List.of(1));
+        for(int i=0;i<matchOrderBefore.size();i++) {
+            User p = matchOrderBefore.get(i);
+            Card c = cardRepository.findAllCardsPlacedOfPlayer(mCompleta.getId(), p.getId()).get(0);
+            c.setRawCard(rc);
+            cardRepository.save(c);
+            mCompleta=matchService.updateNewTurn(mCompleta);
+            if (mCompleta.getRound().equals(1)) {
+                assertEquals(mCompleta.getTurn(),i+1);
+            } else {
+                assertEquals(mCompleta.getTurn(),0);
+            }
+        }
+        assertFalse(matchOrderBefore.equals(mCompleta.getMatchOrder()));
+        assertEquals(mCompleta.getRound(), 2);
+        return;
+	}
+
 }
