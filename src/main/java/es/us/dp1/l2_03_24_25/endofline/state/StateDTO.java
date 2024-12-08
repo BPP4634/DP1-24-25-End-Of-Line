@@ -2,9 +2,7 @@ package es.us.dp1.l2_03_24_25.endofline.state;
 
 import java.time.LocalDateTime;
 
-import es.us.dp1.l2_03_24_25.endofline.match.MatchDTO;
 import es.us.dp1.l2_03_24_25.endofline.user.LimitedUserDTO;
-import es.us.dp1.l2_03_24_25.endofline.user.UserDTO;
 import jakarta.persistence.Id;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
