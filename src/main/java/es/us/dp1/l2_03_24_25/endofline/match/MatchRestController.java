@@ -126,7 +126,7 @@ class MatchRestController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ResponseEntity<MatchDTO> create(@RequestBody @Valid CreateMatch match) {
+    public ResponseEntity<LimitedMatchDTO> create(@RequestBody @Valid CreateMatch match) {
         User creator;
         try {
             creator = userService.findCurrentUser();
@@ -138,7 +138,7 @@ class MatchRestController {
         }
 
         Match m = matchService.initializeMatch(match, creator);
-        MatchDTO mDTO = new MatchDTO(m);
+        LimitedMatchDTO mDTO = new LimitedMatchDTO(m);
         return new ResponseEntity<>(mDTO, HttpStatus.CREATED);
     }
 

@@ -11,10 +11,10 @@ import { Card } from './card.js'
  * @returns {Match} match
  */
 const jwt = tokenService.getLocalAccessToken();
-export function useMatch({ matchId, ownPlayerId }) {
+export function useMatch({ matchId, ownPlayerId, fastLoadMatch}) {
     
     const [m] = useIntervalFetchState(
-        null,
+        fastLoadMatch,
         `/api/v1/matches/${matchId}`,
         jwt,
         null,
