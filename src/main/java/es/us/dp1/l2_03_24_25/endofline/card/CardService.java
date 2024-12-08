@@ -146,7 +146,7 @@ public class CardService {
                 }
                 Integer rot = lastPlacedCard.getRotation();
                 if (cards.size() < maxNumberOfCardsToPlace &&
-                        getImpossiblePositions(allCardsPlaced, lastPlacedCard, boardSize, maxNumberOfCardsToPlace)
+                        !getImpossiblePositions(allCardsPlaced, lastPlacedCard, boardSize, 1)
                                 .containsAll(lastPlacedCard.getRawCard().getOutputs().stream()
                                         .map(o -> (rot + o) % 4).collect(Collectors.toSet()))) {
                     throw new InvalidCardException("You have not placed enough cards");
