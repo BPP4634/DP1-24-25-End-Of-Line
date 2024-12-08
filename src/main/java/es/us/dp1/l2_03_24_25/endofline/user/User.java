@@ -2,6 +2,7 @@ package es.us.dp1.l2_03_24_25.endofline.user;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
@@ -9,6 +10,8 @@ import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
 
 import java.util.Set;
+
+import org.hibernate.validator.internal.util.stereotypes.Lazy;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
@@ -28,7 +31,7 @@ public class User extends BaseEntity {
 	String password;
 
 	@NotNull
-	@ManyToOne(optional = false)
+	@ManyToOne(optional = false, fetch = FetchType.LAZY)
 	@JoinColumn(name = "authority")
 	Authorities authority;
 
@@ -54,11 +57,11 @@ public class User extends BaseEntity {
 	@Column(columnDefinition = "integer default 0")
 	Integer matchesLost = matchesPlayed - matchesWon;
 
-	@ManyToMany
+	@ManyToMany(fetch = FetchType.LAZY)
 	@JsonIgnore
 	Set<User> friends;
 
-	@ManyToMany
+	@ManyToMany(fetch = FetchType.LAZY)
 	@JsonIgnore
 	Set<User> friendRequests;
 

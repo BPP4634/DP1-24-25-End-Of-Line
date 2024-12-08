@@ -7,6 +7,7 @@ import es.us.dp1.l2_03_24_25.endofline.match.MatchMode;
 import es.us.dp1.l2_03_24_25.endofline.model.BaseEntity;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
@@ -42,11 +43,11 @@ public class Card extends BaseEntity {
     }
 
     @NotNull
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     Match match;
 
     @NotNull
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.EAGER)
     User player;
 
     Integer x;
@@ -58,7 +59,7 @@ public class Card extends BaseEntity {
     LocalDateTime placedDate;
 
     @NotNull
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.EAGER)
     RawCard rawCard;
 
     public String getColor() {

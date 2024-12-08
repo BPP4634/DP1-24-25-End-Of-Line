@@ -3,6 +3,7 @@ package es.us.dp1.l2_03_24_25.endofline.match;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
@@ -36,24 +37,24 @@ public class Match extends NamedEntity {
     @NotNull
     Integer maxPlayers;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     User winner;
 
     @NotNull
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.EAGER)
     User creator;
 
-    @ManyToMany
+    @ManyToMany(fetch = FetchType.EAGER)
     List<User> players;
 
-    @ManyToMany
+    @ManyToMany(fetch = FetchType.LAZY)
     List<User> matchOrder;
 
     Integer round = 0;
 
     Integer turn = 0;
 
-    @ManyToMany
+    @ManyToMany(fetch = FetchType.LAZY)
     List<User> losers;
 
     @Transient
