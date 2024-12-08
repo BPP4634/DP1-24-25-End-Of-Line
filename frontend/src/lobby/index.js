@@ -71,6 +71,11 @@ export default function Lobby( ) {
         })
 
         if (response.status === 200) {
+            navigate("/match/ " + matchId, { 
+                state: {
+                    match: match
+                }
+            })
             window.alert("Match started!");
         } else {
             window.alert("Invalid exit from match");
