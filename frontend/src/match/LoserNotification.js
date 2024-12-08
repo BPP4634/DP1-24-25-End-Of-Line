@@ -18,6 +18,7 @@ export default function LoserNotification({ isVisible, handleExit, handleSpectat
             minecraftSong.loop = true;
         } else {
             minecraftSong.pause();
+            minecraftSong.currentTime = 0;
         }
     }, [isVisible]);
 
