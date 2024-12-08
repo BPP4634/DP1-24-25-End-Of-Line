@@ -34,6 +34,11 @@ export class Player {
             pos = this.start
         } else {
             pos = this.history[this.history.length - 1]
+            if (this.energyUsing === "REVERSE") {
+                pos = this.history[this.history.length - 2]
+            } else {
+                pos = this.history[this.history.length - 1]
+            }
         }
         return pos
     }
