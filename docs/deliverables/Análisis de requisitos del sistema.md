@@ -100,6 +100,36 @@ A continuación se definen  todas las historias de usuario a implementar:
 | ![](https://i.imgur.com/DBbd4io.jpeg) |  
 | Un usuario con autoridad de administrador podrá acceder mediante el menú principal superior de la pantalla a una sección de “partidas en curso”. En ella, podrá ver un listado con las partidas que se están jugando en este momento. Cada casilla de cada partida incluirá un número identificador e información del nombre del jugador que ha creado la partida y pulsando sobre la partida le aparecerá un menú parecido al del lobby antes de la partida donde verá a los jugadores que hay en ella. |
 
+### HU-(ISSUE#204): Enviar solicitud de amistad ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/204))
+| Como jugador quiero enviar una solicitud de amistad a otro jugador para hacernos amigos. |  
+|-----|  
+| ![Mandar invitación de amistad drawio (3)](https://github.com/user-attachments/assets/b00b5e94-c87b-4f6a-bf78-7d5420ef421f) |  
+| Como jugador tendré acceso a una sección donde poder mandar solicitudes de amistad a otros jugadores. Una vez que esa solicitud haya sido enviada, aparecerá como solicitud enviada. |
+
+### HU-(ISSUE#205): Gestionar invitaciones de amistad ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/205))
+| Como jugador podré gestionar las invitaciones de amistad para aceptar o denegar estas solicitudes. |  
+|-----|  
+| ![Aceptar solicitud de amistad drawio](https://github.com/user-attachments/assets/033e56f0-6ddb-4db6-ba70-cbe63f33518a) |  
+| Como jugador tendré acceso a un apartado donde ver las invitaciones que otros usuarios me han enviado para crear una relación de amistad. Estas solicitudes podrán ser aceptadas para que ambos jugadores se conviertan en amigos o denegadas. |
+
+### HU-(ISSUE#201): Gestionar amistades ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/201))
+| Como jugador quiero gestionar mis amistades para controlar con que usuarios mantengo una relación de amistad. |  
+|-----|  
+| ![Gestionar amistades drawio](https://github.com/user-attachments/assets/3016afcd-16e1-47b9-b1f8-65a65deb1b58) |  
+| Como jugador tendré acceso a un apartado donde poder gestionar las amistades con otros usuarios. En esta sección podré ver con qué usuarios mantengo una amistad y también tendré la opción de dejar de ser amigo de un usuario determinado. |
+
+### HU-(ISSUE#200): Amigos actuales en la página de inicio ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/200))
+| Como jugador quiero ver mis amigos que están online para saber si están conectados. |  
+|-----|  
+| ![Ver amigos online drawio](https://github.com/user-attachments/assets/8efb6f70-5627-40a3-9a45-752746f7e2c6) |  
+| Como jugador podré ver qué usuarios, con los que tenga una relación de amistad, están conectados en ese momento. Esto se mostrará en la página de inicio del juego, junto al listado de partidas. |
+
+### HU-(ISSUE#203): Edición del perfil personal ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/203))
+| Como jugador podré editar mi perfil de usuario para cambiar mis datos personales. |  
+|-----|  
+| ![Edición del perfil personal drawio (1)](https://github.com/user-attachments/assets/62bbc065-e89d-4e3d-b82e-8f6759eb6c85) |  
+| Como jugador tendré acceso a una sección para editar mis datos personales como mi nombre de usuario y contraseña. |
+
 ## Diagrama conceptual del sistema
 
 
