@@ -176,7 +176,9 @@ public class MatchService {
         User playerNow = players.get(match.getTurn());
         State sp = stateService.getTurnOfPlayer(match, playerNow);
         List<Card> allCardsPlaced = cardService.getAllCards(match, true);
-        if (sp.getStartTime().isBefore(LocalDateTime.now().plusSeconds(60))) {
+        LocalDateTime tiempoMaximo = sp.getStartTime().plusSeconds(60);
+        LocalDateTime tiempoReal = LocalDateTime.now();
+        if (tiempoReal.isAfter(tiempoMaximo)) {
             markLoserFromMatch(match, playerNow);
         }
         for (User p : players) {
