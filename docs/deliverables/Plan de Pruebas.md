@@ -78,6 +78,14 @@ https://html-preview.github.io/?url=https://raw.githubusercontent.com/gii-is-DP1
 | HU-(ISSUE#44): Controlar partidas | [UTB-29:shouldFindAll](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Verifica que se muestran todas las partidas. | Implementada | Unitaria en backend |
 | HU-(ISSUE#44): Controlar partidas | [UTB-30:shouldFindAll](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Verifica que se muestran todas las partidas. | Implementada | Unitaria en backend |
 | HU-(ISSUE#44): Controlar partidas | [UTB-31:shouldFindStarted](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Verifica que se muestran todas las partidas empezadas. | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-32:searchAllCardsInHandOfMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/CardControllerTests.java) | Valida que se devuelven todas las cartas no colocadas de una partida. | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-33:searchAllCardsPlacedOfMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/CardControllerTests.java) | Valida que se devuelven todas las cartas colocadas de una partida. | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-34:searchAllCardsInHandOfPlayerInMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/CardControllerTests.java) | Valida que se devuelven todas las cartas no colocadas de un jugador en una partida. | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-35:searchAllCardsPlacedOfPlayerInMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/CardControllerTests.java) | Valida que se devuelven todas las cartas no colocadas de un jugador en una partida. | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-36:makeValidTurn](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/CardControllerTests.java) | Valida que se puedan enviar cartas válidas para su colocación | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-37:makeInvalidTurnNoPrivileges](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/CardControllerTests.java) | Valida que no se pueden colocar cartas en un turno si intentas hacerte pasar por otro jugador | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-38:makeInvalidTurnBadTurn](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/CardControllerTests.java) | Valida que no se pueden colocar cartas en un turno si no eres el jugador al cual le toca | Implementada | Unitaria en backend |
+
 
 ### 5.3 Matriz de Trazabilidad entre Pruebas e Historias de Usuario
 
@@ -114,6 +122,13 @@ https://html-preview.github.io/?url=https://raw.githubusercontent.com/gii-is-DP1
 | UTB-29:shouldFindAll                                             |  |  |  |  |  |  |  |  | X|
 | UTB-30:shouldFindAll                                             |  |  |  |  |  |  |  |  | X|
 | UTB-31:shouldFindStarted                                         |  |  |  |  |  |  |  |  | X|
+| UTB-32:searchAllCardsInHandOfMatch                               |  |  |  |  |  |  |  |  | X|
+| UTB-33:serachAllCardsPlacedOfMatch                               |  |  |  |  |  |  |  |  | X|
+| UTB-34:searchAllCardsInHandOfPlayerInMatch                       |  |  |  |  |  |  |  |  | X|
+| UTB-35:searchAllCardsPlacedOfPlayerInMatch                       |  |  |  |  |  |  |  |  | X|
+| UTB-36:makeValidTurn                                             |  |  |  |  |  |  |  |  | X|
+| UTB-37:makeInvalidTurnNoPrivileges                               |  |  |  |  |  |  |  |  | X|
+| UTB-38:makeInvalidTurnBadTurn                                    |  |  |  |  |  |  |  |  | X|
 
 #### 5.3.1 Módulo social
 
