@@ -3,6 +3,7 @@ package es.us.dp1.l2_03_24_25.endofline.match;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -37,7 +38,6 @@ public class MatchControllerTests {
     @SuppressWarnings("unused")
 	@Autowired
     private MatchRestController matchRestController;
-
 
     @Autowired
     private WebApplicationContext context;
@@ -105,20 +105,19 @@ public class MatchControllerTests {
     
     @Test
     void shouldFindAll() throws Exception {
-        mockMvc.perform(get(BASE_URL)).andExpect(status().isOk()).andExpect(jsonPath("$.size()").value(4))
+        mockMvc.perform(get(BASE_URL)).andExpect(status().isOk()).andExpect(jsonPath("$.size()").value(5))
         .andExpect(jsonPath("$[?(@.id == 1)].name").value("Partida empezada"));
     }
 
 
-    //2 siguientes test a cambiar
     @Test
     void shouldFindWaiting() throws Exception {
-        mockMvc.perform(get(BASE_URL + "?filter=joinable")).andExpect(status().isOk()).andExpect(jsonPath("$.size()").value(1))
+        mockMvc.perform(get(BASE_URL + "?filter=joinable")).andExpect(status().isOk()).andExpect(jsonPath("$.size()").value(2))
         .andExpect(jsonPath("$[?(@.id == 2)].name").value("Partida esperando"));
     }
 
     @Test
-    void shouldFindStarted() throws Exception {
+    void shouldFindWatchable() throws Exception {
         mockMvc.perform(get(BASE_URL + "?filter=watchable")).andExpect(status().isOk()).andExpect(jsonPath("$.size()").value(2))
                 .andExpect(jsonPath("$[?(@.id == 1)].name").value("Partida empezada"));
     }
@@ -137,19 +136,71 @@ public class MatchControllerTests {
 	}
 
     @Test
-    @WithMockUser(value = "admin1", authorities = { "ADMIN" })
+    @WithMockUser(value = "bpp4634")
 	void shouldCreateMatch() throws Exception {
 		mockMvc.perform(post(BASE_URL).with(csrf()).contentType(MediaType.APPLICATION_JSON)
 				.content(objectMapper.writeValueAsString(m2))).andExpect(status().isCreated());
 	}
 
     @Test
-    @WithMockUser(value = "bpp4634")
-    void shouldAddNewPlayer() throws Exception {
-        mockMvc.perform(post(BASE_URL + "/{matchId}/users/{userId}", 2, 15).with(csrf()).contentType(MediaType.APPLICATION_JSON)
-				.content(objectMapper.writeValueAsString(m1))).andExpect(status().isOk())
-				.andExpect(jsonPath("$.name").value("Partida esperando"));
+	void shouldNotCreateMatch() throws Exception {
+		mockMvc.perform(post(BASE_URL).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+				.content(objectMapper.writeValueAsString(m2))).andExpect(status().isInternalServerError());
 	}
+
+    @Test
+    @WithMockUser(value = "player3")
+	void shouldNotCreateMatchIfAlreadyInAMatch() throws Exception {
+		mockMvc.perform(post(BASE_URL).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+				.content(objectMapper.writeValueAsString(m2))).andExpect(status().isInternalServerError());
+	}
+
+    @Test
+	void shouldFindMatchesOfUser() throws Exception {
+        mockMvc.perform(get(BASE_URL+"/users/{userId}?filter=started",j1.getId())).andExpect(status().isOk()).andExpect(jsonPath("$.size()").value(1))
+        .andExpect(jsonPath("$[?(@.id == 1)].name").value("Partida empezada"));
+	}
+
+    @Test
+    @WithMockUser(value = "bbp9011")
+    void shouldAddNewPlayer() throws Exception {
+        mockMvc.perform(post(BASE_URL + "/{matchId}/users/{userId}", 2, 17).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+				).andExpect(status().isOk()).andExpect(jsonPath("$.name").value("Partida esperando"));
+	}
+
+    @Test
+    @WithMockUser(value = "bbp9011")
+    void shouldNotNewPlayer() throws Exception {
+        mockMvc.perform(post(BASE_URL + "/{matchId}/users/{userId}", 2, 16).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+				).andExpect(status().isInternalServerError());
+	}
+
+    @Test
+    @WithMockUser(value = "LuckyNacho")
+	void shouldStartMatch() throws Exception {
+        mockMvc.perform(patch(BASE_URL + "/{matchId}/start", 3).with(csrf())
+            .contentType(MediaType.APPLICATION_JSON)).andExpect(status().isOk())
+			.andExpect(jsonPath("$.name").value("Partida completa esperando"))
+            .andExpect(jsonPath("$.status").value("EMPEZADO"));
+    }
+
+    @Test
+    @WithMockUser(value = "Meowsky")
+	void shouldNotStartMatch() throws Exception {
+        mockMvc.perform(patch(BASE_URL + "/{matchId}/start", 8).with(csrf())
+            .contentType(MediaType.APPLICATION_JSON)).andExpect(status().isNotFound());
+
+        mockMvc.perform(patch(BASE_URL + "/{matchId}/start", 3).with(csrf())
+            .contentType(MediaType.APPLICATION_JSON)).andExpect(status().isInternalServerError());
+    }
+
+    @Test
+    @WithMockUser(value = "Forever_alone")
+	void shouldNotStartIncompleteMatch() throws Exception {
+        mockMvc.perform(patch(BASE_URL + "/{matchId}/start", 5).with(csrf())
+        .contentType(MediaType.APPLICATION_JSON)).andExpect(status().isInternalServerError());
+    }
+
 
     @Test
 	void shouldDeleteOwnPlayerFromMatch() throws Exception {
@@ -162,11 +213,13 @@ public class MatchControllerTests {
     }
 
     @Test
-    void shouldDeleteOtherPlayerFromMatch() throws Exception {
-		mockMvc.perform(delete(BASE_URL + "/{matchId}/users/{playerId}",m1.getId(),j1.getId()).with(csrf()));
+    @WithMockUser(value = "LuckyNacho")
+    void shouldDeletePlayerFromMatch() throws Exception {
+		mockMvc.perform(delete(BASE_URL + "/{matchId}/users/{playerId}",3,24).with(csrf())).andExpect(status().isOk());
     }
 
     @Test
+    @WithMockUser(value = "player1")
     void shouldNotDeleteOtherPlayerFromNotFoundMatch() throws Exception {
 		mockMvc.perform(delete(BASE_URL + "/{matchId}/users/{playerId}",m2.getId(),j1.getId()).with(csrf())).andExpect(status().isNotFound());
     }
@@ -175,4 +228,5 @@ public class MatchControllerTests {
     void shouldNotDeleteOtherNotFoundPlayerFromMatch() throws Exception {
 		mockMvc.perform(delete(BASE_URL + "/{matchId}/users/{playerId}",m1.getId(),j6.getId()).with(csrf())).andExpect(status().isNotFound());
     }
+
 }

@@ -27,7 +27,7 @@ INSERT INTO appusers(id,username,password,authority) VALUES (23,'Enri','$2a$10$D
 INSERT INTO appusers(id,username,password,authority) VALUES (24,'Nano','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
 INSERT INTO appusers(id,username,password,authority) VALUES (25,'Guisante','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
 INSERT INTO appusers(id,username,password,authority) VALUES (26,'Meowsky','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
-
+INSERT INTO appusers(id,username,password,authority) VALUES (27,'Forever_alone','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
 
 INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (1,'Experiencia basica','Juega 10 partidas o mas',10.0,'https://cdn-icons-png.flaticon.com/512/5243/5243423.png','GAMES_PLAYED');
 INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (2,'Explorador','Juega 25 partidas o mas',25.0,'https://cdn-icons-png.flaticon.com/512/603/603855.png','GAMES_PLAYED');
@@ -53,6 +53,9 @@ INSERT INTO matches(id,creator_id,max_players,winner_id,end_date,start_date,name
 INSERT INTO matches(id,creator_id,max_players,winner_id,end_date,start_date,name,mode,round,turn)
     VALUES (4,10,3,null,'2024-11-08', '2024-11-07','Partida terminada','BATTLEROYALE',8,1);
 
+INSERT INTO matches(id,creator_id,max_players,winner_id,end_date,start_date,name,mode,round,turn)
+    VALUES (5,27,4,null,null, null,'Feel free to join!','BATTLEROYALE',0,0);
+
 INSERT INTO matches_players(match_id,players_id) VALUES (1,4);
 INSERT INTO matches_players(match_id,players_id) VALUES (1,8);
 INSERT INTO matches_players(match_id,players_id) VALUES (2,6);
@@ -70,6 +73,7 @@ INSERT INTO matches_players(match_id,players_id) VALUES (3,25);
 INSERT INTO matches_players(match_id,players_id) VALUES (3,26);
 INSERT INTO matches_players(match_id,players_id) VALUES (4,10);
 INSERT INTO matches_players(match_id,players_id) VALUES (4,11);
+INSERT INTO matches_players(match_id,players_id) VALUES (5,27);
 
 /* 0 equivale a Norte, 1 equivale a Este, 2 equivale a Sur y 3 equivale a Oeste */
 
