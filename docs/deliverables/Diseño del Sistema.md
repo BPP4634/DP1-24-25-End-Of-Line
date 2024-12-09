@@ -229,6 +229,60 @@ Como grupo queremos facilitar la elaboración de código. Para el turno de un ju
 
 Al principio no contemplamos la opción b, pero cuándo se fue trabajando en la parte de cómo iba a funcionar una partida. Se vio claramente que sería mucho más fácil trabajar con la opción mencionada antes que con la primera.
 
+# Decisión 9: Card's input
+Como grupo queremos eliminar parámetros no usados.
+
+**Alternativa 9.a:** Se deja el parámetro input en el tipo RawCard.
+*Ventajas:* 
+• Lógica del juego visible por código.
+*Inconvenientes:*
+• Código innecesario.
+**Alternativa 9.b:** Se elimina el parámetro input en el tipo RawCard.
+*Ventajas:* 
+• No añadir más líneas de código inútiles.
+• No confundir a un nuevo programador que se una a la elaboración.
+*Inconvenientes:*
+• Entrada de la carta aclarada a no ser que sepas leer el giro.
+
+Hemos siempre tenido en la cabeza usar la opción a, pero cuándo se fue trabajando en la parte de cómo iba a funcionar una partida. Se vio claramente que sería innecesario trabajar con esta puesto que la entrada siempre va a ser 2(sur), y lo que cambiaría sería el giro.
+
+# Decisión 10: Objetos distintos en el frontend.
+Como grupo queremos simplificar y gestionar el código de una forma rápida pero eficiente. Debido a esto hemos dividido el grupo en dos: frontend y backend. Se ha comparado dos opciones para la división de trabajo:
+
+**Alternativa 10.a:** En el frontend, usar mismos objetos, misma estructura de lo que llega del backend.
+*Ventajas:* 
+• Usar estructura lógica, comunicación bidireccional frontend-backend más entendible.
+*Inconvenientes:*
+• Tiempo insuficiente en el tiempo aportado para la elaboración de código, requeriría hacer primero una parte y después otra. Impidiendo la división de trabajo y forzando a necesitar más tiempo al grupo.
+**Alternativa 10.b:** En el frontend, usar distintos objetos, misma estructura de lo que llega del backend.
+*Ventajas:* 
+• Elaboración rápida por permitir división en el trabajo.
+• No hay necesidad de una comunicación constante y de gran tamaño.
+*Inconvenientes:*
+• Modelo conceptual solo aplicable a una parte.
+• Confusión para el control de calidad.
+
+Tal y como se ha comentado. Se necesita eficiencia y rapidez, características que aporta la opción b. Y aunque confusa en la estructura, es lo que se busca. Se ha logrado gracias a esta decisión una mejora en simplificación, optimización y facilitación.
+
+# Decisión 11: Refrescar partida.
+Como grupo queremos un código optimizado, que funcione fluidamente y con calidad. Para ello se ha tomado dos alternativas en el funcionamiento de una partida.
+
+**Alternativa 10.a:** Refrescar cartas.
+*Ventajas:* 
+• Mayor fluidez.
+• Optimización inteligente.
+*Inconvenientes:*
+• Si una carta se renderiza incorrectamente (por un error en el flujo o en los datos), el problema puede persistir porque no hay una actualización completa para corregirlo
+• Mantener actualizaciones parciales específicas puede hacer que el código sea más complejo y difícil de mantener, porque necesitas manejar lógica adicional para diferenciar qué debe refrescarse
+**Alternativa 10.b:** Refrescar partida al completo.
+*Ventajas:* 
+• En caso de añadir nuevas funcionalidades, la implementación de estas no es compleja.
+• Errores no persistentes puesto que se verifica una plenitud.
+*Inconvenientes:*
+• Optimización ineficiente.
+• Hay llamadas a cada clase, lo que estropea la experiencia del jugador.
+
+Nos hemos decantado por la a. Confiando en la poca probabilidad de errores en el flujo de datos y en la innecesidad de añadir mas funcionalidades relacionadas a las partidas.
 
 
 ## Refactorizaciones aplicadas
