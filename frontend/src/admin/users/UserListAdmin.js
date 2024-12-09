@@ -12,14 +12,28 @@ const jwt = tokenService.getLocalAccessToken();
 export default function UserListAdmin() {
   const [message, setMessage] = useState(null);
   const [visible, setVisible] = useState(false);
+  const [page, setPage] = useState(0);
+  const [pageSize, ] = useState(10);
   const [users, setUsers] = useFetchState(
     [],
-    `/api/v1/users`,
+    `/api/v1/users?page=${page}&size=${pageSize}`,
     jwt,
     setMessage,
     setVisible
   );
   const [alerts, setAlerts] = useState([]);
+
+  function handleNextPage() {
+    if (users.length === pageSize) {
+      setPage(page + 1);
+    }
+  }
+
+  function handlePreviousPage() {
+    if (page > 0) {
+      setPage(page - 1);
+    }
+  }
 
   const userList = users.map((user) => {
     return (
@@ -80,6 +94,15 @@ export default function UserListAdmin() {
           </thead>
           <tbody>{userList}</tbody>
         </Table>
+      </div>
+      <div>
+        <Button color="success" onClick={handlePreviousPage}>
+          {"<<"}
+        </Button>
+        <>  Page {page + 1}  </>
+        <Button color="success" onClick={handleNextPage}>
+          {">>"}
+        </Button>
       </div>
     </div>
   );
