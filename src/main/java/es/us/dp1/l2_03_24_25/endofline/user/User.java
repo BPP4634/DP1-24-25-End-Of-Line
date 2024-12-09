@@ -29,7 +29,7 @@ public class User extends BaseEntity {
 	String password;
 
 	@NotNull
-	@ManyToOne(optional = false, fetch = FetchType.LAZY)
+	@ManyToOne(optional = false)
 	@JoinColumn(name = "authority")
 	Authorities authority;
 

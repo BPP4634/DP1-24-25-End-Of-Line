@@ -20,6 +20,7 @@ import java.util.List;
 import jakarta.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -36,6 +37,7 @@ import org.springframework.web.bind.annotation.RestController;
 import es.us.dp1.l2_03_24_25.endofline.auth.payload.response.MessageResponse;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.AccessDeniedException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
+import es.us.dp1.l2_03_24_25.endofline.util.AuxForPageable;
 import es.us.dp1.l2_03_24_25.endofline.util.RestPreconditions;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -57,14 +59,18 @@ class UserRestController {
 	}
 
 	@GetMapping
-	public ResponseEntity<List<User>> findAll(@RequestParam(required = false) String auth) {
+	public ResponseEntity<List<User>> findAll(
+			@RequestParam(name = "auth", required = false) String auth,
+			@RequestParam(name = "page", required = false) Integer page,
+			@RequestParam(name = "size", required = false) Integer size) {
 		List<User> res;
+		Pageable pageable = AuxForPageable.obtainPage(page, size);
 		User currentUser = userService.findCurrentUser();
 		if (currentUser.hasAuthority(ADMIN)) {
 			if (auth != null) {
 				res = (List<User>) userService.findAllByAuthority(auth);
 			} else
-				res = (List<User>) userService.findAll();
+				res = userService.findAllByPage(pageable);
 		} else {
 			throw new AccessDeniedException();
 		}

@@ -17,5 +17,17 @@ public class AuxForPageable {
         }
         return PageRequest.of(page, size, sort);
     }
+
+    public static Pageable obtainPage(Integer page, Integer size) {
+        Integer defaultPage = 0;
+        Integer defaultSize = Integer.MAX_VALUE;
+        if (size==null) {
+            size=defaultSize;
+            if (page==null) {
+                page=defaultPage;
+            }
+        }
+        return PageRequest.of(page, size);
+    }
     
 }
