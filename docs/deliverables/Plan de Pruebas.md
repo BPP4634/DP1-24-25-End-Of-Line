@@ -86,6 +86,27 @@ https://html-preview.github.io/?url=https://raw.githubusercontent.com/gii-is-DP1
 | HU-(ISSUE#42): Usar cartas | [UTB-37:makeInvalidTurnNoPrivileges](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/CardControllerTests.java) | Valida que no se pueden colocar cartas en un turno si intentas hacerte pasar por otro jugador | Implementada | Unitaria en backend |
 | HU-(ISSUE#42): Usar cartas | [UTB-38:makeInvalidTurnBadTurn](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/CardControllerTests.java) | Valida que no se pueden colocar cartas en un turno si no eres el jugador al cual le toca | Implementada | Unitaria en backend |
 
+#### 5.2.1 Matriz de trazabilidad del módulo social
+
+| Historia de Usuario | Prueba | Descripción | Estado |Tipo |
+|---------------------|--------|-------------|--------|--------|
+| HU-(ISSUE#204): Enviar solicitud de amistad | [UTB-1:shouldFindAllNoFollowingUsers](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/IsolatedUserServiceTests.java) | Verifica que se encuentran todos los usuarios a los que un jugador determinado no sigue. | Implementada | Unitaria en backend |
+| HU-(ISSUE#204): Enviar solicitud de amistad | [UTB-2:shouldAddFriendRequest](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/IsolatedUserServiceTests.java) | Verifica que se ha enviado una solicitud de amistad. | Implementada | Unitaria en backend |
+| HU-(ISSUE#204): Enviar solicitud de amistad | [UTB-3:shouldFindAllNoFollowingUsers](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserControllerTests.java) | Verifica que se encuentran todos los usuarios a los que un jugador determinado no sigue. | Implementada | Unitaria en backend |
+| HU-(ISSUE#204): Enviar solicitud de amistad | [UTB-4:shouldAddFriendRequest](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserControllerTests.java) | Verifica que se ha enviado una solicitud de amistad. | Implementada | Unitaria en backend |
+| HU-(ISSUE#205): Gestionar invitaciones de amistad | [UTB-5:shouldFindAllFriendRequests](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/IsolatedUserServiceTests.java) | Verifica que se muestran todas las invitaciones de amistad. | Implementada | Unitaria en backend |
+| HU-(ISSUE#205): Gestionar invitaciones de amistad | [UTB-6:shouldAddFriendRequest](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/IsolatedUserServiceTests.java) | Verifica que se ha aceptado una invitación de amistad. | Implementada | Unitaria en backend |
+| HU-(ISSUE#205): Gestionar invitaciones de amistad | [UTB-7:shouldDeleteFriendRequest](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/IsolatedUserServiceTests.java) | Verifica que se ha rechazado una invitación de amistad. | Implementada | Unitaria en backend |
+| HU-(ISSUE#205): Gestionar invitaciones de amistad | [UTB-8:shouldDeleteFriendRequestByEachSideIfTwoUsersBecomeFriends](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/IsolatedUserServiceTests.java) | Verifica que se ha eliminado una invitación de amistad si dos jugadores se hacen  amigos. | Implementada | Unitaria en backend |
+| HU-(ISSUE#205): Gestionar invitaciones de amistad | [UTB-9:shouldFindAllFriendRequests](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserControllerTests.java) | Verifica que se muestran todas las invitaciones de amistad. | Implementada | Unitaria en backend |
+| HU-(ISSUE#205): Gestionar invitaciones de amistad | [UTB-10:shouldAcceptFriendRequest](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserControllerTests.java) | Verifica que se ha aceptado una invitación de amistad. | Implementada | Unitaria en backend |
+| HU-(ISSUE#205): Gestionar invitaciones de amistad | [UTB-11:shouldDeleteFriendRequest](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserControllerTests.java) | Verifica que se ha rechazado una invitación de amistad. | Implementada | Unitaria en backend |
+| HU-(ISSUE#201): Gestionar amistades | [UTB-12:shouldFindAllFriends](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/IsolatedUserServiceTests.java) | Verifica que se muestran todos los amigos de un jugador. | Implementada | Unitaria en backend |
+| HU-(ISSUE#201): Gestionar amistades | [UTB-13:shouldDeleteFriend](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/IsolatedUserServiceTests.java) | Verifica que se ha dejado de ser amigo de un jugador. | Implementada | Unitaria en backend |
+| HU-(ISSUE#201): Gestionar amistades | [UTB-14:shouldFindAllFriends](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserControllerTests.java) | Verifica que se muestran todos los amigos de un jugador. | Implementada | Unitaria en backend |
+| HU-(ISSUE#201): Gestionar amistades | [UTB-15:shouldDeleteFriend](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserControllerTests.java) | Verifica que se ha dejado de ser amigo de un jugador. | Implementada | Unitaria en backend |
+| HU-(ISSUE#200): Amigos actuales en la página de inicio | [UTB-16:shouldChangeUserToOnline](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/IsolatedUserServiceTests.java) | Verifica que un jugador ha cambiado su estado a online. | Implementada | Unitaria en backend |
+| HU-(ISSUE#200): Amigos actuales en la página de inicio | [UTB-17:shouldChangeUserToOffline](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/IsolatedUserServiceTests.java) | Verifica que un jugador ha cambiado su estado a offline. | Implementada | Unitaria en backend |
 
 ### 5.3 Matriz de Trazabilidad entre Pruebas e Historias de Usuario
 
@@ -130,7 +151,27 @@ https://html-preview.github.io/?url=https://raw.githubusercontent.com/gii-is-DP1
 | UTB-37:makeInvalidTurnNoPrivileges                               |  |  |  |  |  |  |  |  | X|
 | UTB-38:makeInvalidTurnBadTurn                                    |  |  |  |  |  |  |  |  | X|
 
-#### 5.3.1 Módulo social
+#### 5.3.1. Matriz de Trazabilidad entre Pruebas e Historias de Usuario del módulo social
+
+| Prueba             | HU-(IISUE#204) | HU-(ISSUE#205) | HU-(ISSUE#201) | HU-(ISSUE#200) |
+|--------------------|-------|-------|-------|-------|
+| UTB-1:shouldFindAllNoFollowingUsers                               |X| | | |
+| UTB-2:shouldAddFriendRequest                                      |X| | | |
+| UTB-3:shouldFindAllNoFollowingUsers                               |X| | | |
+| UTB-4:shouldAddFriendRequest                                      |X| | | |
+| UTB-5:shouldFindAllFriendRequests                                 | |X| | |
+| UTB-6:shouldAddFriendRequest                                      | |X| | |
+| UTB-7:shouldDeleteFriendRequest                                   | |X| | |
+| UTB-8:shouldDeleteFriendRequestByEachSideIfTwoUsersBecomeFriends  | |X| | |
+| UTB-9:shouldFindAllFriendRequests                                 | |X| | |
+| UTB-10:shouldAcceptFriendRequest                                  | |X| | |
+| UTB-11:shouldDeleteFriendRequest                                  | |X| | |
+| UTB-12:shouldFindAllFriends                                       | | |X| |
+| UTB-13:shouldDeleteFriend                                         | | |X| |
+| UTB-14:shouldFindAllFriends                                       | | |X| |
+| UTB-15:shouldDeleteFriend                                         | | |X| |
+| UTB-16:shouldChangeUserToOnline                                   | | | |X|
+| UTB-17:shouldChangeUserToOffline                                  | | | |X|
 
 ## 6. Criterios de Aceptación
 
