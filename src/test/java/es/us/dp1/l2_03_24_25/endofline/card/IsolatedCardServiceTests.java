@@ -296,6 +296,34 @@ public class IsolatedCardServiceTests {
     }
 
     @ParameterizedTest
+    @CsvFileSource(files = "src/test/resources/testNoValidTurn_lessCards.csv", numLinesToSkip = 1)
+    public void shouldNotValidateTurnBecauseYouHaveNotPlacedEnoughCards(int allPlacedCardsId, int cardsToPlaceId) {
+        List<Card> allPlacedCards = readCards("src/test/resources/allPlacedCards.csv", matches, users,
+                rawCards).get(allPlacedCardsId);
+        List<Card> cardsToPlace = readCards("src/test/resources/cardsToPlace.csv", matches, users, rawCards)
+                .get(cardsToPlaceId);
+        Integer matchId = allPlacedCards.stream().map(c -> c.getMatch().getId()).findFirst().get();
+        Integer userId = cardsToPlace.stream().map(c -> c.getPlayer().getId()).findFirst().get();
+        when(cr.findAllCardsPlacedOfMatch(matchId)).thenReturn(new ArrayList<>(allPlacedCards));
+        Match match = matches.stream().filter(m -> m.getId().equals(matchId)).findFirst().get();
+        User user = users.stream().filter(u -> u.getId().equals(userId)).findFirst().get();
+        State state = states.stream()
+                .filter(s -> s.getMatch().getId().equals(matchId) && s.getPlayer().getId().equals(userId)).findFirst()
+                .get();
+        when(ss.getTurnOfPlayer(match, user)).thenReturn(state);
+        List<Card> allPlacedAllCardsOfPlayer = allPlacedCards.stream().filter(c -> c.getPlayer().getId().equals(userId))
+                .toList();
+        when(cr.findAllCardsPlacedOfPlayer(matchId, userId)).thenReturn(new ArrayList<>(allPlacedAllCardsOfPlayer));
+        when(ss.validateSelectedEnergy(state, match.getMaxNumberOfCardsToPlaceByRound())).thenReturn(2);
+        for (Card c : cardsToPlace) {
+            when(cr.findById(c.getId())).thenReturn(Optional.of(c));
+        }
+        InvalidCardException exception = assertThrows(InvalidCardException.class,
+                () -> cs.validateTurn(cardsToPlace, match, user));
+        assertEquals("You have not placed enough cards", exception.getMessage());
+    }
+
+    @ParameterizedTest
     @CsvFileSource(files = "src/test/resources/testValidateTurn.csv", numLinesToSkip = 1)
     public void shouldNotValidateTurnBecauseCardsDoNotExist(int allPlacedCardsId, int cardsToPlaceId, String valid) {
         List<Card> allPlacedCards = readCards("src/test/resources/allPlacedCards.csv", matches, users,
