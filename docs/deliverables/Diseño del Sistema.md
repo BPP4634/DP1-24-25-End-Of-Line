@@ -12,7 +12,7 @@ _En esta sección debes describir de manera general cual es la funcionalidad del
 
 
 ### Diagrama de Dominio/Diseño
-![](https://i.imgur.com/Hgp6oCCh.jpg)
+![](https://i.imgur.com/j3xYDw2h.jpg)
 
 ### Diagrama de Capas (incluyendo Controladores, Servicios y Repositorios)
 
