@@ -14,6 +14,7 @@ import LoserNotification from './LoserNotification.js';
 import WinnerNotification from './WinnerNotification.js';
 import { beautifyEnergy } from './MatchLogic/utils';
 import PlayerSelection from './PlayerSelection.js';
+import Clock from './Clock';
 
 
 export default function Match() {
@@ -192,6 +193,7 @@ export default function Match() {
                         </div>
 
                     </>)}
+                            {match.playerPlaying && <Clock start={match.playerPlaying.startTime} duration={60} />}
                 </div>
                 <div className="main-info-match-container">
                     {match && (

@@ -188,6 +188,7 @@ export async function getStateOfPlayer(match, playerId){
                 //TODO: falta el tiempo inicial del turno para el timeout
                 player.energy = state.energy
                 player.energyUsing = state.energyType
+                player.startTime = state.startTime
             })
         } else {
             //TODO: hay que hacer que los errores se muestren por pantalla

@@ -48,14 +48,6 @@ class MatchRestController {
     @Autowired
     private UserService userService;
 
-    // TODO: ver si se podría poner el objeto User, de user actual, como un atributo
-    // global de esta clase
-    // ya que en casi todos lo métodos se utiliza, para no repetir tanto código
-
-    // TODO: ver si todos los métodos de los servicios tienen que obtener el id del
-    // objeto o el objeto en sí, ya que ahora mismo hay una mezcla,
-    // hay métodos que obtienen un objeto y otros que obtienen solo el id
-
     @GetMapping
     public ResponseEntity<List<LimitedMatchDTO>> findAll(
             @RequestParam(name = "filter", required = false) String filter,
@@ -160,9 +152,14 @@ class MatchRestController {
     public ResponseEntity<MessageResponse> deletePlayerFromMatch(@PathVariable("matchId") Integer matchId,
             @PathVariable("userId") Integer userId) {
         Match match = matchService.findMatchById(matchId);
-        User playerToExit = userService.findUserById(userId);
+        User playerToRemove = userService.findUserById(userId);
         User actualPlayer = userService.findCurrentUser();
-        matchService.removePlayerFromMatch(match, playerToExit, actualPlayer);
+        if (match == null) {
+            throw new LessThanZeroMatch("The match does not exists");
+        } else if (!match.getPlayers().contains(playerToRemove)) {
+            throw new LessThanZeroMatch("The players is not in the match");
+        }
+        matchService.removePlayerFromMatch(match, playerToRemove, actualPlayer);
         return new ResponseEntity<>(new MessageResponse("Player deleted from match!"), HttpStatus.OK);
     }
 

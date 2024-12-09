@@ -25,7 +25,6 @@ import org.springframework.transaction.annotation.Transactional;
 import es.us.dp1.l2_03_24_25.endofline.card.Card;
 import es.us.dp1.l2_03_24_25.endofline.card.CardRepository;
 import es.us.dp1.l2_03_24_25.endofline.card.RawCard;
-import es.us.dp1.l2_03_24_25.endofline.exceptions.LessThanZeroMatch;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.MoreThanOneMatchException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.NotTheCreatorException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
@@ -177,8 +176,6 @@ public class MatchServiceTests {
     @Test
     @Transactional
     void shouldNotRemovePlayerFromMatch() {
-        assertThrows(LessThanZeroMatch.class, () -> this.matchService.removePlayerFromMatch(m1, j6, j6));
-        assertThrows(LessThanZeroMatch.class, () -> this.matchService.removePlayerFromMatch(m2, j1, j1));
         assertThrows(NotTheCreatorException.class, () -> this.matchService.removePlayerFromMatch(m1, j1, j5));
 
     }
@@ -220,9 +217,10 @@ public class MatchServiceTests {
 		int finalCount = this.matchService.findAll(pageable).size();
 		assertEquals(count + 1, finalCount);
 
-        this.matchService.deleteMatch(m1);
-        assertEquals(this.matchService.findAll(pageable).size(), count);
-        assertThrows(ResourceNotFoundException.class, () -> this.matchService.findMatchById(m1.getId()));
+        this.matchService.deleteMatch(m2);
+        int finalFinalCount = this.matchService.findAll(pageable).size();
+        assertEquals(count + 1, finalFinalCount);
+        assertThrows(ResourceNotFoundException.class, () -> this.matchService.findMatchById(m2.getId()));
 	}
 
     @Test

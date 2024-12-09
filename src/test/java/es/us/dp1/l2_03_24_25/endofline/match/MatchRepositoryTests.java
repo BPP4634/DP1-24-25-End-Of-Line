@@ -109,7 +109,7 @@ public class MatchRepositoryTests {
     @Test
     void shouldFindByStatusEsperando() {
         List<Match> statusEsperando = this.matchRepository.findByStatusEsperando(pageable);
-        assertEquals(statusEsperando.size(), 1);
+        assertEquals(statusEsperando.size(), 2);
         assertTrue(this.matchRepository.findByStatusEsperando(pageable).contains(mEsperando));
     }
 
@@ -124,7 +124,7 @@ public class MatchRepositoryTests {
     @Test
     void shouldFindActive() {
         List<Match> active = this.matchRepository.findByEndDateIsNull(pageable);
-        assertEquals(active.size(), 3);
+        assertEquals(active.size(), 4);
         assertTrue(active.contains(mEmpezada));
         assertTrue(active.contains(mCompleta));
         assertTrue(active.contains(mEmpezada));

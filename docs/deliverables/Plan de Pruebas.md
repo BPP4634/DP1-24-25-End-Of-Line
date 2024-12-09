@@ -57,29 +57,80 @@ https://html-preview.github.io/?url=https://raw.githubusercontent.com/gii-is-DP1
 | HU-(ISSUE#36): Expulsar a otro jugador | [UTB-8:shouldDeletePlayerFromMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Asegura que un jugador ha sido expulsado de una partida. | Implementada | Unitaria en backend |
 | HU-(ISSUE#38): Visualizar partidas activas en el momento | [UTB-9:shouldFindWaiting](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Verifica que una partida se encuentra esperando a jugadores. | Implementada | Unitaria en backend |
 | HU-(ISSUE#39): Salir de la partida | [UTB-10:shouldDeleteOwnPlayerFromMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Asegura que el jugador ha salido de la partida. | Implementada | Unitaria en backend |
-| HU-(ISSUE#44): Controlar partidas | [UTB-11:shouldFindAll](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Verifica que se muestran todas las partidas. | Implementada | Unitaria en backend |
-| HU-(ISSUE#44): Controlar partidas | [UTB-12:shouldFindAll](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Verifica que se muestran todas las partidas. | Implementada | Unitaria en backend |
-| HU-(ISSUE#44): Controlar partidas | [UTB-13:shouldFindStarted](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Verifica que se muestran todas las partidas empezadas. | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-11:shouldGetLastCardPlaced](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/IsolatedCardServiceTests.java) | Verifica que se obtiene la última carta colocada. | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-12:shouldPenultimateCardPlaced](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/IsolatedCardServiceTests.java) | Verifica que se obtiene la penúltima carta colocada. | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-13:shouldGetAllPlacedCardsOfMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/IsolatedCardServiceTests.java) | Verifica que se obtienen todas las cartas colocadas en una determinada partida. | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-14:shouldGetAllNotPlacedCardsOfMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/IsolatedCardServiceTests.java) | Verifica que se obtienen todas las cartas no colocadas en una determinada partida. | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-15:shouldGetAllPlacedCardsOfPlayer](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/IsolatedCardServiceTests.java) | Verifica que se obtienen todas las cartas colocadas en una partida determinada y por un jugador determinado. | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-16:shouldGetAllNotPlacedCardsOfPlayer](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/IsolatedCardServiceTests.java) | Verifica que se obtienen todas las cartas no colocadas en una partida determinada y por un jugador determinado. | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-17:shouldNotValidateTurnBecauseYouPlacedMoreCardsThanAllowed](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/IsolatedCardServiceTests.java) | Asegura que un turno no es válido si el jugador ha colocado más cratas de las que están permitidas en un determinado número de ronda de la partida. | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-18:shouldNotValidateTurnBecauseYouDoNotOwnTheseCards](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/IsolatedCardServiceTests.java) | Asegura que un turno no es válido si el jugador ha colocado cartas que no le pertenecen. | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-19:shouldNotValidateTurn](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/IsolatedCardServiceTests.java) | Asegura que un turno no es válido si el jugador ha colocado cartas que no son correctas para validar una jugada. | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-20:shouldNotValidateTurnBecauseYouHaveNotPlacedEnoughCards](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/IsolatedCardServiceTests.java) | Asegura que un turno no es válido si el jugador ha colocado menos cartas que las que corresponden. | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-21:shouldNotValidateTurnBecauseCardsDoNotExist](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/IsolatedCardServiceTests.java) | Asegura que un turno no es válido si el jugador ha colocado cartas que estaban previamente en su mano. | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-22:shouldValidateTurn](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/IsolatedCardServiceTests.java) | Asegura que un turno es válido. | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-23:shouldChargeHand](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/IsolatedCardServiceTests.java) | Valida que una mano ha sido cargada correctamente por nuevas cartas. | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-24:shouldCreateInitialHandCard](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/IsolatedCardServiceTests.java) | Valida que a cada jugador se le ha creado una nueva carta inicial al principio de la partida. | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-25:shouldCreateNewCard](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/IsolatedCardServiceTests.java) | Valida que se ha creado una nueva carta. | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-26:shouldGetImpossiblePositions](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/IsolatedCardServiceTests.java) | Valida que se obtienen las posiciones imposibles en las que una carta no puede ser colocada. | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-27:shouldGetImpossiblePositionsCooperative](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/IsolatedCardServiceTests.java) | Valida que se obtienen las posiciones imposibles en las que una carta no puede ser colocada en una partida en modo Cooperativo. | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-28:shouldCreateInitialCards](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/IsolatedCardServiceTests.java) | Asegura que se crean las cartas iniciales colocadas ya en el tablero al principio de una partida. | Implementada | Unitaria en backend |
+| HU-(ISSUE#44): Controlar partidas | [UTB-29:shouldFindAll](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Verifica que se muestran todas las partidas. | Implementada | Unitaria en backend |
+| HU-(ISSUE#44): Controlar partidas | [UTB-30:shouldFindAll](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Verifica que se muestran todas las partidas. | Implementada | Unitaria en backend |
+| HU-(ISSUE#44): Controlar partidas | [UTB-31:shouldFindStarted](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Verifica que se muestran todas las partidas empezadas. | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-32:searchAllCardsInHandOfMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/CardControllerTests.java) | Valida que se devuelven todas las cartas no colocadas de una partida. | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-33:searchAllCardsPlacedOfMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/CardControllerTests.java) | Valida que se devuelven todas las cartas colocadas de una partida. | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-34:searchAllCardsInHandOfPlayerInMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/CardControllerTests.java) | Valida que se devuelven todas las cartas no colocadas de un jugador en una partida. | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-35:searchAllCardsPlacedOfPlayerInMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/CardControllerTests.java) | Valida que se devuelven todas las cartas no colocadas de un jugador en una partida. | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-36:makeValidTurn](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/CardControllerTests.java) | Valida que se puedan enviar cartas válidas para su colocación | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-37:makeInvalidTurnNoPrivileges](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/CardControllerTests.java) | Valida que no se pueden colocar cartas en un turno si intentas hacerte pasar por otro jugador | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-38:makeInvalidTurnBadTurn](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/CardControllerTests.java) | Valida que no se pueden colocar cartas en un turno si no eres el jugador al cual le toca | Implementada | Unitaria en backend |
+
 
 ### 5.3 Matriz de Trazabilidad entre Pruebas e Historias de Usuario
 
-| Prueba             | HU-(IISUE#33) | HU-(ISSUE#34) | HU-(ISSUE#35) | HU-(ISSUE#36) | HU-(ISSUE#37) | HU-(ISSUE#38) | HU-(ISSUE#39) | HU-(ISSUE#44) |
-|--------------------|-------|-------|-------|-------|-------|------|------|------|
-| UTB-1:shouldCreateMatch                           | X|  |  |  |  |  |  |  |
-| UTB-2:shouldSaveMatch                             | X|  |  |  |  |  |  |  |
-| UTB-3:shouldDeleteMatch                           |  |  | X|  |  |  |  |  |
-| UTB-4:shouldDeleteMatch                           |  |  | X|  |  |  |  |  |
-| UTB-5:deletePlayerFromMatch                       |  |  |  | X|  |  |  |  |
-| UTB-6:shouldNotDeleteOtherPlayerFromNotFoundMatch |  |  |  | X|  |  |  |  |
-| UTB-7:shouldNotDeleteOtherNotFoundPlayerFromMatch |  |  |  | X|  |  |  |  |
-| UTB-8:shouldDeletePlayerFromMatch                 |  |  |  | X|  |  |  |  |
-| UTB-9:shouldFindWaiting                           |  |  |  |  |  | X|  |  |
-| UTB-10:shouldDeleteOwnPlayerFromMatch             |  |  |  |  |  |  | X|  |
-| UTB-11:shouldFindAll                              |  |  |  |  |  |  |  | X|
-| UTB-12:shouldFindAll                              |  |  |  |  |  |  |  | X|
-| UTB-13:shouldFindStarted                          |  |  |  |  |  |  |  | X|
+| Prueba             | HU-(IISUE#33) | HU-(ISSUE#34) | HU-(ISSUE#35) | HU-(ISSUE#36) | HU-(ISSUE#37) | HU-(ISSUE#38) | HU-(ISSUE#39) | HU-(ISSUE#42) | HU-(ISSUE#44) |
+|--------------------|-------|-------|-------|-------|-------|------|------|------|------|
+| UTB-1:shouldCreateMatch                                          | X|  |  |  |  |  |  |  |  |
+| UTB-2:shouldSaveMatch                                            | X|  |  |  |  |  |  |  |  |
+| UTB-3:shouldDeleteMatch                                          |  |  | X|  |  |  |  |  |  |
+| UTB-4:shouldDeleteMatch                                          |  |  | X|  |  |  |  |  |  |
+| UTB-5:deletePlayerFromMatch                                      |  |  |  | X|  |  |  |  |  |
+| UTB-6:shouldNotDeleteOtherPlayerFromNotFoundMatch                |  |  |  | X|  |  |  |  |  |
+| UTB-7:shouldNotDeleteOtherNotFoundPlayerFromMatch                |  |  |  | X|  |  |  |  |  |
+| UTB-8:shouldDeletePlayerFromMatch                                |  |  |  | X|  |  |  |  |  |
+| UTB-9:shouldFindWaiting                                          |  |  |  |  |  | X|  |  |  |
+| UTB-10:shouldDeleteOwnPlayerFromMatch                            |  |  |  |  |  |  | X|  |  |
+| UTB-11:shouldGetLastCardPlaced                                   |  |  |  |  |  |  |  | X|  |                   
+| UTB-12:shouldPenultimateCardPlaced                               |  |  |  |  |  |  |  | X|  |
+| UTB-13:shouldGetAllPlacedCardsOfMatch                            |  |  |  |  |  |  |  | X|  |
+| UTB-14:shouldGetAllNotPlacedCardsOfMatch                         |  |  |  |  |  |  |  | X|  |
+| UTB-15:shouldGetAllPlacedCardsOfPlayer                           |  |  |  |  |  |  |  | X|  |
+| UTB-16:shouldGetAllNotPlacedCardsOfPlayer                        |  |  |  |  |  |  |  | X|  |
+| UTB-17:shouldNotValidateTurnBecauseYouPlacedMoreCardsThanAllowed |  |  |  |  |  |  |  | X|  |
+| UTB-18:shouldNotValidateTurnBecauseYouDoNotOwnTheseCards         |  |  |  |  |  |  |  | X|  |
+| UTB-19:shouldNotValidateTurn                                     |  |  |  |  |  |  |  | X|  |
+| UTB-20:shouldNotValidateTurnBecauseYouHaveNotPlacedEnoughCards   |  |  |  |  |  |  |  | X|  |
+| UTB-21:shouldNotValidateTurnBecauseCardsDoNotExist               |  |  |  |  |  |  |  | X|  |
+| UTB-22:shouldValidateTurn                                        |  |  |  |  |  |  |  | X|  |
+| UTB-23:shouldChargeHand                                          |  |  |  |  |  |  |  | X|  |
+| UTB-24:shouldCreateInitialHandCard                               |  |  |  |  |  |  |  | X|  |
+| UTB-25:shouldCreateNewCard                                       |  |  |  |  |  |  |  | X|  |
+| UTB-26:shouldGetImpossiblePositions                              |  |  |  |  |  |  |  | X|  |
+| UTB-27:shouldGetImpossiblePositionsCooperative                   |  |  |  |  |  |  |  | X|  |
+| UTB-28:shouldCreateInitialCards                                  |  |  |  |  |  |  |  | X|  |
+| UTB-29:shouldFindAll                                             |  |  |  |  |  |  |  |  | X|
+| UTB-30:shouldFindAll                                             |  |  |  |  |  |  |  |  | X|
+| UTB-31:shouldFindStarted                                         |  |  |  |  |  |  |  |  | X|
+| UTB-32:searchAllCardsInHandOfMatch                               |  |  |  |  |  |  |  |  | X|
+| UTB-33:serachAllCardsPlacedOfMatch                               |  |  |  |  |  |  |  |  | X|
+| UTB-34:searchAllCardsInHandOfPlayerInMatch                       |  |  |  |  |  |  |  |  | X|
+| UTB-35:searchAllCardsPlacedOfPlayerInMatch                       |  |  |  |  |  |  |  |  | X|
+| UTB-36:makeValidTurn                                             |  |  |  |  |  |  |  |  | X|
+| UTB-37:makeInvalidTurnNoPrivileges                               |  |  |  |  |  |  |  |  | X|
+| UTB-38:makeInvalidTurnBadTurn                                    |  |  |  |  |  |  |  |  | X|
 
-
+#### 5.3.1 Módulo social
 
 ## 6. Criterios de Aceptación
 

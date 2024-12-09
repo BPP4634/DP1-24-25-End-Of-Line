@@ -9,15 +9,16 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.data.domain.PageRequest;
 
 @DataJpaTest
 public class UserRepositoryTests {
-    
+
     @Autowired
     private UserRepository userRepository;
 
-    private User j1,j2;
-    private Authorities aj1,aj2;
+    private User j1, j2;
+    private Authorities aj1, aj2;
 
     @BeforeEach
     void setup() {
@@ -43,34 +44,40 @@ public class UserRepositoryTests {
     }
 
     @Test
-	void shouldFindUserByUsername() {
+    void shouldFindAll() {
+        assertTrue(this.userRepository.findAll(PageRequest.of(0, 10)).stream().map(u -> u.getId()).toList()
+                .contains(j1.getId()));
+    }
+
+    @Test
+    void shouldFindUserByUsername() {
         assertEquals(this.userRepository.findByUsername(j1.getUsername()).get().getId(), j1.getId());
-	}
+    }
 
     @Test
-	void shouldNotFindUserByUsername() {
-		assertThrows(NoSuchElementException.class, () -> this.userRepository.findByUsername(j2.getUsername()).get());
-	}
+    void shouldNotFindUserByUsername() {
+        assertThrows(NoSuchElementException.class, () -> this.userRepository.findByUsername(j2.getUsername()).get());
+    }
 
     @Test
-	void shouldFindUserById() {
-		assertEquals(this.userRepository.findById(j1.getId()).get().getUsername(), j1.getUsername());
-	}
+    void shouldFindUserById() {
+        assertEquals(this.userRepository.findById(j1.getId()).get().getUsername(), j1.getUsername());
+    }
 
     @Test
-	void shouldNotFindUserById() {
-		assertThrows(NoSuchElementException.class, () -> this.userRepository.findById(j2.getId()).get());
-	}
+    void shouldNotFindUserById() {
+        assertThrows(NoSuchElementException.class, () -> this.userRepository.findById(j2.getId()).get());
+    }
 
     @Test
     void shouldFindAllByAuthority() {
         Iterable<User> iterat = this.userRepository.findAllByAuthority(j1.getAuthority().getAuthority());
         assertTrue(StreamSupport.stream(iterat.spliterator(), false).map(x -> x.getPassword())
-            .toList().contains("$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e"));
+                .toList().contains("$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e"));
     }
 
     @Test
-	void shouldNotFindAllByAuthority() {
-	    assertFalse(userRepository.findAllByAuthority(j2.getAuthority().getAuthority()).iterator().hasNext());
-	}
+    void shouldNotFindAllByAuthority() {
+        assertFalse(userRepository.findAllByAuthority(j2.getAuthority().getAuthority()).iterator().hasNext());
+    }
 }

@@ -74,10 +74,6 @@ public class Match extends NamedEntity {
         return result;
     }
 
-    public Boolean isJoinable() {
-        return getStatus().equals(MatchStatus.ESPERANDO);
-    }
-
     @Formula("(max_players - select count(mp.players_id) from matches_players mp where mp.match_id=id) = 0")
     Boolean joinable;
 
@@ -87,7 +83,6 @@ public class Match extends NamedEntity {
     @Transient
     public Integer getBoardSize() {
         switch (players.size()) {
-            case 1: //TODO: temporal
             case 2:
             case 3:
                 return 7;

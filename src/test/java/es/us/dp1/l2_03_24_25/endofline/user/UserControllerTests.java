@@ -22,6 +22,8 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
 import org.springframework.security.config.annotation.web.WebSecurityConfigurer;
 import org.springframework.security.core.GrantedAuthority;
@@ -34,6 +36,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import es.us.dp1.l2_03_24_25.endofline.configuration.SecurityConfiguration;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.AccessDeniedException;
+import es.us.dp1.l2_03_24_25.endofline.util.AuxForPageable;
 
 /**
  * Test class for the {@link VetController}
@@ -54,6 +57,9 @@ class UserControllerTests {
 
 	@MockBean
 	private AuthoritiesService authService;
+
+	@MockBean
+	private AuxForPageable auxForPageable;
 
 	@Autowired
 	private ObjectMapper objectMapper;
@@ -113,7 +119,7 @@ class UserControllerTests {
 		juan.setId(3);
 		juan.setUsername("Juan");
 
-		when(this.userService.findAll()).thenReturn(List.of(user, sara, juan));
+		when(this.userService.findAllByPage(any(Pageable.class))).thenReturn(List.of(user, sara, juan));
 
 		mockMvc.perform(get(BASE_URL)).andExpect(status().isOk()).andExpect(jsonPath("$.size()").value(3))
 				.andExpect(jsonPath("$[?(@.id == 1)].username").value("user"))
@@ -134,7 +140,7 @@ class UserControllerTests {
 		juan.setId(3);
 		juan.setUsername("Juan");
 
-		when(this.userService.findAll()).thenReturn(List.of(user, sara, juan));
+		when(this.userService.findAllByPage(any(Pageable.class))).thenReturn(List.of(user, sara, juan));
 
 		mockMvc.perform(get(BASE_URL)).andExpect(status().isForbidden())
 				.andExpect(result -> assertTrue(result.getResolvedException() instanceof AccessDeniedException));

@@ -119,29 +119,21 @@ public class MatchService {
 
     @Transactional
     public void removePlayerFromMatch(Match match, User playerToRemove, User actualPlayer) {
-        if (match != null && match.getPlayers().contains(playerToRemove)) {
-            Boolean playerHasPrivileges = actualPlayer.equals(playerToRemove)
-                    || match.getCreator().equals(actualPlayer);
-            Boolean partidaEmpezada = match.getStatus().equals(MatchStatus.EMPEZADO);
-            Boolean partidaNoPuedeContinuar = match.getCreator().equals(playerToRemove);
-            if (playerHasPrivileges && !partidaEmpezada) {
-                match.getPlayers().remove(playerToRemove);
-                matchRepository.save(match);
-                if (partidaNoPuedeContinuar) {
-                    matchRepository.delete(match);
-                }
-            } else if (actualPlayer.equals(playerToRemove) && partidaEmpezada) {
-                markLoserFromMatch(match, playerToRemove);
-                if (partidaNoPuedeContinuar) {
-                    match.setEndDate(Date.from(Instant.now()));
-                }
-                matchRepository.save(match);
-            } else {
-                throw new NotTheCreatorException(match.getName(), playerToRemove.getUsername(),
-                        actualPlayer.getUsername());
+        Boolean playerHasPrivileges = actualPlayer.equals(playerToRemove)
+            || match.getCreator().equals(actualPlayer);
+        Boolean partidaEmpezada = match.getStatus().equals(MatchStatus.EMPEZADO);
+        Boolean partidaNoPuedeContinuar = match.getCreator().equals(playerToRemove);
+        if (playerHasPrivileges && !partidaEmpezada) {
+            match.getPlayers().remove(playerToRemove);
+            matchRepository.save(match);
+            if (partidaNoPuedeContinuar) {
+                matchRepository.delete(match);
             }
+        } else if (actualPlayer.equals(playerToRemove) && partidaEmpezada) {
+            markLoserFromMatch(match, playerToRemove);
+            matchRepository.save(match);
         } else {
-            throw new LessThanZeroMatch("No puedes salir de una partida si no estas en ninguna.");
+            throw new NotTheCreatorException(match.getName(), playerToRemove.getUsername(), actualPlayer.getUsername());
         }
     }
 

@@ -25,6 +25,7 @@ import java.util.stream.Collectors;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -87,6 +88,11 @@ public class UserService {
 	@Transactional(readOnly = true)
 	public Iterable<User> findAll() {
 		return userRepository.findAll();
+	}
+
+	@Transactional(readOnly = true)
+	public List<User> findAllByPage(Pageable pageable) {
+		return userRepository.findAll(pageable);
 	}
 
 	public Iterable<User> findAllByAuthority(String auth) {

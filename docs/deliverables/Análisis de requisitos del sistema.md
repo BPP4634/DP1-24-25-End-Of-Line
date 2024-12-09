@@ -132,7 +132,7 @@ A continuación se definen  todas las historias de usuario a implementar:
 
 ## Diagrama conceptual del sistema
 
-
+![](https://i.imgur.com/c2FWr92h.jpg)
 
 
 ## Reglas de Negocio
