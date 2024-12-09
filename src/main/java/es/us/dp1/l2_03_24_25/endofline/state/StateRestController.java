@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import es.us.dp1.l2_03_24_25.endofline.card.CardService;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.AccessDeniedException;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.NotEnoughEnergy;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
 import es.us.dp1.l2_03_24_25.endofline.match.Match;
 import es.us.dp1.l2_03_24_25.endofline.match.MatchService;
@@ -74,8 +75,7 @@ public class StateRestController {
                     StateDTO stateDTO = new StateDTO(state);
                     return new ResponseEntity<>(stateDTO, HttpStatus.OK);
                 } else {
-                    // TODO: excepcion personalizada
-                    throw new RuntimeException();
+                    throw new NotEnoughEnergy(user.getUsername());
                 }
             } else {
                 throw new ResourceNotFoundException("The player is not in that match");

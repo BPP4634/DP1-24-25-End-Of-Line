@@ -48,10 +48,6 @@ class MatchRestController {
     @Autowired
     private UserService userService;
 
-    // TODO: ver si se podría poner el objeto User, de user actual, como un atributo
-    // global de esta clase
-    // ya que en casi todos lo métodos se utiliza, para no repetir tanto código
-
     @GetMapping
     public ResponseEntity<List<LimitedMatchDTO>> findAll(
             @RequestParam(name = "filter", required = false) String filter,
