@@ -173,7 +173,7 @@ export default function Match() {
         <>  { match && (
             <>
                 <LoserNotification isVisible={ isLoserScreenVisible} handleExit={ toggleExitModalLost } handleSpectate={ handleSpectateButton } />
-                <WinnerNotification isVisible={ isWinnerScreenVisible }/>
+                <WinnerNotification isVisible={ isWinnerScreenVisible} handleExit={handleClickExit}/>
             </>)}
             <div className='match-page-container'>
                 <div className='match-status-container'>

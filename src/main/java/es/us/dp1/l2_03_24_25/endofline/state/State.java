@@ -6,6 +6,8 @@ import es.us.dp1.l2_03_24_25.endofline.match.Match;
 import es.us.dp1.l2_03_24_25.endofline.model.BaseEntity;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
@@ -42,6 +44,7 @@ public class State extends BaseEntity{
     @ManyToOne(fetch = FetchType.LAZY)
     Match match;
 
+    @Enumerated(EnumType.STRING)
     EnergyType energyType;
     
 }
