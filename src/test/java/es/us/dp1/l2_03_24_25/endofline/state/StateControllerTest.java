@@ -1,5 +1,6 @@
 package es.us.dp1.l2_03_24_25.endofline.state;
 
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
@@ -51,15 +52,12 @@ public class StateControllerTest {
 	private StateRestController stateController;
 
     @Autowired
-    private ObjectMapper objectMapper;
-
-    @Autowired
     private WebApplicationContext context;
 
     @Autowired
     private MockMvc mockMvc;
 
-    @Autowired
+    @MockBean
     private CardService cardService;
 
     @MockBean
@@ -74,7 +72,7 @@ public class StateControllerTest {
     private Authorities aj1;
     private User j1,j5,j6;
     private Match m1,m2;
-    private State s1;
+    private State s1,s2;
 
     @BeforeEach
     void setup() {
@@ -91,21 +89,17 @@ public class StateControllerTest {
         j1.setUsername("player1");
         j1.setPassword("$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e");
         j1.setAuthority(aj1);
-        j1.setMatchesWon(0);
 
         j5 = new User();
         j5.setId(8);
         j5.setUsername("player5");
         j5.setPassword("$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e");
         j5.setAuthority(aj1);
-        j5.setMatchesWon(0);
 
         j6 = new User();
         j6.setId(15);
         j6.setUsername("bpp4634");
         j6.setPassword("$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e");
-        j6.setAuthority(aj1);
-        j6.setMatchesWon(0);
 
         m1 = new Match();
         m1.setId(1);
@@ -113,8 +107,7 @@ public class StateControllerTest {
         m1.setMode(MatchMode.BATTLEROYALE);
         m1.setMaxPlayers(3);
         m1.setCreator(j1);
-        ArrayList<User> m1Players = new ArrayList<>(); m1Players.add(j1);m1Players.add(j5);
-        m1.setPlayers(m1Players);
+
 
         m2 = new Match();
         m2.setId(29);
@@ -132,22 +125,31 @@ public class StateControllerTest {
         s1.setPlayer(j5);
         s1.setMatch(m1);
         s1.setEnergyType(EnergyType.EXTRA_GAS);
+
+        s2 = new State();
+        s2.setId(3);
+        s2.setEnergy(2);
+        s2.setStartTime(LocalDateTime.of(2022, 2, 11, 22, 22, 0));
+        s2.setPlayer(j6);
+        s2.setMatch(m2);
+        s2.setEnergyType(EnergyType.ACCELERATION);
     }
 
     @Test
     @WithMockUser(value = "admin1", authorities = { "ADMIN" })
     void shouldFindStateOfPlayerInMatch() throws Exception {
-        when(matchService.findMatchById(m1.getId())).thenReturn(m1);
-        when(userService.findUserById(j1.getId())).thenReturn(j1);
-        when(stateService.getTurnOfPlayer(m1, j1)).thenReturn(s1);
+        when(matchService.findMatchById(m2.getId())).thenReturn(m2);
+        when(userService.findUserById(j6.getId())).thenReturn(j6);
+        when(stateService.getTurnOfPlayer(m2, j6)).thenReturn(s2);
 
-        mockMvc.perform(get(BASE_URL + "/matches/"+m1.getId()+"/users/"+j1.getId())).andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(s1.getId()))
-                .andExpect(jsonPath("$.energy").value(s1.getEnergy()))
-                .andExpect(jsonPath("$.match.id").value(m1.getId()))
-                .andExpect(jsonPath("$.user.id").value(j1.getId()));
+        mockMvc.perform(get(BASE_URL + "/matches/" + m2.getId() + "/users/" + j6.getId()))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.id").value(s2.getId()))
+            .andExpect(jsonPath("$.energy").value(s2.getEnergy()))
+            .andExpect(jsonPath("$.match.id").value(m2.getId()))
+            .andExpect(jsonPath("$.player.id").value(j6.getId()));
     }
-
+    
     @Test
     @WithMockUser(value = "admin1", authorities = { "ADMIN" })
     void shouldNotFindStateOfPlayerInMatch() throws Exception {
@@ -160,15 +162,14 @@ public class StateControllerTest {
     void shouldUseEnergySuccessfully() throws Exception {
 
     
-        when(userService.findCurrentUser()).thenReturn(j1);
-        when(matchService.findMatchById(m1.getId())).thenReturn(m1);
-        when(userService.findUserById(j1.getId())).thenReturn(j1);
-        when(stateService.getTurnOfPlayer(m1, j1)).thenReturn(s1);
+        when(userService.findCurrentUser()).thenReturn(j6);
+        when(matchService.findMatchById(m2.getId())).thenReturn(m2);
+        when(userService.findUserById(j6.getId())).thenReturn(j6);
+        when(stateService.getTurnOfPlayer(m2, j6)).thenReturn(s2);
 
-        doNothing().when(cardService).createNewCard(m1, j1);
         doNothing().when(stateService).saveState(any(State.class));
     
-        mockMvc.perform(patch("/api/v1/states/matches/{matchId}/users/{userId}/energy/{energyType}", m1.getId(), j1.getId(), EnergyType.REVERSE)
+        mockMvc.perform(patch("/api/v1/states/matches/"+ m2.getId()+"/users/"+j6.getId()+"/energy/"+EnergyType.ACCELERATION)
                 .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.energy").value(1))
