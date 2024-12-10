@@ -1,8 +1,6 @@
 package es.us.dp1.l2_03_24_25.endofline.state;
 
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -14,7 +12,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -34,7 +31,6 @@ import org.springframework.web.context.WebApplicationContext;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import es.us.dp1.l2_03_24_25.endofline.card.Card;
-import es.us.dp1.l2_03_24_25.endofline.card.CardRequestDTO;
 import es.us.dp1.l2_03_24_25.endofline.card.CardService;
 import es.us.dp1.l2_03_24_25.endofline.card.RawCard;
 import es.us.dp1.l2_03_24_25.endofline.configuration.SecurityConfiguration;
@@ -42,8 +38,6 @@ import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
 import es.us.dp1.l2_03_24_25.endofline.match.Match;
 import es.us.dp1.l2_03_24_25.endofline.match.MatchMode;
 import es.us.dp1.l2_03_24_25.endofline.match.MatchService;
-import es.us.dp1.l2_03_24_25.endofline.state.StateRestController;
-import es.us.dp1.l2_03_24_25.endofline.state.StateService;
 import es.us.dp1.l2_03_24_25.endofline.user.Authorities;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
 import es.us.dp1.l2_03_24_25.endofline.user.UserService;
@@ -81,8 +75,7 @@ public class StateControllerTest {
     private Authorities aj1;
     private User j1,j5,j6;
     private Match m1,m2;
-    private State s1,s2,s3;
-    private RawCard r1;
+    private State s1,s2;
     private Card c1;
 
     @BeforeEach

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import tokenService from '../../services/token.service.js'
 import useIntervalFetchState from '../../util/useIntervalFetchState.js'
-import useFetchState from '../../util/useFetchState.js'
 import { Match } from './match'
 import { Card } from './card.js'
 
@@ -188,7 +187,6 @@ export async function getStateOfPlayer(match, playerId){
                 //TODO: falta el tiempo inicial del turno para el timeout
                 player.energy = state.energy
                 player.energyUsing = state.energyType
-                player.startTime = state.startTime
             })
         } else {
             //TODO: hay que hacer que los errores se muestren por pantalla

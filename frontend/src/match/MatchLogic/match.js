@@ -5,7 +5,7 @@ import { Point } from "./point"
 /* eslint-enable */
 import { mod } from "./utils"
 import { getAllInfoFromPlayer, sendMovesToBackend } from "./useMatch"
-import { getAllCardsPlaced, getHandCardsOfPlayer } from "./useMatch"
+import { getAllCardsPlaced } from "./useMatch"
 
 /**
  * 
@@ -119,7 +119,6 @@ export class Match {
         this.setCard(pos, card.rotateInput(mod((card.rotation / 90) + 2, 4)))
         const truePlacedDate = new Date()
         truePlacedDate.setHours(truePlacedDate.getHours()+1)
-        this.getPlayerById(playerId).energyUsing = null
         card.placedDate = truePlacedDate.toJSON();
 
         const player = this.getPlayerById(playerId)
