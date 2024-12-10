@@ -101,6 +101,14 @@ public class StateControllerTest {
         j6.setUsername("bpp4634");
         j6.setPassword("$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e");
 
+        m1 = new Match();
+        m1.setId(1);
+        m1.setName("Partida empezada");
+        m1.setMode(MatchMode.BATTLEROYALE);
+        m1.setMaxPlayers(3);
+        m1.setCreator(j1);
+
+
         m2 = new Match();
         m2.setId(29);
         m2.setName("Perdone que tendria para un cafe?");
