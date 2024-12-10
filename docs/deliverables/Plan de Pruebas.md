@@ -122,7 +122,7 @@ https://html-preview.github.io/?url=https://raw.githubusercontent.com/gii-is-DP1
 ### 5.3 Matriz de Trazabilidad entre Pruebas e Historias de Usuario
 
 | Prueba             | HU-(IISUE#33) | HU-(ISSUE#34) | HU-(ISSUE#35) | HU-(ISSUE#36) | HU-(ISSUE#37) | HU-(ISSUE#38) | HU-(ISSUE#39) | HU-(ISSUE#42) | HU-(ISSUE#43) | HU-(ISSUE#44) |
-|--------------------|-------|-------|-------|-------|-------|------|------|------|------|
+|--------------------|-------|-------|-------|-------|-------|------|------|------|------|------|
 | UTB-1:shouldCreateMatch                                          | X|  |  |  |  |  |  |  |  |  |
 | UTB-2:shouldSaveMatch                                            | X|  |  |  |  |  |  |  |  |  |
 | UTB-3:shouldDeleteMatch                                          |  |  | X|  |  |  |  |  |  |  |
