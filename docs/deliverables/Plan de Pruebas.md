@@ -85,6 +85,17 @@ https://html-preview.github.io/?url=https://raw.githubusercontent.com/gii-is-DP1
 | HU-(ISSUE#42): Usar cartas | [UTB-36:makeValidTurn](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/CardControllerTests.java) | Valida que se puedan enviar cartas válidas para su colocación | Implementada | Unitaria en backend |
 | HU-(ISSUE#42): Usar cartas | [UTB-37:makeInvalidTurnNoPrivileges](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/CardControllerTests.java) | Valida que no se pueden colocar cartas en un turno si intentas hacerte pasar por otro jugador | Implementada | Unitaria en backend |
 | HU-(ISSUE#42): Usar cartas | [UTB-38:makeInvalidTurnBadTurn](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/CardControllerTests.java) | Valida que no se pueden colocar cartas en un turno si no eres el jugador al cual le toca | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-39:shouldSaveState](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/state/StateServiceTests.java) | Verifica que los estados de un jugador se guardan | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-40:shouldStartTurnOfPlayer](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/state/StateServiceTests.java) | Verifica que el turno de un jugador empieza | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-41:shouldSaveServiceOfPlayerInMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/state/StateServiceTests.java) | Verifica que guarda el turno de un jugador| Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-42:shouldGetTurnOfPlayer](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/state/StateServiceTests.java) | Verifica que existe el turno de un jugador en una partida| Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-43:shouldNotGetTurnOfPlayer](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/state/StateServiceTests.java) | Verifica que NO existe el turno de un jugador en una partida| Implementada | Unitaria en backend |
+| HU-(ISSUE#43): Usar energías | [UTB-44:shouldValidateSelectedEnergy](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/state/StateServiceTests.java) | Verifica que se puede seleccionar la energía| Implementada | Unitaria en backend |
+| HU-(ISSUE#43): Usar energías | [UTB-45:shouldNotValidateSelectedEnergy](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/state/StateServiceTests.java) | Verifica que NO se puede seleccionar la energía| Implementada | Unitaria en backend |
+| HU-(ISSUE#43): Usar energías | [UTB-46:shouldFindStateOfPlayerInMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/state/StateServiceTests.java) | Verifica que se puede encontrar el estado de un jugador en una partida| Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-47:shouldNotFindStateOfPlayerInMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/state/StateServiceTests.java) | Verifica que NO se puede encontrar el estado de un jugador en una partida| Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-48:shouldUseEnergy](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/state/StateServiceTests.java) | Verifica que se puede usar una energía| Implementada | Unitaria en backend |
+
 
 #### 5.2.1 Matriz de trazabilidad del módulo social
 
@@ -110,46 +121,56 @@ https://html-preview.github.io/?url=https://raw.githubusercontent.com/gii-is-DP1
 
 ### 5.3 Matriz de Trazabilidad entre Pruebas e Historias de Usuario
 
-| Prueba             | HU-(IISUE#33) | HU-(ISSUE#34) | HU-(ISSUE#35) | HU-(ISSUE#36) | HU-(ISSUE#37) | HU-(ISSUE#38) | HU-(ISSUE#39) | HU-(ISSUE#42) | HU-(ISSUE#44) |
-|--------------------|-------|-------|-------|-------|-------|------|------|------|------|
-| UTB-1:shouldCreateMatch                                          | X|  |  |  |  |  |  |  |  |
-| UTB-2:shouldSaveMatch                                            | X|  |  |  |  |  |  |  |  |
-| UTB-3:shouldDeleteMatch                                          |  |  | X|  |  |  |  |  |  |
-| UTB-4:shouldDeleteMatch                                          |  |  | X|  |  |  |  |  |  |
-| UTB-5:deletePlayerFromMatch                                      |  |  |  | X|  |  |  |  |  |
-| UTB-6:shouldNotDeleteOtherPlayerFromNotFoundMatch                |  |  |  | X|  |  |  |  |  |
-| UTB-7:shouldNotDeleteOtherNotFoundPlayerFromMatch                |  |  |  | X|  |  |  |  |  |
-| UTB-8:shouldDeletePlayerFromMatch                                |  |  |  | X|  |  |  |  |  |
-| UTB-9:shouldFindWaiting                                          |  |  |  |  |  | X|  |  |  |
-| UTB-10:shouldDeleteOwnPlayerFromMatch                            |  |  |  |  |  |  | X|  |  |
-| UTB-11:shouldGetLastCardPlaced                                   |  |  |  |  |  |  |  | X|  |                   
-| UTB-12:shouldPenultimateCardPlaced                               |  |  |  |  |  |  |  | X|  |
-| UTB-13:shouldGetAllPlacedCardsOfMatch                            |  |  |  |  |  |  |  | X|  |
-| UTB-14:shouldGetAllNotPlacedCardsOfMatch                         |  |  |  |  |  |  |  | X|  |
-| UTB-15:shouldGetAllPlacedCardsOfPlayer                           |  |  |  |  |  |  |  | X|  |
-| UTB-16:shouldGetAllNotPlacedCardsOfPlayer                        |  |  |  |  |  |  |  | X|  |
-| UTB-17:shouldNotValidateTurnBecauseYouPlacedMoreCardsThanAllowed |  |  |  |  |  |  |  | X|  |
-| UTB-18:shouldNotValidateTurnBecauseYouDoNotOwnTheseCards         |  |  |  |  |  |  |  | X|  |
-| UTB-19:shouldNotValidateTurn                                     |  |  |  |  |  |  |  | X|  |
-| UTB-20:shouldNotValidateTurnBecauseYouHaveNotPlacedEnoughCards   |  |  |  |  |  |  |  | X|  |
-| UTB-21:shouldNotValidateTurnBecauseCardsDoNotExist               |  |  |  |  |  |  |  | X|  |
-| UTB-22:shouldValidateTurn                                        |  |  |  |  |  |  |  | X|  |
-| UTB-23:shouldChargeHand                                          |  |  |  |  |  |  |  | X|  |
-| UTB-24:shouldCreateInitialHandCard                               |  |  |  |  |  |  |  | X|  |
-| UTB-25:shouldCreateNewCard                                       |  |  |  |  |  |  |  | X|  |
-| UTB-26:shouldGetImpossiblePositions                              |  |  |  |  |  |  |  | X|  |
-| UTB-27:shouldGetImpossiblePositionsCooperative                   |  |  |  |  |  |  |  | X|  |
-| UTB-28:shouldCreateInitialCards                                  |  |  |  |  |  |  |  | X|  |
-| UTB-29:shouldFindAll                                             |  |  |  |  |  |  |  |  | X|
-| UTB-30:shouldFindAll                                             |  |  |  |  |  |  |  |  | X|
-| UTB-31:shouldFindStarted                                         |  |  |  |  |  |  |  |  | X|
-| UTB-32:searchAllCardsInHandOfMatch                               |  |  |  |  |  |  |  |  | X|
-| UTB-33:serachAllCardsPlacedOfMatch                               |  |  |  |  |  |  |  |  | X|
-| UTB-34:searchAllCardsInHandOfPlayerInMatch                       |  |  |  |  |  |  |  |  | X|
-| UTB-35:searchAllCardsPlacedOfPlayerInMatch                       |  |  |  |  |  |  |  |  | X|
-| UTB-36:makeValidTurn                                             |  |  |  |  |  |  |  |  | X|
-| UTB-37:makeInvalidTurnNoPrivileges                               |  |  |  |  |  |  |  |  | X|
-| UTB-38:makeInvalidTurnBadTurn                                    |  |  |  |  |  |  |  |  | X|
+| Prueba             | HU-(IISUE#33) | HU-(ISSUE#34) | HU-(ISSUE#35) | HU-(ISSUE#36) | HU-(ISSUE#37) | HU-(ISSUE#38) | HU-(ISSUE#39) | HU-(ISSUE#42) | HU-(ISSUE#43) | HU-(ISSUE#44) |
+|--------------------|-------|-------|-------|-------|-------|------|------|------|------|------|
+| UTB-1:shouldCreateMatch                                          | X|  |  |  |  |  |  |  |  |  |
+| UTB-2:shouldSaveMatch                                            | X|  |  |  |  |  |  |  |  |  |
+| UTB-3:shouldDeleteMatch                                          |  |  | X|  |  |  |  |  |  |  |
+| UTB-4:shouldDeleteMatch                                          |  |  | X|  |  |  |  |  |  |  |
+| UTB-5:deletePlayerFromMatch                                      |  |  |  | X|  |  |  |  |  |  |
+| UTB-6:shouldNotDeleteOtherPlayerFromNotFoundMatch                |  |  |  | X|  |  |  |  |  |  |
+| UTB-7:shouldNotDeleteOtherNotFoundPlayerFromMatch                |  |  |  | X|  |  |  |  |  |  |
+| UTB-8:shouldDeletePlayerFromMatch                                |  |  |  | X|  |  |  |  |  |  |
+| UTB-9:shouldFindWaiting                                          |  |  |  |  |  | X|  |  |  |  |
+| UTB-10:shouldDeleteOwnPlayerFromMatch                            |  |  |  |  |  |  | X|  |  |  |
+| UTB-11:shouldGetLastCardPlaced                                   |  |  |  |  |  |  |  | X|  |  |                   
+| UTB-12:shouldPenultimateCardPlaced                               |  |  |  |  |  |  |  | X|  |  |
+| UTB-13:shouldGetAllPlacedCardsOfMatch                            |  |  |  |  |  |  |  | X|  |  |
+| UTB-14:shouldGetAllNotPlacedCardsOfMatch                         |  |  |  |  |  |  |  | X|  |  |
+| UTB-15:shouldGetAllPlacedCardsOfPlayer                           |  |  |  |  |  |  |  | X|  |  |
+| UTB-16:shouldGetAllNotPlacedCardsOfPlayer                        |  |  |  |  |  |  |  | X|  |  |
+| UTB-17:shouldNotValidateTurnBecauseYouPlacedMoreCardsThanAllowed |  |  |  |  |  |  |  | X|  |  |
+| UTB-18:shouldNotValidateTurnBecauseYouDoNotOwnTheseCards         |  |  |  |  |  |  |  | X|  |  |
+| UTB-19:shouldNotValidateTurn                                     |  |  |  |  |  |  |  | X|  |  |
+| UTB-20:shouldNotValidateTurnBecauseYouHaveNotPlacedEnoughCards   |  |  |  |  |  |  |  | X|  |  |
+| UTB-21:shouldNotValidateTurnBecauseCardsDoNotExist               |  |  |  |  |  |  |  | X|  |  |
+| UTB-22:shouldValidateTurn                                        |  |  |  |  |  |  |  | X|  |  |
+| UTB-23:shouldChargeHand                                          |  |  |  |  |  |  |  | X|  |  |
+| UTB-24:shouldCreateInitialHandCard                               |  |  |  |  |  |  |  | X|  |  |
+| UTB-25:shouldCreateNewCard                                       |  |  |  |  |  |  |  | X|  |  |
+| UTB-26:shouldGetImpossiblePositions                              |  |  |  |  |  |  |  | X|  |  |
+| UTB-27:shouldGetImpossiblePositionsCooperative                   |  |  |  |  |  |  |  | X|  |  |
+| UTB-28:shouldCreateInitialCards                                  |  |  |  |  |  |  |  | X|  |  |
+| UTB-29:shouldFindAll                                             |  |  |  |  |  |  |  |  |  | X|
+| UTB-30:shouldFindAll                                             |  |  |  |  |  |  |  |  |  | X|
+| UTB-31:shouldFindStarted                                         |  |  |  |  |  |  |  |  |  | X|
+| UTB-32:searchAllCardsInHandOfMatch                               |  |  |  |  |  |  |  |  |  | X|
+| UTB-33:serachAllCardsPlacedOfMatch                               |  |  |  |  |  |  |  |  |  | X|
+| UTB-34:searchAllCardsInHandOfPlayerInMatch                       |  |  |  |  |  |  |  |  |  | X|
+| UTB-35:searchAllCardsPlacedOfPlayerInMatch                       |  |  |  |  |  |  |  |  |  | X|
+| UTB-36:makeValidTurn                                             |  |  |  |  |  |  |  |  |  | X|
+| UTB-37:makeInvalidTurnNoPrivileges                               |  |  |  |  |  |  |  |  |  | X|
+| UTB-38:makeInvalidTurnBadTurn                                    |  |  |  |  |  |  |  |  |  | X|
+| UTB-39:shouldSaveState                                           |  |  |  |  |  |  |  |  | X|  |
+| UTB-40:shouldStartTurnOfPlayer                                   |  |  |  |  |  |  |  |  | X|  |
+| UTB-41:shouldSaveServiceOfPlayerInMatch                          |  |  |  |  |  |  |  |  | X|  |
+| UTB-42:shouldGetTurnOfPlayer                                     |  |  |  |  |  |  |  |  | X|  |
+| UTB-43:shouldNotGetTurnOfPlayer                                  |  |  |  |  |  |  |  |  | X|  |
+| UTB-44:shouldValidateSelectedEnergy                              |  |  |  |  |  |  |  |  | X|  |
+| UTB-45:shouldNotValidateSelectedEnergy                           |  |  |  |  |  |  |  |  | X|  |
+| UTB-46:shouldFindStateOfPlayerInMatch                            |  |  |  |  |  |  |  |  | X|  |
+| UTB-47:shouldNotFindStateOfPlayerInMatch                         |  |  |  |  |  |  |  |  | X|  |
+| UTB-48:shouldUseEnergy                                           |  |  |  |  |  |  |  |  | X|  |
 
 #### 5.3.1. Matriz de Trazabilidad entre Pruebas e Historias de Usuario del módulo social
 
