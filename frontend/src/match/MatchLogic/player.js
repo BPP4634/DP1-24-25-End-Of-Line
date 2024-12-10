@@ -5,7 +5,6 @@ export class Player {
     energy
     energyUsing
     start
-    startTime
 
     /**
      * The list of points where the player has put a card.

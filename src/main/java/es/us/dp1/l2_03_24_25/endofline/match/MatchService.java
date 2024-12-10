@@ -131,6 +131,7 @@ public class MatchService {
             }
         } else if (actualPlayer.equals(playerToRemove) && partidaEmpezada) {
             markLoserFromMatch(match, playerToRemove);
+            checkGameOver(match);
             matchRepository.save(match);
         } else {
             throw new NotTheCreatorException(match.getName(), playerToRemove.getUsername(), actualPlayer.getUsername());
@@ -192,7 +193,7 @@ public class MatchService {
 
     private void markLoserFromMatch(Match match, User loser) {
         if (match != null && match.getMatchOrder().contains(loser)) {
-            List<User> losers = match.getLosers();
+            List<User> losers = new ArrayList<>(match.getLosers());
             if (!losers.contains(loser)) {
                 losers.add(loser);
                 match.setLosers(losers);
