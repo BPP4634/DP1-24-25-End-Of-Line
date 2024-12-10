@@ -99,6 +99,5 @@ INSERT INTO raw_cards(id,valor,outputs) VALUES (9,null,ARRAY[0]);
 
 INSERT INTO states(id, energy, start_time, player_id, match_id, energy_type) VALUES (1, 1, '2022-02-11 22:22:00', 8, 1, 'EXTRA_GAS');
 INSERT INTO states(id, energy, start_time, player_id, match_id, energy_type) VALUES (2, 2, '2022-02-11 22:22:22', 4, 1, 'REVERSE');
-INSERT INTO states(id, energy, start_time, player_id, match_id, energy_type) VALUES (3, 2, '2022-02-11 22:22:22', 15, 29, 'EXTRA_GAS');
 
 

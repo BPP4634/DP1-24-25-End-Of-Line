@@ -95,30 +95,11 @@ public class StateControllerTest {
         aj1 = new Authorities();
         aj1.setId(2);
         aj1.setAuthority("PLAYER");
-        j1 = new User();
-        j1.setId(4);
-        j1.setUsername("player1");
-        j1.setPassword("$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e");
-        j1.setAuthority(aj1);
-
-        j5 = new User();
-        j5.setId(8);
-        j5.setUsername("player5");
-        j5.setPassword("$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e");
-        j5.setAuthority(aj1);
 
         j6 = new User();
         j6.setId(15);
         j6.setUsername("bpp4634");
         j6.setPassword("$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e");
-
-        m1 = new Match();
-        m1.setId(1);
-        m1.setName("Partida empezada");
-        m1.setMode(MatchMode.BATTLEROYALE);
-        m1.setMaxPlayers(3);
-        m1.setCreator(j1);
-
 
         m2 = new Match();
         m2.setId(29);
@@ -152,14 +133,6 @@ public class StateControllerTest {
         s2.setPlayer(j6);
         s2.setMatch(m2);
         s2.setEnergyType(EnergyType.EXTRA_GAS);
-
-        s3 = new State();
-        s3.setId(4);
-        s3.setEnergy(1);
-        s2.setStartTime(LocalDateTime.of(2022, 2, 11, 22, 22, 30));
-        s2.setPlayer(j6);
-        s2.setMatch(m2);
-        s2.setEnergyType(null);
 
     }
 
