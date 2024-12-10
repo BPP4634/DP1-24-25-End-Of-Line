@@ -119,6 +119,9 @@ export class Match {
         this.setCard(pos, card.rotateInput(mod((card.rotation / 90) + 2, 4)))
         const truePlacedDate = new Date()
         truePlacedDate.setHours(truePlacedDate.getHours()+1)
+        if(this.getPlayerById(playerId).energyUsing === "REVERSE" ) {
+            this.getPlayerById(playerId).energyUsing = null
+        }
         card.placedDate = truePlacedDate.toJSON();
 
         const player = this.getPlayerById(playerId)
