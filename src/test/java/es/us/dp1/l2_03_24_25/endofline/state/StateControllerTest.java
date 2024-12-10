@@ -3,6 +3,8 @@ package es.us.dp1.l2_03_24_25.endofline.state;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -12,6 +14,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -30,7 +33,10 @@ import org.springframework.web.context.WebApplicationContext;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import es.us.dp1.l2_03_24_25.endofline.card.Card;
+import es.us.dp1.l2_03_24_25.endofline.card.CardRequestDTO;
 import es.us.dp1.l2_03_24_25.endofline.card.CardService;
+import es.us.dp1.l2_03_24_25.endofline.card.RawCard;
 import es.us.dp1.l2_03_24_25.endofline.configuration.SecurityConfiguration;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
 import es.us.dp1.l2_03_24_25.endofline.match.Match;
@@ -57,6 +63,9 @@ public class StateControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
+    @Autowired
+	private ObjectMapper objectMapper;
+
     @MockBean
     private CardService cardService;
 
@@ -72,7 +81,9 @@ public class StateControllerTest {
     private Authorities aj1;
     private User j1,j5,j6;
     private Match m1,m2;
-    private State s1,s2;
+    private State s1,s2,s3;
+    private RawCard r1;
+    private Card c1;
 
     @BeforeEach
     void setup() {
@@ -118,6 +129,14 @@ public class StateControllerTest {
         ArrayList<User> m2Players = new ArrayList<>(); m2Players.add(j6);
         m2.setPlayers(m2Players);
 
+        RawCard r1 = new RawCard();
+        r1.setId(19);
+        c1 = new Card();
+        c1.setId(90);
+        c1.setMatch(m2);
+        c1.setPlayer(j6);
+        c1.setRawCard(r1);
+
         s1 = new State();
         s1.setId(1);
         s1.setEnergy(1);
@@ -132,7 +151,16 @@ public class StateControllerTest {
         s2.setStartTime(LocalDateTime.of(2022, 2, 11, 22, 22, 0));
         s2.setPlayer(j6);
         s2.setMatch(m2);
-        s2.setEnergyType(EnergyType.ACCELERATION);
+        s2.setEnergyType(EnergyType.EXTRA_GAS);
+
+        s3 = new State();
+        s3.setId(4);
+        s3.setEnergy(1);
+        s2.setStartTime(LocalDateTime.of(2022, 2, 11, 22, 22, 30));
+        s2.setPlayer(j6);
+        s2.setMatch(m2);
+        s2.setEnergyType(null);
+
     }
 
     @Test
@@ -146,35 +174,41 @@ public class StateControllerTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.id").value(s2.getId()))
             .andExpect(jsonPath("$.energy").value(s2.getEnergy()))
-            .andExpect(jsonPath("$.match.id").value(m2.getId()))
             .andExpect(jsonPath("$.player.id").value(j6.getId()));
     }
     
     @Test
     @WithMockUser(value = "admin1", authorities = { "ADMIN" })
     void shouldNotFindStateOfPlayerInMatch() throws Exception {
-        when(this.stateService.getTurnOfPlayer(m1,j6)).thenThrow(ResourceNotFoundException.class);
+        when(this.stateService.getTurnOfPlayer(m2,j6)).thenThrow(ResourceNotFoundException.class);
 		mockMvc.perform(get(BASE_URL + "/matches/"+m1.getId()+"/users/"+j6.getId())).andExpect(status().isNotFound());
     }
     
     @Test
-    @WithMockUser(value = "user1", authorities = { "USER" })
-    void shouldUseEnergySuccessfully() throws Exception {
+    @WithMockUser(username = "bpp9011", authorities = "PLAYER")
+    public void shouldUseEnergy() throws Exception{
 
-    
         when(userService.findCurrentUser()).thenReturn(j6);
-        when(matchService.findMatchById(m2.getId())).thenReturn(m2);
         when(userService.findUserById(j6.getId())).thenReturn(j6);
-        when(stateService.getTurnOfPlayer(m2, j6)).thenReturn(s2);
+        when(matchService.findCurrentMatchOfPlayer(j6)).thenReturn(m2);
+        when(matchService.findMatchById(m2.getId())).thenReturn(m2);
+        when(stateService.getTurnOfPlayer(m2,j6)).thenReturn(s2);
+        when(cardService.createNewCard(m2,j6)).thenReturn(c1);
+ 
+        mockMvc.perform(
+            patch(BASE_URL + "/matches/" + m2.getId() + "/users/" + j6.getId() +"/energy/" + EnergyType.EXTRA_GAS)            
+            .with(csrf())
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(objectMapper.writeValueAsString(new StateDTO(s2)))
+        ).andExpect(status().isOk())
+        .andExpect(jsonPath("$.energy").value(1));
 
-        doNothing().when(stateService).saveState(any(State.class));
-    
-        mockMvc.perform(patch("/api/v1/states/matches/"+ m2.getId()+"/users/"+j6.getId()+"/energy/"+EnergyType.ACCELERATION)
-                .contentType(MediaType.APPLICATION_JSON))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.energy").value(1))
-                .andExpect(jsonPath("$.energyType").isEmpty());
+        verify(userService, times(1)).findCurrentUser();
+        verify(userService, times(1)).findUserById(j6.getId());
+        verify(matchService, times(1)).findMatchById(m2.getId());
+        verify(stateService, times(1)).getTurnOfPlayer(m2, j6);
+        verify(cardService, times(1)).createNewCard(m2, j6);
+        verify(stateService, times(1)).saveState(any(State.class)); 
     }
-    
-    
 }
+    
