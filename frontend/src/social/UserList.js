@@ -21,7 +21,7 @@ export default function UserList() {
         setVisible,
         null,
         500
-    );
+    )
     const [alerts,] = useState([]);
 
     async function handleClickFollow(userToFollow) {
@@ -54,14 +54,14 @@ export default function UserList() {
                         <>Request sent!</>}
                 </td>
             </tr>
-        );
-    });
+        )
+    })
 
     const buttonClick = () => {
         navigate('/social');
-    };
+    }
 
-    const modal = getErrorModal(setVisible, visible, message);
+    const modal = getErrorModal(setVisible, visible, message)
 
     return (
         <div className="social-page-container">
