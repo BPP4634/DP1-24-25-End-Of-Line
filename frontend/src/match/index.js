@@ -14,6 +14,7 @@ import LoserNotification from './LoserNotification.js';
 import WinnerNotification from './WinnerNotification.js';
 import { beautifyEnergy } from './MatchLogic/utils';
 import PlayerSelection from './PlayerSelection.js';
+import Chat from './Chat.js';
 
 export default function Match() {
     const { matchId } = useParams();
@@ -179,17 +180,7 @@ export default function Match() {
                     {match && ( 
                     <>
                         <PlayerSelection match={match} playerSelectedState={[playerSelected, setPlayerSelected]} autoWatchState={[autoWatch, setAutoWatch]}/>
-                        <div className="button-match-container">
-                            <Button 
-                                outline 
-                                color="danger" 
-                                className="button-bottom"
-                                onClick={match.creator && match.creator.username === currentUser.username ? toggleCreatorExitModal : toggleExitModal}
-                            >
-                                Exit match
-                            </Button>  
-                        </div>
-
+                        {<Chat match={match} />}
                     </>)}
                 </div>
                 <div className="main-info-match-container">
@@ -223,7 +214,20 @@ export default function Match() {
                     )}
                 </div>
                 <div className='match-status-container'>
-                    {match && <MatchInfo match={match} />}
+                    {match && (
+                        <>
+                            <MatchInfo match={match} />
+                            <div className="button-match-container">
+                                <Button 
+                                    outline 
+                                    color="danger" 
+                                    className="button-bottom"
+                                    onClick={match.creator && match.creator.username === currentUser.username ? toggleCreatorExitModal : toggleExitModal}
+                                >
+                                Exit match
+                                </Button>  
+                            </div>
+                        </>)}
                 </div>
 
             </div>

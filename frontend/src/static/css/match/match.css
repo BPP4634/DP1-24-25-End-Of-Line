@@ -39,7 +39,7 @@
     backdrop-filter: blur(10px);
     border-radius: 10px;
     width: fit-content;
-    align-self: flex-end;
+    align-self: center;
 }
 
 .board-container {
