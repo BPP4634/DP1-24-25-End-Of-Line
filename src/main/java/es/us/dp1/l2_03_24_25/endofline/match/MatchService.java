@@ -23,6 +23,7 @@ import es.us.dp1.l2_03_24_25.endofline.exceptions.NotTheCreatorException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
 import es.us.dp1.l2_03_24_25.endofline.match.builder.MatchBuilderDirector;
 import es.us.dp1.l2_03_24_25.endofline.match.payload.CreateMatch;
+import es.us.dp1.l2_03_24_25.endofline.state.EnergyType;
 import es.us.dp1.l2_03_24_25.endofline.state.State;
 import es.us.dp1.l2_03_24_25.endofline.state.StateService;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
@@ -120,7 +121,7 @@ public class MatchService {
     @Transactional
     public void removePlayerFromMatch(Match match, User playerToRemove, User actualPlayer) {
         Boolean playerHasPrivileges = actualPlayer.equals(playerToRemove)
-            || match.getCreator().equals(actualPlayer);
+                || match.getCreator().equals(actualPlayer);
         Boolean partidaEmpezada = match.getStatus().equals(MatchStatus.EMPEZADO);
         Boolean partidaNoPuedeContinuar = match.getCreator().equals(playerToRemove);
         if (playerHasPrivileges && !partidaEmpezada) {
@@ -174,21 +175,68 @@ public class MatchService {
         if (tiempoReal.isAfter(tiempoMaximo)) {
             markLoserFromMatch(match, playerNow);
         }
-        for (User p : players) {
-            Card lastPlacedCard = cardService.getLastCardPlaced(match, p);
-            Integer rotationLPC = lastPlacedCard.getRotation();
-            Set<Integer> realOutputs = lastPlacedCard.getRawCard().getOutputs().stream().map(e -> (e + rotationLPC) % 4)
-                    .collect(Collectors.toSet());
-            Set<Integer> impossiblePositions = cardService.getImpossiblePositions(allCardsPlaced, lastPlacedCard,
-                    match.getBoardSize(), 1);
-            if (impossiblePositions.containsAll(realOutputs)) {
-                markLoserFromMatch(match, p);
+        for (User player : players) {
+            Boolean playerHasPossiblePositions = true;
+            Boolean playerHasPossiblePositionsUsingReverse = true;
+            Boolean playerHasPossiblePositionsUsingJumpTeamMate = true;
+            State state = stateService.getTurnOfPlayer(match, player);
+            playerHasPossiblePositions = checkPossiblePositions(match, player, allCardsPlaced, state);
+            if (state.getEnergy() > 0 && match.getRound() >= 3) {
+                state.setEnergyType(EnergyType.REVERSE);
+                playerHasPossiblePositionsUsingReverse = checkPossiblePositions(match, playerNow,
+                        allCardsPlaced, state);
+                state.setEnergyType(null);
+                if (match.getMode().equals(MatchMode.COOPERATIVO)) {
+                    state.setEnergyType(EnergyType.JUMP_TEAMMATE);
+                    playerHasPossiblePositionsUsingJumpTeamMate = checkPossiblePositionsForCooperative(match, playerNow,
+                            allCardsPlaced, state);
+                    state.setEnergyType(null);
+                }
+            }
+            if (!playerHasPossiblePositions && match.getRound() < 3
+                    || !playerHasPossiblePositions && !playerHasPossiblePositionsUsingReverse
+                    || !playerHasPossiblePositions && !playerHasPossiblePositionsUsingReverse
+                            && !playerHasPossiblePositionsUsingJumpTeamMate
+                            && match.getMode().equals(MatchMode.COOPERATIVO)) {
+                markLoserFromMatch(match, player);
             }
         }
         players.removeAll(match.getLosers());
         if (players.size() < 2) {
             finishMatch(match, players);
         }
+    }
+
+    private Boolean checkPossiblePositions(Match match, User p, List<Card> allCardsPlaced, State state) {
+        Boolean playerHasPossiblePositions = true;
+        Card lastPlacedCard = cardService.getLastCardPlaced(match, p);
+        Integer rotationLPC = lastPlacedCard.getRotation();
+        Set<Integer> realOutputs = lastPlacedCard.getRawCard().getOutputs().stream().map(e -> (e + rotationLPC) % 4)
+                .collect(Collectors.toSet());
+        Set<Integer> impossiblePositions = cardService.getImpossiblePositions(allCardsPlaced, lastPlacedCard,
+                match.getBoardSize(), 1);
+        if (impossiblePositions.containsAll(realOutputs)) {
+            playerHasPossiblePositions = false;
+        }
+        return playerHasPossiblePositions;
+    }
+
+    private Boolean checkPossiblePositionsForCooperative(Match match, User p, List<Card> allCardsPlaced, State state) {
+        Boolean playerHasPossiblePositionsUsingJumpTeamMate = true;
+        Card lastPlacedCard = cardService.getLastCardPlaced(match, p);
+        List<Card> allCardsPlacedOfSameColor = allCardsPlaced.stream()
+                .filter(e -> e.getColor().equals(lastPlacedCard.getColor())).collect(Collectors.toList());
+        Integer rotationLPC = lastPlacedCard.getRotation();
+        Set<Integer> realOutputs = lastPlacedCard.getRawCard().getOutputs().stream().map(e -> (e + rotationLPC) % 4)
+                .collect(Collectors.toSet());
+        Integer boardSize = match.getBoardSize();
+        Set<Integer> impossiblePositions = cardService.getImpossiblePositionsCooperative(allCardsPlaced,
+                allCardsPlacedOfSameColor,
+                lastPlacedCard, boardSize);
+        if (impossiblePositions.containsAll(realOutputs)) {
+            playerHasPossiblePositionsUsingJumpTeamMate = false;
+        }
+        return playerHasPossiblePositionsUsingJumpTeamMate;
     }
 
     private void markLoserFromMatch(Match match, User loser) {
@@ -210,7 +258,7 @@ public class MatchService {
         if (playersRemaining.size() == 1) {
             User winner = playersRemaining.get(0);
             match.setWinner(winner);
-            winner.setMatchesWon(winner.getMatchesWon()+1);
+            winner.setMatchesWon(winner.getMatchesWon() + 1);
             userService.saveUser(winner);
         }
         match.setEndDate(Date.from(Instant.now()));
