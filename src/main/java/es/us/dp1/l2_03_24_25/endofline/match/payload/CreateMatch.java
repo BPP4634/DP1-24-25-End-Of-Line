@@ -1,5 +1,7 @@
 package es.us.dp1.l2_03_24_25.endofline.match.payload;
 
+import java.util.List;
+
 import es.us.dp1.l2_03_24_25.endofline.match.MatchMode;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -21,4 +23,6 @@ public class CreateMatch {
 
     @NotNull
     MatchMode mode;
+
+    List<String> matchGuests;
 }

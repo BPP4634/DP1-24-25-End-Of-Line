@@ -7,6 +7,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 
+import es.us.dp1.l2_03_24_25.endofline.user.User;
+
 public interface MatchRepository extends CrudRepository<Match, Integer> {
 
     List<Match> findAll(Pageable pageable);
@@ -32,5 +34,8 @@ public interface MatchRepository extends CrudRepository<Match, Integer> {
 
     @Query("SELECT m FROM Match m WHERE m.startDate IS NOT NULL AND m.endDate IS NULL OR (size(m.players) = m.maxPlayers AND m.startDate IS NULL AND m.endDate IS NULL)")
     List<Match> findWatchable(Pageable pageable);
+
+    @Query("SELECT m FROM Match m WHERE :user MEMBER OF m.matchGuests")
+    List<Match> findInvitations(Pageable pageable, User user);
 
 }

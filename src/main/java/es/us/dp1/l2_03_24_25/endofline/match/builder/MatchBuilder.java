@@ -16,6 +16,8 @@ public interface MatchBuilder {
 
     MatchBuilder withPlayers(List<User> players);
 
+    MatchBuilder withMatchGuests(List<User> matchGuests);
+
     MatchBuilder withMaxPlayers(Integer maxPlayers);
 
     Match build();
