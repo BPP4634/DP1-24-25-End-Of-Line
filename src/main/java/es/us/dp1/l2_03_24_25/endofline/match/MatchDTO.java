@@ -42,6 +42,8 @@ public class MatchDTO {
 
     List<LimitedUserDTO> losers;
 
+    List<LimitedUserDTO> matchGuests;
+
     public MatchDTO(Match m) {
         this.id = m.getId();
         this.name = m.getName();
@@ -55,5 +57,6 @@ public class MatchDTO {
         this.turn = m.getTurn();
         this.matchOrder = m.getMatchOrder().stream().map(u -> new LimitedUserDTO(u)).toList();
         this.losers = m.getLosers().stream().map(u -> new LimitedUserDTO(u)).toList();
+        this.matchGuests = m.getMatchGuests().stream().map(u -> new LimitedUserDTO(u)).toList();
     }
 }

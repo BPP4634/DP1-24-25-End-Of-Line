@@ -54,11 +54,10 @@ class MatchRestController {
             @RequestParam(name = "page", required = false) Integer page,
             @RequestParam(name = "size", required = false) Integer size) {
         Sort sortForMatches = Sort.by(
-            Order.asc("endDate"),
-            Order.asc("startDate"),
-            Order.asc("joinable"),
-            Order.asc("joinability")
-        );
+                Order.asc("endDate"),
+                Order.asc("startDate"),
+                Order.asc("joinable"),
+                Order.asc("joinability"));
         Pageable pageable = AuxForPageable.obtainPage(page, size, sortForMatches);
         List<Match> matches = matchService.findAllByFilter(filter, pageable);
         List<LimitedMatchDTO> matchesDTO = matches.stream().map(LimitedMatchDTO::new).toList();
@@ -82,13 +81,28 @@ class MatchRestController {
             @RequestParam(name = "page", required = false) Integer page,
             @RequestParam(name = "size", required = false) Integer size) {
         Sort sortForMatches = Sort.by(
-            Order.desc("startDate")
-        );
+                Order.desc("startDate"));
         Pageable pageable = AuxForPageable.obtainPage(page, size, sortForMatches);
         User player = userService.findUserById(userId);
         List<Match> matches = matchService.findMatchesOfUser(player, filter, pageable);
         List<MatchDTO> matchesDTO = matches.stream().map(MatchDTO::new).toList();
         return new ResponseEntity<>(matchesDTO, HttpStatus.OK);
+    }
+
+    @GetMapping(value = "/{matchId}/users/{userId}")
+    public ResponseEntity<LimitedMatchDTO> addNewSpectator(
+            @PathVariable("matchId") Integer matchId,
+            @PathVariable("userId") Integer userId) {
+        Match matchToWatch = matchService.findMatchById(matchId);
+        User playerToWatch = userService.findUserById(userId);
+        User actualPlayer = userService.findCurrentUser();
+        if (!playerToWatch.equals(actualPlayer)) {
+            throw new NotTheUserException(matchToWatch.getName(), playerToWatch.getUsername(),
+                    actualPlayer.getUsername());
+        }
+        Match matchUpdated = matchService.addNewSpectator(matchToWatch, playerToWatch);
+        LimitedMatchDTO matchDTO = new LimitedMatchDTO(matchUpdated);
+        return new ResponseEntity<>(matchDTO, HttpStatus.OK);
     }
 
     @PostMapping(value = "/{matchId}/users/{userId}")
@@ -99,7 +113,8 @@ class MatchRestController {
         User playerToJoin = userService.findUserById(userId);
         User actualPlayer = userService.findCurrentUser();
         if (!playerToJoin.equals(actualPlayer)) {
-            throw new NotTheUserException(matchToJoin.getName(),playerToJoin.getUsername(),actualPlayer.getUsername());
+            throw new NotTheUserException(matchToJoin.getName(), playerToJoin.getUsername(),
+                    actualPlayer.getUsername());
         }
         Match matchUpdated = matchService.addNewPlayer(matchToJoin, playerToJoin);
         LimitedMatchDTO matchDTO = new LimitedMatchDTO(matchUpdated);
