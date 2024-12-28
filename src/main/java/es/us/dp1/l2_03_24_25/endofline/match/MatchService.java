@@ -245,7 +245,6 @@ public class MatchService {
             if (!losers.contains(loser)) {
                 losers.add(loser);
                 match.setLosers(losers);
-                loser.setMatchesLost(loser.getMatchesLost() + 1);
                 matchRepository.save(match);
             }
         } else {
@@ -258,7 +257,6 @@ public class MatchService {
         if (playersRemaining.size() == 1) {
             User winner = playersRemaining.get(0);
             match.setWinner(winner);
-            winner.setMatchesWon(winner.getMatchesWon() + 1);
             userService.saveUser(winner);
         }
         match.setEndDate(Date.from(Instant.now()));

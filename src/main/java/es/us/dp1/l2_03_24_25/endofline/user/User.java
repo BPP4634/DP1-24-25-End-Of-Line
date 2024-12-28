@@ -11,6 +11,8 @@ import jakarta.validation.constraints.NotNull;
 
 import java.util.Set;
 
+import org.hibernate.annotations.Formula;
+
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import es.us.dp1.l2_03_24_25.endofline.model.BaseEntity;
@@ -46,14 +48,14 @@ public class User extends BaseEntity {
 		return cond;
 	}
 
-	@Column(columnDefinition = "integer default 0")
-	Integer matchesWon = 0;
+	@Formula("(select count(m.id) from matches m where m.winner_id=id)")
+	Integer matchesWon;
 
-	@Column(columnDefinition = "integer default 0")
-	Integer matchesPlayed = 0;
+	@Formula("(select count(mp.match_id) from matches_players mp where mp.players_id=id)")
+	Integer matchesPlayed;
 
-	@Column(columnDefinition = "integer default 0")
-	Integer matchesLost = matchesPlayed - matchesWon;
+	@Formula("(select count(ml.match_id) from matches_losers ml where ml.losers_id=id)")
+	Integer matchesLost;
 
 	@ManyToMany(fetch = FetchType.LAZY)
 	@JsonIgnore
