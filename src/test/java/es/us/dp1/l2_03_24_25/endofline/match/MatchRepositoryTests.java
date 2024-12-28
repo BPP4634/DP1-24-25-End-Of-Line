@@ -101,21 +101,21 @@ public class MatchRepositoryTests {
 
     @Test
     void shouldFindByStatusCompleto() {
-        List<Match> statusCompleto = this.matchRepository.findByStatusCompleto(pageable);
+        List<Match> statusCompleto = this.matchRepository.findByStatusCompleto(j1, pageable);
         assertEquals(statusCompleto.size(), 1);
-        assertTrue(this.matchRepository.findByStatusCompleto(pageable).contains(mCompleta));
+        assertTrue(this.matchRepository.findByStatusCompleto(j1, pageable).contains(mCompleta));
     }
 
     @Test
     void shouldFindByStatusEsperando() {
-        List<Match> statusEsperando = this.matchRepository.findByStatusEsperando(pageable);
+        List<Match> statusEsperando = this.matchRepository.findByStatusEsperando(j1, pageable);
         assertEquals(statusEsperando.size(), 2);
-        assertTrue(this.matchRepository.findByStatusEsperando(pageable).contains(mEsperando));
+        assertTrue(this.matchRepository.findByStatusEsperando(j1, pageable).contains(mEsperando));
     }
 
     @Test
     void shouldFindWatchable() {
-        List<Match> watchable = this.matchRepository.findWatchable(pageable);
+        List<Match> watchable = this.matchRepository.findWatchable(j1, pageable);
         assertEquals(watchable.size(), 2);
         assertTrue(watchable.contains(mEmpezada));
         assertTrue(watchable.contains(mCompleta));
@@ -123,7 +123,7 @@ public class MatchRepositoryTests {
 
     @Test
     void shouldFindActive() {
-        List<Match> active = this.matchRepository.findByEndDateIsNull(pageable);
+        List<Match> active = this.matchRepository.findByEndDateIsNull(j1, pageable);
         assertEquals(active.size(), 4);
         assertTrue(active.contains(mEmpezada));
         assertTrue(active.contains(mCompleta));

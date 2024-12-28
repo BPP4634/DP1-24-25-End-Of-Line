@@ -11,11 +11,13 @@ import es.us.dp1.l2_03_24_25.endofline.user.User;
 
 public interface MatchRepository extends CrudRepository<Match, Integer> {
 
-    List<Match> findAll(Pageable pageable);
+    @Query("SELECT m FROM Match m WHERE (size(m.matchGuests) = 0 OR :user MEMBER OF m.matchGuests)")
+    List<Match> findAll(User user, Pageable pageable);
 
     Optional<Match> findByPlayersIdAndEndDateIsNull(Integer id);
 
-    List<Match> findByEndDateIsNull(Pageable pageable);
+    @Query("SELECT m FROM Match m WHERE m.endDate IS NULL AND (size(m.matchGuests) = 0 OR :user MEMBER OF m.matchGuests)")
+    List<Match> findByEndDateIsNull(User user, Pageable pageable);
 
     List<Match> findByEndDateIsNotNull(Pageable pageable);
 
@@ -26,16 +28,16 @@ public interface MatchRepository extends CrudRepository<Match, Integer> {
     @Query("SELECT m FROM Match m WHERE m.endDate IS NOT NULL AND :userId IN (SELECT p.id FROM m.players p)")
     List<Match> findAllMatchesPlayedByUser(Integer userId, Pageable pageable);
 
-    @Query("SELECT m FROM Match m WHERE size(m.players) = m.maxPlayers AND m.startDate IS NULL AND m.endDate IS NULL")
-    List<Match> findByStatusCompleto(Pageable pageable);
+    @Query("SELECT m FROM Match m WHERE size(m.players) = m.maxPlayers AND m.startDate IS NULL AND m.endDate IS NULL AND (size(m.matchGuests) = 0 OR :user MEMBER OF m.matchGuests)")
+    List<Match> findByStatusCompleto(User user, Pageable pageable);
 
-    @Query("SELECT m FROM Match m WHERE size(m.players) < m.maxPlayers AND m.startDate IS NULL AND m.endDate IS NULL")
-    List<Match> findByStatusEsperando(Pageable pageable);
+    @Query("SELECT m FROM Match m WHERE size(m.players) < m.maxPlayers AND m.startDate IS NULL AND m.endDate IS NULL AND (size(m.matchGuests) = 0 OR :user MEMBER OF m.matchGuests)")
+    List<Match> findByStatusEsperando(User user, Pageable pageable);
 
-    @Query("SELECT m FROM Match m WHERE m.startDate IS NOT NULL AND m.endDate IS NULL OR (size(m.players) = m.maxPlayers AND m.startDate IS NULL AND m.endDate IS NULL)")
-    List<Match> findWatchable(Pageable pageable);
+    @Query("SELECT m FROM Match m WHERE m.startDate IS NOT NULL AND m.endDate IS NULL OR (size(m.players) = m.maxPlayers AND m.startDate IS NULL AND m.endDate IS NULL) AND (size(m.matchGuests) = 0 OR :user MEMBER OF m.matchGuests)")
+    List<Match> findWatchable(User user, Pageable pageable);
 
     @Query("SELECT m FROM Match m WHERE :user MEMBER OF m.matchGuests")
-    List<Match> findInvitations(Pageable pageable, User user);
+    List<Match> findInvitations(User user, Pageable pageable);
 
 }
