@@ -53,10 +53,10 @@ public class CommentRestController {
             @PathVariable("userId") Integer userId) {
         User currentUser = userService.findCurrentUser();
         User user = userService.findUserById(userId);
-        Match matchOfPlayer = matchService.findCurrentMatchOfPlayer(user);
+        Match match = matchService.findMatchById(matchId);
         Comment newComment;
-        if (userId.equals(currentUser.getId()) && matchOfPlayer != null && matchOfPlayer.getId().equals(matchId)) {
-            newComment = commentService.addComment(comment, matchOfPlayer, user);
+        if (userId.equals(currentUser.getId()) && match != null && match.getId().equals(matchId)) {
+            newComment = commentService.addComment(comment, match, user);
         } else {
             throw new AccessDeniedException();
         }

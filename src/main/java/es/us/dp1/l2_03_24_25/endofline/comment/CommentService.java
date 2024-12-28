@@ -26,10 +26,10 @@ public class CommentService {
     }
 
     @Transactional
-    public Comment addComment(CreateComment comment, Match matchOfPlayer, User user) {
+    public Comment addComment(CreateComment comment, Match match, User user) {
         Comment newComment = new Comment();
         newComment.setText(comment.getText());
-        newComment.setMatch(matchOfPlayer);
+        newComment.setMatch(match);
         newComment.setUser(user);
         newComment = commentRepository.save(newComment);
         return newComment;
