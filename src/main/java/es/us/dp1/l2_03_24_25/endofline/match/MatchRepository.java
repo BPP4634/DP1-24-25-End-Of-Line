@@ -11,8 +11,7 @@ import es.us.dp1.l2_03_24_25.endofline.user.User;
 
 public interface MatchRepository extends CrudRepository<Match, Integer> {
 
-    @Query("SELECT m FROM Match m WHERE (size(m.matchGuests) = 0 OR :user MEMBER OF m.matchGuests)")
-    List<Match> findAll(User user, Pageable pageable);
+    List<Match> findAll(Pageable pageable);
 
     Optional<Match> findByPlayersIdAndEndDateIsNull(Integer id);
 
@@ -34,7 +33,7 @@ public interface MatchRepository extends CrudRepository<Match, Integer> {
     @Query("SELECT m FROM Match m WHERE size(m.players) < m.maxPlayers AND m.startDate IS NULL AND m.endDate IS NULL AND (size(m.matchGuests) = 0 OR :user MEMBER OF m.matchGuests)")
     List<Match> findByStatusEsperando(User user, Pageable pageable);
 
-    @Query("SELECT m FROM Match m WHERE m.startDate IS NOT NULL AND m.endDate IS NULL OR (size(m.players) = m.maxPlayers AND m.startDate IS NULL AND m.endDate IS NULL) AND (size(m.matchGuests) = 0 OR :user MEMBER OF m.matchGuests)")
+    @Query("SELECT m FROM Match m WHERE m.startDate IS NOT NULL AND (m.endDate IS NULL OR (size(m.players) = m.maxPlayers AND m.startDate IS NULL AND m.endDate IS NULL)) AND (size(m.matchGuests) = 0 OR :user MEMBER OF m.matchGuests)")
     List<Match> findWatchable(User user, Pageable pageable);
 
     @Query("SELECT m FROM Match m WHERE :user MEMBER OF m.matchGuests")

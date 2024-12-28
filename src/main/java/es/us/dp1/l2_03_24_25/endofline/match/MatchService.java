@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import es.us.dp1.l2_03_24_25.endofline.card.Card;
 import es.us.dp1.l2_03_24_25.endofline.card.CardService;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.AccessDeniedException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.LessThanZeroMatch;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.MoreThanOneMatchException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.NotTheCreatorException;
@@ -54,8 +55,7 @@ public class MatchService {
 
     @Transactional(readOnly = true)
     public List<Match> findAll(Pageable pageable) {
-        User currentUser = userService.findCurrentUser();
-        return (List<Match>) matchRepository.findAll(currentUser, pageable);
+        return (List<Match>) matchRepository.findAll(pageable);
     }
 
     @Transactional(readOnly = true)
@@ -114,9 +114,23 @@ public class MatchService {
     }
 
     @Transactional
+    public Match addNewSpectator(Match match, User spectator) {
+        List<User> players = match.getPlayers();
+        Boolean spectatorIsFriendsOfAllPlayers = players.stream().allMatch(p -> p.getFriends().contains(spectator));
+        List<User> matchGuests = match.getMatchGuests();
+        if ((spectatorIsFriendsOfAllPlayers && matchGuests.isEmpty())
+                || (spectatorIsFriendsOfAllPlayers && !matchGuests.isEmpty() && matchGuests.contains(spectator))) {
+            return match;
+        } else {
+            throw new AccessDeniedException();
+        }
+    }
+
+    @Transactional
     public Match addNewPlayer(Match match, User player) {
         Boolean isNotPlaying = findCurrentMatchOfPlayer(player) == null;
-        if (isNotPlaying) {
+        List<User> matchGuests = match.getMatchGuests();
+        if ((isNotPlaying && matchGuests.isEmpty()) || (isNotPlaying && !matchGuests.isEmpty() && matchGuests.contains(player))) {
             match.getPlayers().add(player);
         } else {
             throw new MoreThanOneMatchException("No se puede unir al jugador " + player.getUsername());

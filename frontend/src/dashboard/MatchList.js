@@ -56,8 +56,29 @@ export default function MatchList() {
         });
     }
 
-    const handleClickWatch = (matchToWatch) => {
-        navigate("/match/" + matchToWatch.id + "/spectate")
+    async function handleClickWatch(matchToWatch) {
+        setMessage(null);
+        await fetch("/api/v1/matches/" + matchToWatch.id + "/users/" + actualUser.id, {
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${jwt}`,
+                Accept: "application/json"
+            },
+            method: "GET"
+        }).then(function (response) {
+            if (response.status === 200) {
+                const matchJSON = response.json();
+                matchJSON.then((matchToWatch) => {
+                    navigate("/match/" + matchToWatch.id + "/spectate")
+                })
+                return matchJSON;
+            } else {
+                window.alert("You are not friend of all players in this match")
+                return Promise.reject("Invalid join to watch match")
+            }
+        }).catch((error) => {
+            setMessage(error);
+        });
     }
 
     const roles = tokenService.getUser()?.roles;
