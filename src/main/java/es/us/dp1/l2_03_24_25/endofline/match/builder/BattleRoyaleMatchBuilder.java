@@ -17,6 +17,7 @@ public class BattleRoyaleMatchBuilder extends AbstractMatchBuilder {
         match.setMode(MatchMode.BATTLEROYALE);
         match.setCreator(creator);
         match.setPlayers(List.of(creator));
+        match.setMatchGuests(matchGuests);
         match.setMaxPlayers(maxPlayers);
         return match;
     }

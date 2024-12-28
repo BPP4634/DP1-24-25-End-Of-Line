@@ -85,6 +85,7 @@ function App() {
                 {<Route path="/dashboard" element={<PrivateRoute><Dashboard /></PrivateRoute>} />}
                 {<Route path="/dashboard/active" element={<PrivateRoute><Dashboard /></PrivateRoute>} />}
                 {<Route path="/dashboard/joinable" element={<PrivateRoute><Dashboard /></PrivateRoute>} />}
+                {<Route path="/dashboard/invitations" element={<PrivateRoute><Dashboard /></PrivateRoute>} />}
                 {<Route path="/dashboard/watchable" element={<PrivateRoute><Dashboard /></PrivateRoute>} />}
                 {<Route path="/dashboard/finished" element={<PrivateRoute><Dashboard /></PrivateRoute>} />}
                 {<Route path="/lobby" exact={true} element={<PrivateRoute><Lobby /></PrivateRoute>} />}

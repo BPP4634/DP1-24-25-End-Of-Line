@@ -41,6 +41,10 @@ export default function Dashboard() {
         navigate('/dashboard/joinable');
     }
 
+    const onlyInvitations = () => {
+        navigate('/dashboard/invitations');
+    }
+
     const onlyWatchable = () => {
         navigate('/dashboard/watchable');
     }
@@ -83,6 +87,11 @@ export default function Dashboard() {
                         color={colorButton("watchable")}
                         onClick={onlyWatchable}>
                         Watchable</Button>
+                    <Button size="sm"
+                        aria-label="invitations"
+                        color={colorButton("invitations")}
+                        onClick={onlyInvitations}>
+                        Invitations</Button>
                     <Button size="sm"
                         aria-label="active"
                         color={colorButton("finished")}

@@ -12,6 +12,8 @@ public abstract class AbstractMatchBuilder implements MatchBuilder {
 
     protected List<User> players;
 
+    protected List<User> matchGuests;
+
     protected Integer maxPlayers;
 
     @Override
@@ -29,6 +31,12 @@ public abstract class AbstractMatchBuilder implements MatchBuilder {
     @Override
     public MatchBuilder withPlayers(List<User> players) {
         this.players = players;
+        return this;
+    }
+
+    @Override
+    public MatchBuilder withMatchGuests(List<User> matchGuests) {
+        this.matchGuests = matchGuests;
         return this;
     }
 

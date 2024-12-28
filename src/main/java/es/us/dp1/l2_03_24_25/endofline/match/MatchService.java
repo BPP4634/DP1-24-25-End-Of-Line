@@ -59,6 +59,7 @@ public class MatchService {
 
     @Transactional(readOnly = true)
     public List<Match> findAllByFilter(String filter, Pageable pageable) {
+        User currentUser = userService.findCurrentUser();
         List<Match> matches = new ArrayList<>();
         if (filter == null) {
             return findAll(pageable);
@@ -66,6 +67,8 @@ public class MatchService {
             return matchRepository.findByEndDateIsNull(pageable);
         } else if (filter.equals("joinable")) {
             return matchRepository.findByStatusEsperando(pageable);
+        } else if (filter.equals("invitations")) {
+            return matchRepository.findInvitations(pageable, currentUser);
         } else if (filter.equals("watchable")) {
             return matchRepository.findWatchable(pageable);
         } else if (filter.equals("finished")) {
@@ -98,10 +101,12 @@ public class MatchService {
 
     @Transactional
     public Match initializeMatch(CreateMatch match, User creator) {
+        List<User> guests = match.getMatchGuests().stream().map(g -> userService.findUserByUsername(g)).toList();
         Match result = builder.ofType(match.getMode())
                 .withName(match.getName())
                 .withCreator(creator)
                 .withMaxPlayers(match.getMaxPlayers())
+                .withMatchGuests(guests)
                 .build();
         result = saveMatch(result);
         return result;

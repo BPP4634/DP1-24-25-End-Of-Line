@@ -50,6 +50,9 @@ public class Match extends NamedEntity {
     @ManyToMany(fetch = FetchType.LAZY)
     List<User> matchOrder;
 
+    @ManyToMany(fetch = FetchType.LAZY)
+    List<User> matchGuests;
+
     Integer round = 0;
 
     Integer turn = 0;
