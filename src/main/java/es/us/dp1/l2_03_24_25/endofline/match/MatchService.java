@@ -54,7 +54,8 @@ public class MatchService {
 
     @Transactional(readOnly = true)
     public List<Match> findAll(Pageable pageable) {
-        return (List<Match>) matchRepository.findAll(pageable);
+        User currentUser = userService.findCurrentUser();
+        return (List<Match>) matchRepository.findAll(currentUser, pageable);
     }
 
     @Transactional(readOnly = true)
@@ -64,13 +65,13 @@ public class MatchService {
         if (filter == null) {
             return findAll(pageable);
         } else if (filter.equals("active")) {
-            return matchRepository.findByEndDateIsNull(pageable);
+            return matchRepository.findByEndDateIsNull(currentUser, pageable);
         } else if (filter.equals("joinable")) {
-            return matchRepository.findByStatusEsperando(pageable);
+            return matchRepository.findByStatusEsperando(currentUser, pageable);
         } else if (filter.equals("invitations")) {
-            return matchRepository.findInvitations(pageable, currentUser);
+            return matchRepository.findInvitations(currentUser, pageable);
         } else if (filter.equals("watchable")) {
-            return matchRepository.findWatchable(pageable);
+            return matchRepository.findWatchable(currentUser, pageable);
         } else if (filter.equals("finished")) {
             return matchRepository.findByEndDateIsNotNull(pageable);
         }
