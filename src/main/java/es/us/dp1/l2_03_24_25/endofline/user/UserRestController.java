@@ -82,8 +82,11 @@ class UserRestController {
 	public ResponseEntity<List<UserDTO>> findAllUsers(
 			@PathVariable("userId") Integer userId,
 			@RequestParam(name = "following", required = true) String following,
-			@RequestParam(name = "online", required = true) String online) {
+			@RequestParam(name = "online", required = true) String online,
+			@RequestParam(name = "page", required = false) Integer page,
+			@RequestParam(name = "size", required = false) Integer size) {
 		List<User> users = null;
+		Pageable pageable = AuxForPageable.obtainPage(page, size);
 		User user = userService.findUserById(userId);
 		if (user == null) {
 			throw new ResourceNotFoundException("User " + userId + " not found");
@@ -91,11 +94,11 @@ class UserRestController {
 		User currentUser = userService.findCurrentUser();
 		if (currentUser.getId().equals(userId)) {
 			if (following.equals("false")) {
-				users = userService.findAllNoFollowingUsers(user);
+				users = userService.findAllNoFollowingUsers(user, pageable);
 			} else if (following.equals("true") && online.equals("false")) {
-				users = userService.findAllFriends(user);
+				users = userService.findAllFriends(user, pageable);
 			} else if (following.equals("true") && online.equals("true")) {
-				users = userService.findAllFriendsOnline(user);
+				users = userService.findAllFriendsOnline(user, pageable);
 			}
 		} else {
 			throw new AccessDeniedException();
@@ -106,15 +109,18 @@ class UserRestController {
 
 	@GetMapping(value = "{userId}/friendrequests")
 	public ResponseEntity<List<UserDTO>> findAllFriendRequests(
-			@PathVariable("userId") Integer userId) {
+			@PathVariable("userId") Integer userId,
+			@RequestParam(name = "page", required = false) Integer page,
+			@RequestParam(name = "size", required = false) Integer size) {
 		List<User> users;
+		Pageable pageable = AuxForPageable.obtainPage(page, size);
 		User user = userService.findUserById(userId);
 		if (user == null) {
 			throw new ResourceNotFoundException("User " + userId + " not found");
 		}
 		User currentUser = userService.findCurrentUser();
 		if (currentUser.getId().equals(userId)) {
-			users = userService.findAllFriendRequests(user);
+			users = userService.findAllFriendRequests(user, pageable);
 		} else {
 			throw new AccessDeniedException();
 		}

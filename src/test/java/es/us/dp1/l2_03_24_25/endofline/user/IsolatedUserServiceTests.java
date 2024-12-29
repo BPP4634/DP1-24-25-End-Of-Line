@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageRequest;
 
 import es.us.dp1.l2_03_24_25.endofline.card.Card;
 import es.us.dp1.l2_03_24_25.endofline.card.CardService;
@@ -98,27 +99,27 @@ public class IsolatedUserServiceTests {
 
     @Test
     public void shouldFindAllNoFollowingUsers() {
-        when(ur.findAll()).thenReturn(new ArrayList<>(List.of(u1, u2, u3, u4)));
-        List<User> noFriends = us.findAllNoFollowingUsers(u2);
+        when(ur.findAllNoFollowingUsers(u1.getId(), PageRequest.of(0, 10))).thenReturn(new ArrayList<>(List.of(u2)));
+        List<User> noFriends = us.findAllNoFollowingUsers(u1, PageRequest.of(0, 10));
         assertFalse(noFriends.contains(u1));
-        assertTrue(noFriends.contains(u3));
+        assertTrue(noFriends.contains(u2));
     }
 
     @Test
     public void shouldFindAllFriends() {
-        List<User> friends = us.findAllFriends(u1);
+        List<User> friends = us.findAllFriends(u1, PageRequest.of(0, 10));
         assertEquals(2, friends.size());
     }
 
     @Test
     public void shouldFindAllFriendsOnline() {
-        List<User> friendsOnline = us.findAllFriendsOnline(u1);
+        List<User> friendsOnline = us.findAllFriendsOnline(u1, PageRequest.of(0, 10));
         assertEquals(1, friendsOnline.size());
     }
 
     @Test
     public void shouldFindAllFriendRequests() {
-        List<User> friendRequests = us.findAllFriendRequests(u3);
+        List<User> friendRequests = us.findAllFriendRequests(u3, PageRequest.of(0, 10));
         assertEquals(1, friendRequests.size());
     }
 
