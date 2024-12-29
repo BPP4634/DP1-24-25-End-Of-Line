@@ -13,7 +13,7 @@ export default function UserListAdmin() {
   const [message, setMessage] = useState(null);
   const [visible, setVisible] = useState(false);
   const [page, setPage] = useState(0);
-  const [pageSize, ] = useState(10);
+  const [pageSize, ] = useState(8);
   const [users, setUsers] = useFetchState(
     [],
     `/api/v1/users?page=${page}&size=${pageSize}`,
@@ -77,7 +77,7 @@ export default function UserListAdmin() {
 
   return (
     <div className="admin-page-container">
-      <h1 className="text-center">Users</h1>
+      <h1 className="text-center" style={{ color: 'white' }}>Users</h1>
       {alerts.map((a) => a.alert)}
       {modal}
       <Button color="success" tag={Link} to="/users/new">
@@ -99,7 +99,7 @@ export default function UserListAdmin() {
         <Button color="success" onClick={handlePreviousPage}>
           {"<<"}
         </Button>
-        <>  Page {page + 1}  </>
+        <span style={{ color: 'white' }}>  Page {page + 1}  </span>
         <Button color="success" onClick={handleNextPage}>
           {">>"}
         </Button>

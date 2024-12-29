@@ -137,29 +137,24 @@ public class UserService {
 	}
 
 	@Transactional(readOnly = true)
-	public List<User> findAllNoFollowingUsers(User user) {
-		List<User> res = (List<User>) userRepository.findAll();
-		res.remove(user);
-		res.removeAll(user.getFriends());
+	public List<User> findAllNoFollowingUsers(User user, Pageable pageable) {
+		return userRepository.findAllNoFollowingUsers(user.getId(), pageable);
+	}
+
+	@Transactional(readOnly = true)
+	public List<User> findAllFriends(User user, Pageable pageable) {
+		return userRepository.findAllFriends(user.getId(), pageable);
+	}
+
+	@Transactional(readOnly = true)
+	public List<User> findAllFriendsOnline(User user, Pageable pageable) {
+		List<User> res = userRepository.findAllFriends(user.getId(), pageable).stream().filter(f -> f.getOnline()).toList();
 		return res;
 	}
 
 	@Transactional(readOnly = true)
-	public List<User> findAllFriends(User user) {
-		List<User> res = user.getFriends().stream().toList();
-		return res;
-	}
-
-	@Transactional(readOnly = true)
-	public List<User> findAllFriendsOnline(User user) {
-		List<User> res = user.getFriends().stream().filter(f -> f.getOnline()).toList();
-		return res;
-	}
-
-	@Transactional(readOnly = true)
-	public List<User> findAllFriendRequests(User user) {
-		List<User> res = user.getFriendRequests().stream().toList();
-		return res;
+	public List<User> findAllFriendRequests(User user, Pageable pageable) {
+		return userRepository.findAllFriendRequests(user.getId(), pageable);
 	}
 
 	@Transactional

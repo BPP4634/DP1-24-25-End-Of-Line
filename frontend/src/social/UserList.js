@@ -12,10 +12,12 @@ export default function UserList() {
     const jwt = tokenService.getLocalAccessToken();
     const [message, setMessage] = useState(null);
     const [visible, setVisible] = useState(false);
+    const [page, setPage] = useState(0);
+    const [pageSize,] = useState(6);
     const navigate = useNavigate();
     const [users,] = useIntervalFetchState(
         [],
-        `/api/v1/users/${userJWT.id}/friends?following=false&online=false`,
+        `/api/v1/users/${userJWT.id}/friends?following=false&online=false&page=${page}&size=${pageSize}`,
         jwt,
         setMessage,
         setVisible,
@@ -23,6 +25,18 @@ export default function UserList() {
         500
     )
     const [alerts,] = useState([]);
+
+    function handleNextPage() {
+        if (users.length === pageSize) {
+            setPage(page + 1);
+        }
+    }
+
+    function handlePreviousPage() {
+        if (page > 0) {
+            setPage(page - 1);
+        }
+    }
 
     async function handleClickFollow(userToFollow) {
         setMessage(null);
@@ -78,6 +92,15 @@ export default function UserList() {
                     </thead>
                     <tbody>{userList}</tbody>
                 </Table>
+            </div>
+            <div>
+                <Button color="success" onClick={handlePreviousPage}>
+                    {"<<"}
+                </Button>
+                <span style={{ color: 'white' }}>  Page {page + 1}  </span>
+                <Button color="success" onClick={handleNextPage}>
+                    {">>"}
+                </Button>
             </div>
             <br />
             <div className="button-social-container">

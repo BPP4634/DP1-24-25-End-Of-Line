@@ -210,7 +210,7 @@ class UserControllerTests {
 		juan.setUsername("Juan");
 
 		when(this.userService.findUserById(TEST_USER_ID)).thenReturn(user);
-		when(this.userService.findAllNoFollowingUsers(user)).thenReturn(List.of(sara, juan));
+		when(this.userService.findAllNoFollowingUsers(user, any(Pageable.class))).thenReturn(List.of(sara, juan));
 
 		mockMvc.perform(
 				get(BASE_URL + "/{userId}/friends", TEST_USER_ID).param("following", "false").param("online", "false"))
@@ -234,7 +234,7 @@ class UserControllerTests {
 		juan.setUsername("Juan");
 
 		when(this.userService.findUserById(TEST_USER_ID)).thenReturn(user);
-		when(this.userService.findAllFriends(user)).thenReturn(List.of(sara, juan));
+		when(this.userService.findAllFriends(user, any(Pageable.class))).thenReturn(List.of(sara, juan));
 
 		mockMvc.perform(
 				get(BASE_URL + "/{userId}/friends", TEST_USER_ID).param("following", "true").param("online", "false"))
@@ -258,7 +258,7 @@ class UserControllerTests {
 		juan.setUsername("Juan");
 
 		when(this.userService.findUserById(TEST_USER_ID)).thenReturn(user);
-		when(this.userService.findAllFriendsOnline(user)).thenReturn(List.of(sara, juan));
+		when(this.userService.findAllFriendsOnline(user, any(Pageable.class))).thenReturn(List.of(sara, juan));
 
 		mockMvc.perform(
 				get(BASE_URL + "/{userId}/friends", TEST_USER_ID).param("following", "true").param("online", "true"))
@@ -306,7 +306,7 @@ class UserControllerTests {
 		juan.setUsername("Juan");
 
 		when(this.userService.findUserById(TEST_USER_ID)).thenReturn(user);
-		when(this.userService.findAllFriendRequests(user)).thenReturn(List.of(sara, juan));
+		when(this.userService.findAllFriendRequests(user, any(Pageable.class))).thenReturn(List.of(sara, juan));
 
 		mockMvc.perform(get(BASE_URL + "/{userId}/friendrequests", TEST_USER_ID)).andExpect(status().isOk())
 				.andExpect(jsonPath("$.size()").value(2))
