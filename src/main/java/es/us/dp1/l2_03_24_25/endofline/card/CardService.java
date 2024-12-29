@@ -1,5 +1,6 @@
 package es.us.dp1.l2_03_24_25.endofline.card;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -112,6 +113,8 @@ public class CardService {
         Card lastPlacedCard = getLastCardPlaced(match, player);
         Integer boardSize = match.getBoardSize();
         State state = stateService.getTurnOfPlayer(match, player);
+        LocalDateTime tiempoMaximo = state.getStartTime().plusSeconds(60);
+        LocalDateTime tiempoReal = LocalDateTime.now();
         Integer maxNumberOfCardsToPlace = match.getMaxNumberOfCardsToPlaceByRound();
         maxNumberOfCardsToPlace = stateService.validateSelectedEnergy(state, maxNumberOfCardsToPlace);
         Boolean isValidTurn = false;
@@ -144,6 +147,7 @@ public class CardService {
                 }
                 Integer rot = lastPlacedCard.getRotation();
                 if (cards.size() < maxNumberOfCardsToPlace &&
+                        !tiempoReal.isAfter(tiempoMaximo) &&
                         !getImpossiblePositions(allCardsPlaced, lastPlacedCard, boardSize, 1)
                                 .containsAll(lastPlacedCard.getRawCard().getOutputs().stream()
                                         .map(o -> (rot + o) % 4).collect(Collectors.toSet()))) {

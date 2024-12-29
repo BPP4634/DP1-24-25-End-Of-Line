@@ -35,28 +35,8 @@ export default function Dashboard() {
         retrieveUserIsPlaying(navigate);
     })
 
-    const onlyActive = () => {
-        navigate('/dashboard/active');
-    }
-
-    const onlyJoinable = () => {
-        navigate('/dashboard/joinable');
-    }
-
-    const onlyInvitations = () => {
-        navigate('/dashboard/invitations');
-    }
-
-    const onlyWatchable = () => {
-        navigate('/dashboard/watchable');
-    }
-
-    const onlyFinished = () => {
-        navigate('/dashboard/finished');
-    }
-
-    const showAll = () => {
-        navigate('/dashboard');
+    const onlyFilter = (filterClicked) => {
+        navigate('/dashboard'+filterClicked);
     }
 
     const buttonClick = () => {
@@ -77,32 +57,32 @@ export default function Dashboard() {
                     <Button size="sm"
                         aria-label="active"
                         color={colorButton("active")}
-                        onClick={onlyActive}>
+                        onClick={() => onlyFilter("/active")}>
                         Active</Button>
                     <Button size="sm"
                         aria-label="joinable"
                         color={colorButton("joinable")}
-                        onClick={onlyJoinable}>
+                        onClick={() => onlyFilter("/joinable")}>
                         Joinable</Button>
                     <Button size="sm"
                         aria-label="watchable"
                         color={colorButton("watchable")}
-                        onClick={onlyWatchable}>
+                        onClick={() => onlyFilter("/watchable")}>
                         Watchable</Button>
                     <Button size="sm"
                         aria-label="invitations"
                         color={colorButton("invitations")}
-                        onClick={onlyInvitations}>
+                        onClick={() => onlyFilter("/invitations")}>
                         Invitations</Button>
                     <Button size="sm"
                         aria-label="active"
                         color={colorButton("finished")}
-                        onClick={onlyFinished}>
+                        onClick={() => onlyFilter("/finished")}>
                         Finished</Button>
                     {isAdmin && <Button size="sm"
                         aria-label="all"
                         color={colorButton("")}
-                        onClick={showAll}>
+                        onClick={() => onlyFilter("")}>
                         All</Button>}
                 </ButtonGroup>
             </div>

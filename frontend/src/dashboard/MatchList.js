@@ -11,18 +11,34 @@ import getIdFromUrl from "../util/getIdFromUrl";
 export default function MatchList() {
     const jwt = tokenService.getLocalAccessToken();
     const [message, setMessage] = useState(null)
+    const [page, setPage] = useState(0);
+    const [pageSize, ] = useState(5);
     const [visible, setVisible] = useState(false)
     let status = getIdFromUrl(2)
+    let statusFilter = status ? `filter=${status}&` : ''
     const actualUser = tokenService.getUser();
     const [matches, setMatches] = useIntervalFetchState(
         [],
-        '/api/v1/matches' + (status ? '?filter=' + status : ''),
+        `/api/v1/matches?${statusFilter}page=${page}&size=${pageSize}`,
         jwt,
         setMessage,
         setVisible,
         null,
         500
     )
+
+    function handleNextPage() {
+        if (matches.length === pageSize) {
+            setPage(page + 1);
+        }
+    }
+    
+    function handlePreviousPage() {
+        if (page > 0) {
+            setPage(page - 1);
+        }
+    }
+
     const navigate = useNavigate()
     const [alerts, setAlerts] = useState([])
 
@@ -155,6 +171,15 @@ export default function MatchList() {
                     <tbody>{matchesList}</tbody>
                 </Table>
             </div>
+            <div>
+            <Button color="success" onClick={handlePreviousPage}>
+            {"<<"}
+            </Button>
+            <font color="white">  Page {page + 1}  </font>
+            <Button color="success" onClick={handleNextPage}>
+            {">>"}
+            </Button>
+        </div>
         </>
     )
 }

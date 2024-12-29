@@ -57,7 +57,8 @@ class MatchRestController {
                 Order.asc("endDate"),
                 Order.asc("startDate"),
                 Order.asc("joinable"),
-                Order.asc("joinability"));
+                Order.asc("joinability"),
+                Order.asc("id"));
         Pageable pageable = AuxForPageable.obtainPage(page, size, sortForMatches);
         List<Match> matches = matchService.findAllByFilter(filter, pageable);
         List<LimitedMatchDTO> matchesDTO = matches.stream().map(LimitedMatchDTO::new).toList();

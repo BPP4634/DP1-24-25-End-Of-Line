@@ -63,17 +63,17 @@ public class MatchService {
         User currentUser = userService.findCurrentUser();
         List<Match> matches = new ArrayList<>();
         if (filter == null) {
-            return findAll(pageable);
+            matches = findAll(pageable);
         } else if (filter.equals("active")) {
-            return matchRepository.findByEndDateIsNull(currentUser, pageable);
+            matches = matchRepository.findByEndDateIsNull(currentUser, pageable);
         } else if (filter.equals("joinable")) {
-            return matchRepository.findByStatusEsperando(currentUser, pageable);
+            matches = matchRepository.findByStatusEsperando(currentUser, pageable);
         } else if (filter.equals("invitations")) {
-            return matchRepository.findInvitations(currentUser, pageable);
+            matches = matchRepository.findInvitations(currentUser, pageable);
         } else if (filter.equals("watchable")) {
-            return matchRepository.findWatchable(currentUser, pageable);
+            matches = matchRepository.findWatchable(currentUser, pageable);
         } else if (filter.equals("finished")) {
-            return matchRepository.findByEndDateIsNotNull(pageable);
+            matches = matchRepository.findByEndDateIsNotNull(pageable);
         }
         return matches;
     }
