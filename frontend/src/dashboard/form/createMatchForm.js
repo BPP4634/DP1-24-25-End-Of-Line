@@ -23,7 +23,7 @@ export const createMatchForm = [
     tag: "Match mode",
     name: "mode",
     type: "select",
-    values: ["Battle Royale", "Cooperativo"],
+    values: ["Battle Royale", "Cooperative"],
     defaultValue: "Battle Royale",
     isRequired: true,
     validators: [formValidators.notEmptyValidator, formValidators.notNoneTypeValidator],

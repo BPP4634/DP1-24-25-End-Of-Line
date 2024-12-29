@@ -5,22 +5,21 @@ import java.util.List;
 import org.jpatterns.gof.BuilderPattern;
 
 import es.us.dp1.l2_03_24_25.endofline.match.Match;
-import es.us.dp1.l2_03_24_25.endofline.user.User;
 
-@BuilderPattern.Builder
-public interface MatchBuilder {
+@BuilderPattern.ConcreteBuilder(participants = {Match.class})
+public class MatchBuilder extends AbstractMatchBuilder {
 
-    MatchBuilder withName(String name);
+    @Override
+    public Match build() {
+        Match match = new Match();
+        match.setName(name);
+        match.setMode(mode);
+        match.setCreator(creator);
+        match.setPlayers(List.of(creator));
+        match.setMatchGuests(matchGuests);
+        match.setMaxPlayers(maxPlayers);
+        match.setIsOpenToAll(isOpenToAll);
+        return match;
+    }
 
-    MatchBuilder withCreator(User creator);
-
-    MatchBuilder withPlayers(List<User> players);
-
-    MatchBuilder withMatchGuests(List<User> matchGuests);
-
-    MatchBuilder withMaxPlayers(Integer maxPlayers);
-
-    MatchBuilder withIsOpenToAll(Boolean isOpenToAll);
-
-    Match build();
 }

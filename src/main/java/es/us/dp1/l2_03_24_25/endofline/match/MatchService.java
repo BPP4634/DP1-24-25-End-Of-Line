@@ -104,12 +104,13 @@ public class MatchService {
     public Match initializeMatch(CreateMatch match, User creator) {
         List<User> guests = match.getMatchGuests().stream().map(g -> userService.findUserByUsername(g)).toList();
         Boolean isOpenToAll = guests.size() == 0;
-        Match result = builder.ofType(match.getMode())
+        Match result = builder.getBuilder()
                 .withName(match.getName())
                 .withCreator(creator)
                 .withMaxPlayers(match.getMaxPlayers())
                 .withMatchGuests(guests)
                 .withIsOpenToAll(isOpenToAll)
+                .withMode(match.getMode())
                 .build();
         result = saveMatch(result);
         return result;
@@ -122,7 +123,7 @@ public class MatchService {
         List<User> matchGuests = match.getMatchGuests();
         if ((spectatorIsFriendsOfAllPlayers && matchGuests.isEmpty())
                 || (spectatorIsFriendsOfAllPlayers && !matchGuests.isEmpty() && matchGuests.contains(spectator))) {
-            if(!match.matchGuests.contains(spectator)) {
+            if (!match.matchGuests.contains(spectator)) {
                 match.getMatchGuests().add(spectator);
             }
         } else {
@@ -135,7 +136,8 @@ public class MatchService {
     public Match addNewPlayer(Match match, User player) {
         Boolean isNotPlaying = findCurrentMatchOfPlayer(player) == null;
         List<User> matchGuests = match.getMatchGuests();
-        if ((isNotPlaying && matchGuests.isEmpty()) || (isNotPlaying && !matchGuests.isEmpty() && matchGuests.contains(player))) {
+        if ((isNotPlaying && matchGuests.isEmpty())
+                || (isNotPlaying && !matchGuests.isEmpty() && matchGuests.contains(player))) {
             match.getPlayers().add(player);
         } else {
             throw new MoreThanOneMatchException("No se puede unir al jugador " + player.getUsername());
@@ -211,7 +213,7 @@ public class MatchService {
                 playerHasPossiblePositionsUsingReverse = checkPossiblePositions(match, playerNow,
                         allCardsPlaced, state);
                 state.setEnergyType(null);
-                if (match.getMode().equals(MatchMode.COOPERATIVO)) {
+                if (match.getMode().equals(MatchMode.COOPERATIVE)) {
                     state.setEnergyType(EnergyType.JUMP_TEAMMATE);
                     playerHasPossiblePositionsUsingJumpTeamMate = checkPossiblePositionsForCooperative(match, playerNow,
                             allCardsPlaced, state);
@@ -222,7 +224,7 @@ public class MatchService {
                     || !playerHasPossiblePositions && !playerHasPossiblePositionsUsingReverse
                     || !playerHasPossiblePositions && !playerHasPossiblePositionsUsingReverse
                             && !playerHasPossiblePositionsUsingJumpTeamMate
-                            && match.getMode().equals(MatchMode.COOPERATIVO)) {
+                            && match.getMode().equals(MatchMode.COOPERATIVE)) {
                 markLoserFromMatch(match, player);
             }
         }

@@ -32,7 +32,7 @@ export default function CreateMatch() {
 
     async function handleSubmit({ values }) {
         const reqBody = { ...values, matchGuests: selectedFriends.map(f => f.label) };
-        reqBody.mode = reqBody.mode === "Battle Royale" ? "BATTLEROYALE" : "COOPERATIVO";
+        reqBody.mode = reqBody.mode === "Battle Royale" ? "BATTLEROYALE" : "COOPERATIVE";
         setMessage(null);
         await fetch("/api/v1/matches", {
             headers: {
