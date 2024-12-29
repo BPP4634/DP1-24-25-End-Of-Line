@@ -29,6 +29,7 @@ INSERT INTO appusers(id,username,password,authority) VALUES (25,'Guisante','$2a$
 INSERT INTO appusers(id,username,password,authority) VALUES (26,'Meowsky','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
 INSERT INTO appusers(id,username,password,authority) VALUES (27,'Forever_alone','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
 
+
 INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (1,'Experiencia basica','Juega 10 partidas o mas',10.0,'https://cdn-icons-png.flaticon.com/512/5243/5243423.png','GAMES_PLAYED');
 INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (2,'Explorador','Juega 25 partidas o mas',25.0,'https://cdn-icons-png.flaticon.com/512/603/603855.png','GAMES_PLAYED');
 INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (3,'El as del juego','Gana en una partida de un solo jugador',10.0,'https://cdn-icons-png.flaticon.com/256/12425/12425552.png','VICTORIES');
@@ -40,9 +41,10 @@ INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUE
 INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (9,'Its Super Effective!','Gana una partida usando 3 veces el mismo potenciador',10.0,'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTE972QxNYJ1htz45hUPn79zICQlD9XZvptFw&s','IN_GAME');
 INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (10,'Nevermind','Gana una partida sin usar potenciadores',20.0,'https://seeklogo.com/images/N/nirvana-logo-7F1DF5AC2E-seeklogo.com.png','IN_GAME');
 INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (11,'TEAM KILL!','Haz que todos los jugadores rivales(minimo 3) en una partida battle royale pierdan por chocarse con tu linea',40.0,'https://a.thumbs.redditmedia.com/n82C6vrtXGUhVHW-7RDQd-b1x0UBCLBlbIlf3ay35D0.png','IN_GAME');
+INSERT INTO appusers(id,username,password,authority) VALUES (28,'Random','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
 
 INSERT INTO matches(id,creator_id,max_players,winner_id,end_date,start_date,name,mode,round,turn,is_open_to_all)
-    VALUES (1,4,3,null,null,'2024-11-07','Partida empezada','BATTLEROYALE',4,1,true);
+    VALUES (1,4,3,null,null,'2024-11-07','Partida empezada','BATTLEROYALE',2,0,true);
 
 INSERT INTO matches(id,creator_id,max_players,winner_id,end_date,start_date,name,mode,round,turn,is_open_to_all)
     VALUES (2,6,8,null,null, null,'Partida esperando','COOPERATIVO',0,0,true);
@@ -58,6 +60,7 @@ INSERT INTO matches(id,creator_id,max_players,winner_id,end_date,start_date,name
 
 INSERT INTO matches_players(match_id,players_id) VALUES (1,4);
 INSERT INTO matches_players(match_id,players_id) VALUES (1,8);
+INSERT INTO matches_players(match_id,players_id) VALUES (1,28);
 INSERT INTO matches_players(match_id,players_id) VALUES (2,6);
 INSERT INTO matches_players(match_id,players_id) VALUES (2,20);
 INSERT INTO matches_players(match_id,players_id) VALUES (2,5);
@@ -96,8 +99,17 @@ INSERT INTO raw_cards(id,valor,outputs) VALUES (8,5,ARRAY[0,1,3]);
 -- Carta inicial
 INSERT INTO raw_cards(id,valor,outputs) VALUES (9,null,ARRAY[0]);
 
+-- Datos para partida empezada
 
-INSERT INTO states(id, energy, start_time, player_id, match_id, energy_type) VALUES (1, 1, '2022-02-11 22:22:00', 8, 1, 'EXTRA_GAS');
-INSERT INTO states(id, energy, start_time, player_id, match_id, energy_type) VALUES (2, 2, '2022-02-11 22:22:22', 4, 1, 'REVERSE');
+INSERT INTO matches_match_order(match_id,match_order_id) VALUES (1,8), (1,28), (1,4);
 
+INSERT INTO cards(id,match_id,player_id,raw_card_id) VALUES (4,1,4,1), (5,1,4,2), (6,1,4,3), (7,1,4,5), (19,1,4,5),
+                                                            (9,1,8,1), (10,1,8,2), (11,1,8,3), (12,1,8,5), (21,1,8,5),
+                                                            (14,1,28,1), (15,1,28,2), (16,1,28,3), (17,1,28,5), (22,1,28,5);
+INSERT INTO cards(id,match_id,player_id,raw_card_id,rotation,y,x,placed_date) VALUES (1,1,4,9,0,2,3,'2022-02-11 22:22:01'), (8,1,4,5,0,1,3,'2022-02-11 22:22:04'),
+                                                                                     (2,1,8,9,1,3,4,'2022-02-11 22:22:02'), (13,1,8,8,1,3,5,'2022-02-11 22:22:05'),
+                                                                                     (3,1,28,9,3,3,2,'2022-02-11 22:22:03'), (18,1,28,5,3,3,1,'2022-02-11 22:22:06');
 
+INSERT INTO states(id, energy, player_id, match_id) VALUES (1, 1, 4, 1);
+INSERT INTO states(id, energy, player_id, match_id) VALUES (2, 1, 8, 1);
+INSERT INTO states(id, energy, player_id, match_id) VALUES (3, 1, 28, 1);
