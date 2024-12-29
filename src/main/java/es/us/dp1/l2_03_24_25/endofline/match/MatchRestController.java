@@ -89,34 +89,24 @@ class MatchRestController {
         return new ResponseEntity<>(matchesDTO, HttpStatus.OK);
     }
 
-    @GetMapping(value = "/{matchId}/users/{userId}")
+    @PostMapping(value = "/{matchId}/users/{userId}")
     public ResponseEntity<LimitedMatchDTO> addNewSpectator(
             @PathVariable("matchId") Integer matchId,
-            @PathVariable("userId") Integer userId) {
-        Match matchToWatch = matchService.findMatchById(matchId);
-        User playerToWatch = userService.findUserById(userId);
+            @PathVariable("userId") Integer userId,
+            @RequestParam(name = "filter", required = true) String filter) {
+        Match match = matchService.findMatchById(matchId);
+        User user = userService.findUserById(userId);
         User actualPlayer = userService.findCurrentUser();
-        if (!playerToWatch.equals(actualPlayer)) {
-            throw new NotTheUserException(matchToWatch.getName(), playerToWatch.getUsername(),
+        if (!user.equals(actualPlayer)) {
+            throw new NotTheUserException(match.getName(), user.getUsername(),
                     actualPlayer.getUsername());
         }
-        Match matchUpdated = matchService.addNewSpectator(matchToWatch, playerToWatch);
-        LimitedMatchDTO matchDTO = new LimitedMatchDTO(matchUpdated);
-        return new ResponseEntity<>(matchDTO, HttpStatus.OK);
-    }
-
-    @PostMapping(value = "/{matchId}/users/{userId}")
-    public ResponseEntity<LimitedMatchDTO> addNewPlayer(
-            @PathVariable("matchId") Integer matchId,
-            @PathVariable("userId") Integer userId) {
-        Match matchToJoin = matchService.findMatchById(matchId);
-        User playerToJoin = userService.findUserById(userId);
-        User actualPlayer = userService.findCurrentUser();
-        if (!playerToJoin.equals(actualPlayer)) {
-            throw new NotTheUserException(matchToJoin.getName(), playerToJoin.getUsername(),
-                    actualPlayer.getUsername());
+        Match matchUpdated;
+        if(filter.equals("watch")) {
+            matchUpdated = matchService.addNewSpectator(match, user);
+        } else {
+            matchUpdated = matchService.addNewPlayer(match, user);
         }
-        Match matchUpdated = matchService.addNewPlayer(matchToJoin, playerToJoin);
         LimitedMatchDTO matchDTO = new LimitedMatchDTO(matchUpdated);
         return new ResponseEntity<>(matchDTO, HttpStatus.OK);
     }
