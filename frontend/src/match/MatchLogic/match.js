@@ -4,7 +4,7 @@ import { Card } from "./card"
 import { Point } from "./point"
 /* eslint-enable */
 import { mod } from "./utils"
-import { getAllInfoFromPlayer, sendMovesToBackend } from "./useMatch"
+import { getAllInfoFromPlayer, getStateOfPlayer, sendMovesToBackend } from "./useMatch"
 import { getAllCardsPlaced } from "./useMatch"
 
 /**
@@ -108,20 +108,11 @@ export class Match {
         if (card.input===null) {
             throw new Error(`card has no input: ${card.input}`)
         }
-
-        // No sé cuándo se ha usado la energía, así que no sé calcular si los movimientos son legales.
-        // const moves = this.getLegalPositions(playerId)
-        // const move = moves.find(m => m[0].equals(pos))
-
-        // if (!move) {
-        //     throw new Error(`illegal move ${card} on ${pos} for playerId ${playerId}`)
-        // }
         this.setCard(pos, card.rotateInput(mod((card.rotation / 90) + 2, 4)))
+        
         const truePlacedDate = new Date()
         truePlacedDate.setHours(truePlacedDate.getHours()+1)
-        if(this.getPlayerById(playerId).energyUsing === "REVERSE" ) {
-            this.getPlayerById(playerId).energyUsing = null
-        }
+        
         card.placedDate = truePlacedDate.toJSON();
 
         const player = this.getPlayerById(playerId)
@@ -129,32 +120,36 @@ export class Match {
         if(isNewMove){
             player.placed.push({ card, pos })
             const legalMoves = this.getLegalPositions(playerId)
+            if(player.energyUsing === "REVERSE"){
+                player.energyUsing = null
+            }
             if (player.placed.length === this.getMaxCardsToPlace(playerId) || legalMoves.length === 0) {
                 const cardsFormatted = player.placed.map(({ card, pos }) => card.exportPlacedCard(pos))
                 sendMovesToBackend(this, player.id, cardsFormatted);
             }
         }
-
-        
     }
 
-    getLastCardOfPlayer(playerId) {
+    //Index indica si quieres la última carta (1) o la penúltima (2) TODO: reformatear a constante
+    getLastCardOfPlayer(playerId, index) {
         const player = this.getPlayerById(playerId);
 
         if (!player) {
             throw new Error(`player with id ${playerId} is not in the match`)
         }
 
-        return this.board[this.getIndex(player.position)]
+        return this.board[this.getIndex(player.getPosition(index))]
     }
 
     getLegalPositions(playerId) {
-        const player = this.getPlayerById(playerId);
+        const player = this.getPlayerById(playerId)
 
-        const lastCard = this.getLastCardOfPlayer(playerId)
+        const index = player.energyUsing === "REVERSE"? 2:1;
+
+        const lastCard = this.getLastCardOfPlayer(playerId, index);
         const positions = lastCard.outputs.map(dir => {
             return [
-                player.position.go(dir, this.size),
+                player.getPosition(index).go(dir, this.size),
                 mod(dir + 2, 4), // Mirror direction
             ]
         })
@@ -200,19 +195,21 @@ export class Match {
     }
 
 
-
+    //Alomejor hay que ponerlo como estaba antes: es decir, las actualizaciones en las mismas comprobaciones
     updateMatch(newMatchData, needsRefresh){
         let changed = false
 
-        if(newMatchData.turn !== this.turn) { this.turn = newMatchData.turn; changed = true }
-        if(newMatchData.winner !== this.winner) { this.winner = newMatchData.winner; changed = true }
-        if(newMatchData.round !== this.round) { this.round = newMatchData.round; changed = true }
-        if(!Match.areListOfPlayersEquals(newMatchData.matchOrder, this.matchOrder)) { this.matchOrder = newMatchData.matchOrder; changed = true }
-        if(!Match.areListOfPlayersEquals(newMatchData.losers, this.losers)) { this.losers = newMatchData.losers; changed = true }
-        
-        //TODO: hacer que se recargue la mano del jugador que le toca ahora cuando pulse su mazo y que no le deje colocar cartas a no ser que clique ahí
-
+        if(newMatchData.turn !== this.turn || 
+            newMatchData.winner !== this.winner ||
+            newMatchData.round !== this.round ||
+            !Match.areListOfPlayersEquals(newMatchData.matchOrder, this.matchOrder) ||
+            !Match.areListOfPlayersEquals(newMatchData.losers, this.losers)) {  changed = true }
         if(changed && needsRefresh){
+            this.turn = newMatchData.turn;
+            this.winner = newMatchData.winner;
+            this.round = newMatchData.round;
+            this.matchOrder = newMatchData.matchOrder;
+            this.losers = newMatchData.losers;
             getAllCardsPlaced(this)
                 .then((cards) => {
                     this.loadBoard(cards);
@@ -220,6 +217,8 @@ export class Match {
                 .then(() => {
                     if (this.playerPlaying.id !== this.idOfActualPlayer){
                         getAllInfoFromPlayer(this, this.playerPlaying.id);
+                    } else {
+                        getStateOfPlayer(this, this.idOfActualPlayer)
                     }
                 })
                 .then(() => {

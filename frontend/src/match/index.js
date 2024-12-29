@@ -3,9 +3,10 @@ import Board from './Board.js';
 import { useState, useEffect } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { Button, Modal, ModalHeader, ModalBody, ModalFooter } from "reactstrap";
+import useIntervalFetchState from '../util/useIntervalFetchState.js'
 import tokenService from '../services/token.service.js';
 import PlayerPOV from "./PlayerPOV.js";
-import { useMatch } from './MatchLogic/useMatch';
+import { sendMovesToBackend, useMatch } from './MatchLogic/useMatch';
 import MatchInfo from './MatchInfo.js';
 import retrieveUserIsPlaying from '../util/navigateToRightPlace.js';
 import { mod } from './MatchLogic/utils';
@@ -15,8 +16,13 @@ import WinnerNotification from './WinnerNotification.js';
 import { beautifyEnergy } from './MatchLogic/utils';
 import PlayerSelection from './PlayerSelection.js';
 import Chat from './Chat.js';
+import Clock from './Clock.js';
+import { getAllCardsPlaced, getAllInfoFromPlayer } from './MatchLogic/useMatch';
+import { Match } from './MatchLogic/match.js';
 
-export default function Match() {
+//TODO: COMPLEJO E IMPORTANTE: EVITAR QUE SE REFRESQUE TANTAS VECES LA PÁGINA
+
+export default function MatchApp() {
     const { matchId } = useParams();
     const page = getIdFromUrl(1);
     const isPlaying = getIdFromUrl(3) === "spectate" ? false : true;
@@ -30,6 +36,17 @@ export default function Match() {
                             props.state.match : 
                             null;
 
+    const [m] = useIntervalFetchState(
+        initialMatch,
+        `/api/v1/matches/${matchId}`,
+        jwt,
+        null,
+        null,
+        null,
+        1000
+    )
+
+    const [match, setMatch] = useState(null);
     const [selectedCard, setSelectedCard] = useState(null);
     const [autoWatch, setAutoWatch] = useState(true)
     const [playerSelected, setPlayerSelected] = useState(null);
@@ -51,14 +68,59 @@ export default function Match() {
         toggleEnergySelectedFailure();
     };
 
-    const match = useMatch({ matchId: matchId, ownPlayerId: isPlaying ? currentUser.id : null, fastLoadMatch: initialMatch});
-    
+    function getSizeOfBoard(numPlayers) {
+        switch (numPlayers) {
+            case 2:
+            case 3:
+                return 7;
+            case 4:
+            case 5:
+                return 9;
+            case 6:
+            case 7:
+                return 11;
+            default:
+                return 13;
+        }
+    }
 
-    
+    useEffect(() => {
+        if(m && !match){
+            console.log("Inicialización match")
+            const newMatch = new Match(getSizeOfBoard(m.players.length))
+            
+            const ownPlayerId = isPlaying ? currentUser.id : null
+            newMatch.id = m.id;
+            newMatch.idOfActualPlayer = ownPlayerId;
+            newMatch.setMatch = setMatch;
+            
+            newMatch.updateMatch(m, true)
+
+            getAllCardsPlaced(newMatch)
+                .then((cards) => {
+                    newMatch.loadBoard(cards);
+                    getAllInfoFromPlayer(newMatch, ownPlayerId);
+                    const playerPlaying = newMatch.playerPlaying;
+                    if (playerPlaying.id !== ownPlayerId){
+                        getAllInfoFromPlayer(newMatch, playerPlaying.id);
+                    }
+                })
+                .then(() => {
+                    console.log("Terminado de obtener todo")
+                    setMatch(newMatch);
+                });
+            
+        } else if(m) {
+            console.log("Actualización match")
+            match.updateMatch(m, true)
+        }
+       
+    }, [m])
+
+
     useEffect(() => {
         
         //TODO: arreglar este código espaguetti
-
         if(match && !playerSelected){
             setPlayerSelected(match.playerPlaying)
         } 
@@ -75,6 +137,10 @@ export default function Match() {
             return;
         }
         const moves = match.getLegalPositions(currentUser.id);
+        if(match.playerPlaying.id === currentUser.id && moves.length === 0){
+            setIsLoserScreenVisible(true)
+            sendMovesToBackend(match, currentUser.id, [])
+        }
         setLegalMoves(moves);
     }, [match, selectedCard]);
 
@@ -119,7 +185,7 @@ export default function Match() {
 
     useEffect(() => {
         retrieveUserIsPlaying(navigate, matchId, page, !isPlaying);
-    });
+    }, []);
 
     async function handleClickExit() {
         if(isPlaying){
@@ -172,15 +238,16 @@ export default function Match() {
     return (
         <>  { match && (
             <>
-                <LoserNotification isVisible={ isLoserScreenVisible} handleExit={ toggleExitModalLost } handleSpectate={ handleSpectateButton } />
-                <WinnerNotification isVisible={ isWinnerScreenVisible} handleExit={handleClickExit}/>
+                <LoserNotification isVisible={ isLoserScreenVisible} setIsVisible = {setIsLoserScreenVisible}handleExit={ toggleExitModalLost } handleSpectate={ handleSpectateButton } />
+                <WinnerNotification isVisible={ isWinnerScreenVisible} handleExit={ handleClickExit }/>
             </>)}
             <div className='match-page-container'>
                 <div className='match-status-container'>
                     {match && ( 
                     <>
                         <PlayerSelection match={match} playerSelectedState={[playerSelected, setPlayerSelected]} autoWatchState={[autoWatch, setAutoWatch]}/>
-                        {<Chat match={match} />}
+                        <Chat match={match} />
+                        <Clock start={match.playerPlaying.startTime}/>
                     </>)}
                 </div>
                 <div className="main-info-match-container">
@@ -271,6 +338,7 @@ export default function Match() {
                 </ModalFooter>
             </Modal>
         </>
+        
     );
 }
 

@@ -20,16 +20,16 @@ export class Point {
 
     go(dir, size) {
         switch (dir) {
-        case Directions.NORTH:
-            return new Point(this.x, mod(this.y - 1, size))
-        case Directions.EAST:
-            return new Point(mod(this.x + 1, size), this.y)
-        case Directions.SOUTH:
-            return new Point(this.x, mod(this.y + 1, size))
-        case Directions.WEST:
-            return new Point(mod(this.x - 1, size), this.y)
-        default:
-            throw new Error('unreachable');
+            case Directions.NORTH:
+                return new Point(this.x, mod(this.y - 1, size))
+            case Directions.EAST:
+                return new Point(mod(this.x + 1, size), this.y)
+            case Directions.SOUTH:
+                return new Point(this.x, mod(this.y + 1, size))
+            case Directions.WEST:
+                return new Point(mod(this.x - 1, size), this.y)
+            default:
+                throw new Error('unreachable');
         }
     }
 

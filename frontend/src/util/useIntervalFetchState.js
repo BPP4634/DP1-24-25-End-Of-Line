@@ -4,9 +4,6 @@ export default function useIntervalFetchState(initial, url, jwt, setMessage, set
     const [data, setData] = useState(initial);
     useEffect(() => {
         let intervalID=setInterval(()=>{
-          
-        
-
         if (url) {
             if (!id || id !== "new") {
                 let ignore = false;

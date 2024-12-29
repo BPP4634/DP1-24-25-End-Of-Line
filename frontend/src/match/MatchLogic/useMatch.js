@@ -10,72 +10,6 @@ import { Card } from './card.js'
  * @returns {Match} match
  */
 const jwt = tokenService.getLocalAccessToken();
-export function useMatch({ matchId, ownPlayerId, fastLoadMatch}) {
-    
-    const [m] = useIntervalFetchState(
-        fastLoadMatch,
-        `/api/v1/matches/${matchId}`,
-        jwt,
-        null,
-        null,
-        null,
-        2000
-    )
-
-    const [match, setMatch] = useState(null)
-
-    function getSizeOfBoard(numPlayers) {
-        switch (numPlayers) {
-            case 2:
-            case 3:
-                return 7;
-            case 4:
-            case 5:
-                return 9;
-            case 6:
-            case 7:
-                return 11;
-            default:
-                return 13;
-        }
-    }
-
-    useEffect(() => {
-        if (!m) {
-            return
-        }
-        if(!match){
-            const newMatch = new Match(getSizeOfBoard(m.players.length))
-            
-            newMatch.id = m.id;
-            newMatch.idOfActualPlayer = ownPlayerId;
-            newMatch.setMatch = setMatch;
-            
-            newMatch.updateMatch(m, false)
-
-            getAllCardsPlaced(newMatch)
-                .then((cards) => {
-                    newMatch.loadBoard(cards);
-                })
-                .then(() => {
-                    getAllInfoFromPlayer(newMatch, ownPlayerId);
-                    const playerPlaying = newMatch.playerPlaying;
-                    if (playerPlaying.id !== ownPlayerId){
-                        getAllInfoFromPlayer(newMatch, playerPlaying.id);
-                    }
-                })
-                .then(() => {
-                    setMatch(newMatch);
-                });
-            
-        } else {
-            match.updateMatch(m, true)
-        }
-       
-    }, [m])
-
-    return match
-}
 
 export async function sendMovesToBackend(match, playerId, cards){
     const response = await fetch("/api/v1/cards/matches/" + match.id + "/users/" + playerId, {
@@ -181,10 +115,12 @@ export async function getStateOfPlayer(match, playerId){
         method: "GET"
     }).then(function (response) {
         if (response.status === 200) {
+            
             const handJSON = response.json();
             handJSON.then((state) => {
                 const player = match.getPlayerById(playerId)
-                //TODO: falta el tiempo inicial del turno para el timeout
+                console.log(state.startTime)
+                player.startTime = state.startTime
                 player.energy = state.energy
                 player.energyUsing = state.energyType
             })

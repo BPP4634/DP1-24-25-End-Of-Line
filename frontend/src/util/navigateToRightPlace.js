@@ -19,12 +19,14 @@ export default async function retrieveUserIsPlaying(navigate, matchId, page, isS
             if(!matchId && match){
                 //window.alert("You're already in a match!")
                 if(match.status != "ESPERANDO"){
+                    console.log("You should be in the match not in the dashboard!")
                     navigate("/match/" + match.id, { 
                         state: {
                             match: match
                         }
                     });
                 } else {
+                    console.log("You should be in the lobby not in the dashboard!")
                     navigate("/lobby/" + match.id, { 
                         state: {
                             match: match
@@ -35,17 +37,21 @@ export default async function retrieveUserIsPlaying(navigate, matchId, page, isS
             } else if (matchId){
                 //Pero el jugador no está en partida
                 if(!match && !isSpectating) {
+                    console.log("You should be in the dashboard not everywhere else!")
                     navigate("/dashboard/active");
                     //window.alert("You aren't in a match!");
                 //Pero el jugador no está en la partida que le corresponde
                 } else if (match.id != matchId){
+                    
                     if(match.status != "ESPERANDO") {
+                        console.log("You should be in your match not others!")
                         navigate("/match/" + match.id, { 
                             state: {
                                 match: match
                             }
                         });
                     } else {
+                        console.log("You should be in your lobby not others!")
                         navigate("/lobby/" + match.id, { 
                             state: {
                                 match: match
@@ -55,6 +61,7 @@ export default async function retrieveUserIsPlaying(navigate, matchId, page, isS
                     //window.alert("That wasn't your match!");
                 //Pero el jugador está en el lobby y la partida ya está empezada
                 } else if (match.status != "ESPERANDO" && page != "match"){
+                    console.log("You should be in your match not in lobby!")
                     navigate("/match/" + match.id, { 
                         state: {
                             match: match
@@ -62,6 +69,7 @@ export default async function retrieveUserIsPlaying(navigate, matchId, page, isS
                     });
                 //Pero el jugador está en la partida y la partida no ha empezado
                 } else if (match.status == "ESPERANDO" && page != "lobby"){
+                    console.log("You should be in lobby not in match!")
                     navigate("/lobby/" + match.id, { 
                         state: {
                             match: match
@@ -69,13 +77,14 @@ export default async function retrieveUserIsPlaying(navigate, matchId, page, isS
                     });
                 //Pero el jugador está en una partida y quiere mirar su misma partida
                 } else if (match.status != "ESPERANDO" && page === "match" && isSpectating){
+                    console.log("You should be playing not watching this game!")
                     navigate("/match/" + match.id, { 
                         state: {
                             match: match
                         }
                     })
                 }
-            } 
+            }
         } else {
             window.alert("Something wrong happened when retrieving the match you are in!")
         }

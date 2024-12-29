@@ -5,7 +5,7 @@ export class Player {
     energy
     energyUsing
     start
-
+    startTime
     /**
      * The list of points where the player has put a card.
      */
@@ -26,19 +26,15 @@ export class Player {
         this.history = Array.of()
         this.hand = Array.of()
         this.placed = Array.of()
+        this.startTime = null
     }
 
-    get position() {
+    getPosition(index) {
         let pos
         if (this.history.length === 0) {
             pos = this.start
         } else {
-            pos = this.history[this.history.length - 1]
-            if (this.energyUsing === "REVERSE") {
-                pos = this.history[this.history.length - 2]
-            } else {
-                pos = this.history[this.history.length - 1]
-            }
+            pos = this.history[this.history.length - index]
         }
         return pos
     }

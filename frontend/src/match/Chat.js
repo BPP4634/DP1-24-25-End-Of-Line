@@ -1,5 +1,5 @@
 import tokenService from "../services/token.service.js";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import useIntervalFetchState from '../util/useIntervalFetchState.js';
 import { Alert, Button, Input } from "reactstrap"
 import '../static/css/match/chat.css'
@@ -11,19 +11,19 @@ export default function Chat({ match }) {
     const [message, setMessage] = useState(null);
     const [, setVisible] = useState(false);
     const [comment, setComment] = useState({ text: "" });
-    const [chat, ] = useIntervalFetchState(
+    const [chat, setChat] = useIntervalFetchState(
         [],
         `/api/v1/comments/matches/${match.id}`,
         jwt,
         setMessage,
         setVisible,
         null,
-        500
+        1000
     )
 
     const messageList = chat.map(m => {
         return (
-            <div>
+            <div style={{paddingLeft: "10px"}}>
                 {m.user.username + ": " + m.text}
             </div>
         )
@@ -78,6 +78,11 @@ export default function Chat({ match }) {
                     onChange={handleChangeComment}
                     placeholder="Type something"
                     className="text-input"
+                    onKeyUp={event => {
+                        if (event.key === 'Enter') {
+                          handlePostComment(comment)
+                        }
+                      }}
                 />
                 <Button className="comment-button"
                     onClick={() => handlePostComment(comment)}>Send</Button>
