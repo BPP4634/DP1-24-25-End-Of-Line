@@ -6,7 +6,7 @@ import '../static/css/dashboard/dashboard.css';
 import tokenService from "../services/token.service";
 import retrieveUserIsPlaying from '../util/navigateToRightPlace';
 import getIdFromUrl from '../util/getIdFromUrl.js';
-import useFetchState from "../util/useFetchState";
+import useIntervalFetchState from "../util/useIntervalFetchState";
 import { useState } from "react";
 
 const jwt = tokenService.getLocalAccessToken();
@@ -18,7 +18,7 @@ export default function Dashboard() {
     const [, setMessage] = useState(null);
     const [, setVisible] = useState(false);
 
-    const [friends,] = useFetchState(
+    const [friends,] = useIntervalFetchState(
         [],
         `/api/v1/users/${userJWT.id}/friends?following=true&online=true`,
         jwt,
@@ -28,6 +28,8 @@ export default function Dashboard() {
     )
 
     const friendsList = friends.map(f => f.username).join(", ");
+
+    const isAdmin = userJWT.roles?.includes("ADMIN");
 
     useEffect(() => {
         retrieveUserIsPlaying(navigate);
@@ -97,11 +99,11 @@ export default function Dashboard() {
                         color={colorButton("finished")}
                         onClick={onlyFinished}>
                         Finished</Button>
-                    <Button size="sm"
+                    {isAdmin && <Button size="sm"
                         aria-label="all"
                         color={colorButton("")}
                         onClick={showAll}>
-                        All</Button>
+                        All</Button>}
                 </ButtonGroup>
             </div>
             <MatchList />

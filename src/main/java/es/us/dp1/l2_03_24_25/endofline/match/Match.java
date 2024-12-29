@@ -60,6 +60,9 @@ public class Match extends NamedEntity {
     @ManyToMany(fetch = FetchType.LAZY)
     List<User> losers;
 
+    @NotNull
+    Boolean isOpenToAll;
+
     @Transient
     public MatchStatus getStatus() {
         MatchStatus result = null;

@@ -103,11 +103,13 @@ public class MatchService {
     @Transactional
     public Match initializeMatch(CreateMatch match, User creator) {
         List<User> guests = match.getMatchGuests().stream().map(g -> userService.findUserByUsername(g)).toList();
+        Boolean isOpenToAll = guests.size() == 0;
         Match result = builder.ofType(match.getMode())
                 .withName(match.getName())
                 .withCreator(creator)
                 .withMaxPlayers(match.getMaxPlayers())
                 .withMatchGuests(guests)
+                .withIsOpenToAll(isOpenToAll)
                 .build();
         result = saveMatch(result);
         return result;
@@ -120,10 +122,13 @@ public class MatchService {
         List<User> matchGuests = match.getMatchGuests();
         if ((spectatorIsFriendsOfAllPlayers && matchGuests.isEmpty())
                 || (spectatorIsFriendsOfAllPlayers && !matchGuests.isEmpty() && matchGuests.contains(spectator))) {
-            return match;
+            if(!match.matchGuests.contains(spectator)) {
+                match.getMatchGuests().add(spectator);
+            }
         } else {
             throw new AccessDeniedException();
         }
+        return matchRepository.save(match);
     }
 
     @Transactional

@@ -64,7 +64,7 @@ export default function MatchList() {
                 Authorization: `Bearer ${jwt}`,
                 Accept: "application/json"
             },
-            method: "GET"
+            method: "POST"
         }).then(function (response) {
             if (response.status === 200) {
                 const matchJSON = response.json();
