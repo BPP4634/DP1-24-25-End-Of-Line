@@ -63,7 +63,7 @@ public class Card extends BaseEntity {
     RawCard rawCard;
 
     public String getColor() {
-        if (match.getMode() == MatchMode.COOPERATIVO) {
+        if (match.getMode() == MatchMode.COOPERATIVE) {
             Double halfOfList = match.getPlayers().size() / 2.;
             return match.getPlayers().indexOf(player) < halfOfList ? "J1" : "J2";
         }

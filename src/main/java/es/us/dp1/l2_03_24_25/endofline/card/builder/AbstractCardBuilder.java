@@ -6,7 +6,7 @@ import es.us.dp1.l2_03_24_25.endofline.card.RawCard;
 import es.us.dp1.l2_03_24_25.endofline.match.Match;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
 
-public abstract class AbstractCardBuilder implements CardBuilder {
+public abstract class AbstractCardBuilder implements InterfaceCardBuilder {
 
     protected Match match;
 
@@ -23,43 +23,43 @@ public abstract class AbstractCardBuilder implements CardBuilder {
     protected RawCard rawCard;
 
     @Override
-    public CardBuilder withMatch(Match match) {
+    public InterfaceCardBuilder withMatch(Match match) {
         this.match = match;
         return this;
     }
 
     @Override
-    public CardBuilder withPlayer(User player) {
+    public InterfaceCardBuilder withPlayer(User player) {
         this.player = player;
         return this;
     }
 
     @Override
-    public CardBuilder withX(Integer x) {
+    public InterfaceCardBuilder withX(Integer x) {
         this.x = x;
         return this;
     }
 
     @Override
-    public CardBuilder withY(Integer y) {
+    public InterfaceCardBuilder withY(Integer y) {
         this.y = y;
         return this;
     }
 
     @Override
-    public CardBuilder withRotation(Integer rotation) {
+    public InterfaceCardBuilder withRotation(Integer rotation) {
         this.rotation = rotation;
         return this;
     }
 
     @Override
-    public CardBuilder withPlacedDate(LocalDateTime placedDate) {
+    public InterfaceCardBuilder withPlacedDate(LocalDateTime placedDate) {
         this.placedDate = placedDate;
         return this;
     }
 
     @Override
-    public CardBuilder withRawCard(RawCard rawCard) {
+    public InterfaceCardBuilder withRawCard(RawCard rawCard) {
         this.rawCard = rawCard;
         return this;
     }

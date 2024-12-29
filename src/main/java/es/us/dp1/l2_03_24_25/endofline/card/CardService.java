@@ -16,7 +16,6 @@ import es.us.dp1.l2_03_24_25.endofline.card.builder.CardBuilderDirector;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.AccessDeniedException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.InvalidCardException;
 import es.us.dp1.l2_03_24_25.endofline.match.Match;
-import es.us.dp1.l2_03_24_25.endofline.match.MatchMode;
 import es.us.dp1.l2_03_24_25.endofline.state.EnergyType;
 import es.us.dp1.l2_03_24_25.endofline.state.State;
 import es.us.dp1.l2_03_24_25.endofline.state.StateService;
@@ -100,11 +99,10 @@ public class CardService {
     @Transactional
     public Card createNewCard(Match match, User player) {
         Random r = new Random();
-        MatchMode mode = match.getMode();
         Integer rcId = 1 + r.nextInt(8);
         RawCard rc = rawCardRepository.findById(rcId).get();
         Card card = cardRepository
-                .save(builder.ofType(mode).withMatch(match).withPlayer(player).withRawCard(rc).build());
+                .save(builder.getBuilder().withMatch(match).withPlayer(player).withRawCard(rc).build());
         return card;
     }
 
@@ -261,9 +259,8 @@ public class CardService {
     public void initialCards(Match match, List<User> players) {
         Integer numPlayers = players.size();
         RawCard initial = rawCardRepository.findById(9).get();
-        MatchMode mode = match.getMode();
         cardRepository
-                .saveAll(builder.ofType(mode).withMatch(match).withRawCard(initial).buildBoard(numPlayers, players));
+                .saveAll(builder.getBuilder().withMatch(match).withRawCard(initial).buildBoard(numPlayers, players));
     }
 
 }

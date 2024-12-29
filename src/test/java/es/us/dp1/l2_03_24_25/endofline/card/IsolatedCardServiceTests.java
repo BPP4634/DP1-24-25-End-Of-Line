@@ -33,8 +33,8 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import es.us.dp1.l2_03_24_25.endofline.card.builder.CardBuilder;
 import es.us.dp1.l2_03_24_25.endofline.card.builder.CardBuilderDirector;
+import es.us.dp1.l2_03_24_25.endofline.card.builder.InterfaceCardBuilder;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.AccessDeniedException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.InvalidCardException;
 import es.us.dp1.l2_03_24_25.endofline.match.Match;
@@ -62,7 +62,7 @@ public class IsolatedCardServiceTests {
     CardBuilderDirector cbd;
 
     @Mock
-    CardBuilder cb;
+    InterfaceCardBuilder cb;
 
     private Card c1, c2, c3, c4;
     private Match m1, m2, m3;
@@ -105,13 +105,13 @@ public class IsolatedCardServiceTests {
 
         m2 = new Match();
         m2.setId(2);
-        m2.setMode(MatchMode.COOPERATIVO);
+        m2.setMode(MatchMode.COOPERATIVE);
         m2.setPlayers(new ArrayList<>(List.of(u1, u2, u3, u4)));
         matches.add(m2);
 
         m3 = new Match();
         m3.setId(3);
-        m3.setMode(MatchMode.COOPERATIVO);
+        m3.setMode(MatchMode.COOPERATIVE);
         m3.setPlayers(new ArrayList<>(List.of(u1, u2, u3, u4)));
         matches.add(m3);
 
@@ -382,7 +382,7 @@ public class IsolatedCardServiceTests {
         when(cr.findNumberOfCardsNotPlacedOfPlayer(m1.getId(), u1.getId())).thenReturn((long) numberOfCardsToCharge);
 
         when(rr.findById(anyInt())).thenReturn(Optional.of(r1));
-        when(cbd.ofType(m1.getMode())).thenReturn(cb);
+        when(cbd.getBuilder()).thenReturn(cb);
         when(cb.withMatch(m1)).thenReturn(cb);
         when(cb.withPlayer(u1)).thenReturn(cb);
         when(cb.withRawCard(r1)).thenReturn(cb);
@@ -396,7 +396,7 @@ public class IsolatedCardServiceTests {
     @Test
     public void shouldCrateInitialHandCard() {
         when(rr.findById(any())).thenReturn(Optional.of(r1));
-        when(cbd.ofType(m1.getMode())).thenReturn(cb);
+        when(cbd.getBuilder()).thenReturn(cb);
         when(cb.withMatch(m1)).thenReturn(cb);
         when(cb.withPlayer(u1)).thenReturn(cb);
         when(cb.withPlayer(u2)).thenReturn(cb);
@@ -411,7 +411,7 @@ public class IsolatedCardServiceTests {
     @Test
     public void shouldCreateNewCard() {
         when(rr.findById(any())).thenReturn(Optional.of(r1));
-        when(cbd.ofType(m1.getMode())).thenReturn(cb);
+        when(cbd.getBuilder()).thenReturn(cb);
         when(cb.withMatch(m1)).thenReturn(cb);
         when(cb.withPlayer(u1)).thenReturn(cb);
         when(cb.withRawCard(r1)).thenReturn(cb);
@@ -465,7 +465,7 @@ public class IsolatedCardServiceTests {
     @Test
     public void shouldCreateInitialCards() {
         when(rr.findById(r9.getId())).thenReturn(Optional.of(r9));
-        when(cbd.ofType(m1.getMode())).thenReturn(cb);
+        when(cbd.getBuilder()).thenReturn(cb);
         when(cb.withMatch(m1)).thenReturn(cb);
         when(cb.withRawCard(r9)).thenReturn(cb);
 

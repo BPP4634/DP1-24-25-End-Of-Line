@@ -47,10 +47,10 @@ INSERT INTO matches(id,creator_id,max_players,winner_id,end_date,start_date,name
     VALUES (1,4,3,null,null,'2024-11-07','Partida empezada','BATTLEROYALE',2,0,true);
 
 INSERT INTO matches(id,creator_id,max_players,winner_id,end_date,start_date,name,mode,round,turn,is_open_to_all)
-    VALUES (2,6,8,null,null, null,'Partida esperando','COOPERATIVO',0,0,true);
+    VALUES (2,6,8,null,null, null,'Partida esperando','COOPERATIVE',0,0,true);
 
 INSERT INTO matches(id,creator_id,max_players,winner_id,end_date,start_date,name,mode,round,turn,is_open_to_all)
-    VALUES (3,21,6,null,null, null,'Partida completa esperando','COOPERATIVO',0,0,true);
+    VALUES (3,21,6,null,null, null,'Partida completa esperando','COOPERATIVE',0,0,true);
 
 INSERT INTO matches(id,creator_id,max_players,winner_id,end_date,start_date,name,mode,round,turn,is_open_to_all)
     VALUES (4,10,3,null,'2024-11-08', '2024-11-07','Partida terminada','BATTLEROYALE',8,1,true);
