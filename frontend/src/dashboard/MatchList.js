@@ -29,7 +29,7 @@ export default function MatchList() {
 
     async function handleClickJoin(matchToJoin) {
         setMessage(null);
-        await fetch("/api/v1/matches/" + matchToJoin.id + "/users/" + actualUser.id, {
+        await fetch("/api/v1/matches/" + matchToJoin.id + "/users/" + actualUser.id + "?filter=join", {
             headers: {
                 "Content-Type": "application/json",
                 Authorization: `Bearer ${jwt}`,
@@ -58,7 +58,7 @@ export default function MatchList() {
 
     async function handleClickWatch(matchToWatch) {
         setMessage(null);
-        await fetch("/api/v1/matches/" + matchToWatch.id + "/users/" + actualUser.id, {
+        await fetch("/api/v1/matches/" + matchToWatch.id + "/users/" + actualUser.id + "?filter=watch", {
             headers: {
                 "Content-Type": "application/json",
                 Authorization: `Bearer ${jwt}`,

@@ -16,7 +16,7 @@ export default async function retrieveUserIsPlaying(navigate, matchId, page, isS
             const jsonResponse = await response.json();
             const match = jsonResponse[0];
             //El jugador está en el dashboard y está metido en partida
-            if(!matchId && match){
+            if (!matchId && match) {
                 //window.alert("You're already in a match!")
                 if(match.status != "ESPERANDO"){
                     console.log("You should be in the match not in the dashboard!")
@@ -33,8 +33,9 @@ export default async function retrieveUserIsPlaying(navigate, matchId, page, isS
                         }
                     });
                 }
-            //El jugador está en lobby o match
-            } else if (matchId){
+                //El jugador está en lobby o match
+            } else if (matchId) {
+
                 //Pero el jugador no está en partida
                 if(!match && !isSpectating) {
                     console.log("You should be in the dashboard not everywhere else!")
