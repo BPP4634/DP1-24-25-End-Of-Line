@@ -19,6 +19,7 @@ public class CooperativoMatchBuilder extends AbstractMatchBuilder {
         match.setPlayers(List.of(creator));
         match.setMatchGuests(matchGuests);
         match.setMaxPlayers(maxPlayers);
+        match.setIsOpenToAll(isOpenToAll);
         return match;
     }
 

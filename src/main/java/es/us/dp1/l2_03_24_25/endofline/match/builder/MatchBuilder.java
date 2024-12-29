@@ -20,5 +20,7 @@ public interface MatchBuilder {
 
     MatchBuilder withMaxPlayers(Integer maxPlayers);
 
+    MatchBuilder withIsOpenToAll(Boolean isOpenToAll);
+
     Match build();
 }

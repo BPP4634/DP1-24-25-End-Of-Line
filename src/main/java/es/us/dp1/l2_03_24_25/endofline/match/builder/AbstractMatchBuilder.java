@@ -16,6 +16,8 @@ public abstract class AbstractMatchBuilder implements MatchBuilder {
 
     protected Integer maxPlayers;
 
+    protected Boolean isOpenToAll;
+
     @Override
     public MatchBuilder withName(String name) {
         this.name = name;
@@ -43,6 +45,12 @@ public abstract class AbstractMatchBuilder implements MatchBuilder {
     @Override
     public MatchBuilder withMaxPlayers(Integer maxPlayers) {
         this.maxPlayers = maxPlayers;
+        return this;
+    }
+
+    @Override
+    public MatchBuilder withIsOpenToAll(Boolean isOpenToAll) {
+        this.isOpenToAll = isOpenToAll;
         return this;
     }
 

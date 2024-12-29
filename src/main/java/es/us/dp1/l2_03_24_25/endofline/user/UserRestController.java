@@ -15,6 +15,7 @@
  */
 package es.us.dp1.l2_03_24_25.endofline.user;
 
+import java.util.Comparator;
 import java.util.List;
 
 import jakarta.validation.Valid;
@@ -99,7 +100,7 @@ class UserRestController {
 		} else {
 			throw new AccessDeniedException();
 		}
-		List<UserDTO> res = users.stream().map(UserDTO::new).toList();
+		List<UserDTO> res = users.stream().map(UserDTO::new).sorted(Comparator.comparing(UserDTO::getId)).toList();
 		return new ResponseEntity<>(res, HttpStatus.OK);
 	}
 
@@ -117,7 +118,7 @@ class UserRestController {
 		} else {
 			throw new AccessDeniedException();
 		}
-		List<UserDTO> res = users.stream().map(UserDTO::new).toList();
+		List<UserDTO> res = users.stream().map(UserDTO::new).sorted(Comparator.comparing(UserDTO::getId)).toList();
 		return new ResponseEntity<>(res, HttpStatus.OK);
 	}
 
