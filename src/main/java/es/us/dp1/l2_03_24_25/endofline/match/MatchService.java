@@ -310,7 +310,8 @@ public class MatchService {
             }
         }
         if (!matchIsEnded) {
-            User nextPlayer = players.get(match.getTurn());
+            List<User> playersOrder = match.getMatchOrder();
+            User nextPlayer = playersOrder.get(match.getTurn());
             if (match.getLosers().contains(nextPlayer)) {
                 updateNewTurn(match);
             } else {
