@@ -25,6 +25,7 @@ import java.util.stream.Collectors;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -91,10 +92,11 @@ public class UserService {
 	}
 
 	@Transactional(readOnly = true)
-	public List<User> findAllByPage(Pageable pageable) {
+	public Page<User> findAllByPage(Pageable pageable) {
 		return userRepository.findAll(pageable);
 	}
 
+	@Transactional(readOnly = true)
 	public Iterable<User> findAllByAuthority(String auth) {
 		return userRepository.findAllByAuthority(auth);
 	}
@@ -148,8 +150,7 @@ public class UserService {
 
 	@Transactional(readOnly = true)
 	public List<User> findAllFriendsOnline(User user, Pageable pageable) {
-		List<User> res = userRepository.findAllFriends(user.getId(), pageable).stream().filter(f -> f.getOnline()).toList();
-		return res;
+		return userRepository.findAllFriendsOnline(user.getId(), pageable);
 	}
 
 	@Transactional(readOnly = true)

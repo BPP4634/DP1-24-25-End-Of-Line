@@ -3,13 +3,14 @@ package es.us.dp1.l2_03_24_25.endofline.user;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 
 public interface UserRepository extends CrudRepository<User, Integer> {
 
-	List<User> findAll(Pageable pageable);
+	Page<User> findAll(Pageable pageable);
 
 	Optional<User> findByUsername(String username);
 
@@ -25,6 +26,9 @@ public interface UserRepository extends CrudRepository<User, Integer> {
 
 	@Query("SELECT u.friends FROM User u WHERE u.id = :userId")
 	List<User> findAllFriends(Integer userId, Pageable pageable);
+
+	@Query("SELECT u.friends FROM User u INNER JOIN u.friends f WHERE u.id = :userId AND f.online")
+	List<User> findAllFriendsOnline(Integer userId, Pageable pageable);
 
 	@Query("SELECT u.friendRequests FROM User u WHERE u.id = :userId")
 	List<User> findAllFriendRequests(Integer userId, Pageable pageable);

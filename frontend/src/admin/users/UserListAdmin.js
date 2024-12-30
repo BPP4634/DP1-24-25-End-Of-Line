@@ -1,41 +1,53 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Button, ButtonGroup, Table } from "reactstrap";
 import tokenService from "../../services/token.service";
 import "../../static/css/admin/adminPage.css";
 import deleteFromList from "../../util/deleteFromList";
 import getErrorModal from "../../util/getErrorModal";
-import useFetchState from "../../util/useFetchState";
 
 const jwt = tokenService.getLocalAccessToken();
 
 export default function UserListAdmin() {
   const [message, setMessage] = useState(null);
   const [visible, setVisible] = useState(false);
-  const [page, setPage] = useState(0);
-  const [pageSize, ] = useState(8);
-  const [users, setUsers] = useFetchState(
-    [],
-    `/api/v1/users?page=${page}&size=${pageSize}`,
-    jwt,
-    setMessage,
-    setVisible
-  );
   const [alerts, setAlerts] = useState([]);
+  const [page, setPage] = useState(0);
+  const [, setCount] = useState(0);
+  const [pageSize, ] = useState(8);
+  const [data, setData] = useState({ content: [], size: 8, first: true, last: false });
+  const [users, setUsers] = useState(data.content);
+
+  useEffect(() => {
+    fetch(`/api/v1/users?page=${page}&size=${pageSize}`, {
+      headers: {
+        "Authorization": `Bearer ${jwt}`,
+      },
+    }).then((response) => response.json()).then(json => {
+      if (json.message) {
+        setMessage(json.message);
+        setVisible(json.setVisible);
+      } else {
+        setData(json);
+        setCount(json.totalElements);
+      }
+    }).catch((error) => { window.alert(error); });
+  }, [page, pageSize]);
+
 
   function handleNextPage() {
-    if (users.length === pageSize) {
+    if (!data.last) {
       setPage(page + 1);
     }
   }
 
   function handlePreviousPage() {
-    if (page > 0) {
+    if (!data.first) {
       setPage(page - 1);
     }
   }
 
-  const userList = users.map((user) => {
+  const userList = data.content.map((user) => {
     return (
       <tr key={user.id}>
         <td>{user.username}</td>
@@ -96,13 +108,13 @@ export default function UserListAdmin() {
         </Table>
       </div>
       <div>
-        <Button color="success" onClick={handlePreviousPage}>
+        {!data.first && <Button color="success" onClick={handlePreviousPage}>
           {"<<"}
-        </Button>
+        </Button>}
         <span style={{ color: 'white' }}>  Page {page + 1}  </span>
-        <Button color="success" onClick={handleNextPage}>
+        {!data.last && <Button color="success" onClick={handleNextPage}>
           {">>"}
-        </Button>
+        </Button>}
       </div>
     </div>
   );
