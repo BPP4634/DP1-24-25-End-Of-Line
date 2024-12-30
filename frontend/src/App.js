@@ -96,8 +96,8 @@ function App() {
                 <Route path="/logout" element={<Logout />} />
                 <Route path="/login" element={<Login />} />
                 <Route path="/developers" element={<DeveloperList />} />
-                <Route path="/profile" exact={true} element={<PrivateRoute><Profile /></PrivateRoute>} />
-                <Route path="/profile/edit" exact={true} element={<PrivateRoute><UserEdit /></PrivateRoute>} />
+                <Route path="/profile/:userId" exact={true} element={<PrivateRoute><Profile /></PrivateRoute>} />
+                <Route path="/profile/:userId/edit" exact={true} element={<PrivateRoute><UserEdit /></PrivateRoute>} />
                 <Route path="/social" exact={true} element={<PrivateRoute><Social /></PrivateRoute>} />
                 <Route path="/social/users" exact={true} element={<PrivateRoute><UserList /></PrivateRoute>} />
                 <Route path="/social/friends" exact={true} element={<PrivateRoute><FriendList /></PrivateRoute>} />

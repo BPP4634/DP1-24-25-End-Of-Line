@@ -22,6 +22,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
 import org.springframework.security.config.annotation.web.WebSecurityConfigurer;
@@ -68,6 +69,7 @@ class UserControllerTests {
 
 	private Authorities auth, auth1, auth2;
 	private User user, logged;
+	private Pageable pageable;
 
 	@BeforeEach
 	void setup() {
@@ -88,6 +90,8 @@ class UserControllerTests {
 		user.setUsername("user");
 		user.setPassword("password");
 		user.setAuthority(auth);
+
+		pageable = PageRequest.of(0, 10);
 
 		when(this.userService.findCurrentUser()).thenReturn(getUserFromDetails(
 				(UserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal()));
@@ -210,10 +214,11 @@ class UserControllerTests {
 		juan.setUsername("Juan");
 
 		when(this.userService.findUserById(TEST_USER_ID)).thenReturn(user);
-		when(this.userService.findAllNoFollowingUsers(user, any(Pageable.class))).thenReturn(List.of(sara, juan));
+		when(this.userService.findAllNoFollowingUsers(user, pageable)).thenReturn(List.of(sara, juan));
 
 		mockMvc.perform(
-				get(BASE_URL + "/{userId}/friends", TEST_USER_ID).param("following", "false").param("online", "false"))
+				get(BASE_URL + "/{userId}/friends", TEST_USER_ID).param("following", "false").param("online", "false")
+				.param("page", "0").param("size", "10"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.size()").value(2))
 				.andExpect(jsonPath("$[?(@.id == 2)].username").value("Sara"))
@@ -234,10 +239,11 @@ class UserControllerTests {
 		juan.setUsername("Juan");
 
 		when(this.userService.findUserById(TEST_USER_ID)).thenReturn(user);
-		when(this.userService.findAllFriends(user, any(Pageable.class))).thenReturn(List.of(sara, juan));
+		when(this.userService.findAllFriends(user, pageable)).thenReturn(List.of(sara, juan));
 
 		mockMvc.perform(
-				get(BASE_URL + "/{userId}/friends", TEST_USER_ID).param("following", "true").param("online", "false"))
+				get(BASE_URL + "/{userId}/friends", TEST_USER_ID).param("following", "true").param("online", "false")
+				.param("page", "0").param("size", "10"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.size()").value(2))
 				.andExpect(jsonPath("$[?(@.id == 2)].username").value("Sara"))
@@ -258,10 +264,11 @@ class UserControllerTests {
 		juan.setUsername("Juan");
 
 		when(this.userService.findUserById(TEST_USER_ID)).thenReturn(user);
-		when(this.userService.findAllFriendsOnline(user, any(Pageable.class))).thenReturn(List.of(sara, juan));
+		when(this.userService.findAllFriendsOnline(user, pageable)).thenReturn(List.of(sara, juan));
 
 		mockMvc.perform(
-				get(BASE_URL + "/{userId}/friends", TEST_USER_ID).param("following", "true").param("online", "true"))
+				get(BASE_URL + "/{userId}/friends", TEST_USER_ID).param("following", "true").param("online", "true")
+				.param("page", "0").param("size", "10"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.size()").value(2))
 				.andExpect(jsonPath("$[?(@.id == 2)].username").value("Sara"))
@@ -306,9 +313,9 @@ class UserControllerTests {
 		juan.setUsername("Juan");
 
 		when(this.userService.findUserById(TEST_USER_ID)).thenReturn(user);
-		when(this.userService.findAllFriendRequests(user, any(Pageable.class))).thenReturn(List.of(sara, juan));
+		when(this.userService.findAllFriendRequests(user, pageable)).thenReturn(List.of(sara, juan));
 
-		mockMvc.perform(get(BASE_URL + "/{userId}/friendrequests", TEST_USER_ID)).andExpect(status().isOk())
+		mockMvc.perform(get(BASE_URL + "/{userId}/friendrequests?page=0&size=10", TEST_USER_ID)).andExpect(status().isOk())
 				.andExpect(jsonPath("$.size()").value(2))
 				.andExpect(jsonPath("$[?(@.id == 2)].username").value("Sara"))
 				.andExpect(jsonPath("$[?(@.id == 3)].username").value("Juan"));

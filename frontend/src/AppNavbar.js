@@ -4,6 +4,8 @@ import { Link } from 'react-router-dom';
 import tokenService from './services/token.service';
 import jwt_decode from "jwt-decode";
 
+const userJWT = tokenService.getUser()
+
 function AppNavbar() {
 
     const [roles, setRoles] = useState([]);
@@ -25,18 +27,16 @@ function AppNavbar() {
     }, [jwt]);
 
     function sendLogoutRequest() {
-        const jwt = window.localStorage.getItem("jwt");
         if (jwt || typeof jwt === "undefined") {
             fetch(
-                "/api/v1/auth/logout",
+                `/api/v1/auth/logout/${userJWT.id}`,
                 {
-                    method: "POST",
+                    method: "PUT",
                     headers: {
                         Authorization: `Bearer ${jwt}`,
                         Accept: "application/json",
                         "Content-Type": "application/json",
-                    },
-                    body: JSON.stringify(username),
+                    }
                 }
             )
                 .then((response) => response.json())
@@ -119,7 +119,7 @@ function AppNavbar() {
                     <NavLink style={{ color: "white" }} id="docs" tag={Link} to="/docs">Docs</NavLink>
                 </NavItem>
                 <NavItem>
-                    <NavLink style={{ color: "white" }} id="profile" tag={Link} to="/profile">{username}</NavLink>
+                <NavLink style={{ color: "white" }} id="profile" tag={Link} to={`/profile/${userJWT.id}`}>{username}</NavLink>
                 </NavItem>
                 <NavItem className="d-flex">
                     <NavLink style={{ color: "white", cursor: "pointer" }} id="logout" onClick={toggleModal}>

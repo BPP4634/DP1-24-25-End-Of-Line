@@ -87,6 +87,7 @@ export default function Dashboard() {
                 </ButtonGroup>
             </div>
             <MatchList />
+            <br></br>
             <div className="button-dashboard-container">
                 <Button outline color="success" className="button-bottom-right"
                     style={{ textDecoration: "none" }}
@@ -94,7 +95,7 @@ export default function Dashboard() {
                     Create match
                 </Button>
             </div>
-            <div className="hero-div">
+            <div className="hero-div" style={{ marginTop: '20px'}}>
                 <h3 style={{ color: 'white' }}>
                     {friendsList.length === 0
                         ? "No friends are online"
