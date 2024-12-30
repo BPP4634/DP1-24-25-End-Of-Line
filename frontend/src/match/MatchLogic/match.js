@@ -119,10 +119,13 @@ export class Match {
         player.history.push(pos)
         if(isNewMove){
             player.placed.push({ card, pos })
-            const legalMoves = this.getLegalPositions(playerId)
+            
             if(player.energyUsing === "REVERSE"){
                 player.energyUsing = null
             }
+
+            const legalMoves = this.getLegalPositions(playerId, false)
+
             if (player.placed.length === this.getMaxCardsToPlace(playerId) || legalMoves.length === 0) {
                 const cardsFormatted = player.placed.map(({ card, pos }) => card.exportPlacedCard(pos))
                 sendMovesToBackend(this, player.id, cardsFormatted);
@@ -141,10 +144,10 @@ export class Match {
         return this.board[this.getIndex(player.getPosition(index))]
     }
 
-    getLegalPositions(playerId) {
+    getLegalPositions(playerId, isUsingReverse) {
         const player = this.getPlayerById(playerId)
 
-        const index = player.energyUsing === "REVERSE"? 2:1;
+        const index = isUsingReverse && this.round > 2? 2:1;
 
         const lastCard = this.getLastCardOfPlayer(playerId, index);
         const positions = lastCard.outputs.map(dir => {

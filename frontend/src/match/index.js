@@ -86,7 +86,7 @@ export default function MatchApp() {
 
     useEffect(() => {
         if(m && !match){
-            console.log("Inicialización match")
+            //console.log("Inicialización match")
             const newMatch = new Match(getSizeOfBoard(m.players.length))
             
             const ownPlayerId = isPlaying ? currentUser.id : null
@@ -106,12 +106,12 @@ export default function MatchApp() {
                     }
                 })
                 .then(() => {
-                    console.log("Terminado de obtener todo")
+                    //console.log("Terminado de obtener todo")
                     setMatch(newMatch);
                 });
             
         } else if(m) {
-            console.log("Actualización match")
+            //console.log("Actualización match")
             match.updateMatch(m, true)
         }
        
@@ -119,30 +119,28 @@ export default function MatchApp() {
 
 
     useEffect(() => {
-        
         //TODO: arreglar este código espaguetti
         if(match && !playerSelected){
             setPlayerSelected(match.playerPlaying)
         } 
-
-        if (!match || !selectedCard) {
-            if (match) {
-                setLegalMoves([]);
-                if (!isLoserScreenVisible && match.losers.find((p) => p.id === currentUser.id)) {
-                    setIsLoserScreenVisible(true);
-                } else if(!isWinnerScreenVisible && match.winner && match.winner.id === currentUser.id){
-                    setIsWinnerScreenVisible(true);
-                }
-            }
-            return;
+        
+        if (!selectedCard) {
+            setLegalMoves([]);
+        } else if(match){
+            const moves = match.getLegalPositions(currentUser.id, match.playerPlaying.energyUsing === "REVERSE");
+            setLegalMoves(moves);
         }
-        const moves = match.getLegalPositions(currentUser.id);
-        if(match.playerPlaying.id === currentUser.id && moves.length === 0){
-            setIsLoserScreenVisible(true)
-            sendMovesToBackend(match, currentUser.id, [])
-        }
-        setLegalMoves(moves);
     }, [match, selectedCard]);
+
+    useEffect(() => {
+        console.log(match)
+    }, [match])
+
+    if (match && isPlaying && !isLoserScreenVisible && match.losers.find((p) => p.id == currentUser.id)) {
+        setIsLoserScreenVisible(true);
+    } else if(match && isPlaying && !isWinnerScreenVisible && match.winner && match.winner.id == currentUser.id){
+        setIsWinnerScreenVisible(true);
+    }
 
     const handleSpectateButton = () => {
         setIsLoserScreenVisible(false);
@@ -238,8 +236,8 @@ export default function MatchApp() {
     return (
         <>  { match && (
             <>
-                <LoserNotification isVisible={ isLoserScreenVisible} setIsVisible = {setIsLoserScreenVisible}handleExit={ toggleExitModalLost } handleSpectate={ handleSpectateButton } />
-                <WinnerNotification isVisible={ isWinnerScreenVisible} handleExit={ handleClickExit }/>
+                <LoserNotification isVisible={ isLoserScreenVisible} setIsVisible = {setIsLoserScreenVisible} handleExit={ () => {navigate('/dashboard/active')} } handleSpectate={ handleSpectateButton } />
+                <WinnerNotification isVisible={ isWinnerScreenVisible} handleExit={ () => navigate('/dashboard/active') }/>
             </>)}
             <div className='match-page-container'>
                 <div className='match-status-container'>
@@ -247,7 +245,7 @@ export default function MatchApp() {
                     <>
                         <PlayerSelection match={match} playerSelectedState={[playerSelected, setPlayerSelected]} autoWatchState={[autoWatch, setAutoWatch]}/>
                         <Chat match={match} />
-                        <Clock start={match.playerPlaying.startTime}/>
+                        <Clock start={match.playerPlaying.startTime} player={isPlaying ? match.getPlayerById(currentUser.id) : null} match={match}/>
                     </>)}
                 </div>
                 <div className="main-info-match-container">
@@ -315,7 +313,7 @@ export default function MatchApp() {
                         "Are you sure you want to leave spectating this match?"}
                 </ModalBody>
                 <ModalFooter>
-                    <Button color="danger" onClick={handleClickExit}>Yes, leave</Button>
+                    <Button color="danger" onClick={() => isPlaying? handleClickExit():navigate('/dashboard/active')}>Yes, leave</Button>
                     <Button color="secondary" onClick={toggleExitModal}>Cancel</Button>
                 </ModalFooter>
             </Modal>

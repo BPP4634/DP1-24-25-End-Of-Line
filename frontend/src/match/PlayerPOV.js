@@ -10,7 +10,7 @@ import { beautifyEnergy } from "./MatchLogic/utils";
 export default function PlayerPOV({ isModifiable, isVisible, player, selectedCardState, onSelectEnergy, match}) {
 
     const playerHandCardsSvg = playerColoring[player.color];
-    const needToDraw = isModifiable && player.placed.length === 0 && player.hand.length < player.getMaxCardsInHand()
+    const needToDraw = isModifiable && player.placed.length === 0 && player.hand.length < player.getMaxCardsInHand() && player.hand.length > 0
     const canUseEnergy = player.placed.length === 0 && !player.energyUsing && !selectedCardState[0] && match.round >= 3
     const clickStyle = isModifiable && !needToDraw ? "pointer" : "default";
     const isAllowedInThisTurn = player.placed.length < match.getMaxCardsToPlace(player.id);

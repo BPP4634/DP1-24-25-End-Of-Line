@@ -22,7 +22,7 @@ export async function sendMovesToBackend(match, playerId, cards){
         body: JSON.stringify(cards)
     }).then((response) => {
         if (response.status !== 200) {
-            window.alert("Invalid cards");
+            window.alert("Whoopsies");
         }
         getMatch(match.id).then((m) => {
             match.updateMatch(m, true)
@@ -119,7 +119,6 @@ export async function getStateOfPlayer(match, playerId){
             const handJSON = response.json();
             handJSON.then((state) => {
                 const player = match.getPlayerById(playerId)
-                console.log(state.startTime)
                 player.startTime = state.startTime
                 player.energy = state.energy
                 player.energyUsing = state.energyType
