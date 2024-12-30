@@ -77,26 +77,30 @@ export default function FriendList() {
             <h1 className='text-center' style={{ color: 'white', marginTop: '20px' }}>Friends</h1>
             {alerts.map((a) => a.alert)}
             {modal}
-            <div className="table-container">
-                <Table aria-label="users" className="mt-4">
-                    <thead>
-                        <tr>
-                            <th className="text-center">User</th>
-                            <th className="text-center">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>{friendList}</tbody>
-                </Table>
-            </div>
-            <div>
-                <Button color="success" onClick={handlePreviousPage}>
-                    {"<<"}
-                </Button>
-                <span style={{ color: 'white' }}>  Page {page + 1}  </span>
-                <Button color="success" onClick={handleNextPage}>
-                    {">>"}
-                </Button>
-            </div>
+            {friendList.length === 0 ?
+                <div className="hero-div" style={{ color: 'white' }}>You don't have any friends yet</div> :
+                <div>
+                    <div className="table-container">
+                        <Table aria-label="users" className="mt-4">
+                            <thead>
+                                <tr>
+                                    <th className="text-center">User</th>
+                                    <th className="text-center">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>{friendList}</tbody>
+                        </Table>
+                    </div>
+                    <div className="text-center">
+                        <Button color="success" onClick={handlePreviousPage}>
+                            {"<<"}
+                        </Button>
+                        <span style={{ color: 'white' }}>  Page {page + 1}  </span>
+                        <Button color="success" onClick={handleNextPage}>
+                            {">>"}
+                        </Button>
+                    </div>
+                </div>}
             <br />
             <div className="button-social-container">
                 <Button outline color="success" className="button-bottom"

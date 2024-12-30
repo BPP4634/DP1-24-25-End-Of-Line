@@ -12,21 +12,24 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.us.dp1.l2_03_24_25.endofline.auth.payload.request.LoginRequest;
-import es.us.dp1.l2_03_24_25.endofline.auth.payload.request.LogoutRequest;
 import es.us.dp1.l2_03_24_25.endofline.auth.payload.request.SignupRequest;
 import es.us.dp1.l2_03_24_25.endofline.auth.payload.response.JwtResponse;
 import es.us.dp1.l2_03_24_25.endofline.auth.payload.response.MessageResponse;
 import es.us.dp1.l2_03_24_25.endofline.configuration.jwt.JwtUtils;
 import es.us.dp1.l2_03_24_25.endofline.configuration.services.UserDetailsImpl;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.AccessDeniedException;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
 import es.us.dp1.l2_03_24_25.endofline.user.UserService;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 import org.springframework.security.authentication.BadCredentialsException;
@@ -88,10 +91,17 @@ public class AuthController {
 		return ResponseEntity.ok(new MessageResponse("User registered successfully!"));
 	}
 
-	@PostMapping("/logout")
-	public ResponseEntity<MessageResponse> logOutUser(@RequestBody LogoutRequest logoutRequest) {
-		User user = userService.findUserByUsername(logoutRequest.getUsername());
-		userService.changeUserToOffline(user);
+	@PutMapping("/logout/{userId}")
+	@SecurityRequirement(name = "bearerAuth")
+	public ResponseEntity<MessageResponse> logOutUser(
+			@PathVariable("userId") Integer userId) {
+		User currentUser = userService.findCurrentUser();
+		User user = userService.findUserById(userId);
+		if (currentUser.getId().equals(user.getId())) {
+			userService.changeUserToOffline(user);
+		} else {
+			throw new AccessDeniedException();
+		}
 		return ResponseEntity.ok(new MessageResponse("User logged out successfully"));
 	}
 

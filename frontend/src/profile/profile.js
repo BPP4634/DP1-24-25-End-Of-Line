@@ -9,11 +9,10 @@ import useFetchState from "../util/useFetchState";
 import { useState } from "react";
 import getErrorModal from "../util/getErrorModal.js";
 import { Table } from "reactstrap";
-
-
-const userJWT = tokenService.getUser();
+import getIdFromUrl from "./../util/getIdFromUrl";
 
 export default function Profile() {
+    const id = getIdFromUrl(2)
     const jwt = tokenService.getLocalAccessToken();
     const [message, setMessage] = useState(null);
     const [visible, setVisible] = useState(false);
@@ -21,19 +20,19 @@ export default function Profile() {
     const [detailsCreated, setDetailsCreated] = useState(false);
     const [matchesPlayed,] = useFetchState(
         [],
-        `/api/v1/matches/users/${userJWT.id}?filter=played`,
+        `/api/v1/matches/users/${id}?filter=played`,
         jwt,
         setMessage,
         setVisible);
     const [matchesCreated,] = useFetchState(
         [],
-        `/api/v1/matches/users/${userJWT.id}?filter=created`,
+        `/api/v1/matches/users/${id}?filter=created`,
         jwt,
         setMessage,
         setVisible);
     const [user,] = useFetchState(
         [],
-        `/api/v1/users/profile/${userJWT.id}`,
+        `/api/v1/users/profile/${id}`,
         jwt,
         setMessage,
         setVisible);
@@ -78,13 +77,13 @@ export default function Profile() {
     const navigate = useNavigate();
 
     const buttonClick = () => {
-        navigate('/profile/edit');
+        navigate(`/profile/${id}/edit`);
     }
 
     return (
         <div className="profile-page-container">
             <div className="vertically-centered">
-                <h1 className="text-center" style={{color: 'white'}}> Profile of {userJWT.username} </h1>
+            <h1 className="text-center" style={{color: 'white'}}> Profile of {user.username} </h1>
                 <br/>
                 <div className="table-dashboard">
                 <h3 className='text-center' style={{ color: 'white', marginTop: '30px'}}>Matches Played: {matchesPlayedList.length}</h3>

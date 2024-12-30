@@ -38,6 +38,7 @@ import org.springframework.web.bind.annotation.RestController;
 import es.us.dp1.l2_03_24_25.endofline.auth.payload.response.MessageResponse;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.AccessDeniedException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
+import es.us.dp1.l2_03_24_25.endofline.user.payload.EditUserRequest;
 import es.us.dp1.l2_03_24_25.endofline.util.AuxForPageable;
 import es.us.dp1.l2_03_24_25.endofline.util.RestPreconditions;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -250,12 +251,15 @@ class UserRestController {
 	@ResponseStatus(HttpStatus.OK)
 	public ResponseEntity<UserDTO> updateOwnUserProfile(
 			@PathVariable("userId") Integer userId,
-			@RequestBody @Valid User user) {
+			@RequestBody @Valid EditUserRequest userRequest) {
 		User currentUser = userService.findCurrentUser();
 		if (!currentUser.getId().equals(userId)) {
 			throw new AccessDeniedException();
 		}
-		RestPreconditions.checkNotNull(userService.findUserById(userId), "User", "ID", userId);
+		User user = userService.findUserById(userId);
+		RestPreconditions.checkNotNull(user, "User", "ID", userId);
+		user.setUsername(userRequest.getUsername());
+		user.setPassword(userRequest.getPassword());
 		UserDTO updatedUser = new UserDTO(this.userService.updateUser(user, userId));
 		return new ResponseEntity<>(updatedUser, HttpStatus.OK);
 	}
