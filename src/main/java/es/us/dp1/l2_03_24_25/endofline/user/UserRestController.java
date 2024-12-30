@@ -21,6 +21,7 @@ import java.util.List;
 import jakarta.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -61,16 +62,13 @@ class UserRestController {
 	}
 
 	@GetMapping
-	public ResponseEntity<List<User>> findAll(
-			@RequestParam(name = "auth", required = false) String auth,
-			@RequestParam(name = "page", required = false) Integer page,
-			@RequestParam(name = "size", required = false) Integer size) {
-		List<User> res;
-		Pageable pageable = AuxForPageable.obtainPage(page, size);
+	public ResponseEntity<Page<User>> findAll(
+			@RequestParam(name = "auth", required = false) String auth, Pageable pageable) {
+		Page<User> res;
 		User currentUser = userService.findCurrentUser();
 		if (currentUser.hasAuthority(ADMIN)) {
 			if (auth != null) {
-				res = (List<User>) userService.findAllByAuthority(auth);
+				res = (Page<User>) userService.findAllByAuthority(auth);
 			} else
 				res = userService.findAllByPage(pageable);
 		} else {

@@ -22,6 +22,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
@@ -122,7 +123,7 @@ class UserControllerTests {
 		juan.setId(3);
 		juan.setUsername("Juan");
 
-		when(this.userService.findAllByPage(any(Pageable.class))).thenReturn(List.of(user, sara, juan));
+		when(this.userService.findAllByPage(any(Pageable.class))).thenReturn(new PageImpl<>(List.of(user, sara, juan)));
 
 		mockMvc.perform(get(BASE_URL)).andExpect(status().isOk()).andExpect(jsonPath("$.size()").value(3))
 				.andExpect(jsonPath("$[?(@.id == 1)].username").value("user"))
@@ -143,7 +144,7 @@ class UserControllerTests {
 		juan.setId(3);
 		juan.setUsername("Juan");
 
-		when(this.userService.findAllByPage(any(Pageable.class))).thenReturn(List.of(user, sara, juan));
+		when(this.userService.findAllByPage(any(Pageable.class))).thenReturn(new PageImpl<>(List.of(user, sara, juan)));
 
 		mockMvc.perform(get(BASE_URL)).andExpect(status().isForbidden())
 				.andExpect(result -> assertTrue(result.getResolvedException() instanceof AccessDeniedException));

@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.transaction.annotation.Transactional;
@@ -57,8 +58,8 @@ class UserServiceTests {
 
     @Test
     void shouldFindAllUsersByPage() {
-        List<User> users = this.userService.findAllByPage(PageRequest.of(0, 10));
-        assertEquals(10, users.size());
+        Page<User> users = this.userService.findAllByPage(PageRequest.of(0, 10));
+        assertEquals(10, users.getSize());
     }
 
 	@Test
