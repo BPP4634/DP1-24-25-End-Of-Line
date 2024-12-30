@@ -70,6 +70,8 @@ class MatchRestController {
         Match match = matchService.findMatchById(matchId);
         if (match == null) {
             throw new ResourceNotFoundException("Match " + matchId + " not found");
+        } else if (match.getStartDate() != null && match.getEndDate() == null) {
+            matchService.checkTimeHasPassed(match);
         }
         MatchDTO m = new MatchDTO(match);
         return new ResponseEntity<>(m, HttpStatus.OK);

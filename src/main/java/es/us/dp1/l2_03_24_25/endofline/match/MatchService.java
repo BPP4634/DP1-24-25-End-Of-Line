@@ -192,16 +192,33 @@ public class MatchService {
     }
 
     @Transactional
-    public void checkGameOver(Match match) {
+    public void checkTimeHasPassed(Match match) {
         List<User> players = new ArrayList<>(match.getMatchOrder());
         User playerNow = players.get(match.getTurn());
         State sp = stateService.getTurnOfPlayer(match, playerNow);
-        List<Card> allCardsPlaced = cardService.getAllCards(match, true);
-        LocalDateTime tiempoMaximo = sp.getStartTime().plusSeconds(60);
-        LocalDateTime tiempoReal = LocalDateTime.now();
-        if (tiempoReal.isAfter(tiempoMaximo)) {
+        LocalDateTime maxTime = sp.getStartTime().plusSeconds(60);
+        LocalDateTime realTime = LocalDateTime.now();
+        if (realTime.isAfter(maxTime)) {
             markLoserFromMatch(match, playerNow);
+            checkFinishMatch(match, players);
         }
+        if (realTime.isAfter(maxTime.plusSeconds(5))) {
+            updateNewTurn(match);
+        }
+    }
+
+    @Transactional
+    public void checkFinishMatch(Match match, List<User> players) {
+        players.removeAll(match.getLosers());
+        if (players.size() < 2) {
+            finishMatch(match, players);
+        }
+    }
+
+    @Transactional
+    public void checkGameOver(Match match) {
+        List<User> players = new ArrayList<>(match.getMatchOrder());
+        List<Card> allCardsPlaced = cardService.getAllCards(match, true);
         for (User player : players) {
             Boolean playerHasPossiblePositions = true;
             Boolean playerHasPossiblePositionsUsingReverse = true;
@@ -210,12 +227,12 @@ public class MatchService {
             playerHasPossiblePositions = checkPossiblePositions(match, player, allCardsPlaced, state);
             if (state.getEnergy() > 0 && match.getRound() >= 3) {
                 state.setEnergyType(EnergyType.REVERSE);
-                playerHasPossiblePositionsUsingReverse = checkPossiblePositions(match, playerNow,
+                playerHasPossiblePositionsUsingReverse = checkPossiblePositions(match, player,
                         allCardsPlaced, state);
                 state.setEnergyType(null);
                 if (match.getMode().equals(MatchMode.COOPERATIVE)) {
                     state.setEnergyType(EnergyType.JUMP_TEAMMATE);
-                    playerHasPossiblePositionsUsingJumpTeamMate = checkPossiblePositionsForCooperative(match, playerNow,
+                    playerHasPossiblePositionsUsingJumpTeamMate = checkPossiblePositionsForCooperative(match, player,
                             allCardsPlaced, state);
                     state.setEnergyType(null);
                 }
@@ -228,10 +245,7 @@ public class MatchService {
                 markLoserFromMatch(match, player);
             }
         }
-        players.removeAll(match.getLosers());
-        if (players.size() < 2) {
-            finishMatch(match, players);
-        }
+        checkFinishMatch(match, players);
     }
 
     private Boolean checkPossiblePositions(Match match, User p, List<Card> allCardsPlaced, State state) {
