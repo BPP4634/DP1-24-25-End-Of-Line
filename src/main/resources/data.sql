@@ -28,7 +28,14 @@ INSERT INTO appusers(id,username,password,authority) VALUES (24,'Nano','$2a$10$D
 INSERT INTO appusers(id,username,password,authority) VALUES (25,'Guisante','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
 INSERT INTO appusers(id,username,password,authority) VALUES (26,'Meowsky','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
 INSERT INTO appusers(id,username,password,authority) VALUES (27,'Forever_alone','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
+INSERT INTO appusers(id,username,password,authority) VALUES (28,'Random','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
+INSERT INTO appusers(id,username,password,authority) VALUES (29,'Odysseus','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
+INSERT INTO appusers(id,username,password,authority) VALUES (30,'Jon Snow','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
+INSERT INTO appusers(id,username,password,authority) VALUES (31,'Penelope','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
+INSERT INTO appusers(id,username,password,authority) VALUES (32,'the_ultimate_lifeform','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
+INSERT INTO appusers(id,username,password,authority) VALUES (33,'FastestHedgehogAlive','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
 
+INSERT INTO appusers_friends(user_id,friends_id) VALUES (29,31), (31,29);
 
 INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (1,'Experiencia basica','Juega 10 partidas o mas',10.0,'https://cdn-icons-png.flaticon.com/512/5243/5243423.png','GAMES_PLAYED');
 INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (2,'Explorador','Juega 25 partidas o mas',25.0,'https://cdn-icons-png.flaticon.com/512/603/603855.png','GAMES_PLAYED');
@@ -41,7 +48,6 @@ INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUE
 INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (9,'Its Super Effective!','Gana una partida usando 3 veces el mismo potenciador',10.0,'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTE972QxNYJ1htz45hUPn79zICQlD9XZvptFw&s','IN_GAME');
 INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (10,'Nevermind','Gana una partida sin usar potenciadores',20.0,'https://seeklogo.com/images/N/nirvana-logo-7F1DF5AC2E-seeklogo.com.png','IN_GAME');
 INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (11,'TEAM KILL!','Haz que todos los jugadores rivales(minimo 3) en una partida battle royale pierdan por chocarse con tu linea',40.0,'https://a.thumbs.redditmedia.com/n82C6vrtXGUhVHW-7RDQd-b1x0UBCLBlbIlf3ay35D0.png','IN_GAME');
-INSERT INTO appusers(id,username,password,authority) VALUES (28,'Random','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
 
 INSERT INTO matches(id,creator_id,max_players,winner_id,end_date,start_date,name,mode,round,turn,is_open_to_all)
     VALUES (1,4,3,null,null,'2024-11-07','Partida empezada','BATTLEROYALE',2,0,true);
@@ -57,6 +63,15 @@ INSERT INTO matches(id,creator_id,max_players,winner_id,end_date,start_date,name
 
 INSERT INTO matches(id,creator_id,max_players,winner_id,end_date,start_date,name,mode,round,turn,is_open_to_all)
     VALUES (5,27,4,null,null, null,'Feel free to join!','BATTLEROYALE',0,0,true);
+
+INSERT INTO matches(id,creator_id,max_players,winner_id,end_date,start_date,name,mode,round,turn,is_open_to_all)
+    VALUES (6,29,2,null,null, null,'I miss my wife :(','BATTLEROYALE',0,0,false);
+
+INSERT INTO matches(id,creator_id,max_players,winner_id,end_date,start_date,name,mode,round,turn,is_open_to_all)
+    VALUES (7,30,8,null,null, null,'Battle of the bastards','COOPERATIVE',0,0,true);
+
+INSERT INTO matches(id,creator_id,max_players,winner_id,end_date,start_date,name,mode,round,turn,is_open_to_all)
+    VALUES (8,32,8,null,null, null,'1 VS 1','BATTLEROYALE',0,0,true);
 
 INSERT INTO matches_players(match_id,players_id) VALUES (1,4);
 INSERT INTO matches_players(match_id,players_id) VALUES (1,8);
@@ -77,6 +92,13 @@ INSERT INTO matches_players(match_id,players_id) VALUES (3,26);
 INSERT INTO matches_players(match_id,players_id) VALUES (4,10);
 INSERT INTO matches_players(match_id,players_id) VALUES (4,11);
 INSERT INTO matches_players(match_id,players_id) VALUES (5,27);
+INSERT INTO matches_players(match_id,players_id) VALUES (6,29);
+INSERT INTO matches_players(match_id,players_id) VALUES (7,30);
+INSERT INTO matches_players(match_id,players_id) VALUES (8,32);
+INSERT INTO matches_players(match_id,players_id) VALUES (8,33);
+
+INSERT INTO matches_match_guests(match_id,match_guests_id) VALUES (6,31);
+
 
 /* 0 equivale a Norte, 1 equivale a Este, 2 equivale a Sur y 3 equivale a Oeste */
 

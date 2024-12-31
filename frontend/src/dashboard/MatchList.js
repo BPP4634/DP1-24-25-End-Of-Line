@@ -27,6 +27,10 @@ export default function MatchList() {
         500
     )
 
+    if (matches.length===0 & page>0) {
+        setPage(page - 1);
+    }
+
     function handleNextPage() {
         if (matches.length === pageSize) {
             setPage(page + 1);
@@ -172,13 +176,13 @@ export default function MatchList() {
                 </Table>
             </div>
             <div>
-            <Button color="success" onClick={handlePreviousPage}>
+            {page!==0 && <Button color="success" onClick={handlePreviousPage}>
             {"<<"}
-            </Button>
+            </Button>}
             <font color="white">  Page {page + 1}  </font>
-            <Button color="success" onClick={handleNextPage}>
+            {matches.length === pageSize && <Button color="success" onClick={handleNextPage}>
             {">>"}
-            </Button>
+            </Button>}
         </div>
         </>
     )
