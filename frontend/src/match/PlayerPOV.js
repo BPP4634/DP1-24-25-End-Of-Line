@@ -24,9 +24,6 @@ export default function PlayerPOV({ isModifiable, isVisible, player, selectedCar
     async function handleExpandHand() {
         if (isModifiable && player.hand.length < player.getMaxCardsInHand() && needToDraw) {
             getHandCardsOfPlayer(match, player.id)
-                .then(() => {
-                    match.refresh(match)
-                })
         }
     }
 

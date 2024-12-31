@@ -20,6 +20,7 @@ import Clock from './Clock.js';
 import { getAllCardsPlaced, getAllInfoFromPlayer, makeEnergyMessage} from './MatchLogic/useMatch';
 import { Match } from './MatchLogic/match.js';
 import HintMessage from '../util/Hint.js';
+import updateMatchState from './MatchLogic/updateMatchState.js';
 
 //TODO: COMPLEJO E IMPORTANTE: EVITAR QUE SE REFRESQUE TANTAS VECES LA PÁGINA
 
@@ -39,16 +40,6 @@ export default function MatchApp() {
     const initialMatch = props.state ? 
                             props.state.match : 
                             null;
-
-    const [m] = useIntervalFetchState(
-        initialMatch,
-        `/api/v1/matches/${matchId}`,
-        jwt,
-        null,
-        null,
-        null,
-        1000
-    )
 
     //Estado para la partida
     const [match, setMatch] = useState(null);
@@ -79,46 +70,27 @@ export default function MatchApp() {
 
     const toggleEnergySelectedNoValue = () => setIsEnergySelected(!isEnergySelected);
     const toggleEnergySelectedWithValue = (energyUsed) => {
-        makeEnergyMessage(match, currentUser.id, energyUsed);
+        makeEnergyMessage(match, energyUsed);
         toggleEnergySelectedNoValue();
     };
 
+    const [matchAutoRefresh, setMatchAutoRefresh] = useState(true)
+    
+    useEffect(() => {
+        if(matchAutoRefresh){
+            updateMatchState([match, setMatch], matchId, jwt, currentUser.id, isPlaying)
+            setTimeout(() => {
+                setMatchAutoRefresh(false);
+                setTimeout(() => {
+                    setMatchAutoRefresh(true);
+                }, 500);
+            }, 500);
+        }
+    }, [matchAutoRefresh])
+    
     useEffect(() => {
         retrieveUserIsPlaying(navigate, matchId, page, !isPlaying);
     }, []);
-
-    useEffect(() => {
-        if(m && !match){
-            //console.log("Inicialización match")
-            const newMatch = new Match(m.players.length)
-            
-            const ownPlayerId = isPlaying ? currentUser.id : null
-            newMatch.id = m.id;
-            newMatch.idOfActualPlayer = ownPlayerId;
-            newMatch.setMatch = setMatch;
-            
-            newMatch.updateMatch(m, true)
-
-            getAllCardsPlaced(newMatch)
-                .then((cards) => {
-                    newMatch.loadBoard(cards);
-                    getAllInfoFromPlayer(newMatch, ownPlayerId);
-                    const playerPlaying = newMatch.playerPlaying;
-                    if (playerPlaying.id !== ownPlayerId){
-                        getAllInfoFromPlayer(newMatch, playerPlaying.id);
-                    }
-                })
-                .then(() => {
-                    //console.log("Terminado de obtener todo")
-                    setMatch(newMatch);
-                });
-            
-        } else if(m) {
-            //console.log("Actualización match")
-            match.updateMatch(m, true)
-        }
-       
-    }, [m])
 
     useEffect(() => {
         if(match && !playerSelected){
@@ -130,8 +102,8 @@ export default function MatchApp() {
         if (!selectedCard) {
             setLegalMoves([]);
         } else if(match){
-            const moves = match.getLegalPositions(currentUser.id, match.playerPlaying.energyUsing === "REVERSE");
-            const ownPlayer = match.getPlayerById(currentUser.id)
+            const moves = match.getLegalPositions(match.playerPlaying.energyUsing === "REVERSE");
+            const ownPlayer = match.getPlayerById(match.idOfActualPlayer)
             if(moves.length === 0 && ownPlayer.placed.length === 0 && ownPlayer.energy > 0 && match.round > 2){
                 setIsHintVisible(true)
             } else {
@@ -142,28 +114,28 @@ export default function MatchApp() {
         }
     }, [selectedCard]);
 
-    if (match && isPlaying && !isLoserScreenVisible && match.losers.find((p) => p.id == currentUser.id)) {
+    if (match && isPlaying && !isLoserScreenVisible && match.losers.find((p) => p.id == match.idOfActualPlayer)) {
         setIsLoserScreenVisible(true);
-    } else if(match && isPlaying && !isWinnerScreenVisible && match.winner && match.winner.id == currentUser.id){
+    } else if(match && isPlaying && !isWinnerScreenVisible && match.winner && match.winner.id == match.idOfActualPlayer){
         setIsWinnerScreenVisible(true);
     }
 
     const handlePlaceCard = async (pos, rotation) => {
         const card = selectedCard.clone();
-        const ownPlayer = match.getPlayerById(currentUser.id);
+        const ownPlayer = match.getPlayerById(match.idOfActualPlayer);
         const indexOfCard = ownPlayer.hand.indexOf(selectedCard);
         if (indexOfCard > -1) {
             ownPlayer.hand.splice(indexOfCard, 1);
         }
         card.rotation = mod(rotation - 2, 4) * 90;
 
-        match.makeMove(currentUser.id, pos, card, true);
+        match.makeMove(match.idOfActualPlayer, pos, card, true);
         setSelectedCard(null);
         setLegalMoves([]);
     };
 
     async function handleClickExit() {
-        const response = exitPlayerFromMatch(match, currentUser.id)
+        const response = exitPlayerFromMatch(match, match.idOfActualPlayer)
         if(response === 200){
             navigate('/dashboard/active')
         }
@@ -187,7 +159,7 @@ export default function MatchApp() {
                     <>
                         <PlayerSelection match={match} playerSelectedState={[playerSelected, setPlayerSelected]} autoWatchState={[autoWatch, setAutoWatch]}/>
                         <Chat match={match} />
-                        <Clock player={isPlaying ? match.getPlayerById(currentUser.id) : null} match={match}/>
+                        <Clock player={isPlaying ? match.getPlayerById(match.idOfActualPlayer) : null} match={match}/>
                     </>)}
                 </div>
                 <div className="main-info-match-container">
@@ -197,7 +169,7 @@ export default function MatchApp() {
                             <PlayerPOV 
                                 isModifiable={false} 
                                 player={autoWatch ? match.playerPlaying : playerSelected} 
-                                isVisible={autoWatch ? match.playerPlaying.id !== currentUser.id : playerSelected.id !== currentUser.id} 
+                                isVisible={autoWatch ? match.playerPlaying.id !== match.idOfActualPlayer : playerSelected.id !== match.idOfActualPlayer} 
                                 match={match}
                             />
                             <div style={{height: "20px", width: "100%"}}/>
@@ -209,8 +181,8 @@ export default function MatchApp() {
                             />
                             <div style={{height: "20px", width: "100%"}}/>
                             <PlayerPOV 
-                                isModifiable={ match.playerPlaying.id === currentUser.id } 
-                                player={ isPlaying ? match.getPlayerById(currentUser.id) : match.playerPlaying } 
+                                isModifiable={ match.playerPlaying.id === match.idOfActualPlayer } 
+                                player={ isPlaying ? match.getPlayerById(match.idOfActualPlayer) : match.playerPlaying } 
                                 selectedCardState={[selectedCard, setSelectedCard]}
                                 onSelectEnergy={toggleEnergySelectedNoValue} 
                                 isVisible={ isPlaying }  
@@ -228,7 +200,7 @@ export default function MatchApp() {
                                     outline 
                                     color="danger" 
                                     className="button-bottom"
-                                    onClick={match.creator && match.creator.username === currentUser.username ? toggleCreatorExitModal : toggleExitModal}>
+                                    onClick={match.creator && match.creator.id === match.idOfActualPlayer ? toggleCreatorExitModal : toggleExitModal}>
                                 Exit match
                                 </Button>  
                             </div>
@@ -272,5 +244,3 @@ export default function MatchApp() {
         
     );
 }
-
-

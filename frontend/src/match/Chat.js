@@ -11,6 +11,7 @@ export default function Chat({ match }) {
     const [message, setMessage] = useState(null);
     const [, setVisible] = useState(false);
     const [comment, setComment] = useState({ text: "" });
+
     const [chat, setChat] = useIntervalFetchState(
         [],
         `/api/v1/comments/matches/${match.id}`,

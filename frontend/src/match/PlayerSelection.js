@@ -15,9 +15,6 @@ export default function PlayerSelection({ match, playerSelectedState, autoWatchS
         if(!autoWatch){
             setPlayerSelected(player)
             getHandCardsOfPlayer(match, player.id)
-                .then(() => {
-                    match.refresh(match)
-                })
         }
     }
 

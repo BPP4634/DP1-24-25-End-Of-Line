@@ -25,7 +25,7 @@ export async function sendMovesToBackend(match, playerId, cards){
             window.alert("Whoopsies");
         }
         getMatch(match.id).then((m) => {
-            match.updateMatch(m, true)
+            match.updateMatch(m)
             const playerUpdating = match.getPlayerById(playerId)
             playerUpdating.placed = []
             playerUpdating.energyUsing = null
@@ -134,12 +134,12 @@ export async function exitPlayerFromMatch(match, playerId){
 
 }
 
-export async function makeEnergyMessage(match, playerId, energyType) {
-    const actualPlayer = match.getPlayerById(playerId)
+export async function makeEnergyMessage(match, energyType) {
+    const actualPlayer = match.getPlayerById(match.idOfActualPlayer)
     actualPlayer.energy -= 1
     actualPlayer.energyUsing = energyType
 
-    const response = await fetch("/api/v1/states/matches/" + match.id + "/users/" + playerId + "/energy/" + energyType, {
+    const response = await fetch("/api/v1/states/matches/" + match.id + "/users/" + match.idOfActualPlayer + "/energy/" + energyType, {
         method: "PATCH",
         headers: {
             "Content-Type": "application/json",

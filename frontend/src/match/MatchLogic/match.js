@@ -44,8 +44,6 @@ export class Match {
     losers
     winner
 
-    setMatch
-
     constructor(numPlayers) {
         
         const size = Match.getSizeOfBoard(numPlayers)
@@ -100,10 +98,6 @@ export class Match {
      * @param {Card} card the card
      */
     makeMove(playerId, pos, card, isNewMove) {
-        
-        if (card.input===null) {
-            throw new Error(`card has no input: ${card.input}`)
-        }
         this.setCard(pos, card.rotateInput(mod((card.rotation / 90) + 2, 4)))
         
         const truePlacedDate = new Date()
@@ -120,7 +114,7 @@ export class Match {
                 player.energyUsing = null
             }
 
-            const legalMoves = this.getLegalPositions(playerId, false)
+            const legalMoves = this.getLegalPositions(false)
 
             if (player.placed.length === this.getMaxCardsToPlace(playerId) || legalMoves.length === 0) {
                 const cardsFormatted = player.placed.map(({ card, pos }) => card.exportPlacedCard(pos))
@@ -140,7 +134,8 @@ export class Match {
         return this.board[this.getIndex(player.getPosition(index))]
     }
 
-    getLegalPositions(playerId, isUsingReverse) {
+    getLegalPositions(isUsingReverse) {
+        const playerId = this.idOfActualPlayer
         const player = this.getPlayerById(playerId)
 
         const index = isUsingReverse && this.round > 2? 2:1;
@@ -195,7 +190,7 @@ export class Match {
 
 
     //Alomejor hay que ponerlo como estaba antes: es decir, las actualizaciones en las mismas comprobaciones
-    updateMatch(newMatchData, needsRefresh){
+    updateMatch(newMatchData){
         let changed = false
 
         if(newMatchData.turn !== this.turn || 
@@ -203,7 +198,7 @@ export class Match {
             newMatchData.round !== this.round ||
             !Match.areListOfPlayersEquals(newMatchData.matchOrder, this.matchOrder) ||
             !Match.areListOfPlayersEquals(newMatchData.losers, this.losers)) {  changed = true }
-        if(changed && needsRefresh){
+        if(changed){
             this.turn = newMatchData.turn;
             this.winner = newMatchData.winner;
             this.round = newMatchData.round;
@@ -220,9 +215,6 @@ export class Match {
                         getStateOfPlayer(this, this.idOfActualPlayer)
                     }
                 })
-                .then(() => {
-                    this.refresh(this);
-                });
         }
     }
 
@@ -238,9 +230,6 @@ export class Match {
         }
     }
 
-    refresh(match){
-        this.setMatch(match)
-    }
 
     static getSizeOfBoard(numPlayers) {
         switch (numPlayers) {
