@@ -1,5 +1,6 @@
 package es.us.dp1.l2_03_24_25.endofline.card;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -71,6 +72,9 @@ public class CardRestController {
             @PathVariable("matchId") Integer matchId,
             @PathVariable("userId") Integer userId) {
         // Formato de ejemplo: localhost:8000/api/v1/cards/matches/200/users/12
+        if (newcardRequestDTOs==null) {
+            newcardRequestDTOs=new ArrayList<>();
+        }
         User currentUser = userService.findCurrentUser();
         User player = userService.findUserById(userId);
         Match matchOfPlayer = matchService.findCurrentMatchOfPlayer(player);
@@ -81,7 +85,7 @@ public class CardRestController {
             List<User> remainingPlayers = match.getMatchOrder();
             if (remainingPlayers.get(turn).equals(player)) {
                 cardService.validateTurn(newCards, match, player);
-                matchService.checkGameOver(match);
+                matchService.checkGameOver(match, newCards);
                 if (match.getEndDate() == null) {
                     matchService.updateNewTurn(match);
                 }

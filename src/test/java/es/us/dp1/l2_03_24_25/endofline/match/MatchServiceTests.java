@@ -281,7 +281,7 @@ public class MatchServiceTests {
         State statePlayer = stateService.getTurnOfPlayer(mCompleta,firstPlayer);
         statePlayer.setStartTime(LocalDateTime.of(LocalDate.MIN, LocalTime.MIN));
         stateService.saveState(statePlayer);
-        matchService.checkGameOver(mCompleta);
+        matchService.checkGameOver(mCompleta, null);
         mCompleta=matchService.findMatchById(mCompleta.getId());
         mCompleta.getLosers().contains(firstPlayer);
 	}
