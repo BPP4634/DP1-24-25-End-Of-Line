@@ -196,7 +196,7 @@ public class MatchService {
         List<User> players = new ArrayList<>(match.getMatchOrder());
         User playerNow = players.get(match.getTurn());
         State sp = stateService.getTurnOfPlayer(match, playerNow);
-        LocalDateTime maxTime = sp.getStartTime().plusSeconds(63);
+        LocalDateTime maxTime = sp.getStartTime().plusSeconds(63); // ponia 63
         LocalDateTime realTime = LocalDateTime.now();
         if (realTime.isAfter(maxTime)) {
             markLoserFromMatch(match, playerNow);
@@ -210,12 +210,12 @@ public class MatchService {
     @Transactional
     public void checkFinishMatch(Match match, List<User> players) {
         players.removeAll(match.getLosers());
-        if(match.getMode().equals(MatchMode.BATTLEROYALE)) {
+        if (match.getMode().equals(MatchMode.BATTLEROYALE)) {
             if (players.size() < 2) {
                 finishMatch(match, players);
             }
         } else {
-            Integer teamsPlaying = players.stream().map(e -> teamOfPlayer(match,e)).distinct().toList().size();
+            Integer teamsPlaying = players.stream().map(e -> teamOfPlayer(match, e)).distinct().toList().size();
             if (teamsPlaying < 2) {
                 finishMatch(match, players);
             }
@@ -240,7 +240,7 @@ public class MatchService {
             State state = stateService.getTurnOfPlayer(match, player);
             playerHasPossiblePositions = checkPossiblePositions(match, player, allCardsPlaced, state);
             if (state.getEnergy() > 0 && round >= 3
-                || playerHasPlayed && round == 2) {
+                    || playerHasPlayed && round == 2) {
                 state.setEnergyType(EnergyType.REVERSE);
                 playerHasPossiblePositionsUsingReverse = checkPossiblePositions(match, player,
                         allCardsPlaced, state);
@@ -252,15 +252,15 @@ public class MatchService {
                     state.setEnergyType(null);
                 }
             }
-            if (     !playerHasPossiblePositions && round < 2
-                    || !playerHasPossiblePositions && !playerHasPossiblePositionsUsingReverse
-                    || !playerHasPossiblePositions && !playerHasPossiblePositionsUsingReverse
+            if ((!playerHasPossiblePositions && round <= 2)
+                    || (!playerHasPossiblePositions && !playerHasPossiblePositionsUsingReverse)
+                    || (!playerHasPossiblePositions && !playerHasPossiblePositionsUsingReverse
                             && !playerHasPossiblePositionsUsingJumpTeamMate
-                            && match.getMode().equals(MatchMode.COOPERATIVE)) {
+                            && match.getMode().equals(MatchMode.COOPERATIVE))) {
                 markLoserFromMatch(match, player);
             }
         }
-        if (placedCards!=null) {
+        if (placedCards != null) {
             User playerThatHasPlayedRightNow = players.get(match.getTurn());
             Integer numOfCardsPlacedByPlayer = placedCards.size();
             Integer shouldPlayCards = match.getMaxNumberOfCardsToPlaceByRound();
@@ -273,17 +273,16 @@ public class MatchService {
                     shouldPlayCards++;
                 }
             }
-            if (numOfCardsPlacedByPlayer<shouldPlayCards && match.getLosers().size()>=players.size()-1) {
+            if (numOfCardsPlacedByPlayer < shouldPlayCards && match.getLosers().size() >= players.size() - 1) {
                 markLoserFromMatch(match, playerThatHasPlayedRightNow);
             }
         }
-
 
         checkFinishMatch(match, players);
     }
 
     private Boolean checkPlayerHasPlayed(User player, Match match) {
-        List<User> playersThatAlreadyPlayed = new ArrayList<>(match.getMatchOrder()).subList(0, match.getTurn()+1);
+        List<User> playersThatAlreadyPlayed = new ArrayList<>(match.getMatchOrder()).subList(0, match.getTurn() + 1);
         return playersThatAlreadyPlayed.contains(player);
     }
 
@@ -334,10 +333,15 @@ public class MatchService {
 
     @Transactional
     public void finishMatch(Match match, List<User> playersRemaining) {
-        if (playersRemaining.size() == 1) {
+        if (playersRemaining.size() == 1 && match.getMode().equals(MatchMode.BATTLEROYALE)) {
             User winner = playersRemaining.get(0);
-            match.setWinners(List.of(winner));
-            userService.saveUser(winner);
+            match.getWinners().add(winner);
+        } else if (match.getMode().equals(MatchMode.COOPERATIVE) && playersRemaining.size() > 0) {
+            match.getWinners().addAll(playersRemaining);
+            String teamOfPlayersRemaining = playersRemaining.stream().map(e -> teamOfPlayer(match, e)).findFirst().get();
+            List<User> losersOfWinnerTeam = match.getLosers().stream()
+                    .filter(e -> teamOfPlayer(match, e).equals(teamOfPlayersRemaining)).toList();
+            match.getWinners().addAll(losersOfWinnerTeam);
         }
         match.setEndDate(Date.from(Instant.now()));
         matchRepository.save(match);
