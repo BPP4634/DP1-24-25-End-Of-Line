@@ -72,7 +72,8 @@ export class Match {
      */
     loadBoard(cards) {
         cards.forEach(c => {
-            const card = Card.initCard(c)
+            
+            const card = Card.initCard(c)            
 
             const player = this.players.find(p => p.id === c.player.id)
             if(!this.board[this.getIndex(new Point(c.x, c.y))])
@@ -90,15 +91,10 @@ export class Match {
         })
     }
 
-    /**
-     * Sets the card in the position of the board, checking that it's a legal move.
-     * 
-     * @param {number} player the player
-     * @param {Point} pos position
-     * @param {Card} card the card
-     */
+
+    //Antes de hacer el movimiento, en vez de pasarle la rotación como parámetro, ya es la propia carta la que tiene el parámetro de rotación
     makeMove(playerId, pos, card, isNewMove) {
-        this.setCard(pos, card.rotateInput(mod((card.rotation / 90) + 2, 4)))
+        this.setCard(pos, card.rotate(card.rotation / 90))
         
         const truePlacedDate = new Date()
         truePlacedDate.setHours(truePlacedDate.getHours()+1)
@@ -144,19 +140,32 @@ export class Match {
         const positions = lastCard.outputs.map(dir => {
             return [
                 player.getPosition(index).go(dir, this.size),
-                mod(dir + 2, 4), // Mirror direction
+                dir // Rotación que hay que aplicarle a la carta cuando se coloque
             ]
         })
 
-        return positions.filter(p => this.board[this.getIndex(p[0])] === null)
+        const validPositions = []
+        let cardObstacle, playerOfObstacle, cardBypass, positionBypass
+
+        for(let pos of positions){
+            cardObstacle = this.board[this.getIndex(pos[0])]
+            if(cardObstacle === null){
+                validPositions.push(pos)
+            } else if(this.mode === "COOPERATIVE"){
+                playerOfObstacle = this.players.filter((p) => p.history.find((po) => po.x === pos[0].x && po.y === pos[0].y ))[0]
+                if(playerOfObstacle.id !== player.id && playerOfObstacle.color === player.color){
+                    positionBypass = pos[0].go(pos[1], this.size)
+                    cardBypass = this.board[this.getIndex(positionBypass)]
+                    if(cardBypass === null){
+                        validPositions.push([positionBypass, pos[1], true])
+                    }
+                }
+            }
+        }
+        
+        return validPositions
     }
 
-    /**
-     * Returns the index of the board for the point pos
-     * 
-     * @param {Point} pos the point
-     * @returns {number} index of the board
-     */
     getIndex(pos) {
         return pos.y * this.size + pos.x
     }

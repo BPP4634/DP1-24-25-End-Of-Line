@@ -18,14 +18,14 @@ export default async function retrieveUserIsPlaying(navigate, matchId, page, isS
             //El jugador está en el dashboard y está metido en partida
             if (!matchId && match) {
                 //window.alert("You're already in a match!")
-                if(match.status == "EMPEZADO"){
+                if(match.status == "EMPEZADO" && match.losers.find((p) => p.id === userJWT.id) === undefined){
                     console.log("You should be in the match not in the dashboard!")
                     navigate("/match/" + match.id, { 
                         state: {
                             match: match
                         }
                     });
-                } else {
+                } else if(match.status == "ESPERANDO" || match.status == "COMPLETO"){
                     console.log("You should be in the lobby not in the dashboard!")
                     navigate("/lobby/" + match.id, { 
                         state: {

@@ -32,14 +32,14 @@ export default function PlayerList(props) {
         }
     }
 
-    const isCreator = match.creator.username === actualUser.username;
+    const isCreator = match.creator.id === actualUser.id;
 
     const playersList = match.players.map(player => {
 
         const isTableRowCreator = player.id === match.creator.id;
 
         const playerIdInGame = match.players.indexOf(player) + 1;
-        const colorImage = symbolColoring["J" + playerIdInGame];
+        const colorImage = match.mode == "COOPERATIVE" ? symbolColoring["J" + (Math.floor((playerIdInGame) / match.players.length) + 1)] : symbolColoring["J" + playerIdInGame];
     
         return (
             <tr className='table-players'>

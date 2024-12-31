@@ -68,19 +68,19 @@ export default function PlayerPOV({ isModifiable, isVisible, player, selectedCar
                     </h3>
                 </div>
                 <div className="player-items" style={{filter: !needToDraw ? "opacity(20%)" : "none"}}>
-                    <h4 className="player-text">Mazo</h4>
+                    <h4 className="player-text">Deck</h4>
                     <img src={arrowImage} style={{ width: "20px", height: "20px", visibility: needToDraw ? "visible": "hidden"}} />
                     <img src={cardCovered} onClick={() => handleExpandHand()} className="player-image" style={{ cursor: needToDraw ? "pointer" : "default"}}></img>
                 </div>
                 <div className="player-items" style={{filter: needToDraw ? "opacity(20%)" : "none"}}>
-                    <h4 className="player-text">Cartas</h4>
+                    <h4 className="player-text">Hand</h4>
                     <div style={{ width: "20px", height: "20px" }} />
                     <div className="player-hand">
                         {playerHand}
                     </div>
                 </div>
                 <div className="player-items" style={{ filter: player.energy === 0 || needToDraw || !canUseEnergy ? "opacity(20%)" : "none" }}>
-                    <h4 className="player-text">Energía</h4>
+                    <h4 className="player-text">Energy</h4>
                     <img src={arrowImage} style={{ width: "20px", height: "20px" }} />
                     {playerEnergy}
                 </div>

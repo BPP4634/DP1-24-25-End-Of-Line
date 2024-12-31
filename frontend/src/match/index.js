@@ -37,8 +37,6 @@ export default function MatchApp() {
     const navigate = useNavigate();
     const currentUser = tokenService.getUser();
 
-    const props = useLocation()
-
     //Estado para la partida
     const [match, setMatch] = useState(null);
 
@@ -106,14 +104,21 @@ export default function MatchApp() {
         setIsWinnerScreenVisible(true);
     }
 
-    const handlePlaceCard = async (pos, rotation) => {
-        const card = selectedCard.clone();
+    const handlePlaceCard = async (pos, rotation, needsJumpTeammateEnergy) => {
+
         const ownPlayer = match.getPlayerById(match.idOfActualPlayer);
+
+        if(needsJumpTeammateEnergy){
+            makeEnergyMessage(match, "JUMP_TEAMMATE")
+        }
+
+        const card = selectedCard.clone();
+        
         const indexOfCard = ownPlayer.hand.indexOf(selectedCard);
         if (indexOfCard > -1) {
             ownPlayer.hand.splice(indexOfCard, 1);
         }
-        card.rotation = mod(rotation - 2, 4) * 90;
+        card.rotation = rotation * 90;
 
         match.makeMove(match.idOfActualPlayer, pos, card, true);
         setSelectedCard(null);
@@ -121,8 +126,8 @@ export default function MatchApp() {
     };
 
     async function handleClickExit() {
-        const response = exitPlayerFromMatch(match, match.idOfActualPlayer)
-        if(response === 200){
+        const response = await exitPlayerFromMatch(match, match.idOfActualPlayer)
+        if(response.status === 200){
             navigate('/dashboard/active')
         }
         toggleExitModal();
@@ -164,6 +169,7 @@ export default function MatchApp() {
                                 cards={match.board} 
                                 legalMoves={legalMoves} 
                                 onPlaceCard={handlePlaceCard} 
+                                player={match.getPlayerById(currentUser.id)}
                             />
                             <div style={{height: "20px", width: "100%"}}/>
                             <PlayerPOV 

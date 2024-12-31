@@ -14,7 +14,7 @@ export default function Clock({ player, match }) {
 
     if(time < 0){
         time = 0
-        if(!sent && player && player.id === match.playerPlaying.id && startTimePlayerPlaying){
+        if(!sent && player && player.id === match.playerPlaying.id && startTimePlayerPlaying && !match.winner && match.playerPlaying.startTime){
             const cardsFormatted = player.placed.map(({ card, pos }) => card.exportPlacedCard(pos))
             sendMovesToBackend(match, player.id, cardsFormatted);
             setSent(true)

@@ -65,16 +65,12 @@ export class Card {
         return newCard;
     }
 
-    rotateInput(dir) {
-        return this.rotate(mod(dir - this.input, 4))
-    }
-
     clone() {
         return new Card(this.input, this.outputs, this.value, this.src, this.rotation, this.id)
     }
 
     static initCard(c) {
-        const card = this.RawCards[c.rawCard.id].rotate(c.rotation)
+        const card = this.RawCards[c.rawCard.id].clone()
         card.src = playerColoring[c.color][c.rawCard.id]
         card.rotation = c.rotation * 90
         card.id = c.id

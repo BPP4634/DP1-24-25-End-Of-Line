@@ -18,8 +18,6 @@ export default function Lobby( ) {
     const actualUser = tokenService.getUser();
     const { matchId } = useParams();
     const page = getIdFromUrl(1);
-    const [message, setMessage] = useState(null);
-    const [visible, setVisible] = useState(false);
     const [isExitModalOpen, setIsExitModalOpen] = useState(false);
     const toggleExitModal = () => setIsExitModalOpen(!isExitModalOpen);
     const navigate = useNavigate();
@@ -36,6 +34,8 @@ export default function Lobby( ) {
     
     useEnhancedInterval(() => { getMatchById(matchId).then((m) => { setMatch(m) })}, 1000)
 
+    //TODO: si el creador se sale de la partida, al eliminarse el match, da error
+
     if(match.status === "EMPEZADO"){
         navigate('/match/' + matchId)
     }
@@ -45,8 +45,8 @@ export default function Lobby( ) {
     }, [])
 
     async function handleClickExit() {
-        const response = exitPlayerFromMatch(match, match.idOfActualPlayer)
-        if(response === 200){
+        const response = await exitPlayerFromMatch(match, actualUser.id)
+        if(response.status === 200){
             navigate('/dashboard/active')
         }
         toggleExitModal();
@@ -69,7 +69,7 @@ export default function Lobby( ) {
         }
     }
 
-    const isCreator = match.creator.username === actualUser.username;
+    const isCreator = match.creator.id === actualUser.id;
 
     return (
         <>

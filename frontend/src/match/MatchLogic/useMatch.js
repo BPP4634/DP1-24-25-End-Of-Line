@@ -4,13 +4,10 @@ import useIntervalFetchState from '../../util/useIntervalFetchState.js'
 import { Match } from './match'
 import { Card } from './card.js'
 
-/**
- * @param {Object} match match
- * @param {number} match.id match id
- * @returns {Match} match
- */
+
 const jwt = tokenService.getLocalAccessToken();
 
+//Cambiar nombre de la clase, mover de sitio y unificar todos los métodos
 export async function sendMovesToBackend(match, playerId, cards){
     const response = await fetch("/api/v1/cards/matches/" + match.id + "/users/" + playerId, {
         method: "PATCH",
@@ -30,7 +27,6 @@ export async function sendMovesToBackend(match, playerId, cards){
             playerUpdating.placed = []
             playerUpdating.energyUsing = null
         })
-        
     })
 
     

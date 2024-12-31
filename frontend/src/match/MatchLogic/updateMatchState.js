@@ -7,12 +7,13 @@ export default function updateMatchState(matchState, matchId, jwt, currentUserId
     const [match, setMatch] = matchState
     getMatchById(matchId).then((m) => {
         if(m && !match){
-            console.log("Inicialización match")
+            //console.log("Inicialización match")
             const newMatch = new Match(m.players.length)
             
             const ownPlayerId = currentUserId
             newMatch.id = m.id;
             newMatch.idOfActualPlayer = ownPlayerId;
+            newMatch.mode = m.mode
             
             newMatch.updateMatch(m)
     
@@ -32,7 +33,7 @@ export default function updateMatchState(matchState, matchId, jwt, currentUserId
                 })
             
         } else if(m) {
-            console.log("Actualización match")
+            //console.log("Actualización match")
             match.updateMatch(m)
         } 
     })
