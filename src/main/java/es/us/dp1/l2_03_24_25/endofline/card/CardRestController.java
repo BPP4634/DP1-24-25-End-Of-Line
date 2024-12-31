@@ -85,7 +85,7 @@ public class CardRestController {
             List<User> remainingPlayers = match.getMatchOrder();
             if (remainingPlayers.get(turn).equals(player)) {
                 cardService.validateTurn(newCards, match, player);
-                matchService.checkGameOver(match);
+                matchService.checkGameOver(match, newCards);
                 if (match.getEndDate() == null) {
                     matchService.updateNewTurn(match);
                 }
