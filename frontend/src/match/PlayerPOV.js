@@ -9,9 +9,11 @@ import { beautifyEnergy } from "./MatchLogic/utils";
 
 export default function PlayerPOV({ isModifiable, isVisible, player, selectedCardState, onSelectEnergy, match}) {
 
+    const [selectedCard, setSelectedCard] = selectedCardState ? selectedCardState : []
+
     const playerHandCardsSvg = playerColoring[player.color];
     const needToDraw = isModifiable && player.placed.length === 0 && player.hand.length < player.getMaxCardsInHand() && player.hand.length > 0
-    const canUseEnergy = player.placed.length === 0 && !player.energyUsing && !selectedCardState[0] && match.round >= 3
+    const canUseEnergy = player.placed.length === 0 && !player.energyUsing && !selectedCard && match.round >= 3
     const clickStyle = isModifiable && !needToDraw ? "pointer" : "default";
     const isAllowedInThisTurn = player.placed.length < match.getMaxCardsToPlace(player.id);
 
@@ -30,7 +32,7 @@ export default function PlayerPOV({ isModifiable, isVisible, player, selectedCar
 
     async function handleClickHand(card) {
         if (isModifiable && isAllowedInThisTurn && !needToDraw) {
-            selectedCardState[1](selectedCardState[0] === card ? null : card)
+            setSelectedCard(selectedCard === card ? null : card)
         }
     }
 
@@ -43,7 +45,7 @@ export default function PlayerPOV({ isModifiable, isVisible, player, selectedCar
     const playerHand = player.hand.map((card) => {
         return (
             <>
-                <img src={card.src} onClick={() => handleClickHand(card)} className="player-image" style={{ cursor: clickStyle, border: selectedCardState[0] == card ? "3px solid white" : "none", borderRadius: "10px"}}></img>
+                <img src={card.src} onClick={() => handleClickHand(card)} className="player-image" style={{ cursor: clickStyle, border: selectedCard == card ? "3px solid white" : "none", borderRadius: "10px"}}></img>
             </>
 
         );

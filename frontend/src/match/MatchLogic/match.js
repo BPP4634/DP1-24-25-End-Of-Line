@@ -46,13 +46,9 @@ export class Match {
 
     setMatch
 
-    constructor(size) {
-        if (!size) {
-            throw new Error('no board size')
-        }
-        if (size % 2 === 0 || size < 3) {
-            throw new Error('board size must be an odd integer >= 3')
-        }
+    constructor(numPlayers) {
+        
+        const size = Match.getSizeOfBoard(numPlayers)
 
         this.size = size
         this.board = Array.from({ length: this.size * this.size }, () => null)
@@ -244,5 +240,21 @@ export class Match {
 
     refresh(match){
         this.setMatch(match)
+    }
+
+    static getSizeOfBoard(numPlayers) {
+        switch (numPlayers) {
+            case 2:
+            case 3:
+                return 7;
+            case 4:
+            case 5:
+                return 9;
+            case 6:
+            case 7:
+                return 11;
+            default:
+                return 13;
+        }
     }
 }

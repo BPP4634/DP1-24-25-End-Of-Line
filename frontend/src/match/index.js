@@ -17,8 +17,9 @@ import { beautifyEnergy } from './MatchLogic/utils';
 import PlayerSelection from './PlayerSelection.js';
 import Chat from './Chat.js';
 import Clock from './Clock.js';
-import { getAllCardsPlaced, getAllInfoFromPlayer } from './MatchLogic/useMatch';
+import { getAllCardsPlaced, getAllInfoFromPlayer, makeEnergyMessage} from './MatchLogic/useMatch';
 import { Match } from './MatchLogic/match.js';
+import HintMessage from '../util/Hint.js';
 
 //TODO: COMPLEJO E IMPORTANTE: EVITAR QUE SE REFRESQUE TANTAS VECES LA PÁGINA
 
@@ -69,35 +70,27 @@ export default function MatchApp() {
     const [isLoserScreenVisible, setIsLoserScreenVisible] = useState(false);
     const [isWinnerScreenVisible, setIsWinnerScreenVisible] = useState(false);
 
+    //Estado para el mensaje de ayuda
+    const [isHintVisible, setIsHintVisible] = useState(false)
+
+    //Funciones anónimas para controlar los modales
     const toggleExitModal = () => setIsExitModalOpen(!isExitModalOpen);
     const toggleCreatorExitModal = () => setIsCreatorExitModalOpen(!isCreatorExitModalOpen);
 
-    const toggleEnergySelectedFailure = () => setIsEnergySelected(!isEnergySelected);
-    const toggleEnergySelectedSuccess = (energyUsed) => {
-        makeEnergyMessage(energyUsed);
-        toggleEnergySelectedFailure();
+    const toggleEnergySelectedNoValue = () => setIsEnergySelected(!isEnergySelected);
+    const toggleEnergySelectedWithValue = (energyUsed) => {
+        makeEnergyMessage(match, currentUser.id, energyUsed);
+        toggleEnergySelectedNoValue();
     };
 
-    function getSizeOfBoard(numPlayers) {
-        switch (numPlayers) {
-            case 2:
-            case 3:
-                return 7;
-            case 4:
-            case 5:
-                return 9;
-            case 6:
-            case 7:
-                return 11;
-            default:
-                return 13;
-        }
-    }
+    useEffect(() => {
+        retrieveUserIsPlaying(navigate, matchId, page, !isPlaying);
+    }, []);
 
     useEffect(() => {
         if(m && !match){
             //console.log("Inicialización match")
-            const newMatch = new Match(getSizeOfBoard(m.players.length))
+            const newMatch = new Match(m.players.length)
             
             const ownPlayerId = isPlaying ? currentUser.id : null
             newMatch.id = m.id;
@@ -127,35 +120,33 @@ export default function MatchApp() {
        
     }, [m])
 
-
     useEffect(() => {
-        //TODO: arreglar este código espaguetti
         if(match && !playerSelected){
             setPlayerSelected(match.playerPlaying)
-        } 
-        
+        }
+    }, [match])
+
+    useEffect(() => {        
         if (!selectedCard) {
             setLegalMoves([]);
         } else if(match){
             const moves = match.getLegalPositions(currentUser.id, match.playerPlaying.energyUsing === "REVERSE");
+            const ownPlayer = match.getPlayerById(currentUser.id)
+            if(moves.length === 0 && ownPlayer.placed.length === 0 && ownPlayer.energy > 0 && match.round > 2){
+                setIsHintVisible(true)
+            } else {
+                setIsHintVisible(false)
+            }
+
             setLegalMoves(moves);
         }
-    }, [match, selectedCard]);
-
-    useEffect(() => {
-        console.log(match)
-    }, [match])
+    }, [selectedCard]);
 
     if (match && isPlaying && !isLoserScreenVisible && match.losers.find((p) => p.id == currentUser.id)) {
         setIsLoserScreenVisible(true);
     } else if(match && isPlaying && !isWinnerScreenVisible && match.winner && match.winner.id == currentUser.id){
         setIsWinnerScreenVisible(true);
     }
-
-    const handleSpectateButton = () => {
-        setIsLoserScreenVisible(false);
-        navigate("/match/" + matchId + "/spectate")
-    };
 
     const handlePlaceCard = async (pos, rotation) => {
         const card = selectedCard.clone();
@@ -171,52 +162,6 @@ export default function MatchApp() {
         setLegalMoves([]);
     };
 
-    async function makeEnergyMessage(energyType) {
-        const actualPlayer = match.getPlayerById(currentUser.id)
-        actualPlayer.energy -= 1
-        actualPlayer.energyUsing = energyType
-
-        const response = await fetch("/api/v1/states/matches/" + matchId + "/users/" + currentUser.id + "/energy/" + energyType, {
-            method: "PATCH",
-            headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${jwt}`,
-                Accept: "application/json"
-            },
-        })
-
-        if (response.status !== 200) {
-            window.alert("Something wrong happened when patching energy");
-        } 
-
-    }
-
-    useEffect(() => {
-        retrieveUserIsPlaying(navigate, matchId, page, !isPlaying);
-    }, []);
-
-    async function handleClickExit() {
-        if(isPlaying){
-            const response = await fetch("/api/v1/matches/" + matchId + "/users/" + currentUser.id, {
-                method: "DELETE",
-                headers: {
-                    "Content-Type": "application/json",
-                    Authorization: `Bearer ${jwt}`,
-                    Accept: "application/json"
-                },
-            });
-
-            if (response.status === 200) {
-                navigate('/dashboard/active');
-            } else {
-                window.alert("Invalid exit from match");
-            }
-        } else {
-            navigate('/dashboard/active');
-        }
-        toggleExitModal();
-    }
-
     async function handleClickExit() {
         const response = exitPlayerFromMatch(match, currentUser.id)
         if(response === 200){
@@ -225,27 +170,24 @@ export default function MatchApp() {
         toggleExitModal();
     }
 
-    
-
     const energyOptions = listOfEnergies.map((energy) => {
-        return <Button color="success" onClick={() => toggleEnergySelectedSuccess(energy)}>{beautifyEnergy(energy)}</Button>
+        return <Button color="success" onClick={() => toggleEnergySelectedWithValue(energy)}>{beautifyEnergy(energy)}</Button>
     })
 
-    //TODO: arreglar que por la parte de abajo salga una franja blanca
-
     return (
-        <>  { match && (
+        <>  
             <>
-                <LoserNotification isVisible={ isLoserScreenVisible} setIsVisible = {setIsLoserScreenVisible} handleExit={ () => {navigate('/dashboard/active')} } handleSpectate={ handleSpectateButton } />
-                <WinnerNotification isVisible={ isWinnerScreenVisible} handleExit={ () => navigate('/dashboard/active') }/>
-            </>)}
+                <LoserNotification isVisible={ isLoserScreenVisible } setIsVisible = { setIsLoserScreenVisible } handleExit={ () => { navigate('/dashboard/active')} } handleSpectate={ () => { navigate("/match/" + matchId + "/spectate") } } />
+                <WinnerNotification isVisible={ isWinnerScreenVisible } handleExit={ () => navigate('/dashboard/active') }/>
+            </>
             <div className='match-page-container'>
                 <div className='match-status-container'>
+                    <HintMessage isVisible={isHintVisible} title={"Hey!"} body={"You should be using reverse now ;)"}/>
                     {match && ( 
                     <>
                         <PlayerSelection match={match} playerSelectedState={[playerSelected, setPlayerSelected]} autoWatchState={[autoWatch, setAutoWatch]}/>
                         <Chat match={match} />
-                        <Clock start={match.playerPlaying.startTime} player={isPlaying ? match.getPlayerById(currentUser.id) : null} match={match}/>
+                        <Clock player={isPlaying ? match.getPlayerById(currentUser.id) : null} match={match}/>
                     </>)}
                 </div>
                 <div className="main-info-match-container">
@@ -257,7 +199,6 @@ export default function MatchApp() {
                                 player={autoWatch ? match.playerPlaying : playerSelected} 
                                 isVisible={autoWatch ? match.playerPlaying.id !== currentUser.id : playerSelected.id !== currentUser.id} 
                                 match={match}
-                                selectedCardState={[selectedCard, setSelectedCard]}
                             />
                             <div style={{height: "20px", width: "100%"}}/>
                             <Board 
@@ -271,9 +212,9 @@ export default function MatchApp() {
                                 isModifiable={ match.playerPlaying.id === currentUser.id } 
                                 player={ isPlaying ? match.getPlayerById(currentUser.id) : match.playerPlaying } 
                                 selectedCardState={[selectedCard, setSelectedCard]}
-                                onSelectEnergy={toggleEnergySelectedFailure} 
+                                onSelectEnergy={toggleEnergySelectedNoValue} 
                                 isVisible={ isPlaying }  
-                                match={match}
+                                match={ match }
                             />
                         </>
                     )}
@@ -287,8 +228,7 @@ export default function MatchApp() {
                                     outline 
                                     color="danger" 
                                     className="button-bottom"
-                                    onClick={match.creator && match.creator.username === currentUser.username ? toggleCreatorExitModal : toggleExitModal}
-                                >
+                                    onClick={match.creator && match.creator.username === currentUser.username ? toggleCreatorExitModal : toggleExitModal}>
                                 Exit match
                                 </Button>  
                             </div>
@@ -297,8 +237,8 @@ export default function MatchApp() {
 
             </div>
 
-            <Modal isOpen={isEnergySelected} toggle={toggleEnergySelectedFailure}>
-                <ModalHeader toggle={toggleEnergySelectedFailure}>Energy selected</ModalHeader>
+            <Modal isOpen={isEnergySelected} toggle={toggleEnergySelectedNoValue}>
+                <ModalHeader toggle={toggleEnergySelectedNoValue}>Energy selected</ModalHeader>
                 <ModalBody>
                     You have selected the energy card
                 </ModalBody>
@@ -306,6 +246,8 @@ export default function MatchApp() {
                     {energyOptions}
                 </ModalFooter>
             </Modal>
+
+
             <Modal isOpen={isExitModalOpen} toggle={toggleExitModal}>
                 <ModalBody>
                     { isPlaying ? 

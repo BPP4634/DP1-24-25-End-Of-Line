@@ -133,3 +133,23 @@ export async function exitPlayerFromMatch(match, playerId){
     return response;
 
 }
+
+export async function makeEnergyMessage(match, playerId, energyType) {
+    const actualPlayer = match.getPlayerById(playerId)
+    actualPlayer.energy -= 1
+    actualPlayer.energyUsing = energyType
+
+    const response = await fetch("/api/v1/states/matches/" + match.id + "/users/" + playerId + "/energy/" + energyType, {
+        method: "PATCH",
+        headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${jwt}`,
+            Accept: "application/json"
+        },
+    })
+
+    if (response.status !== 200) {
+        window.alert("Something wrong happened when patching energy");
+    } 
+
+}

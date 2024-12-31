@@ -8,9 +8,12 @@ import { getHandCardsOfPlayer } from "./MatchLogic/useMatch"
 
 export default function PlayerSelection({ match, playerSelectedState, autoWatchState }){
 
+    const [playerSelected, setPlayerSelected] = playerSelectedState
+    const [autoWatch, setAutoWatch] = autoWatchState
+
     function handlePlayerClick(player){
-        if(!autoWatchState[0]){
-            playerSelectedState[1](player)
+        if(!autoWatch){
+            setPlayerSelected(player)
             getHandCardsOfPlayer(match, player.id)
                 .then(() => {
                     match.refresh(match)
@@ -19,29 +22,29 @@ export default function PlayerSelection({ match, playerSelectedState, autoWatchS
     }
 
     useEffect(() => {
-        playerSelectedState[1](match.playerPlaying)
-    }, [autoWatchState[0]])
+        setPlayerSelected(match.playerPlaying)
+    }, [autoWatch])
 
     useEffect(() => {
-        if(playerSelectedState[0]){
-            playerSelectedState[1](match.getPlayerById(playerSelectedState[0].id))
+        if(playerSelected){
+            setPlayerSelected(match.getPlayerById(playerSelected.id))
         }
     }, [match])
 
     const playersToWatch = match.players.map((player) => {
         if(match.losers.find((p) => p.id === player.id) || player.id === match.idOfActualPlayer){
-            return
+            return <></>
         }
 
-        const isSelected = playerSelectedState[0] && playerSelectedState[0].id === player.id
+        const isSelected = playerSelected && playerSelected.id === player.id
 
-        return <h4 className='players-button' style={{cursor: autoWatchState[0] ? "default": "pointer", backgroundColor: isSelected ? "red" : "transparent"}} onClick={() => handlePlayerClick(player)}>{player.username}</h4>
+        return <h4 className='players-button' style={{cursor: autoWatch ? "default": "pointer", backgroundColor: isSelected ? "red" : "transparent"}} onClick={() => handlePlayerClick(player)}>{player.username}</h4>
     })
 
     return (
         <div className='players-container'>
             <h4 className='match-players-text'>Watch players</h4>
-            <SwitchButton idLabel='autoWatchState[0]' inputState={autoWatchState}/>
+            <SwitchButton idLabel='autoWatch' inputState={autoWatchState}/>
             <div className="watch-players-container" style={{ gridTemplateColumns: "auto auto", filter: autoWatchState[0] ? "blur(10px)" : "none"}}>
                 {playersToWatch}
             </div>
