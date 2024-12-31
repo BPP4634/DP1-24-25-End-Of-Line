@@ -105,7 +105,7 @@ class MatchRestController {
                     actualPlayer.getUsername());
         }
         Match matchUpdated;
-        if(filter.equals("watch")) {
+        if (filter.equals("watch")) {
             matchUpdated = matchService.addNewSpectator(match, user);
         } else {
             matchUpdated = matchService.addNewPlayer(match, user);
@@ -123,7 +123,9 @@ class MatchRestController {
         } else if (!matchToStart.getCreator().equals(actualPlayer)) {
             throw new NotTheCreatorException(matchToStart.getName(), actualPlayer.getUsername());
         } else if (matchToStart.players.size() <= 1) {
-            throw new InvalidMatchStartException();
+            throw new InvalidMatchStartException("2 players are required to start match");
+        } else if (matchToStart.getMode().equals(MatchMode.COOPERATIVE) && matchToStart.getPlayers().size() <= 2) {
+            throw new InvalidMatchStartException("Cooperative match requires more than 2 players to start");
         }
         Match matchStarted = matchService.startMatch(matchToStart);
         LimitedMatchDTO matchDTO = new LimitedMatchDTO(matchStarted);
