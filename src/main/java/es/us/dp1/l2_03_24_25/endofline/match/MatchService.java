@@ -222,19 +222,6 @@ public class MatchService {
         Integer round = match.getRound();
         for (User player : players) {
             Boolean playerHasPlayed = checkPlayerHasPlayed(player, match);
-            Boolean playerHasPlayedRightNow = players.get(match.getTurn()).equals(player);
-            Integer numOfCardsPlacedByPlayer = 0;
-            Integer shouldPlayCards = 0;
-            if (placedCards!=null) {
-                if (playerHasPlayedRightNow) {
-                    numOfCardsPlacedByPlayer = placedCards.size();
-                    if (round==1) {
-                        shouldPlayCards++;
-                    } else {
-                        shouldPlayCards+=2;
-                    }
-                }
-            }
             Boolean playerHasPossiblePositions = true;
             Boolean playerHasPossiblePositionsUsingReverse = true;
             Boolean playerHasPossiblePositionsUsingJumpTeamMate = true;
@@ -253,9 +240,7 @@ public class MatchService {
                     state.setEnergyType(null);
                 }
             }
-            if (playerHasPlayedRightNow && numOfCardsPlacedByPlayer<shouldPlayCards &&
-            (!state.getEnergyType().equals(EnergyType.BRAKE) || match.getLosers().size()>=players.size()-1) ||
-                !playerHasPossiblePositions && round < 2
+            if (     !playerHasPossiblePositions && round < 2
                     || !playerHasPossiblePositions && !playerHasPossiblePositionsUsingReverse
                     || !playerHasPossiblePositions && !playerHasPossiblePositionsUsingReverse
                             && !playerHasPossiblePositionsUsingJumpTeamMate
@@ -263,6 +248,23 @@ public class MatchService {
                 markLoserFromMatch(match, player);
             }
         }
+        User playerThatHasPlayedRightNow = players.get(match.getTurn());
+        Integer numOfCardsPlacedByPlayer = 0;
+        Integer shouldPlayCards = 0;
+        if (placedCards!=null) {
+                numOfCardsPlacedByPlayer = placedCards.size();
+                if (round==1) {
+                    shouldPlayCards++;
+                } else {
+                    shouldPlayCards+=2;
+                }
+            }
+        State state = stateService.getTurnOfPlayer(match, playerThatHasPlayedRightNow);
+        if (numOfCardsPlacedByPlayer<shouldPlayCards &&
+        (!state.getEnergyType().equals(EnergyType.BRAKE) || match.getLosers().size()>=players.size()-1)) {
+            markLoserFromMatch(match, playerThatHasPlayedRightNow);
+        }
+
         checkFinishMatch(match, players);
     }
 
