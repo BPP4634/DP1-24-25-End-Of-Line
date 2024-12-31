@@ -210,9 +210,21 @@ public class MatchService {
     @Transactional
     public void checkFinishMatch(Match match, List<User> players) {
         players.removeAll(match.getLosers());
-        if (players.size() < 2) {
-            finishMatch(match, players);
+        if(match.getMode().equals(MatchMode.BATTLEROYALE)) {
+            if (players.size() < 2) {
+                finishMatch(match, players);
+            }
+        } else {
+            Integer teamsPlaying = players.stream().map(e -> teamOfPlayer(match,e)).distinct().toList().size();
+            if (teamsPlaying < 2) {
+                finishMatch(match, players);
+            }
         }
+    }
+
+    private String teamOfPlayer(Match match, User player) {
+        Double halfOfList = match.getPlayers().size() / 2.;
+        return match.getPlayers().indexOf(player) < halfOfList ? "J1" : "J2";
     }
 
     @Transactional
@@ -248,22 +260,24 @@ public class MatchService {
                 markLoserFromMatch(match, player);
             }
         }
-        User playerThatHasPlayedRightNow = players.get(match.getTurn());
-        Integer numOfCardsPlacedByPlayer = 0;
-        Integer shouldPlayCards = 0;
         if (placedCards!=null) {
-                numOfCardsPlacedByPlayer = placedCards.size();
-                if (round==1) {
+            User playerThatHasPlayedRightNow = players.get(match.getTurn());
+            Integer numOfCardsPlacedByPlayer = placedCards.size();
+            Integer shouldPlayCards = match.getMaxNumberOfCardsToPlaceByRound();
+            State state = stateService.getTurnOfPlayer(match, playerThatHasPlayedRightNow);
+            EnergyType energyType = state.getEnergyType();
+            if (energyType != null) {
+                if (energyType.equals(EnergyType.BRAKE)) {
+                    shouldPlayCards--;
+                } else if (energyType.equals(EnergyType.ACCELERATION)) {
                     shouldPlayCards++;
-                } else {
-                    shouldPlayCards+=2;
                 }
             }
-        State state = stateService.getTurnOfPlayer(match, playerThatHasPlayedRightNow);
-        if (numOfCardsPlacedByPlayer<shouldPlayCards &&
-        (!state.getEnergyType().equals(EnergyType.BRAKE) || match.getLosers().size()>=players.size()-1)) {
-            markLoserFromMatch(match, playerThatHasPlayedRightNow);
+            if (numOfCardsPlacedByPlayer<shouldPlayCards && match.getLosers().size()>=players.size()-1) {
+                markLoserFromMatch(match, playerThatHasPlayedRightNow);
+            }
         }
+
 
         checkFinishMatch(match, players);
     }
@@ -322,7 +336,7 @@ public class MatchService {
     public void finishMatch(Match match, List<User> playersRemaining) {
         if (playersRemaining.size() == 1) {
             User winner = playersRemaining.get(0);
-            match.setWinner(winner);
+            match.setWinners(List.of(winner));
             userService.saveUser(winner);
         }
         match.setEndDate(Date.from(Instant.now()));

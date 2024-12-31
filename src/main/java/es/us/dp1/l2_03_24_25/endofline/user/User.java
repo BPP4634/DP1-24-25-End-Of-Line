@@ -48,7 +48,7 @@ public class User extends BaseEntity {
 		return cond;
 	}
 
-	@Formula("(select count(m.id) from matches m where m.winner_id=id)")
+	@Formula("(select count(mw.match_id) from matches_winners mw where mw.winners_id=id)")
 	Integer matchesWon;
 
 	@Formula("(select count(mp.match_id) from matches_players mp where mp.players_id=id)")
