@@ -28,7 +28,7 @@ public class MatchDTO {
     @NotNull
     Integer maxPlayers;
 
-    LimitedUserDTO winner;
+    List<LimitedUserDTO> winners;
 
     LimitedUserDTO creator;
 
@@ -50,7 +50,7 @@ public class MatchDTO {
         this.mode = m.getMode();
         this.status = m.getStatus();
         this.maxPlayers = m.getMaxPlayers();
-        this.winner = m.getWinner() != null ? new LimitedUserDTO(m.getWinner()) : null;
+        this.winners = m.getWinners().stream().map(u -> new LimitedUserDTO(u)).toList();
         this.creator = m.getCreator() != null ? new LimitedUserDTO(m.getCreator()) : null;
         this.players = m.getPlayers().stream().map(u -> new LimitedUserDTO(u)).toList();
         this.round = m.getRound();

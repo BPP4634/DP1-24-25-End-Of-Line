@@ -37,8 +37,8 @@ public class Match extends NamedEntity {
     @NotNull
     Integer maxPlayers;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    User winner;
+    @ManyToMany(fetch = FetchType.EAGER)
+    List<User> winners;
 
     @NotNull
     @ManyToOne(fetch = FetchType.EAGER)
