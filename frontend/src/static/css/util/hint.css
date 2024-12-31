@@ -1,0 +1,24 @@
+.main-hint-container{
+    width: 100px;
+    height: auto;
+    border-radius: 4px;
+    background-color: rgba(255, 255, 255, 0.8);
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 10px;
+    border: 1px;
+    border-color: black;
+}
+
+.title-hint{
+    font-size: 20px;
+    color: rgb(229, 190, 1);
+    text-shadow: 1px 1px 1px black;
+    text-align: center;
+}
+
+.body-hint{
+    font-size: 14px;
+    color: rgb(30, 30, 30);
+    text-align: center;
+}
