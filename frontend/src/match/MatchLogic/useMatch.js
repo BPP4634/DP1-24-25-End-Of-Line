@@ -49,18 +49,6 @@ export async function getAllCardsPlaced(match) {
     const json = await response.json()
 
     return json;
-    // TODO: hay que implementar este código ya que lo he quitado
-    /*.then(function (response) {
-        if (response.status === 200) {
-            const cardsJSON = response.json();
-            return cardsJSON;
-        } else {
-            //TODO: hay que hacer que los errores se muestren por pantalla
-            return Promise.reject("Cannot get cards placed")
-        }
-    }).catch((error) => {
-        console.log(error);
-    });*/
 }
 
 export async function getMatch(matchId) {
@@ -130,4 +118,18 @@ export async function getStateOfPlayer(match, playerId){
     }).catch((error) => {
         console.log(error);
     });
+}
+
+export async function exitPlayerFromMatch(match, playerId){
+    const response = await fetch("/api/v1/matches/" + match.id + "/users/" + playerId, {
+        method: "DELETE",
+        headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${jwt}`,
+            Accept: "application/json"
+        },
+    });
+
+    return response;
+
 }

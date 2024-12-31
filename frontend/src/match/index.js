@@ -6,7 +6,7 @@ import { Button, Modal, ModalHeader, ModalBody, ModalFooter } from "reactstrap";
 import useIntervalFetchState from '../util/useIntervalFetchState.js'
 import tokenService from '../services/token.service.js';
 import PlayerPOV from "./PlayerPOV.js";
-import { sendMovesToBackend, useMatch } from './MatchLogic/useMatch';
+import { exitPlayerFromMatch, sendMovesToBackend, useMatch } from './MatchLogic/useMatch';
 import MatchInfo from './MatchInfo.js';
 import retrieveUserIsPlaying from '../util/navigateToRightPlace.js';
 import { mod } from './MatchLogic/utils';
@@ -23,6 +23,9 @@ import { Match } from './MatchLogic/match.js';
 //TODO: COMPLEJO E IMPORTANTE: EVITAR QUE SE REFRESQUE TANTAS VECES LA PÁGINA
 
 export default function MatchApp() {
+
+    const listOfEnergies = ["ACCELERATION", "BRAKE", "REVERSE", "EXTRA_GAS"]
+
     const { matchId } = useParams();
     const page = getIdFromUrl(1);
     const isPlaying = getIdFromUrl(3) === "spectate" ? false : true;
@@ -46,20 +49,27 @@ export default function MatchApp() {
         1000
     )
 
+    //Estado para la partida
     const [match, setMatch] = useState(null);
+
+    //Estado para la carta seleccionada en el momento
     const [selectedCard, setSelectedCard] = useState(null);
+
+    //Estados para la visualización de contringantes
     const [autoWatch, setAutoWatch] = useState(true)
     const [playerSelected, setPlayerSelected] = useState(null);
+
+    //Estados para controlar las jugadas
     const [isEnergySelected, setIsEnergySelected] = useState(false);
     const [legalMoves, setLegalMoves] = useState([]);
+
+    //Estados para manejar los modales
     const [isExitModalOpen, setIsExitModalOpen] = useState(false);
-    const [isExitModalLostOpen, setIsExitModalLostOpen] = useState(false);
     const [isCreatorExitModalOpen, setIsCreatorExitModalOpen] = useState(false);
     const [isLoserScreenVisible, setIsLoserScreenVisible] = useState(false);
     const [isWinnerScreenVisible, setIsWinnerScreenVisible] = useState(false);
 
     const toggleExitModal = () => setIsExitModalOpen(!isExitModalOpen);
-    const toggleExitModalLost = () => setIsExitModalLostOpen(!isExitModalLostOpen);
     const toggleCreatorExitModal = () => setIsCreatorExitModalOpen(!isCreatorExitModalOpen);
 
     const toggleEnergySelectedFailure = () => setIsEnergySelected(!isEnergySelected);
@@ -207,25 +217,15 @@ export default function MatchApp() {
         toggleExitModal();
     }
 
-    async function handleClickExitLost() {
-        const response = await fetch("/api/v1/matches/" + matchId + "/users/" + currentUser.id, {
-            method: "DELETE",
-            headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${jwt}`,
-                Accept: "application/json"
-            },
-        });
-
-        if (response.status === 200) {
-            navigate('/dashboard/active');
-        } else {
-            window.alert("Invalid exit from match");
+    async function handleClickExit() {
+        const response = exitPlayerFromMatch(match, currentUser.id)
+        if(response === 200){
+            navigate('/dashboard/active')
         }
-        toggleExitModalLost();
+        toggleExitModal();
     }
 
-    const listOfEnergies = ["ACCELERATION", "BRAKE", "REVERSE", "EXTRA_GAS"]
+    
 
     const energyOptions = listOfEnergies.map((energy) => {
         return <Button color="success" onClick={() => toggleEnergySelectedSuccess(energy)}>{beautifyEnergy(energy)}</Button>
@@ -315,15 +315,6 @@ export default function MatchApp() {
                 <ModalFooter>
                     <Button color="danger" onClick={() => isPlaying? handleClickExit():navigate('/dashboard/active')}>Yes, leave</Button>
                     <Button color="secondary" onClick={toggleExitModal}>Cancel</Button>
-                </ModalFooter>
-            </Modal>
-            <Modal isOpen={isExitModalLostOpen} toggle={toggleExitModalLost}>
-                <ModalBody>
-                    This button will lead you back to the dashboard. Do you still want to continue?
-                </ModalBody>
-                <ModalFooter>
-                    <Button color="danger" onClick={handleClickExitLost}>Yes</Button>
-                    <Button color="secondary" onClick={toggleExitModalLost}>No</Button>
                 </ModalFooter>
             </Modal>
             <Modal isOpen={isCreatorExitModalOpen} toggle={toggleCreatorExitModal}>
