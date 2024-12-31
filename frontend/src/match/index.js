@@ -169,7 +169,6 @@ export default function MatchApp() {
                                 cards={match.board} 
                                 legalMoves={legalMoves} 
                                 onPlaceCard={handlePlaceCard} 
-                                player={match.getPlayerById(currentUser.id)}
                             />
                             <div style={{height: "20px", width: "100%"}}/>
                             <PlayerPOV 
