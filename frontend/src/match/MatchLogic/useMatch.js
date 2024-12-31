@@ -24,7 +24,7 @@ export async function sendMovesToBackend(match, playerId, cards){
         if (response.status !== 200) {
             window.alert("Whoopsies");
         }
-        getMatch(match.id).then((m) => {
+        getMatchById(match.id).then((m) => {
             match.updateMatch(m)
             const playerUpdating = match.getPlayerById(playerId)
             playerUpdating.placed = []
@@ -48,20 +48,6 @@ export async function getAllCardsPlaced(match) {
 
     const json = await response.json()
 
-    return json;
-}
-
-export async function getMatch(matchId) {
-    const response = await fetch("/api/v1/matches/" + matchId, {
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${jwt}`,
-            Accept: "application/json"
-        },
-        method: "GET"
-    })
-
-    const json = await response.json();
     return json;
 }
 
@@ -153,3 +139,49 @@ export async function makeEnergyMessage(match, energyType) {
     } 
 
 }
+
+export async function getMatchById(matchId){
+    const response = await fetch(`/api/v1/matches/${matchId}`, {
+        method: "GET",
+        headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${jwt}`,
+            Accept: "application/json"
+        },
+    })
+
+    const json = await response.json()
+
+    return json;
+}
+
+export async function getAllMatches(statusFilter, page, pageSize) {
+    const response = await fetch(`/api/v1/matches?${statusFilter}page=${page}&size=${pageSize}`, {
+        method: "GET",
+        headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${jwt}`,
+            Accept: "application/json"
+        },
+    })
+
+    const json = await response.json()
+
+    return json;
+}
+
+export async function getMessagesOfMatch(matchId){
+    const response = await fetch(`/api/v1/comments/matches/${matchId}`, {
+        method: "GET",
+        headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${jwt}`,
+            Accept: "application/json"
+        },
+    })
+
+    const json = await response.json()
+
+    return json
+}
+

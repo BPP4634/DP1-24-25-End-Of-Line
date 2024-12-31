@@ -13,7 +13,7 @@ export default function LoserNotification({ isVisible, setIsVisible, handleExit,
 
     useEffect(() => {
         if (isVisible) {
-            //criticSound.play();
+            criticSound.play();
             //minecraftSong.play();
             minecraftSong.loop = true;
         } else {

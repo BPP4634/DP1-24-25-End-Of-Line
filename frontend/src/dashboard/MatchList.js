@@ -7,6 +7,8 @@ import useIntervalFetchState from '../util/useIntervalFetchState.js';
 import { useNavigate } from "react-router-dom";
 import deleteFromList from "../util/deleteFromList";
 import getIdFromUrl from "../util/getIdFromUrl";
+import useEnhancedInterval from "../util/useEnhancedInterval.js"
+import { getAllMatches } from "../match/MatchLogic/useMatch.js";
 
 export default function MatchList() {
     const jwt = tokenService.getLocalAccessToken();
@@ -17,15 +19,10 @@ export default function MatchList() {
     let status = getIdFromUrl(2)
     let statusFilter = status ? `filter=${status}&` : ''
     const actualUser = tokenService.getUser();
-    const [matches, setMatches] = useIntervalFetchState(
-        [],
-        `/api/v1/matches?${statusFilter}page=${page}&size=${pageSize}`,
-        jwt,
-        setMessage,
-        setVisible,
-        null,
-        500
-    )
+
+    const [matches, setMatches] = useState([])
+
+    useEnhancedInterval(() => { getAllMatches(statusFilter, page, pageSize).then((ms) => setMatches(ms)) }, 500)
 
     if (matches.length===0 & page>0) {
         setPage(page - 1);

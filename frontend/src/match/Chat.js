@@ -3,24 +3,21 @@ import { useState, useEffect } from "react";
 import useIntervalFetchState from '../util/useIntervalFetchState.js';
 import { Alert, Button, Input } from "reactstrap"
 import '../static/css/match/chat.css'
+import useEnhancedInterval from "../util/useEnhancedInterval.js"
+import { getMessagesOfMatch } from "./MatchLogic/useMatch.js";
 
 const currentUser = tokenService.getUser();
 
-export default function Chat({ match }) {
+export default function Chat({ matchId }) {
     const jwt = tokenService.getLocalAccessToken();
     const [message, setMessage] = useState(null);
     const [, setVisible] = useState(false);
     const [comment, setComment] = useState({ text: "" });
 
-    const [chat, setChat] = useIntervalFetchState(
-        [],
-        `/api/v1/comments/matches/${match.id}`,
-        jwt,
-        setMessage,
-        setVisible,
-        null,
-        1000
-    )
+    const [chat, setChat] = useState([])
+
+    useEnhancedInterval(() => { getMessagesOfMatch(matchId).then((c) => { setChat(c) }) }, 2000)
+
 
     const messageList = chat.map(m => {
         return (
@@ -33,7 +30,7 @@ export default function Chat({ match }) {
     function handlePostComment(values) {
         const reqBody = values;
         setMessage(null);
-        fetch(`/api/v1/comments/matches/${match.id}/users/${currentUser.id}`, {
+        fetch(`/api/v1/comments/matches/${matchId}/users/${currentUser.id}`, {
             headers: {
                 "Content-Type": "application/json",
                 Authorization: `Bearer ${jwt}`,

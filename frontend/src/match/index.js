@@ -21,6 +21,7 @@ import { getAllCardsPlaced, getAllInfoFromPlayer, makeEnergyMessage} from './Mat
 import { Match } from './MatchLogic/match.js';
 import HintMessage from '../util/Hint.js';
 import updateMatchState from './MatchLogic/updateMatchState.js';
+import useEnhancedInterval from '../util/useEnhancedInterval.js';
 
 //TODO: COMPLEJO E IMPORTANTE: EVITAR QUE SE REFRESQUE TANTAS VECES LA PÁGINA
 
@@ -37,9 +38,6 @@ export default function MatchApp() {
     const currentUser = tokenService.getUser();
 
     const props = useLocation()
-    const initialMatch = props.state ? 
-                            props.state.match : 
-                            null;
 
     //Estado para la partida
     const [match, setMatch] = useState(null);
@@ -74,19 +72,7 @@ export default function MatchApp() {
         toggleEnergySelectedNoValue();
     };
 
-    const [matchAutoRefresh, setMatchAutoRefresh] = useState(true)
-    
-    useEffect(() => {
-        if(matchAutoRefresh){
-            updateMatchState([match, setMatch], matchId, jwt, currentUser.id, isPlaying)
-            setTimeout(() => {
-                setMatchAutoRefresh(false);
-                setTimeout(() => {
-                    setMatchAutoRefresh(true);
-                }, 500);
-            }, 500);
-        }
-    }, [matchAutoRefresh])
+    useEnhancedInterval(() => { updateMatchState([match, setMatch], matchId, jwt, currentUser.id, isPlaying) }, 1000)
     
     useEffect(() => {
         retrieveUserIsPlaying(navigate, matchId, page, !isPlaying);
@@ -158,7 +144,7 @@ export default function MatchApp() {
                     {match && ( 
                     <>
                         <PlayerSelection match={match} playerSelectedState={[playerSelected, setPlayerSelected]} autoWatchState={[autoWatch, setAutoWatch]}/>
-                        <Chat match={match} />
+                        <Chat matchId={matchId} />
                         <Clock player={isPlaying ? match.getPlayerById(match.idOfActualPlayer) : null} match={match}/>
                     </>)}
                 </div>

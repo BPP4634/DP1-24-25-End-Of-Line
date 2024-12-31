@@ -8,6 +8,8 @@ import getIdFromUrl from '../util/getIdFromUrl.js';
 import PlayerList from './PlayerList.js';
 import useIntervalFetchState from '../util/useIntervalFetchState.js';
 import retrieveUserIsPlaying from '../util/navigateToRightPlace.js';
+import { exitPlayerFromMatch, getMatchById } from '../match/MatchLogic/useMatch.js';
+import useEnhancedInterval from '../util/useEnhancedInterval.js';
 
 
 const jwt = tokenService.getLocalAccessToken();
@@ -25,37 +27,27 @@ export default function Lobby( ) {
     const initialMatch = props.state ? 
                             props.state.match : 
                             {   
+                                status: null,
                                 players:[],
                                 creator: { username: null }
                             }
-    const [match, setMatch] = useIntervalFetchState(
-        initialMatch,
-        `/api/v1/matches/${matchId}`,
-        jwt,
-        setMessage,
-        setVisible,
-        null,
-        1000
-    );
 
+    const [match, setMatch] = useState(initialMatch)
+    
+    useEnhancedInterval(() => { getMatchById(matchId).then((m) => { setMatch(m) })}, 1000)
+
+    if(match.status === "EMPEZADO"){
+        navigate('/match/' + matchId)
+    }
+    
     useEffect(() => {
         retrieveUserIsPlaying(navigate, matchId, page);
-    })
+    }, [])
 
     async function handleClickExit() {
-        const response = await fetch("/api/v1/matches/"+matchId+"/users/" + actualUser.id, {
-            method: "DELETE",
-            headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${jwt}`,
-                Accept: "application/json"
-            },
-        })
-
-        if (response.status === 200) {
+        const response = exitPlayerFromMatch(match, match.idOfActualPlayer)
+        if(response === 200){
             navigate('/dashboard/active')
-        } else {
-            window.alert("Invalid exit from match")
         }
         toggleExitModal();
     }
@@ -71,9 +63,9 @@ export default function Lobby( ) {
         })
 
         if (response.status === 200) {
-            window.alert("Match started!");
+            navigate("/match/" + matchId)
         } else {
-            window.alert("Invalid exit from match");
+            window.alert("Invalid start of match");
         }
     }
 
