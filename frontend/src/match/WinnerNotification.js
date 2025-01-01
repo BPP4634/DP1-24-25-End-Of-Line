@@ -1,6 +1,6 @@
 import "../static/css/match/win.css";
 import { useEffect } from 'react';
-import lolAudio from "../static/audios/victory.mp3";
+import lolAudio from "../static/audios/Victory.mp3";
 import lolWin from "../static/images/lolVictory.png";
 import lolButton from "../static/images/lolbutton.jpg";
 

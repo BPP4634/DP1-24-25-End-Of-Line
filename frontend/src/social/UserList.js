@@ -1,7 +1,5 @@
 import tokenService from "../services/token.service.js";
 import { useState } from "react";
-import useIntervalFetchState from '../util/useIntervalFetchState.js';
-import getErrorModal from "../util/getErrorModal.js";
 import { Table, Button } from "reactstrap";
 import '../static/css/social/social.css'
 import { useNavigate } from 'react-router-dom';
@@ -14,34 +12,30 @@ export default function UserList() {
     const [page, setPage] = useState(0);
     const [pageSize,] = useState(6);
     const navigate = useNavigate();
-    const [users, setUsers] = useState([])
+    const [data, setData] = useState({ content: [], size: 6, first: true, last: false });
 
-    useEnhancedInterval(() => { getAllNoFriendsOfMinePageable(page, pageSize).then((nf) => { setUsers(nf) }) }, 2000)
-
-    if (users.length===0 & page>0) {
-        setPage(page - 1);
-    }
+    useEnhancedInterval(() => { getAllNoFriendsOfMinePageable(page, pageSize).then((nf) => { setData(nf) }) }, 1000)
 
     function handleNextPage() {
-        if (users.length === pageSize) {
+        if (!data.last) {
             setPage(page + 1);
         }
     }
 
     function handlePreviousPage() {
-        if (page > 0) {
+        if (!data.first) {
             setPage(page - 1);
         }
     }
 
     async function handleClickFollow(userToFollow) {
         const response = await createFriendRequest(userToFollow.id)
-        if(response !== 201){
+        if (response.status !== 201) {
             window.alert('Cannot create friend request')
         }
     }
 
-    const userList = users.map(user => {
+    const userList = data.content.map(user => {
 
         const friendRequestList = user.friendRequests;
 
@@ -81,13 +75,13 @@ export default function UserList() {
                 </Table>
             </div>
             <div>
-                <Button color="success" onClick={handlePreviousPage}>
+                {!data.first && <Button color="success" onClick={handlePreviousPage}>
                     {"<<"}
-                </Button>
+                </Button>}
                 <span style={{ color: 'white' }}>  Page {page + 1}  </span>
-                <Button color="success" onClick={handleNextPage}>
+                {!data.last && <Button color="success" onClick={handleNextPage}>
                     {">>"}
-                </Button>
+                </Button>}
             </div>
             <br />
             <div className="button-social-container">

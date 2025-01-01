@@ -15,13 +15,13 @@
  */
 package es.us.dp1.l2_03_24_25.endofline.user;
 
-import java.util.Comparator;
 import java.util.List;
 
 import jakarta.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -40,7 +40,6 @@ import es.us.dp1.l2_03_24_25.endofline.auth.payload.response.MessageResponse;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.AccessDeniedException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
 import es.us.dp1.l2_03_24_25.endofline.user.payload.EditUserRequest;
-import es.us.dp1.l2_03_24_25.endofline.util.AuxForPageable;
 import es.us.dp1.l2_03_24_25.endofline.util.RestPreconditions;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -62,57 +61,36 @@ class UserRestController {
 	}
 
 	@GetMapping
-	public ResponseEntity<Page<User>> findAll(
-			@RequestParam(name = "auth", required = false) String auth, Pageable pageable) {
-		Page<User> res;
+	public ResponseEntity<Page<UserDTO>> findUsers(
+			@RequestParam(name = "auth", required = false) String auth,
+			@RequestParam(name = "following", required = false) String following,
+			@RequestParam(name = "online", required = false) String online,
+			Pageable pageable) {
+		Page<User> users;
 		User currentUser = userService.findCurrentUser();
-		if (currentUser.hasAuthority(ADMIN)) {
-			if (auth != null) {
-				res = (Page<User>) userService.findAllByAuthority(auth);
-			} else
-				res = userService.findAllByPage(pageable);
+		if (currentUser.hasAuthority(ADMIN) && auth != null && following == null && online == null) {
+			users = (Page<User>) userService.findAllByAuthority(auth);
+		} else if (currentUser.hasAuthority(ADMIN) && following == null && online == null) {
+			users = userService.findAllByPage(pageable);
+		} else if (following.equals("false") && auth == null && online == null) {
+			users = userService.getAllNoFriendsOfMinePageable(currentUser, pageable);
+		} else if (following.equals("true") && auth == null && online == null) {
+			users = userService.getAllFriendsOfMinePageable(currentUser, pageable);
+		} else if (following.equals("true") && online.equals("true") && auth == null) {
+			users = userService.getAllFriendsOnlineOfMine(currentUser, pageable);
 		} else {
 			throw new AccessDeniedException();
 		}
-		return new ResponseEntity<>(res, HttpStatus.OK);
-	}
-
-	@GetMapping(value = "{userId}/friends")
-	public ResponseEntity<List<UserDTO>> findAllUsers(
-			@PathVariable("userId") Integer userId,
-			@RequestParam(name = "following", required = true) String following,
-			@RequestParam(name = "online", required = true) String online,
-			@RequestParam(name = "page", required = false) Integer page,
-			@RequestParam(name = "size", required = false) Integer size) {
-		List<User> users = null;
-		Pageable pageable = AuxForPageable.obtainPage(page, size);
-		User user = userService.findUserById(userId);
-		if (user == null) {
-			throw new ResourceNotFoundException("User " + userId + " not found");
-		}
-		User currentUser = userService.findCurrentUser();
-		if (currentUser.getId().equals(userId)) {
-			if (following.equals("false")) {
-				users = userService.findAllNoFollowingUsers(user, pageable);
-			} else if (following.equals("true") && online.equals("false")) {
-				users = userService.findAllFriends(user, pageable);
-			} else if (following.equals("true") && online.equals("true")) {
-				users = userService.findAllFriendsOnline(user, pageable);
-			}
-		} else {
-			throw new AccessDeniedException();
-		}
-		List<UserDTO> res = users.stream().map(UserDTO::new).sorted(Comparator.comparing(UserDTO::getId)).toList();
+		List<UserDTO> userDTOs = users.stream().map(UserDTO::new).toList();
+		Page<UserDTO> res = new PageImpl<>(userDTOs, pageable, users.getTotalElements());
 		return new ResponseEntity<>(res, HttpStatus.OK);
 	}
 
 	@GetMapping(value = "{userId}/friendrequests")
-	public ResponseEntity<List<UserDTO>> findAllFriendRequests(
+	public ResponseEntity<Page<UserDTO>> findAllFriendRequests(
 			@PathVariable("userId") Integer userId,
-			@RequestParam(name = "page", required = false) Integer page,
-			@RequestParam(name = "size", required = false) Integer size) {
-		List<User> users;
-		Pageable pageable = AuxForPageable.obtainPage(page, size);
+			Pageable pageable) {
+		Page<User> users;
 		User user = userService.findUserById(userId);
 		if (user == null) {
 			throw new ResourceNotFoundException("User " + userId + " not found");
@@ -123,7 +101,8 @@ class UserRestController {
 		} else {
 			throw new AccessDeniedException();
 		}
-		List<UserDTO> res = users.stream().map(UserDTO::new).sorted(Comparator.comparing(UserDTO::getId)).toList();
+		List<UserDTO> userDTOs = users.stream().map(UserDTO::new).toList();
+		Page<UserDTO> res = new PageImpl<>(userDTOs, pageable, users.getTotalElements());
 		return new ResponseEntity<>(res, HttpStatus.OK);
 	}
 
@@ -134,36 +113,19 @@ class UserRestController {
 	}
 
 	@GetMapping(value = "{id}")
-	public ResponseEntity<User> findById(@PathVariable("id") Integer id) {
+	public ResponseEntity<UserDTO> findById(@PathVariable("id") Integer id) {
 		User user = userService.findUserById(id);
 		if (user == null) {
 			throw new ResourceNotFoundException("User " + id + " not found");
 		}
 		User currentUser = userService.findCurrentUser();
-		User res;
-		if (currentUser.hasAuthority(ADMIN)) {
-			res = userService.findUserById(id);
+		UserDTO res;
+		if (currentUser.getId().equals(id) || currentUser.hasAuthority(ADMIN)) {
+			res = new UserDTO(user);
 		} else {
 			throw new AccessDeniedException();
 		}
 		return new ResponseEntity<>(res, HttpStatus.OK);
-	}
-
-	@GetMapping(value = "profile/{userId}")
-	public ResponseEntity<UserDTO> findOwnUserById(
-			@PathVariable("userId") Integer userId) {
-		User user = userService.findUserById(userId);
-		if (user == null) {
-			throw new ResourceNotFoundException("User " + userId + " not found");
-		}
-		User currentUser = userService.findCurrentUser();
-		UserDTO u;
-		if (currentUser.getId().equals(userId)) {
-			u = new UserDTO(user);
-		} else {
-			throw new AccessDeniedException();
-		}
-		return new ResponseEntity<>(u, HttpStatus.OK);
 	}
 
 	@PostMapping
@@ -179,25 +141,11 @@ class UserRestController {
 		return new ResponseEntity<>(savedUser, HttpStatus.CREATED);
 	}
 
-	@PutMapping(value = "{userId}")
-	@ResponseStatus(HttpStatus.OK)
-	public ResponseEntity<User> update(@PathVariable("userId") Integer id, @RequestBody @Valid User user) {
-		User currentUser = userService.findCurrentUser();
-		if (currentUser.hasAuthority(ADMIN)) {
-			RestPreconditions.checkNotNull(userService.findUserById(id), "User", "ID", id);
-		} else {
-			throw new AccessDeniedException();
-		}
-		return new ResponseEntity<>(this.userService.updateUser(user, id), HttpStatus.OK);
-	}
-
-	@PutMapping(value = "{userId}/friendrequests/{userToFollowId}")
-	@ResponseStatus(HttpStatus.OK)
-	public ResponseEntity<UserDTO> updateFriendRequest(
+	@PostMapping(value = "{userId}/friendrequests/{userToFollowId}")
+	@ResponseStatus(HttpStatus.CREATED)
+	public ResponseEntity<UserDTO> createFriendRequest(
 			@PathVariable("userId") Integer userId,
-			@PathVariable("userToFollowId") Integer userToFollowId,
-			@RequestParam(name = "accept", required = true) String accept,
-			@RequestParam(name = "send", required = true) String send) {
+			@PathVariable("userToFollowId") Integer userToFollowId) {
 		User user = userService.findUserById(userId);
 		if (user == null) {
 			throw new ResourceNotFoundException("User " + userId + " not found");
@@ -208,13 +156,47 @@ class UserRestController {
 		}
 		User currentUser = userService.findCurrentUser();
 		if (currentUser.getId().equals(userId)) {
-			if (accept.equals("true") && send.equals("false")) {
-				user = userService.acceptFriendRequest(user, userToFollow);
-			} else if (accept.equals("false") && send.equals("false")) {
-				user = userService.deleteFriendRequest(user, userToFollow);
-			} else if (accept.equals("false") && send.equals("true")) {
-				user = userService.addFriendRequest(user, userToFollow);
-			}
+			user = userService.addFriendRequest(user, userToFollow);
+		} else {
+			throw new AccessDeniedException();
+		}
+		UserDTO savedUser = new UserDTO(user);
+		return new ResponseEntity<>(savedUser, HttpStatus.CREATED);
+	}
+
+	@PutMapping(value = "{userId}")
+	@ResponseStatus(HttpStatus.OK)
+	public ResponseEntity<UserDTO> update(
+			@PathVariable("userId") Integer userId,
+			@RequestBody @Valid EditUserRequest userRequest) {
+		User currentUser = userService.findCurrentUser();
+		User user = userService.findUserById(userId);
+		RestPreconditions.checkNotNull(user, "User", "ID", userId);
+		user.setUsername(userRequest.getUsername());
+		user.setPassword(userRequest.getPassword());
+		UserDTO updatedUser = null;
+		if (currentUser.getId().equals(userId) || currentUser.hasAuthority(ADMIN)) {
+			updatedUser = new UserDTO(this.userService.updateUser(user, userId));
+		}
+		return new ResponseEntity<>(updatedUser, HttpStatus.OK);
+	}
+
+	@PutMapping(value = "{userId}/friendrequests/{userToFollowId}")
+	@ResponseStatus(HttpStatus.OK)
+	public ResponseEntity<UserDTO> acceptFriendRequest(
+			@PathVariable("userId") Integer userId,
+			@PathVariable("userToFollowId") Integer userToFollowId) {
+		User user = userService.findUserById(userId);
+		if (user == null) {
+			throw new ResourceNotFoundException("User " + userId + " not found");
+		}
+		User userToFollow = userService.findUserById(userToFollowId);
+		if (userToFollow == null) {
+			throw new ResourceNotFoundException("User " + userToFollowId + " not found");
+		}
+		User currentUser = userService.findCurrentUser();
+		if (currentUser.getId().equals(userId)) {
+			user = userService.acceptFriendRequest(user, userToFollow);
 		} else {
 			throw new AccessDeniedException();
 		}
@@ -222,9 +204,31 @@ class UserRestController {
 		return new ResponseEntity<>(userUpdated, HttpStatus.OK);
 	}
 
-	@PutMapping(value = "{userId}/friends/{friendId}")
+	@DeleteMapping(value = "{userId}/friendrequests/{userToDenyFollowId}")
 	@ResponseStatus(HttpStatus.OK)
-	public ResponseEntity<UserDTO> deleteFriend(
+	public ResponseEntity<MessageResponse> denyFriendRequest(
+			@PathVariable("userId") Integer userId,
+			@PathVariable("userToDenyFollowId") Integer userToDenyFollowId) {
+		User user = userService.findUserById(userId);
+		if (user == null) {
+			throw new ResourceNotFoundException("User " + userId + " not found");
+		}
+		User userToFollow = userService.findUserById(userToDenyFollowId);
+		if (userToFollow == null) {
+			throw new ResourceNotFoundException("User " + userToDenyFollowId + " not found");
+		}
+		User currentUser = userService.findCurrentUser();
+		if (currentUser.getId().equals(userId)) {
+			user = userService.deleteFriendRequest(user, userToFollow);
+		} else {
+			throw new AccessDeniedException();
+		}
+		return new ResponseEntity<>(new MessageResponse("Friend request denied!"), HttpStatus.OK);
+	}
+
+	@DeleteMapping(value = "{userId}/friends/{friendId}")
+	@ResponseStatus(HttpStatus.OK)
+	public ResponseEntity<MessageResponse> deleteFriend(
 			@PathVariable("userId") Integer userId,
 			@PathVariable("friendId") Integer friendId) {
 		User user = userService.findUserById(userId);
@@ -241,25 +245,7 @@ class UserRestController {
 		} else {
 			throw new AccessDeniedException();
 		}
-		UserDTO userUpdated = new UserDTO(user);
-		return new ResponseEntity<>(userUpdated, HttpStatus.OK);
-	}
-
-	@PutMapping(value = "/profile/{userId}")
-	@ResponseStatus(HttpStatus.OK)
-	public ResponseEntity<UserDTO> updateOwnUserProfile(
-			@PathVariable("userId") Integer userId,
-			@RequestBody @Valid EditUserRequest userRequest) {
-		User currentUser = userService.findCurrentUser();
-		if (!currentUser.getId().equals(userId)) {
-			throw new AccessDeniedException();
-		}
-		User user = userService.findUserById(userId);
-		RestPreconditions.checkNotNull(user, "User", "ID", userId);
-		user.setUsername(userRequest.getUsername());
-		user.setPassword(userRequest.getPassword());
-		UserDTO updatedUser = new UserDTO(this.userService.updateUser(user, userId));
-		return new ResponseEntity<>(updatedUser, HttpStatus.OK);
+		return new ResponseEntity<>(new MessageResponse("Friend deleted!"), HttpStatus.OK);
 	}
 
 	@DeleteMapping(value = "{userId}")

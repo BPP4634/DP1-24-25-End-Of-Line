@@ -118,43 +118,41 @@ export async function kickPlayerFromMatch(matchId, playerId){
 }
 
 export async function joinMatch(matchId, playerId){
-    return await createRequestWithDataBack("/api/v1/matches/" + matchId + "/users/" + playerId + "?filter=join", "POST")
+    return await createRequestWithDataBack("/api/v1/matches/" + matchId + "/users/" + playerId, "POST")
 }
 
-export async function getAllFriendsOnlineOfMine(){
-    return await createRequestWithDataBack(`/api/v1/users/${userJWT.id}?following=true&online=true`, "GET")
+export async function getAllUsers(page, pageSize){
+    return await createRequestWithDataBack(`/api/v1/users?page=${page}&size=${pageSize}`, "GET")
+}
+
+export async function getAllFriendsOnlineOfMinePageable(page, pageSize){
+    return await createRequestWithDataBack(`/api/v1/users?following=true&online=true&page=${page}&size=${pageSize}`, "GET")
 }
 
 export async function getAllFriendsOfMinePageable(page, pageSize){
-    return await createRequestWithDataBack(`/api/v1/users/${userJWT.id}?following=true&page=${page}&size=${pageSize}`, "GET")
+    return await createRequestWithDataBack(`/api/v1/users?following=true&page=${page}&size=${pageSize}`, "GET")
 }
 
-//PETICIÓN CON MÉTODO A CAMBIAR
 export async function deleteFriend(playerId){
     return await createRequestNoDataBack(`/api/v1/users/${userJWT.id}/friends/${playerId}`, "DELETE")
 }
 
-//PETICIÓN CON MÉTODO A CAMBIAR
 export async function getAllFriendRequestsOfMinePageable(page, pageSize){
     return await createRequestWithDataBack(`/api/v1/users/${userJWT.id}/friendrequests?page=${page}&size=${pageSize}`, "GET")
 }
 
-//PETICIÓN CON MÉTODO A CAMBIAR 
 export async function createFriendRequest(playerId){
     return await createRequestNoDataBack(`/api/v1/users/${userJWT.id}/friendrequests/${playerId}`, "POST")
 }
 
-//PETICIÓN CON MÉTODO A CAMBIAR 
 export async function acceptFriendRequestOf(playerId){
     return await createRequestNoDataBack(`/api/v1/users/${userJWT.id}/friendrequests/${playerId}`, "PUT")
 }
 
-//PETICIÓN CON MÉTODO A CAMBIAR 
 export async function denyFriendRequestOf(playerId){
     return await createRequestNoDataBack(`/api/v1/users/${userJWT.id}/friendrequests/${playerId}`, "DELETE")
 }
 
-//PETICIÓN CON MÉTODO A CAMBIAR 
 export async function getAllNoFriendsOfMinePageable(page, pageSize){
-    return await createRequestWithDataBack(`/api/v1/users/${userJWT.id}?following=false&page=${page}&size=${pageSize}`, "GET")
+    return await createRequestWithDataBack(`/api/v1/users?following=false&page=${page}&size=${pageSize}`, "GET")
 }

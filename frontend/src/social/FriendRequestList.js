@@ -1,4 +1,3 @@
-import tokenService from "../services/token.service.js";
 import { useState } from "react";
 import getErrorModal from "../util/getErrorModal.js";
 import { Table, Button, ButtonGroup } from "reactstrap";
@@ -13,24 +12,20 @@ export default function FriendRequestList() {
     const [page, setPage] = useState(0);
     const [pageSize,] = useState(6);
     const navigate = useNavigate();
-    const [friendRequests, setFriendRequests] = useState([])
+    const [data, setData] = useState({ content: [], size: 6, first: true, last: false });
 
-    useEnhancedInterval(() => { getAllFriendRequestsOfMinePageable(page, pageSize).then((fr) => { setFriendRequests(fr) }) }, 2000)
+    useEnhancedInterval(() => { getAllFriendRequestsOfMinePageable(page, pageSize).then((fr) => { setData(fr) }) }, 2000)
 
     const [alerts,] = useState([]);
 
-    if (friendRequests.length===0 & page>0) {
-        setPage(page - 1);
-    }
-
     function handleNextPage() {
-        if (friendRequests.length === pageSize) {
+        if (!data.last) {
             setPage(page + 1);
         }
     }
 
     function handlePreviousPage() {
-        if (page > 0) {
+        if (!data.first) {
             setPage(page - 1);
         }
     }
@@ -38,7 +33,7 @@ export default function FriendRequestList() {
     async function handleClickAccept(userToFollow) {
         setMessage(null);
         const response = await acceptFriendRequestOf(userToFollow.id)
-        if(response !== 201){
+        if (response.status !== 200) {
             window.alert('Not today')
         }
     }
@@ -46,12 +41,12 @@ export default function FriendRequestList() {
     async function handleClickDeny(userToFollow) {
         setMessage(null);
         const response = await denyFriendRequestOf(userToFollow.id)
-        if(response !== 200){
+        if (response.status !== 200) {
             window.alert('You shall not pass')
         }
     }
 
-    const friendRequestList = friendRequests.map(fr => {
+    const friendRequestList = data.content.map(fr => {
 
         return (
             <tr key={fr.id}>
@@ -100,13 +95,13 @@ export default function FriendRequestList() {
                         </Table>
                     </div>
                     <div className="text-center">
-                        <Button color="success" onClick={handlePreviousPage}>
+                        {!data.first && <Button color="success" onClick={handlePreviousPage}>
                             {"<<"}
-                        </Button>
+                        </Button>}
                         <span style={{ color: 'white' }}>  Page {page + 1}  </span>
-                        <Button color="success" onClick={handleNextPage}>
+                        {!data.last && <Button color="success" onClick={handleNextPage}>
                             {">>"}
-                        </Button>
+                        </Button>}
                     </div>
                 </div>}
             <br />

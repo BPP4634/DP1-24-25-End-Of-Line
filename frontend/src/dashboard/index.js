@@ -3,33 +3,30 @@ import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button, ButtonGroup } from "reactstrap";
 import '../static/css/dashboard/dashboard.css';
-import tokenService from "../services/token.service";
 import retrieveUserIsPlaying from '../util/navigateToRightPlace';
 import getIdFromUrl from '../util/getIdFromUrl.js';
 import { useState } from "react";
 import useEnhancedInterval from '../util/useEnhancedInterval.js';
-import { getAllFriendsOnlineOfMine } from '../util/auxiliaryAPICalls.js';
-
-const userJWT = tokenService.getUser();
+import { getAllFriendsOnlineOfMinePageable } from '../util/auxiliaryAPICalls.js';
 
 export default function Dashboard() {
     const navigate = useNavigate();
-    const page = getIdFromUrl(2);
+    const site = getIdFromUrl(2);
+    const [page,] = useState(0);
+    const [pageSize,] = useState(10);
 
     const [friends, setFriends] = useState([])
 
-    useEnhancedInterval(() => { getAllFriendsOnlineOfMine().then((fs) => { setFriends(fs) })}, 2000)
+    useEnhancedInterval(() => { getAllFriendsOnlineOfMinePageable(page, pageSize).then((fs) => { setFriends(fs.content) }) }, 2000)
 
     const friendsList = friends.map(f => f.username).join(", ");
-
-    const isAdmin = userJWT.roles?.includes("ADMIN");
 
     useEffect(() => {
         retrieveUserIsPlaying(navigate);
     }, [])
 
     const onlyFilter = (filterClicked) => {
-        navigate('/dashboard'+filterClicked);
+        navigate('/dashboard' + filterClicked);
     }
 
     const buttonClick = () => {
@@ -37,8 +34,8 @@ export default function Dashboard() {
     }
 
     const colorButton = (filter) => {
-        if (page)
-            return filter !== page ? "primary" : "secondary";
+        if (site)
+            return filter !== site ? "primary" : "secondary";
         else
             return filter ? "primary" : "secondary"
     }
@@ -72,14 +69,14 @@ export default function Dashboard() {
                         color={colorButton("finished")}
                         onClick={() => onlyFilter("/finished")}>
                         Finished</Button>
-                    {isAdmin && <Button size="sm"
+                    <Button size="sm"
                         aria-label="all"
                         color={colorButton("")}
                         onClick={() => onlyFilter("")}>
-                        All</Button>}
+                        All</Button>
                 </ButtonGroup>
             </div>
-            <MatchList friends={friends}/>
+            <MatchList friends={friends} />
             <br></br>
             <div className="button-dashboard-container">
                 <Button outline color="success" className="button-bottom-right"
@@ -88,7 +85,7 @@ export default function Dashboard() {
                     Create match
                 </Button>
             </div>
-            <div className="hero-div" style={{ marginTop: '20px'}}>
+            <div className="hero-div" style={{ marginTop: '20px' }}>
                 <h3 style={{ color: 'white' }}>
                     {friendsList.length === 0
                         ? "No friends are online"
