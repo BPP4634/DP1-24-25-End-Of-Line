@@ -6,10 +6,9 @@ import { createMatchForm } from "./form/createMatchForm"
 import tokenService from "../services/token.service"
 import { useNavigate } from 'react-router-dom'
 import retrieveUserIsPlaying from "../util/navigateToRightPlace"
-import useFetchState from '../util/useFetchState.js'
+import useEnhancedInterval from '../util/useEnhancedInterval.js'
 import Select from "react-select"
-
-const currentUser = tokenService.getUser();
+import { getAllFriendsOfMinePageable } from "../util/auxiliaryAPICalls.js";
 
 export default function CreateMatch() {
     const [message, setMessage] = useState(null);
@@ -18,15 +17,11 @@ export default function CreateMatch() {
     const createMatchFormRef = React.createRef();
     const jwt = tokenService.getLocalAccessToken();
     const navigate = useNavigate();
+    const [page, ] = useState(0);
+    const [pageSize,] = useState(30);
+    const [friends, setFriends] = useState([])
 
-    const [friends,] = useFetchState(
-        [],
-        `/api/v1/users/${currentUser.id}/friends?following=true&online=false`,
-        jwt,
-        setMessage,
-        setVisible,
-        null
-    );
+    useEnhancedInterval(() => { getAllFriendsOfMinePageable(page, pageSize).then((fs) => setFriends(fs.content)) }, 1000)
 
     const friendOptions = friends.map(f => ({ value: f.id, label: f.username }));
 

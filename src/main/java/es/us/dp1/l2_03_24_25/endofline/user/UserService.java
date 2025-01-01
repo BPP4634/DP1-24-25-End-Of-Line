@@ -139,22 +139,22 @@ public class UserService {
 	}
 
 	@Transactional(readOnly = true)
-	public List<User> findAllNoFollowingUsers(User user, Pageable pageable) {
+	public Page<User> getAllNoFriendsOfMinePageable(User user, Pageable pageable) {
 		return userRepository.findAllNoFollowingUsers(user.getId(), pageable);
 	}
 
 	@Transactional(readOnly = true)
-	public List<User> findAllFriends(User user, Pageable pageable) {
+	public Page<User> getAllFriendsOfMinePageable(User user, Pageable pageable) {
 		return userRepository.findAllFriends(user.getId(), pageable);
 	}
 
 	@Transactional(readOnly = true)
-	public List<User> findAllFriendsOnline(User user, Pageable pageable) {
+	public Page<User> getAllFriendsOnlineOfMine(User user, Pageable pageable) {
 		return userRepository.findAllFriendsOnline(user.getId(), pageable);
 	}
 
 	@Transactional(readOnly = true)
-	public List<User> findAllFriendRequests(User user, Pageable pageable) {
+	public Page<User> findAllFriendRequests(User user, Pageable pageable) {
 		return userRepository.findAllFriendRequests(user.getId(), pageable);
 	}
 

@@ -103,13 +103,11 @@ public class MatchService {
     @Transactional
     public Match initializeMatch(CreateMatch match, User creator) {
         List<User> guests = match.getMatchGuests().stream().map(g -> userService.findUserByUsername(g)).toList();
-        Boolean isOpenToAll = guests.size() == 0;
         Match result = builder.getBuilder()
                 .withName(match.getName())
                 .withCreator(creator)
                 .withMaxPlayers(match.getMaxPlayers())
                 .withMatchGuests(guests)
-                .withIsOpenToAll(isOpenToAll)
                 .withMode(match.getMode())
                 .build();
         result = saveMatch(result);
@@ -117,27 +115,11 @@ public class MatchService {
     }
 
     @Transactional
-    public Match addNewSpectator(Match match, User spectator) {
-        List<User> players = match.getPlayers();
-        Boolean spectatorIsFriendsOfAllPlayers = players.stream().allMatch(p -> p.getFriends().contains(spectator));
-        List<User> matchGuests = match.getMatchGuests();
-        if ((spectatorIsFriendsOfAllPlayers && matchGuests.isEmpty())
-                || (spectatorIsFriendsOfAllPlayers && !matchGuests.isEmpty() && matchGuests.contains(spectator))) {
-            if (!match.matchGuests.contains(spectator)) {
-                match.getMatchGuests().add(spectator);
-            }
-        } else {
-            throw new AccessDeniedException();
-        }
-        return matchRepository.save(match);
-    }
-
-    @Transactional
     public Match addNewPlayer(Match match, User player) {
         Boolean isNotPlaying = findCurrentMatchOfPlayer(player) == null;
         List<User> matchGuests = match.getMatchGuests();
         if ((isNotPlaying && matchGuests.isEmpty())
-                || (isNotPlaying && !matchGuests.isEmpty() && matchGuests.contains(player))) {
+                || (isNotPlaying && matchGuests.contains(player))) {
             match.getPlayers().add(player);
         } else {
             throw new MoreThanOneMatchException("No se puede unir al jugador " + player.getUsername());
@@ -196,7 +178,7 @@ public class MatchService {
         List<User> players = new ArrayList<>(match.getMatchOrder());
         User playerNow = players.get(match.getTurn());
         State sp = stateService.getTurnOfPlayer(match, playerNow);
-        LocalDateTime maxTime = sp.getStartTime().plusSeconds(63); // ponia 63
+        LocalDateTime maxTime = sp.getStartTime().plusSeconds(63);
         LocalDateTime realTime = LocalDateTime.now();
         if (realTime.isAfter(maxTime)) {
             markLoserFromMatch(match, playerNow);
@@ -252,7 +234,7 @@ public class MatchService {
                     state.setEnergyType(null);
                 }
             }
-            if ((!playerHasPossiblePositions && round <= 2)
+            if ((!playerHasPossiblePositions && round < 2)
                     || (!playerHasPossiblePositions && !playerHasPossiblePositionsUsingReverse)
                     || (!playerHasPossiblePositions && !playerHasPossiblePositionsUsingReverse
                             && !playerHasPossiblePositionsUsingJumpTeamMate
@@ -338,7 +320,8 @@ public class MatchService {
             match.getWinners().add(winner);
         } else if (match.getMode().equals(MatchMode.COOPERATIVE) && playersRemaining.size() > 0) {
             match.getWinners().addAll(playersRemaining);
-            String teamOfPlayersRemaining = playersRemaining.stream().map(e -> teamOfPlayer(match, e)).findFirst().get();
+            String teamOfPlayersRemaining = playersRemaining.stream().map(e -> teamOfPlayer(match, e)).findFirst()
+                    .get();
             List<User> losersOfWinnerTeam = match.getLosers().stream()
                     .filter(e -> teamOfPlayer(match, e).equals(teamOfPlayersRemaining)).toList();
             match.getWinners().addAll(losersOfWinnerTeam);
@@ -389,4 +372,16 @@ public class MatchService {
         matchRepository.delete(match);
     }
 
+    @Transactional
+    public void checkUserCanBeInMatch(Match match, User user) {
+        List<User> players = match.getPlayers();
+        Boolean userIsFriendsOfAllPlayers = players.stream().allMatch(p -> p.getFriends().contains(user));
+        if ((!match.getMatchGuests().isEmpty() && !match.getMatchGuests().contains(user)
+                || (match.getMatchGuests().isEmpty() && !userIsFriendsOfAllPlayers))
+                && !match.getPlayers().contains(user)) {
+
+            throw new AccessDeniedException();
+        }
+
+    }
 }

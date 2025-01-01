@@ -13,6 +13,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 
 import es.us.dp1.l2_03_24_25.endofline.card.Card;
@@ -99,28 +101,28 @@ public class IsolatedUserServiceTests {
 
     @Test
     public void shouldFindAllNoFollowingUsers() {
-        when(ur.findAllNoFollowingUsers(u1.getId(), PageRequest.of(0, 10))).thenReturn(new ArrayList<>(List.of(u2)));
-        List<User> noFriends = us.findAllNoFollowingUsers(u1, PageRequest.of(0, 10));
-        assertFalse(noFriends.contains(u1));
-        assertTrue(noFriends.contains(u2));
+        when(ur.findAllNoFollowingUsers(u1.getId(), PageRequest.of(0, 10))).thenReturn(new PageImpl<>(List.of(u2)));
+        Page<User> noFriends = us.getAllNoFriendsOfMinePageable(u1, PageRequest.of(0, 10));
+        assertFalse(noFriends.getContent().contains(u1));
+        assertTrue(noFriends.getContent().contains(u2));
     }
 
     @Test
     public void shouldFindAllFriends() {
-        List<User> friends = us.findAllFriends(u1, PageRequest.of(0, 10));
-        assertEquals(2, friends.size());
+        Page<User> friends = us.getAllFriendsOfMinePageable(u1, PageRequest.of(0, 10));
+        assertEquals(2, friends.getSize());
     }
 
     @Test
     public void shouldFindAllFriendsOnline() {
-        List<User> friendsOnline = us.findAllFriendsOnline(u1, PageRequest.of(0, 10));
-        assertEquals(1, friendsOnline.size());
+        Page<User> friendsOnline = us.getAllFriendsOnlineOfMine(u1, PageRequest.of(0, 10));
+        assertEquals(1, friendsOnline.getSize());
     }
 
     @Test
     public void shouldFindAllFriendRequests() {
-        List<User> friendRequests = us.findAllFriendRequests(u3, PageRequest.of(0, 10));
-        assertEquals(1, friendRequests.size());
+        Page<User> friendRequests = us.findAllFriendRequests(u3, PageRequest.of(0, 10));
+        assertEquals(1, friendRequests.getContent());
     }
 
     @Test

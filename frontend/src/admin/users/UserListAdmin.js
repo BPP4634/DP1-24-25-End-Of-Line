@@ -1,39 +1,22 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Button, ButtonGroup, Table } from "reactstrap";
-import tokenService from "../../services/token.service";
 import "../../static/css/admin/adminPage.css";
 import deleteFromList from "../../util/deleteFromList";
 import getErrorModal from "../../util/getErrorModal";
-
-const jwt = tokenService.getLocalAccessToken();
+import useEnhancedInterval from "../../util/useEnhancedInterval.js"
+import { getAllUsers } from "../../util/auxiliaryAPICalls.js";
 
 export default function UserListAdmin() {
   const [message, setMessage] = useState(null);
   const [visible, setVisible] = useState(false);
   const [alerts, setAlerts] = useState([]);
   const [page, setPage] = useState(0);
-  const [, setCount] = useState(0);
   const [pageSize, ] = useState(8);
   const [data, setData] = useState({ content: [], size: 8, first: true, last: false });
   const [users, setUsers] = useState(data.content);
 
-  useEffect(() => {
-    fetch(`/api/v1/users?page=${page}&size=${pageSize}`, {
-      headers: {
-        "Authorization": `Bearer ${jwt}`,
-      },
-    }).then((response) => response.json()).then(json => {
-      if (json.message) {
-        setMessage(json.message);
-        setVisible(json.setVisible);
-      } else {
-        setData(json);
-        setCount(json.totalElements);
-      }
-    }).catch((error) => { window.alert(error); });
-  }, [page, pageSize]);
-
+  useEnhancedInterval(() => { getAllUsers(page, pageSize).then((fs) => { setData(fs) })}, 1000)
 
   function handleNextPage() {
     if (!data.last) {

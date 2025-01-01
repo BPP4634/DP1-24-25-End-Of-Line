@@ -21,8 +21,6 @@ public interface InterfaceMatchBuilder {
 
     InterfaceMatchBuilder withMaxPlayers(Integer maxPlayers);
 
-    InterfaceMatchBuilder withIsOpenToAll(Boolean isOpenToAll);
-
     InterfaceMatchBuilder withMode(MatchMode mode);
 
     Match build();

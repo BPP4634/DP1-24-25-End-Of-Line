@@ -1,4 +1,4 @@
-import { act, useState } from "react";
+import { useState } from "react";
 import { Table, Button, ButtonGroup } from "reactstrap";
 import tokenService from "../services/token.service";
 import "../static/css/dashboard/dashboard.css";
@@ -10,7 +10,6 @@ import useEnhancedInterval from "../util/useEnhancedInterval.js"
 import { getAllMatches, joinMatch } from "../util/auxiliaryAPICalls.js";
 
 export default function MatchList( { friends } ) {
-    const jwt = tokenService.getLocalAccessToken();
     const [message, setMessage] = useState(null)
     const [page, setPage] = useState(0);
     const [pageSize, ] = useState(5);

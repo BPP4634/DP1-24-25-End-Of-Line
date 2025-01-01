@@ -1,6 +1,4 @@
-import tokenService from "../services/token.service.js";
 import { useState } from "react";
-import useIntervalFetchState from '../util/useIntervalFetchState.js';
 import getErrorModal from "../util/getErrorModal.js";
 import { Table, Button } from "reactstrap";
 import '../static/css/social/social.css'
@@ -14,25 +12,19 @@ export default function FriendList() {
     const [page, setPage] = useState(0);
     const [pageSize,] = useState(6);
     const navigate = useNavigate();
-    
-    const [friends, setFriends] = useState([])
-
-    useEnhancedInterval(() => { getAllFriendsOfMinePageable(page, pageSize).then((fs) => setFriends(fs) ) }, 1000)
-
     const [alerts,] = useState([]);
+    const [data, setData] = useState({ content: [], size: 6, first: true, last: false });
 
-    if (friends.length===0 & page>0) {
-        setPage(page - 1);
-    }
+    useEnhancedInterval(() => { getAllFriendsOfMinePageable(page, pageSize).then((fs) => setData(fs)) }, 1000)
 
     function handleNextPage() {
-        if (friends.length === pageSize) {
+        if (!data.last) {
             setPage(page + 1);
         }
     }
 
     function handlePreviousPage() {
-        if (page > 0) {
+        if (!data.first) {
             setPage(page - 1);
         }
     }
@@ -40,12 +32,12 @@ export default function FriendList() {
     async function handleClickUnfollow(friend) {
         setMessage(null);
         const response = await deleteFriend(friend.id)
-        if(response !== 200){
+        if (response !== 200) {
             window.alert('Oh, that friend is really sticked to you')
         }
     }
 
-    const friendList = friends.map(friend => {
+    const friendList = data.content.map(friend => {
 
         return (
             <tr key={friend.id}>
@@ -87,13 +79,13 @@ export default function FriendList() {
                         </Table>
                     </div>
                     <div className="text-center">
-                        <Button color="success" onClick={handlePreviousPage}>
+                        {!data.first && <Button color="success" onClick={handlePreviousPage}>
                             {"<<"}
-                        </Button>
+                        </Button>}
                         <span style={{ color: 'white' }}>  Page {page + 1}  </span>
-                        <Button color="success" onClick={handleNextPage}>
+                        {!data.last && <Button color="success" onClick={handleNextPage}>
                             {">>"}
-                        </Button>
+                        </Button>}
                     </div>
                 </div>}
             <br />

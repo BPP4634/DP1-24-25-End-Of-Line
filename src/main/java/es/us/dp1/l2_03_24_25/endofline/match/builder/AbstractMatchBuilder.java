@@ -52,12 +52,6 @@ public abstract class AbstractMatchBuilder implements InterfaceMatchBuilder {
     }
 
     @Override
-    public InterfaceMatchBuilder withIsOpenToAll(Boolean isOpenToAll) {
-        this.isOpenToAll = isOpenToAll;
-        return this;
-    }
-
-    @Override
     public InterfaceMatchBuilder withMode(MatchMode mode) {
         this.mode = mode;
         return this;
