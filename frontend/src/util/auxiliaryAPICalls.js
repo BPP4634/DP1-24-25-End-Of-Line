@@ -121,8 +121,8 @@ export async function joinMatch(matchId, playerId){
     return await createRequestWithDataBack("/api/v1/matches/" + matchId + "/users/" + playerId + "?filter=join", "POST")
 }
 
-export async function getAllFriendsOfMine(){
-    return await createRequestWithDataBack(`/api/v1/users/${userJWT.id}?following=true`, "GET")
+export async function getAllFriendsOnlineOfMine(){
+    return await createRequestWithDataBack(`/api/v1/users/${userJWT.id}?following=true&online=true`, "GET")
 }
 
 export async function getAllFriendsOfMinePageable(page, pageSize){

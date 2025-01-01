@@ -3,14 +3,13 @@ import { Table, Button, ButtonGroup } from "reactstrap";
 import tokenService from "../services/token.service";
 import "../static/css/dashboard/dashboard.css";
 import getErrorModal from "../util/getErrorModal";
-import useIntervalFetchState from '../util/useIntervalFetchState.js';
 import { useNavigate } from "react-router-dom";
 import deleteFromList from "../util/deleteFromList";
 import getIdFromUrl from "../util/getIdFromUrl";
 import useEnhancedInterval from "../util/useEnhancedInterval.js"
 import { getAllMatches, joinMatch } from "../util/auxiliaryAPICalls.js";
 
-export default function MatchList() {
+export default function MatchList( { friends } ) {
     const jwt = tokenService.getLocalAccessToken();
     const [message, setMessage] = useState(null)
     const [page, setPage] = useState(0);
@@ -57,28 +56,7 @@ export default function MatchList() {
     }
 
     async function handleClickWatch(matchToWatch) {
-        setMessage(null);
-        await fetch("/api/v1/matches/" + matchToWatch.id + "/users/" + actualUser.id + "?filter=watch", {
-            headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${jwt}`,
-                Accept: "application/json"
-            },
-            method: "POST"
-        }).then(function (response) {
-            if (response.status === 200) {
-                const matchJSON = response.json();
-                matchJSON.then((matchToWatch) => {
-                    navigate("/match/" + matchToWatch.id + "/spectate")
-                })
-                return matchJSON;
-            } else {
-                window.alert("You are not friend of all players in this match")
-                return Promise.reject("Invalid join to watch match")
-            }
-        }).catch((error) => {
-            setMessage(error);
-        });
+        navigate('/match/' + matchToWatch.id + '/spectate')
     }
 
     const roles = tokenService.getUser()?.roles;
@@ -89,6 +67,8 @@ export default function MatchList() {
 
         const isJoinable = match.status === "ESPERANDO";
         const isFinished = match.status === "TERMINADO";
+
+        const isWatchable = match.players.every((p) => friends.includes(p));
 
         return (
             <tr key={match.id}>
@@ -105,7 +85,7 @@ export default function MatchList() {
                             aria-label={"join-" + match.id}
                             color="primary"
                             onClick={() => handleClickJoin(match)}>Join</Button>}
-                        {!isJoinable && !isFinished && <Button
+                        {!isJoinable && !isFinished && isWatchable && <Button
                             size="sm"
                             color="primary"
                             aria-label={"watch-" + match.id}

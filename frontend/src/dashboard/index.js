@@ -8,9 +8,8 @@ import retrieveUserIsPlaying from '../util/navigateToRightPlace';
 import getIdFromUrl from '../util/getIdFromUrl.js';
 import { useState } from "react";
 import useEnhancedInterval from '../util/useEnhancedInterval.js';
-import { getAllFriendsOfMine } from '../util/auxiliaryAPICalls.js';
+import { getAllFriendsOnlineOfMine } from '../util/auxiliaryAPICalls.js';
 
-const jwt = tokenService.getLocalAccessToken();
 const userJWT = tokenService.getUser();
 
 export default function Dashboard() {
@@ -19,7 +18,7 @@ export default function Dashboard() {
 
     const [friends, setFriends] = useState([])
 
-    useEnhancedInterval(() => { getAllFriendsOfMine().then((fs) => { setFriends(fs) })}, 2000)
+    useEnhancedInterval(() => { getAllFriendsOnlineOfMine().then((fs) => { setFriends(fs) })}, 2000)
 
     const friendsList = friends.map(f => f.username).join(", ");
 
@@ -80,7 +79,7 @@ export default function Dashboard() {
                         All</Button>}
                 </ButtonGroup>
             </div>
-            <MatchList />
+            <MatchList friends={friends}/>
             <br></br>
             <div className="button-dashboard-container">
                 <Button outline color="success" className="button-bottom-right"
