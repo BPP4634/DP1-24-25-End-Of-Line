@@ -4,7 +4,7 @@ import SwitchButton from "../util/SwitchButton"
 import { useEffect, useState } from "react"
 
 import "../static/css/match/playerSelection.css"
-import { getHandCardsOfPlayer } from "../util/auxiliaryAPICalls"
+import { updateHandCardsOfPlayer } from "../util/auxiliaryAPICalls"
 
 export default function PlayerSelection({ match, playerSelectedState, autoWatchState }){
 
@@ -14,7 +14,7 @@ export default function PlayerSelection({ match, playerSelectedState, autoWatchS
     function handlePlayerClick(player){
         if(!autoWatch){
             setPlayerSelected(player)
-            getHandCardsOfPlayer(match, player.id)
+            updateHandCardsOfPlayer(match, player.id)
         }
     }
 

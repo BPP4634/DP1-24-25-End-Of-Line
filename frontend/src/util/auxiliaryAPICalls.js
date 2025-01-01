@@ -56,25 +56,25 @@ export async function getAllCardsPlaced(match) {
 }
 
 export async function updateAllInfoFromPlayer(match, playerId) {
-    const handJSON = getHandCardsOfPlayer(match, playerId)
+    await updateHandCardsOfPlayer(match, playerId)
+    await updateStateOfPlayer(match, playerId)   
+}
+
+export async function updateHandCardsOfPlayer(match, playerId) {
+    const handJSON = createRequestWithDataBack("/api/v1/cards/matches/" + match.id + "/users/ " + playerId + "?placed=false", "GET")
     handJSON.then((hand) => {
         match.getPlayerById(playerId).hand = hand.map(c => Card.initCard(c));
     })
-    const stateJSON = getStateOfPlayer(match, playerId)
+}
+
+export async function updateStateOfPlayer(match, playerId){
+    const stateJSON = createRequestWithDataBack("/api/v1/states/matches/"+ match.id + "/users/" + playerId, "GET")
     stateJSON.then((state) => {
         const player = match.getPlayerById(playerId)
         player.startTime = state.startTime
         player.energy = state.energy
         player.energyUsing = state.energyType
     })
-}
-
-export async function getHandCardsOfPlayer(match, playerId) {
-    return await createRequestWithDataBack("/api/v1/cards/matches/" + match.id + "/users/ " + playerId + "?placed=false", "GET")
-}
-
-export async function getStateOfPlayer(match, playerId){
-    return await createRequestWithDataBack("/api/v1/states/matches/"+ match.id + "/users/" + playerId, "GET")
 }
 
 export async function exitPlayerFromMatch(match, playerId){

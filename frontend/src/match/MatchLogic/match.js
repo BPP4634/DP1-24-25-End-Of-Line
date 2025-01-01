@@ -4,7 +4,7 @@ import { Card } from "./card"
 import { Point } from "./point"
 /* eslint-enable */
 import { mod } from "./utils"
-import { updateAllInfoFromPlayer, getStateOfPlayer, sendMovesToBackend } from "../../util/auxiliaryAPICalls"
+import { updateAllInfoFromPlayer, updateStateOfPlayer, sendMovesToBackend } from "../../util/auxiliaryAPICalls"
 import { getAllCardsPlaced } from "../../util/auxiliaryAPICalls"
 
 /**
@@ -221,7 +221,7 @@ export class Match {
                     if (this.playerPlaying.id !== this.idOfActualPlayer){
                         updateAllInfoFromPlayer(this, this.playerPlaying.id);
                     } else {
-                        getStateOfPlayer(this, this.idOfActualPlayer)
+                        updateStateOfPlayer(this, this.idOfActualPlayer)
                     }
                 })
         }
