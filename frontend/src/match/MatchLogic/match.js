@@ -4,8 +4,8 @@ import { Card } from "./card"
 import { Point } from "./point"
 /* eslint-enable */
 import { mod } from "./utils"
-import { getAllInfoFromPlayer, getStateOfPlayer, sendMovesToBackend } from "./useMatch"
-import { getAllCardsPlaced } from "./useMatch"
+import { updateAllInfoFromPlayer, getStateOfPlayer, sendMovesToBackend } from "../../util/auxiliaryAPICalls"
+import { getAllCardsPlaced } from "../../util/auxiliaryAPICalls"
 
 /**
  * 
@@ -42,7 +42,7 @@ export class Match {
     mode
 
     losers
-    winner
+    winners
 
     constructor(numPlayers) {
         
@@ -55,7 +55,7 @@ export class Match {
         this.turn = 0
         this.round = 0
         this.losers = []
-        this.winner = null
+        this.winners = []
     }
 
     setCard(pos, card) {
@@ -203,13 +203,13 @@ export class Match {
         let changed = false
 
         if(newMatchData.turn !== this.turn || 
-            newMatchData.winner !== this.winner ||
             newMatchData.round !== this.round ||
+            !Match.areListOfPlayersEquals(newMatchData.winners, this.winners) ||
             !Match.areListOfPlayersEquals(newMatchData.matchOrder, this.matchOrder) ||
             !Match.areListOfPlayersEquals(newMatchData.losers, this.losers)) {  changed = true }
         if(changed){
             this.turn = newMatchData.turn;
-            this.winner = newMatchData.winner;
+            this.winners = newMatchData.winners;
             this.round = newMatchData.round;
             this.matchOrder = newMatchData.matchOrder;
             this.losers = newMatchData.losers;
@@ -219,7 +219,7 @@ export class Match {
                 })
                 .then(() => {
                     if (this.playerPlaying.id !== this.idOfActualPlayer){
-                        getAllInfoFromPlayer(this, this.playerPlaying.id);
+                        updateAllInfoFromPlayer(this, this.playerPlaying.id);
                     } else {
                         getStateOfPlayer(this, this.idOfActualPlayer)
                     }

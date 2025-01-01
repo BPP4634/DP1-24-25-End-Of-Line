@@ -6,8 +6,9 @@ import '../static/css/dashboard/dashboard.css';
 import tokenService from "../services/token.service";
 import retrieveUserIsPlaying from '../util/navigateToRightPlace';
 import getIdFromUrl from '../util/getIdFromUrl.js';
-import useIntervalFetchState from "../util/useIntervalFetchState";
 import { useState } from "react";
+import useEnhancedInterval from '../util/useEnhancedInterval.js';
+import { getAllFriendsOfMine } from '../util/auxiliaryAPICalls.js';
 
 const jwt = tokenService.getLocalAccessToken();
 const userJWT = tokenService.getUser();
@@ -15,17 +16,10 @@ const userJWT = tokenService.getUser();
 export default function Dashboard() {
     const navigate = useNavigate();
     const page = getIdFromUrl(2);
-    const [, setMessage] = useState(null);
-    const [, setVisible] = useState(false);
 
-    const [friends,] = useIntervalFetchState(
-        [],
-        `/api/v1/users/${userJWT.id}/friends?following=true&online=true`,
-        jwt,
-        setMessage,
-        setVisible,
-        null
-    )
+    const [friends, setFriends] = useState([])
+
+    useEnhancedInterval(() => { getAllFriendsOfMine().then((fs) => { setFriends(fs) })}, 2000)
 
     const friendsList = friends.map(f => f.username).join(", ");
 
@@ -33,7 +27,7 @@ export default function Dashboard() {
 
     useEffect(() => {
         retrieveUserIsPlaying(navigate);
-    })
+    }, [])
 
     const onlyFilter = (filterClicked) => {
         navigate('/dashboard'+filterClicked);

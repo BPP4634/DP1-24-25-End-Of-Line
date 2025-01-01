@@ -5,41 +5,30 @@ import { useState } from "react";
 import getErrorModal from "../util/getErrorModal.js";
 import { Table, Button, ButtonGroup } from "reactstrap";
 import symbolColoring from '../static/images/cards/SymbolColoring.js';
+import { kickPlayerFromMatch } from '../util/auxiliaryAPICalls.js';
 
 const actualUser = tokenService.getUser();
 const jwt = tokenService.getLocalAccessToken();
 
-export default function PlayerList(props) {
-    const match = props.match
-    const [message, setMessage] = useState(null);
-    const [visible, setVisible] = useState(false);
-    const [alerts, setAlerts] = useState([]);
+export default function PlayerList({ match }) {
 
     async function handleKickButton(playerId) {
-        const response = await fetch("/api/v1/matches/" + match.id + "/users/" + playerId, {
-            method: "DELETE",
-            headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${jwt}`,
-                Accept: "application/json"
-            },
-        })
-
+        const response = await kickPlayerFromMatch(match.id, playerId)
         if (response.status === 200) {
             window.alert("Player kicked :(")
         } else {
-            window.alert("Invalid exit from match")
+            window.alert("Invalid kick from match")
         }
     }
 
-    const isCreator = match.creator.id === actualUser.id;
+    const isCreator = match && match.creator.id === actualUser.id;
 
-    const playersList = match.players.map(player => {
+    const playersList = match && match.players.map(player => {
 
         const isTableRowCreator = player.id === match.creator.id;
 
         const playerIdInGame = match.players.indexOf(player) + 1;
-        const colorImage = match.mode == "COOPERATIVE" ? symbolColoring["J" + (Math.floor((playerIdInGame) / match.players.length) + 1)] : symbolColoring["J" + playerIdInGame];
+        const colorImage = match.mode === "COOPERATIVE" ? symbolColoring["J" + (Math.floor((playerIdInGame) / match.players.length) + 1)] : symbolColoring["J" + playerIdInGame];
     
         return (
             <tr className='table-players'>
@@ -60,16 +49,10 @@ export default function PlayerList(props) {
         );
     });
 
-    
-    
-    const modal = getErrorModal(setVisible, visible, message);
-    
     return (
         <>
             <div className="hero-div">
                 <h1>Lobby</h1>
-                {alerts.map((a) => a.alert)}
-                {modal}
                 <h3>Ready to win?</h3>
                 <br />
                 {match && <Table hover='true'>
@@ -83,6 +66,7 @@ export default function PlayerList(props) {
                     </thead>
                     <tbody>{playersList}</tbody>
                 </Table>}
+                <h5>{match.mode} MODE</h5>
             </div>
         </>
     );

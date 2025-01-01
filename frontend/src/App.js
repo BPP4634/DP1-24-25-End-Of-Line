@@ -1,5 +1,5 @@
 import React from "react";
-import { Route, Routes } from "react-router-dom";
+import { Route, Routes, Navigate } from "react-router-dom";
 import jwt_decode from "jwt-decode";
 import { ErrorBoundary } from "react-error-boundary";
 import AppNavbar from "./AppNavbar";
@@ -49,9 +49,8 @@ function App() {
     }
 
     let adminRoutes = <></>;
-    let ownerRoutes = <></>;
+    let playerRoutes = <></>;
     let userRoutes = <></>;
-    let vetRoutes = <></>;
     let publicRoutes = <></>;
 
     roles.forEach((role) => {
@@ -65,7 +64,7 @@ function App() {
                 </>)
         }
         if (role === "PLAYER") {
-            ownerRoutes = (
+            playerRoutes = (
                 <>
                     <Route path="/achievements/" exact={true} element={<PrivateRoute><AchievementList /></PrivateRoute>} />
                 </>)
@@ -116,8 +115,8 @@ function App() {
                     {publicRoutes}
                     {userRoutes}
                     {adminRoutes}
-                    {ownerRoutes}
-                    {vetRoutes}
+                    {playerRoutes}
+                    <Route path="*" element={<Navigate to='/' replace></Navigate>}/>
                 </Routes>
             </ErrorBoundary>
         </div>

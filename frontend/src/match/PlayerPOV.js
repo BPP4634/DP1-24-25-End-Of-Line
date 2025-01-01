@@ -2,7 +2,7 @@ import cardCovered from "../static/images/cards/Cover.svg"
 import "../static/css/match/playerPOV.css"
 import arrowImage from "../static/images/misc/down_arrow.svg"
 import playerColoring from "../static/images/cards/ColorCardTranslation";
-import { getHandCardsOfPlayer } from "./MatchLogic/useMatch";
+import { getHandCardsOfPlayer } from "../util/auxiliaryAPICalls";
 import { useEffect, useState } from "react";
 import useBlinkingEffect from "./MatchLogic/useBlinkingEffect";
 import { beautifyEnergy } from "./MatchLogic/utils";

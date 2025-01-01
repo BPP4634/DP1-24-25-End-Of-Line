@@ -1,6 +1,6 @@
 import useIntervalFetchState from "../../util/useIntervalFetchState";
 import { Match } from "./match"
-import { getAllInfoFromPlayer, getAllCardsPlaced, getMatchById } from "./useMatch"
+import { updateAllInfoFromPlayer, getAllCardsPlaced, getMatchById } from "../../util/auxiliaryAPICalls"
 
 export default function updateMatchState(matchState, matchId, jwt, currentUserId, isPlaying){
 
@@ -21,11 +21,11 @@ export default function updateMatchState(matchState, matchId, jwt, currentUserId
                 .then((cards) => {
                     newMatch.loadBoard(cards);
                     if(isPlaying){
-                        getAllInfoFromPlayer(newMatch, ownPlayerId);
+                        updateAllInfoFromPlayer(newMatch, ownPlayerId);
                     }
                     const playerPlaying = newMatch.playerPlaying;
                     if (playerPlaying.id !== ownPlayerId){
-                        getAllInfoFromPlayer(newMatch, playerPlaying.id);
+                        updateAllInfoFromPlayer(newMatch, playerPlaying.id);
                     }
                 })
                 .then(() => {

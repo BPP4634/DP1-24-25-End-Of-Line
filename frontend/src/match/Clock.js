@@ -1,6 +1,6 @@
 import '../static/css/match/clock.css';
 
-import { sendMovesToBackend } from './MatchLogic/useMatch';
+import { sendMovesToBackend } from '../util/auxiliaryAPICalls';
 import { useState } from 'react';
 
 export default function Clock({ player, match }) {
@@ -10,11 +10,11 @@ export default function Clock({ player, match }) {
     const [sent, setSent] = useState(false)
     
     const startTimePlayerPlaying = match.playerPlaying.startTime
-    let time = Math.ceil(TIMEOUT - ((new Date() - new Date(startTimePlayerPlaying)))/ 1000);
+    let time = startTimePlayerPlaying ? Math.ceil(TIMEOUT - ((new Date() - new Date(startTimePlayerPlaying)))/ 1000) : 60;
 
     if(time < 0){
         time = 0
-        if(!sent && player && player.id === match.playerPlaying.id && startTimePlayerPlaying && !match.winner && match.playerPlaying.startTime){
+        if(!sent && player && player.id === match.playerPlaying.id && startTimePlayerPlaying && match.winners.length === 0 && match.playerPlaying.startTime){
             const cardsFormatted = player.placed.map(({ card, pos }) => card.exportPlacedCard(pos))
             sendMovesToBackend(match, player.id, cardsFormatted);
             setSent(true)

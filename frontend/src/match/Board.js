@@ -1,6 +1,6 @@
 import '../static/css/match/board.css'
 import { Point } from './MatchLogic/point';
-import { makeEnergyMessage } from './MatchLogic/useMatch';
+import { makeEnergyMessage } from '../util/auxiliaryAPICalls';
 
 
 export default function Board({ size, cards, legalMoves, onPlaceCard}) {

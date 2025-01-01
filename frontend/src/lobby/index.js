@@ -6,13 +6,9 @@ import { useNavigate, useLocation, useParams } from "react-router-dom";
 import { Button, Modal, ModalHeader, ModalBody, ModalFooter } from "reactstrap";
 import getIdFromUrl from '../util/getIdFromUrl.js';
 import PlayerList from './PlayerList.js';
-import useIntervalFetchState from '../util/useIntervalFetchState.js';
 import retrieveUserIsPlaying from '../util/navigateToRightPlace.js';
-import { exitPlayerFromMatch, getMatchById } from '../match/MatchLogic/useMatch.js';
+import { exitPlayerFromMatch, getMatchById, startMatch } from '../util/auxiliaryAPICalls.js'
 import useEnhancedInterval from '../util/useEnhancedInterval.js';
-
-
-const jwt = tokenService.getLocalAccessToken();
 
 export default function Lobby() {
     const actualUser = tokenService.getUser();
@@ -38,6 +34,8 @@ export default function Lobby() {
 
     if (match.status === "EMPEZADO") {
         navigate('/match/' + matchId)
+    } else if(!match){
+        navigate('/dashboard/active')
     }
 
     useEffect(() => {
@@ -53,15 +51,7 @@ export default function Lobby() {
     }
 
     async function handleClickStart() {
-        const response = await fetch("/api/v1/matches/" + matchId + "/start", {
-            method: "PATCH",
-            headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${jwt}`,
-                Accept: "application/json"
-            },
-        })
-
+        const response = await startMatch(matchId)
         if (response.status === 200) {
             navigate("/match/" + matchId)
         } else {
@@ -69,7 +59,9 @@ export default function Lobby() {
         }
     }
 
-    const isCreator = match.creator.id === actualUser.id;
+    const isCreator = match && match.creator.id === actualUser.id;
+
+    const minPlayersSatisfied = match && ((match.players.length > 1 && !(match.mode === "COOPERATIVE")) || match.players.length > 2)
 
     return (
         <>
@@ -77,17 +69,19 @@ export default function Lobby() {
                 <PlayerList match={match} />
                 <br />
                 <div className="button-lobby-container">
-                    {isCreator && ((match.players.length > 1 && !(match.mode == "COOPERATIVE")) || match.players.length > 2) &&
-                        <Button outline color="success" className="button-bottom"
-                            onClick={() => handleClickStart(matchId)}>
-                            Start match
-                        </Button>}
+                    {isCreator && minPlayersSatisfied &&
+                    <Button outline color="success" className="button-bottom"
+                        onClick={() => handleClickStart(matchId)}>
+                        Start match
+                    </Button>}
                     <Button outline color="danger" className="button-bottom"
                         onClick={toggleExitModal}>
                         Exit match
                     </Button>
                 </div>
             </div>
+
+
             <Modal isOpen={isExitModalOpen} toggle={toggleExitModal}>
                 <ModalBody>
                     Do you really want to exit the match?

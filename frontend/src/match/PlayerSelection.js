@@ -4,7 +4,7 @@ import SwitchButton from "../util/SwitchButton"
 import { useEffect, useState } from "react"
 
 import "../static/css/match/playerSelection.css"
-import { getHandCardsOfPlayer } from "./MatchLogic/useMatch"
+import { getHandCardsOfPlayer } from "../util/auxiliaryAPICalls"
 
 export default function PlayerSelection({ match, playerSelectedState, autoWatchState }){
 

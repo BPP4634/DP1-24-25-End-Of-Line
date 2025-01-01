@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { act, useState } from "react";
 import { Table, Button, ButtonGroup } from "reactstrap";
 import tokenService from "../services/token.service";
 import "../static/css/dashboard/dashboard.css";
@@ -8,7 +8,7 @@ import { useNavigate } from "react-router-dom";
 import deleteFromList from "../util/deleteFromList";
 import getIdFromUrl from "../util/getIdFromUrl";
 import useEnhancedInterval from "../util/useEnhancedInterval.js"
-import { getAllMatches } from "../match/MatchLogic/useMatch.js";
+import { getAllMatches, joinMatch } from "../util/auxiliaryAPICalls.js";
 
 export default function MatchList() {
     const jwt = tokenService.getLocalAccessToken();
@@ -46,31 +46,14 @@ export default function MatchList() {
 
     async function handleClickJoin(matchToJoin) {
         setMessage(null);
-        await fetch("/api/v1/matches/" + matchToJoin.id + "/users/" + actualUser.id + "?filter=join", {
-            headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${jwt}`,
-                Accept: "application/json"
-            },
-            method: "POST"
-        }).then(function (response) {
-            if (response.status === 200) {
-                const matchJSON = response.json();
-                matchJSON.then((matchJoined) => {
-                    navigate("/lobby/" + matchJoined.id, { 
-                        state: {
-                            match: matchJoined
-                        }
-                    })
-                })
-                return matchJSON;
-            } else {
-                //TODO: hay que hacer que los errores se muestren por pantalla
-                return Promise.reject("Invalid join to match")
-            }
-        }).catch((error) => {
-            setMessage(error);
-        });
+        const matchJSON = joinMatch(matchToJoin.id, actualUser.id)
+        matchJSON.then((matchJoined) => {
+            navigate("/lobby/" + matchJoined.id, { 
+                state: {
+                    match: matchJoined
+                }
+            })
+        })
     }
 
     async function handleClickWatch(matchToWatch) {

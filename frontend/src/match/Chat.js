@@ -1,22 +1,14 @@
 import tokenService from "../services/token.service.js";
-import { useState, useEffect } from "react";
-import useIntervalFetchState from '../util/useIntervalFetchState.js';
+import { useState } from "react";
 import { Alert, Button, Input } from "reactstrap"
 import '../static/css/match/chat.css'
-import useEnhancedInterval from "../util/useEnhancedInterval.js"
-import { getMessagesOfMatch } from "./MatchLogic/useMatch.js";
 
 const currentUser = tokenService.getUser();
 
-export default function Chat({ matchId }) {
+export default function Chat({ matchId, chat}) {
     const jwt = tokenService.getLocalAccessToken();
     const [message, setMessage] = useState(null);
-    const [, setVisible] = useState(false);
     const [comment, setComment] = useState({ text: "" });
-
-    const [chat, setChat] = useState([])
-
-    useEnhancedInterval(() => { getMessagesOfMatch(matchId).then((c) => { setChat(c) }) }, 2000)
 
 
     const messageList = chat.map(m => {

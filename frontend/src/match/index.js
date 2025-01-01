@@ -1,15 +1,13 @@
 import '../static/css/match/match.css';
 import Board from './Board.js';
 import { useState, useEffect } from "react";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { Button, Modal, ModalHeader, ModalBody, ModalFooter } from "reactstrap";
-import useIntervalFetchState from '../util/useIntervalFetchState.js'
 import tokenService from '../services/token.service.js';
 import PlayerPOV from "./PlayerPOV.js";
-import { exitPlayerFromMatch, sendMovesToBackend, useMatch } from './MatchLogic/useMatch';
+import { exitPlayerFromMatch} from '../util/auxiliaryAPICalls.js';
 import MatchInfo from './MatchInfo.js';
 import retrieveUserIsPlaying from '../util/navigateToRightPlace.js';
-import { mod } from './MatchLogic/utils';
 import getIdFromUrl from '../util/getIdFromUrl.js';
 import LoserNotification from './LoserNotification.js';
 import WinnerNotification from './WinnerNotification.js';
@@ -17,13 +15,11 @@ import { beautifyEnergy } from './MatchLogic/utils';
 import PlayerSelection from './PlayerSelection.js';
 import Chat from './Chat.js';
 import Clock from './Clock.js';
-import { getAllCardsPlaced, getAllInfoFromPlayer, makeEnergyMessage} from './MatchLogic/useMatch';
-import { Match } from './MatchLogic/match.js';
+import { makeEnergyMessage} from '../util/auxiliaryAPICalls.js';
 import HintMessage from '../util/Hint.js';
 import updateMatchState from './MatchLogic/updateMatchState.js';
 import useEnhancedInterval from '../util/useEnhancedInterval.js';
-
-//TODO: COMPLEJO E IMPORTANTE: EVITAR QUE SE REFRESQUE TANTAS VECES LA PÁGINA
+import { getMessagesOfMatch } from '../util/auxiliaryAPICalls.js';
 
 export default function MatchApp() {
 
@@ -37,8 +33,9 @@ export default function MatchApp() {
     const navigate = useNavigate();
     const currentUser = tokenService.getUser();
 
-    //Estado para la partida
+    //Estado para la partida y los mensajes del chat
     const [match, setMatch] = useState(null);
+    const [chat, setChat] = useState([]);
 
     //Estado para la carta seleccionada en el momento
     const [selectedCard, setSelectedCard] = useState(null);
@@ -70,7 +67,7 @@ export default function MatchApp() {
         toggleEnergySelectedNoValue();
     };
 
-    useEnhancedInterval(() => { updateMatchState([match, setMatch], matchId, jwt, currentUser.id, isPlaying) }, 1000)
+    useEnhancedInterval(() => { updateMatchState([match, setMatch], matchId, jwt, currentUser.id, isPlaying); getMessagesOfMatch(matchId).then((c) => { setChat(c) }) }, 1000)
     
     useEffect(() => {
         retrieveUserIsPlaying(navigate, matchId, page, !isPlaying);
@@ -100,7 +97,7 @@ export default function MatchApp() {
 
     if (match && isPlaying && !isLoserScreenVisible && match.losers.find((p) => p.id == match.idOfActualPlayer)) {
         setIsLoserScreenVisible(true);
-    } else if(match && isPlaying && !isWinnerScreenVisible && match.winner && match.winner.id == match.idOfActualPlayer){
+    } else if(match && isPlaying && !isWinnerScreenVisible && match.winners.find((p) => p.id == match.idOfActualPlayer)){
         setIsWinnerScreenVisible(true);
     }
 
@@ -149,7 +146,7 @@ export default function MatchApp() {
                     {match && ( 
                     <>
                         <PlayerSelection match={match} playerSelectedState={[playerSelected, setPlayerSelected]} autoWatchState={[autoWatch, setAutoWatch]}/>
-                        <Chat matchId={matchId} />
+                        <Chat matchId={matchId} chat={chat}/>
                         <Clock player={isPlaying ? match.getPlayerById(match.idOfActualPlayer) : null} match={match}/>
                     </>)}
                 </div>

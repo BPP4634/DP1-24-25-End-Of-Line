@@ -1,17 +1,11 @@
 import tokenService from "../services/token.service";
+import { getMatchOfMine } from "./auxiliaryAPICalls";
 
 export default async function retrieveUserIsPlaying(navigate, matchId, page, isSpectating) {
     //TODO: arreglar que en los componentes que usan esta función, solo se muestre una vez el mensajito
     const userJWT = tokenService.getUser();
     try {
-        const response = await fetch(`/api/v1/matches/users/${userJWT.id}?filter=started`, {
-            method: "GET",
-            headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${userJWT}`,
-                Accept: "application/json"
-            },
-        })
+        const response = await getMatchOfMine()
         if (response.status === 200) {
             const jsonResponse = await response.json();
             const match = jsonResponse[0];

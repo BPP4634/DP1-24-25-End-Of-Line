@@ -5,26 +5,22 @@ import getErrorModal from "../util/getErrorModal.js";
 import { Table, Button } from "reactstrap";
 import '../static/css/social/social.css'
 import { useNavigate } from 'react-router-dom';
+import useEnhancedInterval from '../util/useEnhancedInterval.js'
+import { createFriendRequest, getAllNoFriendsOfMinePageable } from "../util/auxiliaryAPICalls.js";
 
 const userJWT = tokenService.getUser();
 
 export default function UserList() {
-    const jwt = tokenService.getLocalAccessToken();
-    const [message, setMessage] = useState(null);
-    const [visible, setVisible] = useState(false);
     const [page, setPage] = useState(0);
     const [pageSize,] = useState(6);
     const navigate = useNavigate();
-    const [users,] = useIntervalFetchState(
-        [],
-        `/api/v1/users/${userJWT.id}/friends?following=false&online=false&page=${page}&size=${pageSize}`,
-        jwt,
-        setMessage,
-        setVisible,
-        null,
-        500
-    )
-    const [alerts,] = useState([]);
+    const [users, setUsers] = useState([])
+
+    useEnhancedInterval(() => { getAllNoFriendsOfMinePageable(page, pageSize).then((nf) => { setUsers(nf) }) }, 2000)
+
+    if (users.length===0 & page>0) {
+        setPage(page - 1);
+    }
 
     function handleNextPage() {
         if (users.length === pageSize) {
@@ -39,15 +35,10 @@ export default function UserList() {
     }
 
     async function handleClickFollow(userToFollow) {
-        setMessage(null);
-        await fetch(`/api/v1/users/${userJWT.id}/friendrequests/${userToFollow.id}?accept=false&send=true`, {
-            headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${jwt}`,
-                Accept: "application/json"
-            },
-            method: "PUT"
-        })
+        const response = await createFriendRequest(userToFollow.id)
+        if(response !== 201){
+            window.alert('Cannot create friend request')
+        }
     }
 
     const userList = users.map(user => {
@@ -75,13 +66,9 @@ export default function UserList() {
         navigate('/social');
     }
 
-    const modal = getErrorModal(setVisible, visible, message)
-
     return (
         <div className="social-page-container">
             <h1 className='text-center' style={{ color: 'white', marginTop: '20px' }}>Users</h1>
-            {alerts.map((a) => a.alert)}
-            {modal}
             <div className="table-container">
                 <Table aria-label="users" className="mt-4">
                     <thead>

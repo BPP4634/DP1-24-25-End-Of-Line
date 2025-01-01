@@ -1,30 +1,27 @@
 import tokenService from "../services/token.service.js";
 import { useState } from "react";
-import useIntervalFetchState from '../util/useIntervalFetchState.js';
 import getErrorModal from "../util/getErrorModal.js";
 import { Table, Button, ButtonGroup } from "reactstrap";
 import '../static/css/social/social.css'
 import { useNavigate } from 'react-router-dom';
-
-const userJWT = tokenService.getUser();
+import useEnhancedInterval from '../util/useEnhancedInterval.js'
+import { acceptFriendRequestOf, denyFriendRequestOf, getAllFriendRequestsOfMinePageable } from "../util/auxiliaryAPICalls.js";
 
 export default function FriendRequestList() {
-    const jwt = tokenService.getLocalAccessToken();
     const [message, setMessage] = useState(null);
     const [visible, setVisible] = useState(false);
     const [page, setPage] = useState(0);
     const [pageSize,] = useState(6);
     const navigate = useNavigate();
-    const [friendRequests,] = useIntervalFetchState(
-        [],
-        `/api/v1/users/${userJWT.id}/friendrequests?page=${page}&size=${pageSize}`,
-        jwt,
-        setMessage,
-        setVisible,
-        null,
-        500
-    );
+    const [friendRequests, setFriendRequests] = useState([])
+
+    useEnhancedInterval(() => { getAllFriendRequestsOfMinePageable(page, pageSize).then((fr) => { setFriendRequests(fr) }) }, 2000)
+
     const [alerts,] = useState([]);
+
+    if (friendRequests.length===0 & page>0) {
+        setPage(page - 1);
+    }
 
     function handleNextPage() {
         if (friendRequests.length === pageSize) {
@@ -40,26 +37,18 @@ export default function FriendRequestList() {
 
     async function handleClickAccept(userToFollow) {
         setMessage(null);
-        await fetch(`/api/v1/users/${userJWT.id}/friendrequests/${userToFollow.id}?accept=true&send=false`, {
-            headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${jwt}`,
-                Accept: "application/json"
-            },
-            method: "PUT"
-        })
+        const response = await acceptFriendRequestOf(userToFollow.id)
+        if(response !== 201){
+            window.alert('Not today')
+        }
     }
 
     async function handleClickDeny(userToFollow) {
         setMessage(null);
-        await fetch(`/api/v1/users/${userJWT.id}/friendrequests/${userToFollow.id}?accept=false&send=false`, {
-            headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${jwt}`,
-                Accept: "application/json"
-            },
-            method: "PUT"
-        })
+        const response = await denyFriendRequestOf(userToFollow.id)
+        if(response !== 200){
+            window.alert('You shall not pass')
+        }
     }
 
     const friendRequestList = friendRequests.map(fr => {

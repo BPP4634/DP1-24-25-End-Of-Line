@@ -5,26 +5,25 @@ import getErrorModal from "../util/getErrorModal.js";
 import { Table, Button } from "reactstrap";
 import '../static/css/social/social.css'
 import { useNavigate } from 'react-router-dom';
-
-const userJWT = tokenService.getUser();
+import useEnhancedInterval from '../util/useEnhancedInterval.js'
+import { deleteFriend, getAllFriendsOfMinePageable } from "../util/auxiliaryAPICalls.js";
 
 export default function FriendList() {
-    const jwt = tokenService.getLocalAccessToken();
     const [message, setMessage] = useState(null);
     const [visible, setVisible] = useState(false);
     const [page, setPage] = useState(0);
     const [pageSize,] = useState(6);
     const navigate = useNavigate();
-    const [friends,] = useIntervalFetchState(
-        [],
-        `/api/v1/users/${userJWT.id}/friends?following=true&online=false&page=${page}&size=${pageSize}`,
-        jwt,
-        setMessage,
-        setVisible,
-        null,
-        500
-    );
+    
+    const [friends, setFriends] = useState([])
+
+    useEnhancedInterval(() => { getAllFriendsOfMinePageable(page, pageSize).then((fs) => setFriends(fs) ) }, 1000)
+
     const [alerts,] = useState([]);
+
+    if (friends.length===0 & page>0) {
+        setPage(page - 1);
+    }
 
     function handleNextPage() {
         if (friends.length === pageSize) {
@@ -40,14 +39,10 @@ export default function FriendList() {
 
     async function handleClickUnfollow(friend) {
         setMessage(null);
-        await fetch(`/api/v1/users/${userJWT.id}/friends/${friend.id}`, {
-            headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${jwt}`,
-                Accept: "application/json"
-            },
-            method: "PUT"
-        })
+        const response = await deleteFriend(friend.id)
+        if(response !== 200){
+            window.alert('Oh, that friend is really sticked to you')
+        }
     }
 
     const friendList = friends.map(friend => {
