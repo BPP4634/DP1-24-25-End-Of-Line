@@ -67,7 +67,9 @@ class MatchRestController {
 
     @GetMapping(value = "/{matchId}")
     public ResponseEntity<MatchDTO> findMatchById(@PathVariable("matchId") Integer matchId) {
+        User currentUser = userService.findCurrentUser();
         Match match = matchService.findMatchById(matchId);
+        matchService.checkUserCanBeInMatch(match, currentUser);
         if (match == null) {
             throw new ResourceNotFoundException("Match " + matchId + " not found");
         } else if (match.getStartDate() != null && match.getEndDate() == null) {
@@ -93,10 +95,9 @@ class MatchRestController {
     }
 
     @PostMapping(value = "/{matchId}/users/{userId}")
-    public ResponseEntity<LimitedMatchDTO> addNewSpectator(
+    public ResponseEntity<LimitedMatchDTO> addNewPlayer(
             @PathVariable("matchId") Integer matchId,
-            @PathVariable("userId") Integer userId,
-            @RequestParam(name = "filter", required = true) String filter) {
+            @PathVariable("userId") Integer userId) {
         Match match = matchService.findMatchById(matchId);
         User user = userService.findUserById(userId);
         User actualPlayer = userService.findCurrentUser();
@@ -104,12 +105,7 @@ class MatchRestController {
             throw new NotTheUserException(match.getName(), user.getUsername(),
                     actualPlayer.getUsername());
         }
-        Match matchUpdated;
-        if (filter.equals("watch")) {
-            matchUpdated = matchService.addNewSpectator(match, user);
-        } else {
-            matchUpdated = matchService.addNewPlayer(match, user);
-        }
+        Match matchUpdated = matchService.addNewPlayer(match, user);
         LimitedMatchDTO matchDTO = new LimitedMatchDTO(matchUpdated);
         return new ResponseEntity<>(matchDTO, HttpStatus.OK);
     }

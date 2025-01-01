@@ -45,6 +45,7 @@ public class StateRestController {
         Match match = matchService.findMatchById(matchId);
         User user = userService.findUserById(userId);
         State state = stateService.getTurnOfPlayer(match, user);
+        matchService.checkUserCanBeInMatch(match, user);
         if (state != null) {
             StateDTO stateDTO = new StateDTO(state);
             return new ResponseEntity<>(stateDTO, HttpStatus.OK);

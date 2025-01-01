@@ -49,29 +49,29 @@ INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUE
 INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (10,'Nevermind','Gana una partida sin usar potenciadores',20.0,'https://seeklogo.com/images/N/nirvana-logo-7F1DF5AC2E-seeklogo.com.png','IN_GAME');
 INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (11,'TEAM KILL!','Haz que todos los jugadores rivales(minimo 3) en una partida battle royale pierdan por chocarse con tu linea',40.0,'https://a.thumbs.redditmedia.com/n82C6vrtXGUhVHW-7RDQd-b1x0UBCLBlbIlf3ay35D0.png','IN_GAME');
 
-INSERT INTO matches(id,creator_id,max_players,end_date,start_date,name,mode,round,turn,is_open_to_all)
-    VALUES (1,4,3,null,'2024-11-07','Partida empezada','BATTLEROYALE',2,0,true);
+INSERT INTO matches(id,creator_id,max_players,end_date,start_date,name,mode,round,turn)
+    VALUES (1,4,3,null,'2024-11-07','Partida empezada','BATTLEROYALE',2,0);
 
-INSERT INTO matches(id,creator_id,max_players,end_date,start_date,name,mode,round,turn,is_open_to_all)
-    VALUES (2,6,8,null, null,'Partida esperando','COOPERATIVE',0,0,true);
+INSERT INTO matches(id,creator_id,max_players,end_date,start_date,name,mode,round,turn)
+    VALUES (2,6,8,null, null,'Partida esperando','COOPERATIVE',0,0);
 
-INSERT INTO matches(id,creator_id,max_players,end_date,start_date,name,mode,round,turn,is_open_to_all)
-    VALUES (3,21,6,null, null,'Partida completa esperando','COOPERATIVE',0,0,true);
+INSERT INTO matches(id,creator_id,max_players,end_date,start_date,name,mode,round,turn)
+    VALUES (3,21,6,null, null,'Partida completa esperando','COOPERATIVE',0,0);
 
-INSERT INTO matches(id,creator_id,max_players,end_date,start_date,name,mode,round,turn,is_open_to_all)
-    VALUES (4,10,3,'2024-11-08', '2024-11-07','Partida terminada','BATTLEROYALE',8,1,true);
+INSERT INTO matches(id,creator_id,max_players,end_date,start_date,name,mode,round,turn)
+    VALUES (4,10,3,'2024-11-08', '2024-11-07','Partida terminada','BATTLEROYALE',8,1);
 
-INSERT INTO matches(id,creator_id,max_players,end_date,start_date,name,mode,round,turn,is_open_to_all)
-    VALUES (5,27,4,null,null,'Feel free to join!','BATTLEROYALE',0,0,true);
+INSERT INTO matches(id,creator_id,max_players,end_date,start_date,name,mode,round,turn)
+    VALUES (5,27,4,null,null,'Feel free to join!','BATTLEROYALE',0,0);
 
-INSERT INTO matches(id,creator_id,max_players,end_date,start_date,name,mode,round,turn,is_open_to_all)
-    VALUES (6,29,2,null,null,'I miss my wife :(','BATTLEROYALE',0,0,false);
+INSERT INTO matches(id,creator_id,max_players,end_date,start_date,name,mode,round,turn)
+    VALUES (6,29,2,null,null,'I miss my wife :(','BATTLEROYALE',0,0);
 
-INSERT INTO matches(id,creator_id,max_players,end_date,start_date,name,mode,round,turn,is_open_to_all)
-    VALUES (7,30,8,null,null,'Battle of the bastards','COOPERATIVE',0,0,true);
+INSERT INTO matches(id,creator_id,max_players,end_date,start_date,name,mode,round,turn)
+    VALUES (7,30,8,null,null,'Battle of the bastards','COOPERATIVE',0,0);
 
-INSERT INTO matches(id,creator_id,max_players,end_date,start_date,name,mode,round,turn,is_open_to_all)
-    VALUES (8,32,8,null,null,'1 VS 1','BATTLEROYALE',0,0,true);
+INSERT INTO matches(id,creator_id,max_players,end_date,start_date,name,mode,round,turn)
+    VALUES (8,32,8,null,null,'1 VS 1','BATTLEROYALE',0,0);
 
 INSERT INTO matches_players(match_id,players_id) VALUES (1,4);
 INSERT INTO matches_players(match_id,players_id) VALUES (1,8);

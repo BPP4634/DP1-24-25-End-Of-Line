@@ -61,6 +61,7 @@ public class CardRestController {
             @RequestParam(name = "orderBy", required = false) String orderBy) {
         Match match = matchService.findMatchById(matchId);
         User user = userService.findUserById(userId);
+        matchService.checkUserCanBeInMatch(match, user);
         List<Card> cards = cardService.getAllCardsOfPlayer(match, user, placed);
         List<CardResponseDTO> cardResponseDTOs = cards.stream().map(c -> new CardResponseDTO(c)).toList();
         return new ResponseEntity<>(cardResponseDTOs, HttpStatus.OK);
