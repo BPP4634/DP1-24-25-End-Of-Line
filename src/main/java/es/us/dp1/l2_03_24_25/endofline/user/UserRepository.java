@@ -26,7 +26,7 @@ public interface UserRepository extends CrudRepository<User, Integer> {
 	@Query("SELECT u.friends FROM User u WHERE u.id = :userId")
 	Page<User> findAllFriends(Integer userId, Pageable pageable);
 
-	@Query("SELECT u.friends FROM User u INNER JOIN u.friends f WHERE u.id = :userId AND f.online")
+	@Query("SELECT f FROM User u INNER JOIN u.friends f WHERE u.id = :userId AND f.online")
 	Page<User> findAllFriendsOnline(Integer userId, Pageable pageable);
 
 	@Query("SELECT u.friendRequests FROM User u WHERE u.id = :userId")
