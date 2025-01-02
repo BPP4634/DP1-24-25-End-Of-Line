@@ -12,11 +12,15 @@ export default function UserListAdmin() {
   const [visible, setVisible] = useState(false);
   const [alerts, setAlerts] = useState([]);
   const [page, setPage] = useState(0);
-  const [pageSize, ] = useState(8);
+  const [pageSize,] = useState(8);
   const [data, setData] = useState({ content: [], size: 8, first: true, last: false });
   const [users, setUsers] = useState(data.content);
 
-  useEnhancedInterval(() => { getAllUsers(page, pageSize).then((fs) => { setData(fs) })}, 1000)
+  useEnhancedInterval(() => { getAllUsers(page, pageSize).then((fs) => { setData(fs) }) }, 1000)
+
+  if (data.content.length === 0 & page > 0) {
+    setPage(page - 1);
+  }
 
   function handleNextPage() {
     if (!data.last) {
@@ -91,7 +95,7 @@ export default function UserListAdmin() {
         </Table>
       </div>
       <div>
-        {!data.first && <Button color="success" onClick={handlePreviousPage}>
+        {page !== 0 && <Button color="success" onClick={handlePreviousPage}>
           {"<<"}
         </Button>}
         <span style={{ color: 'white' }}>  Page {page + 1}  </span>

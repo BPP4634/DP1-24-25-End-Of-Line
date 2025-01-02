@@ -15,7 +15,11 @@ export default function FriendList() {
     const [alerts,] = useState([]);
     const [data, setData] = useState({ content: [], size: 6, first: true, last: false });
 
-    useEnhancedInterval(() => { getAllFriendsOfMinePageable(page, pageSize).then((fs) => setData(fs)) }, 1000)
+    useEnhancedInterval(() => { getAllFriendsOfMinePageable(page, pageSize).then((fs) => setData(fs)) }, 2000)
+
+    if (data.content.length === 0 & page > 0) {
+        setPage(page - 1);
+    }
 
     function handleNextPage() {
         if (!data.last) {
@@ -79,7 +83,7 @@ export default function FriendList() {
                         </Table>
                     </div>
                     <div className="text-center">
-                        {!data.first && <Button color="success" onClick={handlePreviousPage}>
+                        {page !== 0 && <Button color="success" onClick={handlePreviousPage}>
                             {"<<"}
                         </Button>}
                         <span style={{ color: 'white' }}>  Page {page + 1}  </span>
