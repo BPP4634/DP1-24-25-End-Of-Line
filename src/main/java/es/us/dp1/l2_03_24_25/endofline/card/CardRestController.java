@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -67,14 +68,26 @@ public class CardRestController {
         return new ResponseEntity<>(cardResponseDTOs, HttpStatus.OK);
     }
 
+    @PutMapping(value = "/matches/{matchId}/users/{userId}")
+    public ResponseEntity<List<CardResponseDTO>> changeFirstCards(
+            @PathVariable("matchId") Integer matchId,
+            @PathVariable("userId") Integer userId) {
+        Match match = matchService.findMatchById(matchId);
+        User user = userService.findUserById(userId);
+        cardService.changeFirstCards(match, user);
+        List<Card> newCards = cardService.getAllCardsOfPlayer(match, user, false);
+        List<CardResponseDTO> cardResponseDTOs = newCards.stream().map(c -> new CardResponseDTO(c)).toList();
+        return new ResponseEntity<>(cardResponseDTOs, HttpStatus.OK);
+    }
+
     @PatchMapping(value = "/matches/{matchId}/users/{userId}")
     public ResponseEntity<List<CardResponseDTO>> changeTurn(
             @RequestBody @Valid List<CardRequestDTO> newcardRequestDTOs,
             @PathVariable("matchId") Integer matchId,
             @PathVariable("userId") Integer userId) {
         // Formato de ejemplo: localhost:8000/api/v1/cards/matches/200/users/12
-        if (newcardRequestDTOs==null) {
-            newcardRequestDTOs=new ArrayList<>();
+        if (newcardRequestDTOs == null) {
+            newcardRequestDTOs = new ArrayList<>();
         }
         User currentUser = userService.findCurrentUser();
         User player = userService.findUserById(userId);

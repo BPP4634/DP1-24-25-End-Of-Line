@@ -267,4 +267,11 @@ public class CardService {
                 .saveAll(builder.getBuilder().withMatch(match).withRawCard(initial).buildBoard(numPlayers, players));
     }
 
+    @Transactional
+    public void changeFirstCards(Match match, User player) {
+        List<Card> cards = getAllCardsOfPlayer(match, player, false);
+        cardRepository.deleteAll(cards);
+        chargeHand(match, player);
+    }
+
 }
