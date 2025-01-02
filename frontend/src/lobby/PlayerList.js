@@ -1,14 +1,11 @@
 import '../App.css';
 import '../static/css/lobby/lobby.css'
 import tokenService from "../services/token.service.js";
-import { useState } from "react";
-import getErrorModal from "../util/getErrorModal.js";
 import { Table, Button, ButtonGroup } from "reactstrap";
 import symbolColoring from '../static/images/cards/SymbolColoring.js';
 import { kickPlayerFromMatch } from '../util/auxiliaryAPICalls.js';
 
 const actualUser = tokenService.getUser();
-const jwt = tokenService.getLocalAccessToken();
 
 export default function PlayerList({ match }) {
 
@@ -28,7 +25,7 @@ export default function PlayerList({ match }) {
         const isTableRowCreator = player.id === match.creator.id;
 
         const playerIdInGame = match.players.indexOf(player) + 1;
-        const colorImage = match.mode === "COOPERATIVE" ? symbolColoring["J" + (Math.floor((playerIdInGame) / match.players.length) + 1)] : symbolColoring["J" + playerIdInGame];
+        const colorImage = match.mode === "COOPERATIVE" ? symbolColoring["J" + (playerIdInGame > Math.ceil(match.players.length / 2) ? 2 : 1)] : symbolColoring["J" + playerIdInGame];
     
         return (
             <tr className='table-players'>

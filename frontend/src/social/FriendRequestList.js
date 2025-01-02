@@ -18,6 +18,10 @@ export default function FriendRequestList() {
 
     const [alerts,] = useState([]);
 
+    if (data.content.length === 0 & page > 0) {
+        setPage(page - 1);
+    }
+
     function handleNextPage() {
         if (!data.last) {
             setPage(page + 1);
@@ -95,7 +99,7 @@ export default function FriendRequestList() {
                         </Table>
                     </div>
                     <div className="text-center">
-                        {!data.first && <Button color="success" onClick={handlePreviousPage}>
+                        {page !== 0 && <Button color="success" onClick={handlePreviousPage}>
                             {"<<"}
                         </Button>}
                         <span style={{ color: 'white' }}>  Page {page + 1}  </span>
