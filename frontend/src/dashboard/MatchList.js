@@ -62,12 +62,13 @@ export default function MatchList( { friends } ) {
     const isAdmin = roles?.includes("ADMIN");
 
     const matchesList = matches.map(match => {
-        const playersList = match.players.map(p => p.username).join(", ");
+        const playersList = match.players.map(p => p.username);
+        const friendsList = friends.map(f => f.username);
 
         const isJoinable = match.status === "ESPERANDO";
         const isFinished = match.status === "TERMINADO";
 
-        const isWatchable = match.players.every((p) => friends.includes(p));
+        const isWatchable = playersList.every((p) => friendsList.includes(p));
 
         return (
             <tr key={match.id}>
@@ -75,7 +76,7 @@ export default function MatchList( { friends } ) {
                 <td className='text-center'>{match.creator.username}</td>
                 <td className='text-center'>{match.mode}</td>
                 <td className='text-center'>{match.status}</td>
-                <td className="text-center">{playersList}</td>
+                <td className="text-center">{playersList.join(", ")}</td>
                 <td className='text-center'>{match.players.length}/{match.maxPlayers}</td>
                 <td className="text-center">
                     <ButtonGroup>
