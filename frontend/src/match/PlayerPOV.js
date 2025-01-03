@@ -71,10 +71,11 @@ export default function PlayerPOV({ isModifiable, isVisible, player, selectedCar
                         {player.username}
                     </h3>
                 </div>
-                <div className="player-items" style={{filter: (!needToDraw && !firstRound) ? "opacity(20%)" : "none"}}>
+                <div className="player-items" style={{filter: (!needToDraw && !firstRound) || !(needToDraw || (firstRound && !expandHand && isModifiable)) ? "opacity(20%)" : "none"}}>
                     <h4 className="player-text">Deck</h4>
                     <img src={arrowImage} style={{ width: "20px", height: "20px", visibility: needToDraw ? "visible": "hidden"}} />
                     <img src={cardCovered} onClick={() => handleExpandHand()} className="player-image" style={{ cursor: (needToDraw || (firstRound && !expandHand && isModifiable)) ? "pointer" : "default"}}></img>
+                    {(firstRound && !expandHand && isModifiable) && <font className="small-text">Click here to change hand</font>}
                 </div>
                 <div className="player-items" style={{filter: needToDraw ? "opacity(20%)" : "none"}}>
                     <h4 className="player-text">Hand</h4>

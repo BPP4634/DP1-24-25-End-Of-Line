@@ -70,7 +70,7 @@ export class Card {
     }
 
     static initCard(c) {
-        const card = this.RawCards[c.rawCard.id].clone()
+        const card = this.RawCards[c.rawCard.id].clone().rotate(c.rotation)
         card.src = playerColoring[c.color][c.rawCard.id]
         card.rotation = c.rotation * 90
         card.id = c.id
