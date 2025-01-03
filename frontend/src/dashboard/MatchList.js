@@ -17,26 +17,27 @@ export default function MatchList( { friends } ) {
     let status = getIdFromUrl(2)
     let statusFilter = status ? `filter=${status}&` : ''
     const actualUser = tokenService.getUser();
+    const [data, setData] = useState({ content: [], size: 5, first: true, last: false });
 
-    const [matches, setMatches] = useState([])
+    const [matches, setMatches] = useState(data.content)
 
-    useEnhancedInterval(() => { getAllMatches(statusFilter, page, pageSize).then((ms) => setMatches(ms)) }, 500)
+    useEnhancedInterval(() => { getAllMatches(statusFilter, page, pageSize).then((ms) => setData(ms)) }, 500)
 
-    if (matches.length===0 & page>0) {
+    if (data.content.length === 0 & page > 0) {
         setPage(page - 1);
-    }
+      }
 
-    function handleNextPage() {
-        if (matches.length === pageSize) {
-            setPage(page + 1);
+      function handleNextPage() {
+        if (!data.last) {
+          setPage(page + 1);
         }
-    }
+      }
     
     function handlePreviousPage() {
-        if (page > 0) {
-            setPage(page - 1);
+        if (!data.first) {
+          setPage(page - 1);
         }
-    }
+      }
 
     const navigate = useNavigate()
     const [alerts, setAlerts] = useState([])
@@ -61,7 +62,7 @@ export default function MatchList( { friends } ) {
     const roles = tokenService.getUser()?.roles;
     const isAdmin = roles?.includes("ADMIN");
 
-    const matchesList = matches.map(match => {
+    const matchesList = data.content.map(match => {
         const playersList = match.players.map(p => p.username);
         const friendsList = friends.map(f => f.username);
 
@@ -140,7 +141,7 @@ export default function MatchList( { friends } ) {
             {"<<"}
             </Button>}
             <font color="white">  Page {page + 1}  </font>
-            {matches.length === pageSize && <Button color="success" onClick={handleNextPage}>
+            {!data.last && <Button color="success" onClick={handleNextPage}>
             {">>"}
             </Button>}
         </div>
