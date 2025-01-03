@@ -68,15 +68,15 @@ class UserRestController {
 			Pageable pageable) {
 		Page<User> users;
 		User currentUser = userService.findCurrentUser();
-		if (currentUser.hasAuthority(ADMIN) && auth != null && following == null && online == null) {
+		if (currentUser.hasAuthority(ADMIN) && auth != null) {
 			users = (Page<User>) userService.findAllByAuthority(auth);
-		} else if (currentUser.hasAuthority(ADMIN) && following == null && online == null) {
+		} else if (currentUser.hasAuthority(ADMIN)) {
 			users = userService.findAllByPage(pageable);
-		} else if (following.equals("false") && auth == null && online == null) {
+		} else if (following == "false") {
 			users = userService.getAllNoFriendsOfMinePageable(currentUser, pageable);
-		} else if (following.equals("true") && auth == null && online == null) {
+		} else if (following == "true" && online == null) {
 			users = userService.getAllFriendsOfMinePageable(currentUser, pageable);
-		} else if (following.equals("true") && online.equals("true") && auth == null) {
+		} else if (following == "true" && online == "true") {
 			users = userService.getAllFriendsOnlineOfMine(currentUser, pageable);
 		} else {
 			throw new AccessDeniedException();
@@ -177,6 +177,8 @@ class UserRestController {
 		UserDTO updatedUser = null;
 		if (currentUser.getId().equals(userId) || currentUser.hasAuthority(ADMIN)) {
 			updatedUser = new UserDTO(this.userService.updateUser(user, userId));
+		} else {
+			throw new AccessDeniedException();
 		}
 		return new ResponseEntity<>(updatedUser, HttpStatus.OK);
 	}

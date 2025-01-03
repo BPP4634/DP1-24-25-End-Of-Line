@@ -42,6 +42,8 @@ public class CommentRestController {
     @GetMapping(value = "/matches/{matchId}")
     public ResponseEntity<List<CommentDTO>> getAllMessagesOfMatch(@PathVariable("matchId") Integer matchId) {
         Match match = matchService.findMatchById(matchId);
+        User user = userService.findCurrentUser();
+        matchService.checkUserCanBeInMatch(match, user);
         List<Comment> comments = commentService.getAllMessagesOfMatch(match);
         List<CommentDTO> commentDTOs = comments.stream().map(CommentDTO::new).toList();
         return new ResponseEntity<>(commentDTOs, HttpStatus.OK);
@@ -55,11 +57,11 @@ public class CommentRestController {
         User currentUser = userService.findCurrentUser();
         User user = userService.findUserById(userId);
         Match match = matchService.findMatchById(matchId);
+        matchService.checkUserCanBeInMatch(match, currentUser);
         Comment newComment;
         if (match == null) {
             throw new ResourceNotFoundException("Match " + matchId + " not found");
-        } else if (userId.equals(currentUser.getId()) && match.getId().equals(matchId)
-                && (match.getMatchGuests().contains(user) || match.getPlayers().contains(user))) {
+        } else if (userId.equals(currentUser.getId()) && match.getId().equals(matchId)) {
             newComment = commentService.addComment(comment, match, user);
         } else {
             throw new AccessDeniedException();
