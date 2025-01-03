@@ -13,6 +13,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
@@ -87,54 +88,54 @@ public class MatchRepositoryTests {
 
     @Test
     void shouldFindByEndDateIsNotNull() {
-        List<Match> endDateIsNotNull = this.matchRepository.findByEndDateIsNotNull(pageable);
-        assertEquals(endDateIsNotNull.size(), 1);
-        assertTrue(endDateIsNotNull.contains(mTerminada));
+        Page<Match> endDateIsNotNull = this.matchRepository.findByEndDateIsNotNull(pageable);
+        assertEquals(endDateIsNotNull.getSize(), 1);
+        assertTrue(endDateIsNotNull.getContent().contains(mTerminada));
     }
 
     @Test
     void shouldFindByStartDateIsNotNull() {
-        List<Match> startDateIsNotNull = this.matchRepository.findByStartDateIsNotNull(pageable);
-        assertEquals(startDateIsNotNull.size(), 2);
-        assertTrue(this.matchRepository.findByStartDateIsNotNull(pageable).contains(mEmpezada));
+        Page<Match> startDateIsNotNull = this.matchRepository.findByStartDateIsNotNull(pageable);
+        assertEquals(startDateIsNotNull.getSize(), 2);
+        assertTrue(this.matchRepository.findByStartDateIsNotNull(pageable).getContent().contains(mEmpezada));
     }
 
     @Test
     void shouldFindByStatusCompleto() {
-        List<Match> statusCompleto = this.matchRepository.findByStatusCompleto(j1, pageable);
-        assertEquals(statusCompleto.size(), 1);
-        assertTrue(this.matchRepository.findByStatusCompleto(j1, pageable).contains(mCompleta));
+        Page<Match> statusCompleto = this.matchRepository.findByStatusCompleto(j1, pageable);
+        assertEquals(statusCompleto.getSize(), 1);
+        assertTrue(this.matchRepository.findByStatusCompleto(j1, pageable).getContent().contains(mCompleta));
     }
 
     @Test
     void shouldFindByStatusEsperando() {
-        List<Match> statusEsperando = this.matchRepository.findByStatusEsperando(j1, pageable);
-        assertEquals(statusEsperando.size(), 2);
-        assertTrue(this.matchRepository.findByStatusEsperando(j1, pageable).contains(mEsperando));
+        Page<Match> statusEsperando = this.matchRepository.findByStatusEsperando(j1, pageable);
+        assertEquals(statusEsperando.getSize(), 2);
+        assertTrue(this.matchRepository.findByStatusEsperando(j1, pageable).getContent().contains(mEsperando));
     }
 
     @Test
     void shouldFindWatchable() {
-        List<Match> watchable = this.matchRepository.findWatchable(j1, pageable);
-        assertEquals(watchable.size(), 2);
-        assertTrue(watchable.contains(mEmpezada));
-        assertTrue(watchable.contains(mCompleta));
+        Page<Match> watchable = this.matchRepository.findWatchable(j1, pageable);
+        assertEquals(watchable.getSize(), 2);
+        assertTrue(watchable.getContent().contains(mEmpezada));
+        assertTrue(watchable.getContent().contains(mCompleta));
     }
 
     @Test
     void shouldFindActive() {
-        List<Match> active = this.matchRepository.findByEndDateIsNull(j1, pageable);
-        assertEquals(active.size(), 4);
-        assertTrue(active.contains(mEmpezada));
-        assertTrue(active.contains(mCompleta));
-        assertTrue(active.contains(mEmpezada));
+        Page<Match> active = this.matchRepository.findByEndDateIsNull(j1, pageable);
+        assertEquals(active.getSize(), 4);
+        assertTrue(active.getContent().contains(mEmpezada));
+        assertTrue(active.getContent().contains(mCompleta));
+        assertTrue(active.getContent().contains(mEmpezada));
     }
 
     @Test
     void shouldFindFinished() {
-        List<Match> findFinished = this.matchRepository.findByEndDateIsNotNull(pageable);
-        assertEquals(findFinished.size(), 1);
-        assertTrue(findFinished.contains(mTerminada));
+        Page<Match> findFinished = this.matchRepository.findByEndDateIsNotNull(pageable);
+        assertEquals(findFinished.getSize(), 1);
+        assertTrue(findFinished.getContent().contains(mTerminada));
     }
 
     @Test

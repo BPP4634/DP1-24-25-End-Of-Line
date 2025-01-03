@@ -132,6 +132,6 @@ INSERT INTO cards(id,match_id,player_id,raw_card_id,rotation,y,x,placed_date) VA
                                                                                      (2,1,8,9,1,3,4,'2022-02-11 22:22:02'), (13,1,8,8,1,3,5,'2022-02-11 22:22:05'),
                                                                                      (3,1,28,9,3,3,2,'2022-02-11 22:22:03'), (18,1,28,5,3,3,1,'2022-02-11 22:22:06');
 
-INSERT INTO states(id, energy, player_id, match_id) VALUES (1, 1, 4, 1);
-INSERT INTO states(id, energy, player_id, match_id) VALUES (2, 1, 8, 1);
-INSERT INTO states(id, energy, player_id, match_id) VALUES (3, 1, 28, 1);
+INSERT INTO states(id, energy, player_id, match_id, has_reloaded_hand) VALUES (1, 1, 4, 1, false);
+INSERT INTO states(id, energy, player_id, match_id, has_reloaded_hand) VALUES (2, 1, 8, 1, false);
+INSERT INTO states(id, energy, player_id, match_id, has_reloaded_hand) VALUES (3, 1, 28, 1, false);

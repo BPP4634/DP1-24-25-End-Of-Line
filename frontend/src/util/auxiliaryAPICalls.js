@@ -70,6 +70,7 @@ export async function updateHandCardsOfPlayer(match, playerId) {
 export async function reloadHand(match, playerId) {
     const handJSON = createRequestWithDataBack("/api/v1/cards/matches/" + match.id + "/users/ " + playerId, "PUT")
     handJSON.then((hand) => {
+        updateStateOfPlayer(match, playerId)
         match.getPlayerById(playerId).hand = hand.map(c => Card.initCard(c));
     })
 }

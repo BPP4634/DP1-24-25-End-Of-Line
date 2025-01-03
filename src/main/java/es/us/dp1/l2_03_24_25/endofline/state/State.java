@@ -46,5 +46,8 @@ public class State extends BaseEntity{
 
     @Enumerated(EnumType.STRING)
     EnergyType energyType;
+
+    @NotNull
+    Boolean hasReloadedHand = false;
     
 }

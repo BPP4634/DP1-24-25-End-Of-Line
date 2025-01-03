@@ -27,12 +27,15 @@ public class StateDTO {
 
     EnergyType energyType;
 
+    Boolean hasReloadedHand;
+
     public StateDTO(State s) {
         this.id = s.getId();
         this.energy = s.getEnergy();
         this.startTime = s.getStartTime();
         this.player = new LimitedUserDTO(s.getPlayer());
         this.energyType = s.getEnergyType();
+        this.hasReloadedHand = s.getHasReloadedHand();
     }
 
 }
