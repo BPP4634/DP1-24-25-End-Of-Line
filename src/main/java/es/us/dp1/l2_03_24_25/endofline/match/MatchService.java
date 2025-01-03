@@ -241,7 +241,7 @@ public class MatchService {
                     state.setEnergyType(null);
                 }
             }
-            if ((!playerHasPossiblePositions && round < 2)
+            if ((!playerHasPossiblePositions && round <= 2)
                     || (!playerHasPossiblePositions && !playerHasPossiblePositionsUsingReverse)
                     || (!playerHasPossiblePositions && !playerHasPossiblePositionsUsingReverse
                             && !playerHasPossiblePositionsUsingJumpTeamMate
