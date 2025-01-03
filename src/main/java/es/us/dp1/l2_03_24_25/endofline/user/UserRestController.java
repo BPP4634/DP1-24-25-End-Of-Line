@@ -68,15 +68,15 @@ class UserRestController {
 			Pageable pageable) {
 		Page<User> users;
 		User currentUser = userService.findCurrentUser();
-		if (currentUser.hasAuthority(ADMIN) && auth != null) {
+		if (currentUser.hasAuthority(ADMIN) && auth != null && following == null && online == null) {
 			users = (Page<User>) userService.findAllByAuthority(auth);
-		} else if (currentUser.hasAuthority(ADMIN)) {
+		} else if (currentUser.hasAuthority(ADMIN) && following == null && online == null) {
 			users = userService.findAllByPage(pageable);
-		} else if (following == "false") {
+		} else if (following != null && following.equals("false") && auth == null && online == null) {
 			users = userService.getAllNoFriendsOfMinePageable(currentUser, pageable);
-		} else if (following == "true" && online == null) {
+		} else if (following != null && following.equals("true") && auth == null && online == null) {
 			users = userService.getAllFriendsOfMinePageable(currentUser, pageable);
-		} else if (following == "true" && online == "true") {
+		} else if (following != null && following.equals("true") && online.equals("true") && auth == null) {
 			users = userService.getAllFriendsOnlineOfMine(currentUser, pageable);
 		} else {
 			throw new AccessDeniedException();
