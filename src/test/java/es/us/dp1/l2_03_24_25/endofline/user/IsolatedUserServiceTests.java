@@ -3,10 +3,7 @@ package es.us.dp1.l2_03_24_25.endofline.user;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.when;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,6 +13,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 import es.us.dp1.l2_03_24_25.endofline.card.Card;
 import es.us.dp1.l2_03_24_25.endofline.card.CardService;
@@ -37,6 +35,7 @@ public class IsolatedUserServiceTests {
     private Match m1, m2;
     private Card c1, c2, c3;
     private RawCard r1, r2, r3;
+    private Pageable pageable;
 
     @BeforeEach
     public void setup() {
@@ -81,6 +80,8 @@ public class IsolatedUserServiceTests {
         c3 = new Card();
         c3.setRawCard(r3);
 
+        pageable = PageRequest.of(0, 10);
+
     }
 
     @Test
@@ -88,20 +89,20 @@ public class IsolatedUserServiceTests {
         when(cs.getLastCardPlaced(m2, u1)).thenReturn(c1);
         when(cs.getLastCardPlaced(m2, u2)).thenReturn(c2);
         when(cs.getLastCardPlaced(m2, u3)).thenReturn(c3);
-        List<User> orderedPlayers = us.orderPlayers(m2, List.of(u1,u2,u3));
-        assertEquals(orderedPlayers, List.of(u3,u2,u1));
+        List<User> orderedPlayers = us.orderPlayers(m2, List.of(u1, u2, u3));
+        assertEquals(orderedPlayers, List.of(u3, u2, u1));
     }
 
     @Test
     public void shouldOrderPlayersForInitialRound() {
-        when(cs.initialHandCard(m1)).thenReturn(new ArrayList<>(List.of(c1,c2,c3)));
-        List<User> orderedPlayers = us.orderPlayers(m1, List.of(u1,u2,u3));
-        assertEquals(orderedPlayers, List.of(u3,u2,u1));
+        when(cs.initialHandCard(m1)).thenReturn(new ArrayList<>(List.of(c1, c2, c3)));
+        List<User> orderedPlayers = us.orderPlayers(m1, List.of(u1, u2, u3));
+        assertEquals(orderedPlayers, List.of(u3, u2, u1));
     }
 
     @Test
     public void shouldFindAllNoFollowingUsers() {
-        when(ur.findAllNoFollowingUsers(u1.getId(), PageRequest.of(0, 10))).thenReturn(new PageImpl<>(List.of(u2)));
+        when(ur.findAllNoFollowingUsers(u1.getId(), pageable)).thenReturn(new PageImpl<>(List.of(u2)));
         Page<User> noFriends = us.getAllNoFriendsOfMinePageable(u1, PageRequest.of(0, 10));
         assertFalse(noFriends.getContent().contains(u1));
         assertTrue(noFriends.getContent().contains(u2));
@@ -109,20 +110,23 @@ public class IsolatedUserServiceTests {
 
     @Test
     public void shouldFindAllFriends() {
-        Page<User> friends = us.getAllFriendsOfMinePageable(u1, PageRequest.of(0, 10));
+        when(ur.findAllFriends(u1.getId(), pageable)).thenReturn(new PageImpl<>(List.of(u2, u3)));
+        Page<User> friends = us.getAllFriendsOfMinePageable(u1, pageable);
         assertEquals(2, friends.getSize());
     }
 
     @Test
     public void shouldFindAllFriendsOnline() {
-        Page<User> friendsOnline = us.getAllFriendsOnlineOfMine(u1, PageRequest.of(0, 10));
+        when(ur.findAllFriendsOnline(u1.getId(), pageable)).thenReturn(new PageImpl<>(List.of(u2)));
+        Page<User> friendsOnline = us.getAllFriendsOnlineOfMine(u1, pageable);
         assertEquals(1, friendsOnline.getSize());
     }
 
     @Test
     public void shouldFindAllFriendRequests() {
-        Page<User> friendRequests = us.findAllFriendRequests(u3, PageRequest.of(0, 10));
-        assertEquals(1, friendRequests.getContent());
+        when(ur.findAllFriendRequests(u3.getId(), pageable)).thenReturn(new PageImpl<>(List.of(u2)));
+        Page<User> friendRequests = us.findAllFriendRequests(u3, pageable);
+        assertEquals(1, friendRequests.getSize());
     }
 
     @Test

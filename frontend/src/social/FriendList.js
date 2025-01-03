@@ -36,7 +36,7 @@ export default function FriendList() {
     async function handleClickUnfollow(friend) {
         setMessage(null);
         const response = await deleteFriend(friend.id)
-        if (response !== 200) {
+        if (response.status !== 200) {
             window.alert('Oh, that friend is really sticked to you')
         }
     }
