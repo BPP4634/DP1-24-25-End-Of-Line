@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import es.us.dp1.l2_03_24_25.endofline.card.builder.CardBuilderDirector;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.AccessDeniedException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.InvalidCardException;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.InvalidStateException;
 import es.us.dp1.l2_03_24_25.endofline.match.Match;
 import es.us.dp1.l2_03_24_25.endofline.state.EnergyType;
 import es.us.dp1.l2_03_24_25.endofline.state.State;
@@ -270,8 +271,16 @@ public class CardService {
     @Transactional
     public void changeFirstCards(Match match, User player) {
         List<Card> cards = getAllCardsOfPlayer(match, player, false);
-        cardRepository.deleteAll(cards);
-        chargeHand(match, player);
+        State state = stateService.getTurnOfPlayer(match, player);
+        if (state.getHasReloadedHand().equals(false)) {
+            cardRepository.deleteAll(cards);
+            state.setHasReloadedHand(true);
+            stateService.saveState(state);
+            chargeHand(match, player);
+        } else {
+            throw new InvalidStateException("You can only change your first cards once");
+        }
+
     }
 
 }

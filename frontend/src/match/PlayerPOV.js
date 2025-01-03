@@ -3,7 +3,6 @@ import "../static/css/match/playerPOV.css"
 import arrowImage from "../static/images/misc/down_arrow.svg"
 import playerColoring from "../static/images/cards/ColorCardTranslation";
 import { updateHandCardsOfPlayer, reloadHand } from "../util/auxiliaryAPICalls";
-import { useState } from "react";
 import { beautifyEnergy } from "./MatchLogic/utils";
 
 export default function PlayerPOV({ isModifiable, isVisible, player, selectedCardState, onSelectEnergy, match}) {
