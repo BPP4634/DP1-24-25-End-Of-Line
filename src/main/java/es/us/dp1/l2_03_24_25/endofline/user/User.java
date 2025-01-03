@@ -48,15 +48,15 @@ public class User extends BaseEntity {
 		return cond;
 	}
 
-	@Formula("(select count(mw.match_id) from matches_winners mw where mw.winners_id=id)")
+	@Formula("(SELECT COUNT(mw.match_id) FROM matches_winners mw WHERE mw.winners_id=id)")
 	Integer matchesWon;
 
-	@Formula("(select count(mp.match_id) from matches_players mp where mp.players_id=id)")
+	@Formula("(SELECT COUNT(mp.match_id) FROM matches_players mp WHERE mp.players_id=id)")
 	Integer matchesPlayed;
 
-	@Formula("(select count(ml.match_id) from matches_losers ml where ml.losers_id=id)")
+	@Formula("(SELECT COUNT(DISTINCT mw.match_id) FROM matches_winners mw WHERE NOT mw.winners_id=id AND mw.match_id IN (SELECT mp.match_id FROM matches_players mp WHERE mp.players_id=id))")
 	Integer matchesLost;
-
+	
 	@ManyToMany(fetch = FetchType.LAZY)
 	@JsonIgnore
 	Set<User> friends;
