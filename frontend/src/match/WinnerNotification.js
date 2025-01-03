@@ -5,9 +5,11 @@ import lolWin from "../static/images/lolVictory.png";
 import lolButton from "../static/images/lolbutton.jpg";
 
 export default function WinnerNotification({ isVisible, handleExit }) {
-    const audio = new Audio(lolAudio);
+    
     useEffect(() => {
+        const audio = new Audio(lolAudio);
         if (isVisible) {
+            console.log("Hola")
             audio.play();
         } else {
             audio.pause();

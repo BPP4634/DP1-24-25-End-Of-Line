@@ -8,10 +8,11 @@ import "../static/css/match/lose.css"
 
 export default function LoserNotification({ isVisible, setIsVisible, handleExit, handleSpectate }) {
 
-    const criticSound = new Audio(critic);
-    const minecraftSong = new Audio(minecraft);
+    
 
     useEffect(() => {
+        const criticSound = new Audio(critic);
+        const minecraftSong = new Audio(minecraft);
         if (isVisible) {
             criticSound.play();
             //minecraftSong.play();

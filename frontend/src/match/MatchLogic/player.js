@@ -6,6 +6,7 @@ export class Player {
     energyUsing
     start
     startTime
+    hasReloadedHand
     /**
      * The list of points where the player has put a card.
      */
@@ -27,6 +28,7 @@ export class Player {
         this.hand = Array.of()
         this.placed = Array.of()
         this.startTime = null
+        this.hasReloadedHand = false
     }
 
     getPosition(index) {

@@ -67,7 +67,7 @@ export async function updateHandCardsOfPlayer(match, playerId) {
     })
 }
 
-export async function changeFirstCards(match, playerId) {
+export async function reloadHand(match, playerId) {
     const handJSON = createRequestWithDataBack("/api/v1/cards/matches/" + match.id + "/users/ " + playerId, "PUT")
     handJSON.then((hand) => {
         match.getPlayerById(playerId).hand = hand.map(c => Card.initCard(c));
@@ -81,6 +81,7 @@ export async function updateStateOfPlayer(match, playerId){
         player.startTime = state.startTime
         player.energy = state.energy
         player.energyUsing = state.energyType
+        player.hasReloadedHand = state.hasReloadedHand
     })
 }
 

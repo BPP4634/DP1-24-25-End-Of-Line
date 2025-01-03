@@ -2,18 +2,17 @@ import cardCovered from "../static/images/cards/Cover.svg"
 import "../static/css/match/playerPOV.css"
 import arrowImage from "../static/images/misc/down_arrow.svg"
 import playerColoring from "../static/images/cards/ColorCardTranslation";
-import { updateHandCardsOfPlayer, changeFirstCards } from "../util/auxiliaryAPICalls";
+import { updateHandCardsOfPlayer, reloadHand } from "../util/auxiliaryAPICalls";
 import { useState } from "react";
 import { beautifyEnergy } from "./MatchLogic/utils";
 
 export default function PlayerPOV({ isModifiable, isVisible, player, selectedCardState, onSelectEnergy, match}) {
 
     const [selectedCard, setSelectedCard] = selectedCardState ? selectedCardState : []
-    const [expandHand, setExpandHand] = useState(false);
-    const firstRound = match.round === 1;
 
     const playerHandCardsSvg = playerColoring[player.color];
     const needToDraw = isModifiable && player.placed.length === 0 && player.hand.length < player.getMaxCardsInHand() && player.hand.length > 0
+    const canReloadHand = match.round === 1 && !player.hasReloadedHand && isModifiable
     const canUseEnergy = player.placed.length === 0 && !player.energyUsing && !selectedCard && match.round >= 3
     const clickStyle = isModifiable && !needToDraw ? "pointer" : "default";
     const isAllowedInThisTurn = player.placed.length < match.getMaxCardsToPlace(player.id);
@@ -25,9 +24,8 @@ export default function PlayerPOV({ isModifiable, isVisible, player, selectedCar
     async function handleExpandHand() {
         if (isModifiable && player.hand.length < player.getMaxCardsInHand() && needToDraw) {
             updateHandCardsOfPlayer(match, player.id)
-        } else if (firstRound && !expandHand) {
-            setExpandHand(true)
-            changeFirstCards(match, player.id)
+        } else if (canReloadHand && !player.hasReloadedHand) {
+            reloadHand(match, player.id)
         }
     }
 
@@ -71,11 +69,11 @@ export default function PlayerPOV({ isModifiable, isVisible, player, selectedCar
                         {player.username}
                     </h3>
                 </div>
-                <div className="player-items" style={{filter: (!needToDraw && !firstRound) || !(needToDraw || (firstRound && !expandHand && isModifiable)) ? "opacity(20%)" : "none"}}>
+                <div className="player-items" style={{filter: (needToDraw || canReloadHand) ? "none" : "opacity(20%)"}}>
                     <h4 className="player-text">Deck</h4>
                     <img src={arrowImage} style={{ width: "20px", height: "20px", visibility: needToDraw ? "visible": "hidden"}} />
-                    <img src={cardCovered} onClick={() => handleExpandHand()} className="player-image" style={{ cursor: (needToDraw || (firstRound && !expandHand && isModifiable)) ? "pointer" : "default"}}></img>
-                    {(firstRound && !expandHand && isModifiable) && <font className="small-text">Click here to change hand</font>}
+                    <img src={cardCovered} onClick={() => handleExpandHand()} className="player-image" style={{ cursor: (needToDraw || canReloadHand) ? "pointer" : "default"}}></img>
+                    {canReloadHand && <font className="small-text">Click above for new hand</font>}
                 </div>
                 <div className="player-items" style={{filter: needToDraw ? "opacity(20%)" : "none"}}>
                     <h4 className="player-text">Hand</h4>
