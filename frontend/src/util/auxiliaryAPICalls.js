@@ -93,7 +93,7 @@ export async function makeEnergyMessage(match, energyType) {
     actualPlayer.energy -= 1
     actualPlayer.energyUsing = energyType
 
-    const response = createRequestNoDataBack("/api/v1/states/matches/" + match.id + "/users/" + match.idOfActualPlayer + "/energy/" + energyType, "PATCH")
+    const response = await createRequestNoDataBack("/api/v1/states/matches/" + match.id + "/users/" + match.idOfActualPlayer + "/energy/" + energyType, "PATCH")
 
     if (response.status !== 200) {
         window.alert("Something wrong happened when patching energy");
