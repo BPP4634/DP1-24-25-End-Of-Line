@@ -3,6 +3,8 @@ package es.us.dp1.l2_03_24_25.endofline.match;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.domain.Sort.Order;
@@ -49,20 +51,20 @@ class MatchRestController {
     private UserService userService;
 
     @GetMapping
-    public ResponseEntity<List<LimitedMatchDTO>> findAll(
+    public ResponseEntity<Page<LimitedMatchDTO>> findAll(
             @RequestParam(name = "filter", required = false) String filter,
-            @RequestParam(name = "page", required = false) Integer page,
-            @RequestParam(name = "size", required = false) Integer size) {
+            Pageable pageable) {
         Sort sortForMatches = Sort.by(
                 Order.asc("endDate"),
                 Order.asc("startDate"),
                 Order.asc("joinable"),
                 Order.asc("joinability"),
                 Order.asc("id"));
-        Pageable pageable = AuxForPageable.obtainPage(page, size, sortForMatches);
-        List<Match> matches = matchService.findAllByFilter(filter, pageable);
+        pageable = AuxForPageable.obtainPage(pageable.getPageNumber(), pageable.getPageSize(), sortForMatches);
+        Page<Match> matches = matchService.findAllByFilter(filter, pageable);
         List<LimitedMatchDTO> matchesDTO = matches.stream().map(LimitedMatchDTO::new).toList();
-        return new ResponseEntity<>(matchesDTO, HttpStatus.OK);
+        Page<LimitedMatchDTO> res = new PageImpl<>(matchesDTO, pageable, matches.getTotalElements());
+        return new ResponseEntity<>(res, HttpStatus.OK);
     }
 
     @GetMapping(value = "/{matchId}")

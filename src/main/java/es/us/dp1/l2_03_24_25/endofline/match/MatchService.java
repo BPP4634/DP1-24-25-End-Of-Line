@@ -12,6 +12,7 @@ import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -55,14 +56,14 @@ public class MatchService {
     }
 
     @Transactional(readOnly = true)
-    public List<Match> findAll(Pageable pageable) {
-        return (List<Match>) matchRepository.findAll(pageable);
+    public Page<Match> findAll(Pageable pageable) {
+        return matchRepository.findAll(pageable);
     }
 
     @Transactional(readOnly = true)
-    public List<Match> findAllByFilter(String filter, Pageable pageable) {
+    public Page<Match> findAllByFilter(String filter, Pageable pageable) {
         User currentUser = userService.findCurrentUser();
-        List<Match> matches = new ArrayList<>();
+        Page<Match> matches = Page.empty(pageable);
         if (filter == null) {
             matches = findAll(pageable);
         } else if (filter.equals("active")) {
