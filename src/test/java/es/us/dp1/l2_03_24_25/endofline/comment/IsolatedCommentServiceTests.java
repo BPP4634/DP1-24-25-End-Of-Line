@@ -58,7 +58,7 @@ public class IsolatedCommentServiceTests {
 
     @Test
     public void shouldAddComment() {
-        Comment comment = cs.addComment(cc1, m1, u1);
+        cs.addComment(cc1, m1, u1);
         verify(cr).save(any());
     }
 }

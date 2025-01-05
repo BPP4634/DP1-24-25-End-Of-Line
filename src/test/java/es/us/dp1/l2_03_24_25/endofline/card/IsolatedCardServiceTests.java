@@ -37,6 +37,7 @@ import es.us.dp1.l2_03_24_25.endofline.card.builder.CardBuilderDirector;
 import es.us.dp1.l2_03_24_25.endofline.card.builder.InterfaceCardBuilder;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.AccessDeniedException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.InvalidCardException;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.InvalidStateException;
 import es.us.dp1.l2_03_24_25.endofline.match.Match;
 import es.us.dp1.l2_03_24_25.endofline.match.MatchMode;
 import es.us.dp1.l2_03_24_25.endofline.state.EnergyType;
@@ -106,6 +107,7 @@ public class IsolatedCardServiceTests {
         m2 = new Match();
         m2.setId(2);
         m2.setMode(MatchMode.COOPERATIVE);
+        m2.setRound(1);
         m2.setPlayers(new ArrayList<>(List.of(u1, u2, u3, u4)));
         matches.add(m2);
 
@@ -141,23 +143,28 @@ public class IsolatedCardServiceTests {
         s1 = new State();
         s1.setMatch(m1);
         s1.setPlayer(u1);
+        s1.setStartTime(LocalDateTime.now());
         states.add(s1);
 
         s2 = new State();
         s2.setMatch(m2);
         s2.setPlayer(u1);
+        s2.setHasReloadedHand(true);
         s2.setEnergyType(EnergyType.REVERSE);
+        s2.setStartTime(LocalDateTime.now());
         states.add(s2);
 
         s3 = new State();
         s3.setMatch(m1);
         s3.setPlayer(u2);
+        s3.setStartTime(LocalDateTime.now());
         states.add(s3);
 
         s4 = new State();
         s4.setMatch(m3);
         s4.setPlayer(u1);
         s4.setEnergyType(EnergyType.JUMP_TEAMMATE);
+        s4.setStartTime(LocalDateTime.now());
         states.add(s4);
 
         rawCards = new ArrayList<>();
@@ -472,6 +479,44 @@ public class IsolatedCardServiceTests {
         cs.initialCards(m1, List.of(u1));
 
         verify(cr, times(1)).saveAll(any());
+    }
+
+    @Test
+    public void shouldChangeFirstCards() {
+        when(cr.findAllCardsNotPlacedOfPlayer(m2.getId(), u1.getId())).thenReturn(new ArrayList<>(List.of(c2, c3)));
+        when(ss.getTurnOfPlayer(m2, u1)).thenReturn(s1);
+
+        when(rr.findById(anyInt())).thenReturn(Optional.of(r1));
+        when(cbd.getBuilder()).thenReturn(cb);
+        when(cb.withMatch(m2)).thenReturn(cb);
+        when(cb.withPlayer(u1)).thenReturn(cb);
+        when(cb.withRawCard(r1)).thenReturn(cb);
+
+        cs.changeFirstCards(m2, u1);
+
+        verify(cr).deleteAll(List.of(c2,c3));
+        verify(ss).saveState(s1);
+        assertEquals(s1.getHasReloadedHand(), true);
+    }
+
+    @Test
+    public void shouldNotChangeFirstCardsTwice() {
+        when(cr.findAllCardsNotPlacedOfPlayer(m2.getId(), u1.getId())).thenReturn(new ArrayList<>(List.of(c2, c3)));
+        when(ss.getTurnOfPlayer(m2, u1)).thenReturn(s2);
+
+        InvalidStateException exception = assertThrows(InvalidStateException.class,
+                () -> cs.changeFirstCards(m2, u1));
+        assertEquals("You can only change your first cards once in the first round", exception.getMessage());
+    }
+
+    @Test
+    public void shouldNotChangeFirstCards() {
+        when(cr.findAllCardsNotPlacedOfPlayer(m1.getId(), u1.getId())).thenReturn(new ArrayList<>(List.of(c2, c3)));
+        when(ss.getTurnOfPlayer(m1, u1)).thenReturn(s1);
+
+        InvalidStateException exception = assertThrows(InvalidStateException.class,
+                () -> cs.changeFirstCards(m1, u1));
+        assertEquals("You can only change your first cards once in the first round", exception.getMessage());
     }
 
     private Map<Integer, List<Card>> readCards(String csvFile, List<Match> matches, List<User> users,
