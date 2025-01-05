@@ -31,6 +31,8 @@ public class LimitedMatchDTO {
 
     LimitedUserDTO creator;
 
+    List<LimitedUserDTO> matchGuests;
+
     public LimitedMatchDTO(Match m) {
         this.id = m.getId();
         this.name = m.getName();
@@ -39,5 +41,6 @@ public class LimitedMatchDTO {
         this.maxPlayers = m.getMaxPlayers();
         this.creator = m.getCreator() != null ? new LimitedUserDTO(m.getCreator()) : null;
         this.players = m.getPlayers().stream().map(u -> new LimitedUserDTO(u)).toList();
+        this.matchGuests = m.getMatchGuests().stream().map(u -> new LimitedUserDTO(u)).toList();
     }
 }

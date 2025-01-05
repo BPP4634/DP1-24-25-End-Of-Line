@@ -386,7 +386,7 @@ public class MatchService {
     public void checkUserCanBeInMatch(Match match, User user) {
         List<User> players = match.getPlayers();
         Boolean userIsFriendsOfAllPlayers = players.stream().allMatch(p -> p.getFriends().contains(user));
-        if ((!match.getMatchGuests().isEmpty() && !match.getMatchGuests().contains(user)
+        if (((!match.getMatchGuests().isEmpty() && (!match.getMatchGuests().contains(user) || user.hasAuthority("ADMIN")))
                 || (match.getMatchGuests().isEmpty() && !userIsFriendsOfAllPlayers))
                 && !match.getPlayers().contains(user)) {
 
