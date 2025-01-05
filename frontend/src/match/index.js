@@ -20,6 +20,7 @@ import HintMessage from '../util/Hint.js';
 import updateMatchState from './MatchLogic/updateMatchState.js';
 import useEnhancedInterval from '../util/useEnhancedInterval.js';
 import { getMessagesOfMatch } from '../util/auxiliaryAPICalls.js';
+import getErrorModal from '../util/getErrorModal.js';
 
 export default function MatchApp() {
 
@@ -57,17 +58,28 @@ export default function MatchApp() {
     //Estado para el mensaje de ayuda
     const [isHintVisible, setIsHintVisible] = useState(false)
 
+    //Estados para la gestión de errores
+    const [isErrorVisible, setIsErrorVisible] = useState(false)
+    const [message, setMessage] = useState(null)
+
     //Funciones anónimas para controlar los modales
     const toggleExitModal = () => setIsExitModalOpen(!isExitModalOpen);
     const toggleCreatorExitModal = () => setIsCreatorExitModalOpen(!isCreatorExitModalOpen);
 
     const toggleEnergySelectedNoValue = () => setIsEnergySelected(!isEnergySelected);
     const toggleEnergySelectedWithValue = (energyUsed) => {
-        makeEnergyMessage(match, energyUsed);
+        makeEnergyMessage(match, energyUsed).catch((errMsg) => { setMessage(errMsg); setIsErrorVisible(true)});;
         toggleEnergySelectedNoValue();
     };
 
-    useEnhancedInterval(() => { updateMatchState([match, setMatch], matchId, jwt, currentUser.id, isPlaying); getMessagesOfMatch(matchId).then((c) => { setChat(c) }) }, 1000)
+    useEnhancedInterval(() => { 
+        if(!isErrorVisible){
+            updateMatchState([match, setMatch], matchId, jwt, currentUser.id, isPlaying); 
+            getMessagesOfMatch(matchId).then((c) => { setChat(c) })
+            .catch((errMsg) => { setMessage(errMsg); setIsErrorVisible(true) }) 
+        }
+        
+    }, 1000)
     
     useEffect(() => {
         retrieveUserIsPlaying(navigate, matchId, page, !isPlaying);
@@ -106,7 +118,7 @@ export default function MatchApp() {
         const ownPlayer = match.getPlayerById(match.idOfActualPlayer);
 
         if(needsJumpTeammateEnergy){
-            makeEnergyMessage(match, "JUMP_TEAMMATE")
+            makeEnergyMessage(match, "JUMP_TEAMMATE").catch((errMsg) => { setMessage(errMsg); setIsErrorVisible(true)});
         }
 
         const card = selectedCard.clone();
@@ -123,10 +135,9 @@ export default function MatchApp() {
     };
 
     async function handleClickExit() {
-        const response = await exitPlayerFromMatch(match, match.idOfActualPlayer)
-        if(response.status === 200){
-            navigate('/dashboard/active')
-        }
+        await exitPlayerFromMatch(match, match.idOfActualPlayer)
+        .then(() => navigate('/dashboard/active'))
+        .catch((errMsg) => { setMessage(errMsg); setIsErrorVisible(true)});
         toggleExitModal();
     }
 
@@ -134,8 +145,11 @@ export default function MatchApp() {
         return <Button color="success" onClick={() => toggleEnergySelectedWithValue(energy)}>{beautifyEnergy(energy)}</Button>
     })
 
+    const errorModal = getErrorModal(setIsErrorVisible, isErrorVisible, message)
+
     return (
         <>  
+            {errorModal}
             <>
                 <LoserNotification isVisible={ isLoserScreenVisible } setIsVisible = { setIsLoserScreenVisible } handleExit={ () => { navigate('/dashboard/active')} } handleSpectate={ () => { navigate("/match/" + matchId + "/spectate") } } />
                 <WinnerNotification isVisible={ isWinnerScreenVisible } handleExit={ () => navigate('/dashboard/active') }/>

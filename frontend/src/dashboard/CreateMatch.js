@@ -3,64 +3,52 @@ import { Alert } from "reactstrap"
 import "../static/css/dashboard/createMatch.css"
 import FormGenerator from "../components/formGenerator/formGenerator"
 import { createMatchForm } from "./form/createMatchForm"
-import tokenService from "../services/token.service"
 import { useNavigate } from 'react-router-dom'
 import retrieveUserIsPlaying from "../util/navigateToRightPlace"
 import useEnhancedInterval from '../util/useEnhancedInterval.js'
 import Select from "react-select"
-import { getAllFriendsOfMinePageable } from "../util/auxiliaryAPICalls.js";
+import { getAllFriendsOfMinePageable, createMatch } from "../util/auxiliaryAPICalls.js";
+import getErrorModal from "../util/getErrorModal.js"
 
 export default function CreateMatch() {
+    const [isErrorVisible, setIsErrorVisible] = useState(false)
     const [message, setMessage] = useState(null);
-    const [, setVisible] = useState(false);
+
     const [selectedFriends, setSelectedFriends] = useState([]);
     const createMatchFormRef = React.createRef();
-    const jwt = tokenService.getLocalAccessToken();
     const navigate = useNavigate();
     const [page, ] = useState(0);
     const [pageSize,] = useState(30);
     const [friends, setFriends] = useState([])
 
-    useEnhancedInterval(() => { getAllFriendsOfMinePageable(page, pageSize).then((fs) => setFriends(fs.content)) }, 1000)
+    useEnhancedInterval(() => { 
+        if(!isErrorVisible){
+            getAllFriendsOfMinePageable(page, pageSize)
+            .then((fs) => setFriends(fs.content)) 
+            .catch((errMsg) => { setMessage(errMsg); setIsErrorVisible(true)})
+        }
+    }, 1000)
 
     const friendOptions = friends.map(f => ({ value: f.id, label: f.username }));
 
     async function handleSubmit({ values }) {
         const reqBody = { ...values, matchGuests: selectedFriends.map(f => f.label) };
         reqBody.mode = reqBody.mode === "Battle Royale" ? "BATTLEROYALE" : "COOPERATIVE";
-        setMessage(null);
-        await fetch("/api/v1/matches", {
-            headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${jwt}`,
-                Accept: "application/json"
-            },
-            method: "POST",
-            body: JSON.stringify(reqBody),
-        }).then(function (response) {
-            if (response.status === 201) {
-                const matchJSON = response.json();
-                matchJSON.then((matchCreated) => {
-                    navigate("/lobby/" + matchCreated.id,
-                        {
-                            state: {
-                                match: matchCreated
-                            }
-                        })
+        createMatch(reqBody).then((matchCreated) => {
+            navigate("/lobby/" + matchCreated.id,
+                {
+                    state: {
+                        match: matchCreated
+                    }
                 })
-                return matchJSON;
-            } else {
-                //TODO: hay que hacer que los errores se muestren por pantalla
-                return Promise.reject("Invalid match creation")
-            }
-        }).catch((error) => {
-            setMessage(error);
-        });
+        }).catch((errMsg) => { setMessage(errMsg); setIsErrorVisible(true)});
     }
 
     useEffect(() => {
         retrieveUserIsPlaying(navigate)
     })
+
+    const errorModal = getErrorModal(setIsErrorVisible, isErrorVisible, message)
 
     return <>
         {message ? (
@@ -68,6 +56,7 @@ export default function CreateMatch() {
         ) : (
             <></>
         )}
+        {errorModal}
         <div className="create-match-page-container">
             <div className="create-match-form-container">
                 <h2 className="text-center">New Match</h2>

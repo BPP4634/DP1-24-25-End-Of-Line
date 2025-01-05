@@ -4,10 +4,15 @@ import arrowImage from "../static/images/misc/down_arrow.svg"
 import playerColoring from "../static/images/cards/ColorCardTranslation";
 import { updateHandCardsOfPlayer, reloadHand } from "../util/auxiliaryAPICalls";
 import { beautifyEnergy } from "./MatchLogic/utils";
+import getErrorModal from "../util/getErrorModal";
+import { useState } from "react";
 
 export default function PlayerPOV({ isModifiable, isVisible, player, selectedCardState, onSelectEnergy, match}) {
 
     const [selectedCard, setSelectedCard] = selectedCardState ? selectedCardState : []
+
+    const [isErrorVisible, setIsErrorVisible] = useState(false)
+    const [message, setMessage] = useState(null)
 
     const playerHandCardsSvg = playerColoring[player.color];
     const needToDraw = isModifiable && player.placed.length === 0 && player.hand.length < player.getMaxCardsInHand() && player.hand.length > 0
@@ -24,7 +29,7 @@ export default function PlayerPOV({ isModifiable, isVisible, player, selectedCar
         if (needToDraw) {
             updateHandCardsOfPlayer(match, player.id)
         } else if (canReloadHand) {
-            reloadHand(match, player.id)
+            reloadHand(match, player.id).catch((errMsg) => { setMessage(errMsg); setIsErrorVisible(true)});
         }
     }
 
@@ -55,8 +60,11 @@ export default function PlayerPOV({ isModifiable, isVisible, player, selectedCar
         </>
 
 
+    const errorModal = getErrorModal(setIsErrorVisible, isErrorVisible, message)
+
     return (
         <>
+            {errorModal}
             {player.id === match.playerPlaying.id && player.id !== match.idOfActualPlayer && <h4 className="player-text" style={{visibility: isVisible ? "visible" : "hidden", marginTop: "10px"}}>Now playing:</h4>}
             {isModifiable && player.energyUsing && <h4 className="player-text" style={{visibility: isVisible ? "visible" : "hidden", marginTop: "10px"}}>Now using: {beautifyEnergy(player.energyUsing)}</h4>}
             <div className="main-container-player" style={{visibility: isVisible ? "visible" : "hidden", filter: (!isModifiable && player.id === match.idOfActualPlayer) || !isAllowedInThisTurn? "opacity(20%)" : "none"}}>

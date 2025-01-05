@@ -8,14 +8,21 @@ import { deleteFriend, getAllFriendsOfMinePageable } from "../util/auxiliaryAPIC
 
 export default function FriendList() {
     const [message, setMessage] = useState(null);
-    const [visible, setVisible] = useState(false);
+    const [isErrorVisible, setIsErrorVisible] = useState(false);
+    
     const [page, setPage] = useState(0);
     const [pageSize,] = useState(6);
     const navigate = useNavigate();
     const [alerts,] = useState([]);
     const [data, setData] = useState({ content: [], size: 6, first: true, last: false });
 
-    useEnhancedInterval(() => { getAllFriendsOfMinePageable(page, pageSize).then((fs) => setData(fs)) }, 2000)
+    useEnhancedInterval(() => { 
+        if(!isErrorVisible){
+            getAllFriendsOfMinePageable(page, pageSize)
+            .then((fs) => setData(fs)) 
+            .catch((errMsg) => { setMessage(errMsg); setIsErrorVisible(true)})
+        }
+    }, 2000)
 
     if (data.content.length === 0 & page > 0) {
         setPage(page - 1);
@@ -34,11 +41,8 @@ export default function FriendList() {
     }
 
     async function handleClickUnfollow(friend) {
-        setMessage(null);
-        const response = await deleteFriend(friend.id)
-        if (response.status !== 200) {
-            window.alert('Oh, that friend is really sticked to you')
-        }
+        await deleteFriend(friend.id)
+        .catch((errMsg) => { setMessage(errMsg); setIsErrorVisible(true)});
     }
 
     const friendList = data.content.map(friend => {
@@ -61,13 +65,14 @@ export default function FriendList() {
         navigate('/social');
     };
 
-    const modal = getErrorModal(setVisible, visible, message);
+    const errorModal = getErrorModal(setIsErrorVisible, isErrorVisible, message);
 
     return (
+    <>
+        {errorModal}
         <div className="social-page-container">
             <h1 className='text-center' style={{ color: 'white', marginTop: '20px' }}>Friends</h1>
             {alerts.map((a) => a.alert)}
-            {modal}
             {friendList.length === 0 ?
                 <div className="hero-div" style={{ color: 'white' }}>You don't have any friends yet</div> :
                 <div>
@@ -100,6 +105,7 @@ export default function FriendList() {
                 </Button>
             </div>
         </div>
+    </>
     )
 
 }

@@ -9,8 +9,13 @@ import PlayerList from './PlayerList.js';
 import retrieveUserIsPlaying from '../util/navigateToRightPlace.js';
 import { exitPlayerFromMatch, getMatchById, startMatch } from '../util/auxiliaryAPICalls.js'
 import useEnhancedInterval from '../util/useEnhancedInterval.js';
+import getErrorModal from '../util/getErrorModal.js';
 
 export default function Lobby() {
+
+    const [isErrorVisible, setIsErrorVisible] = useState(false)
+    const [message, setMessage] = useState(null)
+
     const actualUser = tokenService.getUser();
     const { matchId } = useParams();
     const page = getIdFromUrl(1);
@@ -28,7 +33,13 @@ export default function Lobby() {
 
     const [match, setMatch] = useState(initialMatch)
 
-    useEnhancedInterval(() => { getMatchById(matchId).then((m) => { setMatch(m) }) }, 1000)
+    useEnhancedInterval(() => { 
+        if(!isErrorVisible){ 
+            getMatchById(matchId)
+            .then((m) => { setMatch(m) }) 
+            .catch((errMsg) => { setMessage(errMsg); setIsErrorVisible(true)})
+        }
+    }, 1000)
 
     //TODO: si el creador se sale de la partida, al eliminarse el match, da error
 
@@ -43,28 +54,27 @@ export default function Lobby() {
     }, [])
 
     async function handleClickExit() {
-        const response = await exitPlayerFromMatch(match, actualUser.id)
-        if (response.status === 200) {
-            navigate('/dashboard/active')
-        }
+        await exitPlayerFromMatch(match, actualUser.id)
+        .then(() => navigate('/dashboard/active'))
+        .catch((errMsg) => { setMessage(errMsg); setIsErrorVisible(true)});
         toggleExitModal();
     }
 
     async function handleClickStart() {
-        const response = await startMatch(matchId)
-        if (response.status === 200) {
-            navigate("/match/" + matchId)
-        } else {
-            window.alert("Invalid start of match");
-        }
+        await startMatch(matchId)
+        .then(() => navigate("/match/" + matchId))
+        .catch((errMsg) => { setMessage(errMsg); setIsErrorVisible(true)});
     }
 
     const isCreator = match && match.creator.id === actualUser.id;
 
     const minPlayersSatisfied = match && ((match.players.length > 1 && !(match.mode === "COOPERATIVE")) || match.players.length > 2)
 
+    const errorModal = getErrorModal(setIsErrorVisible, isErrorVisible, message)
+
     return (
         <>
+            {errorModal}
             <div className="lobby-page-container">
                 <PlayerList match={match} />
                 <br />

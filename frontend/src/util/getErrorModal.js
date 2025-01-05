@@ -6,6 +6,9 @@ import { Button, Modal, ModalBody, ModalFooter, ModalHeader } from "reactstrap";
  * @param {boolean} visible - The current visibility state of the modal.
  */
 function handleVisible(setVisible, visible) {
+    if(visible){
+        window.location.reload()
+    }
     setVisible(!visible);
 }
 /**
@@ -25,20 +28,22 @@ function handleVisible(setVisible, visible) {
 export default function getErrorModal(setVisible, visible = false, message = null) {
     if (message) {
         const closeBtn = (
-            <button className="close" onClick={() => handleVisible(setVisible, visible)} type="button">
-                &times;
-            </button>
+            <div style={{flex: 1, display: "flex"}}>
+                <button className="close" onClick={() => handleVisible(setVisible, visible)} type="button" style={{marginLeft: "auto"}}>
+                    &times;
+                </button>
+            </div>
         );
         return (
             <div>
                 <Modal isOpen={visible} toggle={() => handleVisible(setVisible, visible)}
                     keyboard={false}>
-                    <ModalHeader toggle={() => handleVisible(setVisible, visible)} close={closeBtn}>Alert!</ModalHeader>
+                    <ModalHeader toggle={() => handleVisible(setVisible, visible)} close={closeBtn}>End Of Line Error :(</ModalHeader>
                     <ModalBody>
                         {message}
                     </ModalBody>
                     <ModalFooter>
-                        <Button color="primary" onClick={() => handleVisible(setVisible, visible)}>Close</Button>
+                        <Button color="primary" onClick={() => handleVisible(setVisible, visible)}>Refresh page</Button>
                     </ModalFooter>
                 </Modal>
             </div>

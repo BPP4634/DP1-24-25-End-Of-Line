@@ -5,16 +5,27 @@ import '../static/css/social/social.css'
 import { useNavigate } from 'react-router-dom';
 import useEnhancedInterval from '../util/useEnhancedInterval.js'
 import { createFriendRequest, getAllNoFriendsOfMinePageable } from "../util/auxiliaryAPICalls.js";
+import getErrorModal from "../util/getErrorModal.js";
 
 const userJWT = tokenService.getUser();
 
 export default function UserList() {
+
+    const [isErrorVisible, setIsErrorVisible] = useState(false)
+    const [message, setMessage] = useState(null)
+
     const [page, setPage] = useState(0);
     const [pageSize,] = useState(6);
     const navigate = useNavigate();
     const [data, setData] = useState({ content: [], size: 6, first: true, last: false });
 
-    useEnhancedInterval(() => { getAllNoFriendsOfMinePageable(page, pageSize).then((nf) => { setData(nf) }) }, 1000)
+    useEnhancedInterval(() => { 
+        if(!isErrorVisible){
+            getAllNoFriendsOfMinePageable(page, pageSize)
+            .then((nf) => { setData(nf) }) 
+            .catch((errMsg) => { setMessage(errMsg); setIsErrorVisible(true) }) 
+        }
+    }, 1000)
 
     if (data.content.length === 0 & page > 0) {
         setPage(page - 1);
@@ -33,10 +44,8 @@ export default function UserList() {
     }
 
     async function handleClickFollow(userToFollow) {
-        const response = await createFriendRequest(userToFollow.id)
-        if (response.status !== 201) {
-            window.alert('Cannot create friend request')
-        }
+        await createFriendRequest(userToFollow.id)
+        .catch((errMsg) => { setMessage(errMsg); setIsErrorVisible(true)});
     }
 
     const userList = data.content.map(user => {
@@ -64,7 +73,11 @@ export default function UserList() {
         navigate('/social');
     }
 
+    const errorModal = getErrorModal(setIsErrorVisible, isErrorVisible, message)
+
     return (
+    <>
+        {errorModal}
         <div className="social-page-container">
             <h1 className='text-center' style={{ color: 'white', marginTop: '20px' }}>Users</h1>
             <div className="table-container">
@@ -95,6 +108,7 @@ export default function UserList() {
                 </Button>
             </div>
         </div>
+    </>
     )
 
 }

@@ -8,13 +8,19 @@ import { acceptFriendRequestOf, denyFriendRequestOf, getAllFriendRequestsOfMineP
 
 export default function FriendRequestList() {
     const [message, setMessage] = useState(null);
-    const [visible, setVisible] = useState(false);
+    const [isErrorVisible, setIsErrorVisible] = useState(false);
     const [page, setPage] = useState(0);
     const [pageSize,] = useState(6);
     const navigate = useNavigate();
     const [data, setData] = useState({ content: [], size: 6, first: true, last: false });
 
-    useEnhancedInterval(() => { getAllFriendRequestsOfMinePageable(page, pageSize).then((fr) => { setData(fr) }) }, 2000)
+    useEnhancedInterval(() => { 
+        if(!isErrorVisible){
+            getAllFriendRequestsOfMinePageable(page, pageSize)
+            .then((fr) => { setData(fr) })
+            .catch((errMsg) => { setMessage(errMsg); setIsErrorVisible(true)});
+        }
+    }, 2000)
 
     const [alerts,] = useState([]);
 
@@ -35,19 +41,13 @@ export default function FriendRequestList() {
     }
 
     async function handleClickAccept(userToFollow) {
-        setMessage(null);
-        const response = await acceptFriendRequestOf(userToFollow.id)
-        if (response.status !== 200) {
-            window.alert('Not today')
-        }
+        await acceptFriendRequestOf(userToFollow.id)
+        .catch((errMsg) => { setMessage(errMsg); setIsErrorVisible(true) })
     }
 
     async function handleClickDeny(userToFollow) {
-        setMessage(null);
-        const response = await denyFriendRequestOf(userToFollow.id)
-        if (response.status !== 200) {
-            window.alert('You shall not pass')
-        }
+        await denyFriendRequestOf(userToFollow.id)
+        .catch((errMsg) => { setMessage(errMsg); setIsErrorVisible(true) })
     }
 
     const friendRequestList = data.content.map(fr => {
@@ -77,13 +77,14 @@ export default function FriendRequestList() {
         navigate('/social');
     };
 
-    const modal = getErrorModal(setVisible, visible, message);
+    const errorModal = getErrorModal(setIsErrorVisible, isErrorVisible, message);
 
     return (
+    <>
+        {errorModal}
         <div className="social-page-container">
             <h1 className='text-center' style={{ color: 'white', marginTop: '20px' }}>Follow requests</h1>
             {alerts.map((a) => a.alert)}
-            {modal}
             {friendRequestList.length === 0 ?
                 <div className="hero-div" style={{ color: 'white' }}>There are no friend requests</div> :
                 <div>
@@ -116,6 +117,7 @@ export default function FriendRequestList() {
                 </Button>
             </div>
         </div>
+    </>
     )
 
 }
