@@ -129,16 +129,17 @@ public class CardService {
                     Card card = findExistingCard(c);
                     Integer desp = 1;
                     isValidTurn = calculateValidTurnWithThisCard(card, allCardsPlaced, lastPlacedCard, boardSize, desp,
-                            isValidTurn);
+                            isValidTurn, player);
                     if (!isValidTurn && state.getEnergyType() != null
                             && state.getEnergyType().equals(EnergyType.JUMP_TEAMMATE)) {
                         desp = 2;
                         isValidTurn = calculateValidTurnWithThisCard(card, allCardsPlaced, lastPlacedCard, boardSize,
-                                desp, isValidTurn);
+                                desp, isValidTurn, player);
                     }
                     if (isValidTurn) {
                         cardRepository.save(card);
                         lastPlacedCard = card;
+                        isValidTurn = cards.indexOf(c) == cards.size() - 1 ? true : false;
                         if (desp == 2) {
                             state.setEnergyType(null);
                         }
@@ -164,13 +165,15 @@ public class CardService {
     }
 
     private Boolean calculateValidTurnWithThisCard(Card card, List<Card> allCardsPlaced, Card lastPlacedCard,
-            Integer boardSize, Integer desp, Boolean isValidTurn) {
+            Integer boardSize, Integer desp, Boolean isValidTurn, User player) {
         Set<Integer> impossiblePositions = new HashSet<>();
         if (desp == 1) {
             impossiblePositions = getImpossiblePositions(allCardsPlaced, lastPlacedCard, boardSize, desp);
         } else {
             List<Card> allCardsPlacedOfSameColor = allCardsPlaced.stream()
-                    .filter(e -> e.getColor().equals(lastPlacedCard.getColor())).collect(Collectors.toList());
+                    .filter(e -> !e.getPlayer().getId().equals(player.getId())
+                            && e.getColor().equals(lastPlacedCard.getColor()))
+                    .collect(Collectors.toList());
             impossiblePositions = getImpossiblePositionsCooperative(allCardsPlaced, allCardsPlacedOfSameColor,
                     lastPlacedCard, boardSize);
         }
@@ -270,15 +273,15 @@ public class CardService {
 
     @Transactional
     public void changeFirstCards(Match match, User player) {
-        List<Card> cards = getAllCardsOfPlayer(match, player, false);
+        List<Card> cards = cardRepository.findAllCardsNotPlacedOfPlayer(match.getId(), player.getId());
         State state = stateService.getTurnOfPlayer(match, player);
-        if (state.getHasReloadedHand().equals(false)) {
+        if (state.getHasReloadedHand().equals(false) && match.getRound() == 1) {
             cardRepository.deleteAll(cards);
             state.setHasReloadedHand(true);
             stateService.saveState(state);
             chargeHand(match, player);
         } else {
-            throw new InvalidStateException("You can only change your first cards once");
+            throw new InvalidStateException("You can only change your first cards once in the first round");
         }
 
     }

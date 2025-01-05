@@ -56,14 +56,15 @@ public class StateService {
             switch (energyType) {
                 case ACCELERATION:
                     maxNumberOfCardsToPlace += 1;
+                    state.setEnergyType(null);
                     break;
                 case BRAKE:
                     maxNumberOfCardsToPlace -= 1;
+                    state.setEnergyType(null);
                     break;
                 default:
                     break;
             }
-            state.setEnergyType(null);
             stateRepository.save(state);
         }
         return maxNumberOfCardsToPlace;

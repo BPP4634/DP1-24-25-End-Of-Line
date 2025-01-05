@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import es.us.dp1.l2_03_24_25.endofline.card.CardService;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.AccessDeniedException;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.InvalidStateException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.NotEnoughEnergy;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
 import es.us.dp1.l2_03_24_25.endofline.match.Match;
@@ -64,7 +65,7 @@ public class StateRestController {
             Match match = matchService.findMatchById(matchId);
             User user = userService.findUserById(userId);
             State state = stateService.getTurnOfPlayer(match, user);
-            if (state != null) {
+            if (state != null && match.getRound() > 2) {
                 if (state.getEnergy() > 0) {
                     state.setEnergyType(EnergyType.valueOf(energyType));
                     state.setEnergy(state.getEnergy() - 1);
@@ -79,7 +80,7 @@ public class StateRestController {
                     throw new NotEnoughEnergy(user.getUsername());
                 }
             } else {
-                throw new ResourceNotFoundException("The player is not in that match");
+                throw new InvalidStateException();
             }
         } else {
             throw new AccessDeniedException();
