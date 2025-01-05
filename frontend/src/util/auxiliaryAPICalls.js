@@ -135,11 +135,11 @@ export async function getAllUsers(page, pageSize){
 }
 
 export async function getAllFriendsOnlineOfMinePageable(page, pageSize){
-    return await createRequestWithDataBack(`/api/v1/users?following=true&online=true&page=${page}&size=${pageSize}`, "GET")
+    return await createRequestWithDataBack(`/api/v1/users/${userJWT.id}/friends?online=true&page=${page}&size=${pageSize}`, "GET")
 }
 
 export async function getAllFriendsOfMinePageable(page, pageSize){
-    return await createRequestWithDataBack(`/api/v1/users?following=true&page=${page}&size=${pageSize}`, "GET")
+    return await createRequestWithDataBack(`/api/v1/users/${userJWT.id}/friends?page=${page}&size=${pageSize}`, "GET")
 }
 
 export async function deleteFriend(playerId){
@@ -150,18 +150,10 @@ export async function getAllFriendRequestsOfMinePageable(page, pageSize){
     return await createRequestWithDataBack(`/api/v1/users/${userJWT.id}/friendrequests?page=${page}&size=${pageSize}`, "GET")
 }
 
-export async function createFriendRequest(playerId){
-    return await createRequestNoDataBack(`/api/v1/users/${userJWT.id}/friendrequests/${playerId}`, "POST")
-}
-
 export async function acceptFriendRequestOf(playerId){
     return await createRequestNoDataBack(`/api/v1/users/${userJWT.id}/friendrequests/${playerId}`, "PUT")
 }
 
 export async function denyFriendRequestOf(playerId){
     return await createRequestNoDataBack(`/api/v1/users/${userJWT.id}/friendrequests/${playerId}`, "DELETE")
-}
-
-export async function getAllNoFriendsOfMinePageable(page, pageSize){
-    return await createRequestWithDataBack(`/api/v1/users?following=false&page=${page}&size=${pageSize}`, "GET")
 }

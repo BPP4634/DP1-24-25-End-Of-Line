@@ -21,6 +21,7 @@
     padding: 3px;
     backdrop-filter: blur(10px);
     border-radius: 10px;
+    margin-top: 40px;
 }
 
 .button-bottom {
@@ -30,4 +31,18 @@
 .table-container {
     max-height: 400px;
     width: 625px;
+}
+
+.text-area-container{
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+.text-button{
+    margin-left: 10px;
+    background-color: rgb(51, 100, 11) !important;
+    border-radius: 10px;
+    width: fit-content;
+    align-self: center;
 }
