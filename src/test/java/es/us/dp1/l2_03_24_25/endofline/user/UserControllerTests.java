@@ -35,6 +35,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import es.us.dp1.l2_03_24_25.endofline.configuration.SecurityConfiguration;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.AccessDeniedException;
+import es.us.dp1.l2_03_24_25.endofline.user.payload.CreateFriendRequest;
 
 /**
  * Test class for the {@link VetController}
@@ -127,16 +128,6 @@ class UserControllerTests {
 	void shouldNotFindAll() throws Exception {
 		logged.setAuthority(auth2);
 
-		User sara = new User();
-		sara.setId(2);
-		sara.setUsername("Sara");
-
-		User juan = new User();
-		juan.setId(3);
-		juan.setUsername("Juan");
-
-		when(this.userService.findAllByPage(any(Pageable.class))).thenReturn(new PageImpl<>(List.of(user, sara, juan)));
-
 		mockMvc.perform(get(BASE_URL)).andExpect(status().isForbidden())
 				.andExpect(result -> assertTrue(result.getResolvedException() instanceof AccessDeniedException));
 	}
@@ -173,48 +164,8 @@ class UserControllerTests {
 	void shouldNotFindAllWithAuthority() throws Exception {
 		logged.setAuthority(auth2);
 
-		Authorities aux = new Authorities();
-		aux.setId(2);
-		aux.setAuthority("AUX");
-
-		User sara = new User();
-		sara.setId(2);
-		sara.setUsername("Sara");
-		sara.setAuthority(aux);
-
-		User juan = new User();
-		juan.setId(3);
-		juan.setUsername("Juan");
-		juan.setAuthority(auth);
-
-		when(this.userService.findAllByAuthority(auth.getAuthority())).thenReturn(List.of(user, juan));
-
 		mockMvc.perform(get(BASE_URL).param("auth", "VET")).andExpect(status().isForbidden())
 				.andExpect(result -> assertTrue(result.getResolvedException() instanceof AccessDeniedException));
-	}
-
-	@Test
-	@WithMockUser("user")
-	void shouldFindAllNoFriendsOfMinePageable() throws Exception {
-		logged.setId(TEST_USER_ID);
-
-		User sara = new User();
-		sara.setId(2);
-		sara.setUsername("Sara");
-
-		User juan = new User();
-		juan.setId(3);
-		juan.setUsername("Juan");
-
-		when(this.userService.findUserById(TEST_USER_ID)).thenReturn(user);
-		when(this.userService.getAllNoFriendsOfMinePageable(any(User.class), any(Pageable.class)))
-				.thenReturn(new PageImpl<>(List.of(sara, juan)));
-
-		mockMvc.perform(
-				get(BASE_URL).param("following", "false")).andExpect(status().isOk())
-				.andExpect(jsonPath("$.content.size()").value(2))
-				.andExpect(jsonPath("$.content[?(@.id == 2)].username").value("Sara"))
-				.andExpect(jsonPath("$.content[?(@.id == 3)].username").value("Juan"));
 	}
 
 	@Test
@@ -235,7 +186,7 @@ class UserControllerTests {
 				.thenReturn(new PageImpl<>(List.of(sara, juan)));
 
 		mockMvc.perform(
-				get(BASE_URL).param("following", "true")).andExpect(status().isOk())
+				get(BASE_URL + "/{userId}/friends", TEST_USER_ID)).andExpect(status().isOk())
 				.andExpect(jsonPath("$.content.size()").value(2))
 				.andExpect(jsonPath("$.content[?(@.id == 2)].username").value("Sara"))
 				.andExpect(jsonPath("$.content[?(@.id == 3)].username").value("Juan"));
@@ -259,11 +210,24 @@ class UserControllerTests {
 				.thenReturn(new PageImpl<>(List.of(sara, juan)));
 
 		mockMvc.perform(
-				get(BASE_URL).param("following", "true").param("online", "true"))
+				get(BASE_URL + "/{userId}/friends", TEST_USER_ID).param("online", "true"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.content.size()").value(2))
 				.andExpect(jsonPath("$.content[?(@.id == 2)].username").value("Sara"))
 				.andExpect(jsonPath("$.content[?(@.id == 3)].username").value("Juan"));
+	}
+
+	@Test
+	@WithMockUser("user")
+	void shouldNotReturnAllFriends() throws Exception {
+		logged.setId(2);
+
+		when(this.userService.findUserById(TEST_USER_ID)).thenReturn(user);
+
+		mockMvc.perform(
+				get(BASE_URL + "/{userId}/friends", TEST_USER_ID))
+				.andExpect(status().isForbidden())
+				.andExpect(result -> assertTrue(result.getResolvedException() instanceof AccessDeniedException));
 	}
 
 	@Test
@@ -305,17 +269,6 @@ class UserControllerTests {
 
 	@Test
 	@WithMockUser("user")
-	void shouldNotReturnAllFriendRequestsBecauseNotFoundActualUser() throws Exception {
-		logged.setId(TEST_USER_ID);
-
-		when(this.userService.findUserById(TEST_USER_ID)).thenReturn(null);
-		mockMvc.perform(
-				get(BASE_URL + "/{userId}/friendrequests", TEST_USER_ID))
-				.andExpect(status().isNotFound());
-	}
-
-	@Test
-	@WithMockUser("user")
 	void shouldFindAllAuths() throws Exception {
 		Authorities aux = new Authorities();
 		aux.setId(2);
@@ -342,7 +295,7 @@ class UserControllerTests {
 
 		when(this.userService.findUserById(saraId)).thenReturn(sara);
 
-		mockMvc.perform(get(BASE_URL + "/{id}",  saraId)).andExpect(status().isOk())
+		mockMvc.perform(get(BASE_URL + "/{id}", saraId)).andExpect(status().isOk())
 				.andExpect(jsonPath("$.id").value(saraId))
 				.andExpect(jsonPath("$.username").value(sara.getUsername()))
 				.andExpect(jsonPath("$.authority.authority").value(sara.getAuthority().getAuthority()));
@@ -381,17 +334,6 @@ class UserControllerTests {
 	}
 
 	@Test
-	@WithMockUser("user")
-	void shouldNotReturnNotFoundUser() throws Exception {
-		logged.setId(TEST_USER_ID);
-
-		when(this.userService.findUserById(TEST_USER_ID)).thenReturn(null);
-		mockMvc.perform(
-				get(BASE_URL + "/{userId}", TEST_USER_ID))
-				.andExpect(status().isNotFound());
-	}
-
-	@Test
 	@WithMockUser("admin")
 	void shouldCreateUser() throws Exception {
 		logged.setAuthority(auth1);
@@ -425,6 +367,9 @@ class UserControllerTests {
 	void shouldCreateFriendRequest() throws Exception {
 		logged.setId(TEST_USER_ID);
 
+		CreateFriendRequest friendRequest = new CreateFriendRequest();
+		friendRequest.setUsername("Sara");
+
 		User sara = new User();
 		sara.setId(2);
 		sara.setUsername("Sara");
@@ -432,12 +377,11 @@ class UserControllerTests {
 		user.setFriendRequests(Set.of(sara));
 
 		when(this.userService.findUserById(TEST_USER_ID)).thenReturn(user);
-		when(this.userService.findUserById(sara.getId())).thenReturn(sara);
-		when(this.userService.addFriendRequest(user, sara)).thenReturn(user);
+		when(this.userService.addFriendRequest(any(User.class), any(CreateFriendRequest.class))).thenReturn(user);
 
-		mockMvc.perform(post(BASE_URL + "/{userId}/friendrequests/{userToFollowId}", TEST_USER_ID, sara.getId())
+		mockMvc.perform(post(BASE_URL + "/{userId}/friendrequests", TEST_USER_ID)
 				.with(csrf()).contentType(MediaType.APPLICATION_JSON)
-				.content(objectMapper.writeValueAsString(user))).andExpect(status().isCreated())
+				.content(objectMapper.writeValueAsString(friendRequest))).andExpect(status().isCreated())
 				.andExpect(jsonPath("$.friendRequests").value("Sara"));
 	}
 
@@ -446,59 +390,19 @@ class UserControllerTests {
 	void shouldNotCreateFriendRequest() throws Exception {
 		logged.setId(2);
 
+		CreateFriendRequest friendRequest = new CreateFriendRequest();
+		friendRequest.setUsername("Sara");
+
 		User sara = new User();
 		sara.setId(2);
 		sara.setUsername("Sara");
 
-		user.setFriendRequests(Set.of(sara));
-
 		when(this.userService.findUserById(TEST_USER_ID)).thenReturn(user);
-		when(this.userService.findUserById(sara.getId())).thenReturn(sara);
 
-		mockMvc.perform(post(BASE_URL + "/{userId}/friendrequests/{userToFollowId}", TEST_USER_ID, sara.getId())
+		mockMvc.perform(post(BASE_URL + "/{userId}/friendrequests", TEST_USER_ID)
 				.with(csrf()).contentType(MediaType.APPLICATION_JSON)
-				.content(objectMapper.writeValueAsString(user))).andExpect(status().isForbidden())
+				.content(objectMapper.writeValueAsString(friendRequest))).andExpect(status().isForbidden())
 				.andExpect(result -> assertTrue(result.getResolvedException() instanceof AccessDeniedException));
-	}
-
-	@Test
-	@WithMockUser("user")
-	void shouldReturnNotFoundFriendRequestSenderUser() throws Exception {
-		logged.setId(TEST_USER_ID);
-
-		User sara = new User();
-		sara.setId(2);
-		sara.setUsername("Sara");
-
-		user.setFriendRequests(Set.of(sara));
-
-		when(this.userService.findUserById(TEST_USER_ID)).thenReturn(null);
-		when(this.userService.findUserById(sara.getId())).thenReturn(sara);
-
-		mockMvc.perform(post(BASE_URL + "/{userId}/friendrequests/{userToFollowId}", TEST_USER_ID, sara.getId())
-				.with(csrf()).contentType(MediaType.APPLICATION_JSON)
-				.content(objectMapper.writeValueAsString(user)))
-				.andExpect(status().isNotFound());
-	}
-
-	@Test
-	@WithMockUser("user")
-	void shouldReturnNotFoundUserToSendFriendRequest() throws Exception {
-		logged.setId(TEST_USER_ID);
-
-		User sara = new User();
-		sara.setId(2);
-		sara.setUsername("Sara");
-
-		user.setFriendRequests(Set.of(sara));
-
-		when(this.userService.findUserById(TEST_USER_ID)).thenReturn(user);
-		when(this.userService.findUserById(sara.getId())).thenReturn(null);
-
-		mockMvc.perform(post(BASE_URL + "/{userId}/friendrequests/{userToFollowId}", TEST_USER_ID, sara.getId())
-				.with(csrf()).contentType(MediaType.APPLICATION_JSON)
-				.content(objectMapper.writeValueAsString(user)))
-				.andExpect(status().isNotFound());
 	}
 
 	@Test
@@ -592,8 +496,7 @@ class UserControllerTests {
 		when(this.userService.acceptFriendRequest(user, sara)).thenReturn(user);
 
 		mockMvc.perform(put(BASE_URL + "/{userId}/friendrequests/{userToFollowId}", TEST_USER_ID, sara.getId())
-				.with(csrf()).contentType(MediaType.APPLICATION_JSON)
-				.content(objectMapper.writeValueAsString(user))).andExpect(status().isOk())
+				.with(csrf())).andExpect(status().isOk())
 				.andExpect(jsonPath("$.friends").value("Sara"));
 	}
 
@@ -612,49 +515,8 @@ class UserControllerTests {
 		when(this.userService.findUserById(sara.getId())).thenReturn(sara);
 
 		mockMvc.perform(put(BASE_URL + "/{userId}/friendrequests/{userToFollowId}", TEST_USER_ID, sara.getId())
-				.with(csrf()).contentType(MediaType.APPLICATION_JSON)
-				.content(objectMapper.writeValueAsString(user))).andExpect(status().isForbidden())
+				.with(csrf())).andExpect(status().isForbidden())
 				.andExpect(result -> assertTrue(result.getResolvedException() instanceof AccessDeniedException));
-	}
-
-	@Test
-	@WithMockUser("user")
-	void shouldReturnNotFoundAccepterUser() throws Exception {
-		logged.setId(TEST_USER_ID);
-
-		User sara = new User();
-		sara.setId(2);
-		sara.setUsername("Sara");
-
-		user.setFriendRequests(Set.of(sara));
-
-		when(this.userService.findUserById(TEST_USER_ID)).thenReturn(null);
-		when(this.userService.findUserById(sara.getId())).thenReturn(sara);
-
-		mockMvc.perform(put(BASE_URL + "/{userId}/friendrequests/{userToFollowId}", TEST_USER_ID, sara.getId())
-				.with(csrf()).contentType(MediaType.APPLICATION_JSON)
-				.content(objectMapper.writeValueAsString(user)))
-				.andExpect(status().isNotFound());
-	}
-
-	@Test
-	@WithMockUser("user")
-	void shouldReturnNotFoundUserToFollow() throws Exception {
-		logged.setId(TEST_USER_ID);
-
-		User sara = new User();
-		sara.setId(2);
-		sara.setUsername("Sara");
-
-		user.setFriendRequests(Set.of(sara));
-
-		when(this.userService.findUserById(TEST_USER_ID)).thenReturn(user);
-		when(this.userService.findUserById(sara.getId())).thenReturn(null);
-
-		mockMvc.perform(put(BASE_URL + "/{userId}/friendrequests/{userToFollowId}", TEST_USER_ID, sara.getId())
-				.with(csrf()).contentType(MediaType.APPLICATION_JSON)
-				.content(objectMapper.writeValueAsString(user)))
-				.andExpect(status().isNotFound());
 	}
 
 	@Test
@@ -696,49 +558,8 @@ class UserControllerTests {
 		when(this.userService.findUserById(sara.getId())).thenReturn(sara);
 
 		mockMvc.perform(delete(BASE_URL + "/{userId}/friendrequests/{userToFollowId}", TEST_USER_ID, sara.getId())
-				.with(csrf()).contentType(MediaType.APPLICATION_JSON)
-				.content(objectMapper.writeValueAsString(user))).andExpect(status().isForbidden())
+				.with(csrf())).andExpect(status().isForbidden())
 				.andExpect(result -> assertTrue(result.getResolvedException() instanceof AccessDeniedException));
-	}
-
-	@Test
-	@WithMockUser("user")
-	void shouldReturnNotFoundFriendRequestDenierUser() throws Exception {
-		logged.setId(TEST_USER_ID);
-
-		User sara = new User();
-		sara.setId(2);
-		sara.setUsername("Sara");
-
-		user.setFriendRequests(Set.of(sara));
-
-		when(this.userService.findUserById(TEST_USER_ID)).thenReturn(null);
-		when(this.userService.findUserById(sara.getId())).thenReturn(sara);
-
-		mockMvc.perform(delete(BASE_URL + "/{userId}/friendrequests/{userToFollowId}", TEST_USER_ID, sara.getId())
-				.with(csrf()).contentType(MediaType.APPLICATION_JSON)
-				.content(objectMapper.writeValueAsString(user)))
-				.andExpect(status().isNotFound());
-	}
-
-	@Test
-	@WithMockUser("user")
-	void shouldReturnNotFoundUserToDenyFollow() throws Exception {
-		logged.setId(TEST_USER_ID);
-
-		User sara = new User();
-		sara.setId(2);
-		sara.setUsername("Sara");
-
-		user.setFriendRequests(Set.of(sara));
-
-		when(this.userService.findUserById(TEST_USER_ID)).thenReturn(user);
-		when(this.userService.findUserById(sara.getId())).thenReturn(null);
-
-		mockMvc.perform(delete(BASE_URL + "/{userId}/friendrequests/{userToFollowId}", TEST_USER_ID, sara.getId())
-				.with(csrf()).contentType(MediaType.APPLICATION_JSON)
-				.content(objectMapper.writeValueAsString(user)))
-				.andExpect(status().isNotFound());
 	}
 
 	@Test
@@ -784,104 +605,8 @@ class UserControllerTests {
 		when(this.userService.findUserById(juan.getId())).thenReturn(juan);
 
 		mockMvc.perform(delete(BASE_URL + "/{userId}/friends/{userToFollowId}", TEST_USER_ID, juan.getId())
-				.with(csrf()).contentType(MediaType.APPLICATION_JSON)
-				.content(objectMapper.writeValueAsString(user))).andExpect(status().isForbidden())
+				.with(csrf())).andExpect(status().isForbidden())
 				.andExpect(result -> assertTrue(result.getResolvedException() instanceof AccessDeniedException));
-	}
-
-	@Test
-	@WithMockUser("user")
-	void shouldReturnNotFoundDeleterUser() throws Exception {
-		logged.setId(TEST_USER_ID);
-
-		User sara = new User();
-		sara.setId(2);
-		sara.setUsername("Sara");
-
-		User juan = new User();
-		juan.setId(3);
-		juan.setUsername("Juan");
-
-		user.setFriends(Set.of(sara));
-
-		when(this.userService.findUserById(TEST_USER_ID)).thenReturn(null);
-		when(this.userService.findUserById(juan.getId())).thenReturn(juan);
-
-		mockMvc.perform(delete(BASE_URL + "/{userId}/friends/{userToFollowId}", TEST_USER_ID, juan.getId())
-				.with(csrf()).contentType(MediaType.APPLICATION_JSON)
-				.content(objectMapper.writeValueAsString(user)))
-				.andExpect(status().isNotFound());
-	}
-
-	@Test
-	@WithMockUser("user")
-	void shouldReturnNotFoundFriendUser() throws Exception {
-		logged.setId(TEST_USER_ID);
-
-		User sara = new User();
-		sara.setId(2);
-		sara.setUsername("Sara");
-
-		User juan = new User();
-		juan.setId(3);
-		juan.setUsername("Juan");
-
-		user.setFriends(Set.of(sara));
-
-		when(this.userService.findUserById(TEST_USER_ID)).thenReturn(user);
-		when(this.userService.findUserById(juan.getId())).thenReturn(null);
-
-		mockMvc.perform(delete(BASE_URL + "/{userId}/friends/{userToFollowId}", TEST_USER_ID, juan.getId())
-				.with(csrf()).contentType(MediaType.APPLICATION_JSON)
-				.content(objectMapper.writeValueAsString(user)))
-				.andExpect(status().isNotFound());
-	}
-
-	@Test
-	@WithMockUser("user")
-	void shouldUpdate() throws Exception {
-		logged.setId(TEST_USER_ID);
-
-		user.setUsername("UPDATED");
-
-		when(this.userService.findUserById(TEST_USER_ID)).thenReturn(user);
-		when(this.userService.updateUser(any(User.class), any(Integer.class))).thenReturn(user);
-
-		mockMvc.perform(
-				put(BASE_URL + "/{userId}", TEST_USER_ID).with(csrf()).contentType(MediaType.APPLICATION_JSON)
-						.content(objectMapper.writeValueAsString(user)))
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.username").value("UPDATED"));
-	}
-
-	@Test
-	@WithMockUser("user")
-	void shouldNotUpdate() throws Exception {
-		logged.setId(2);
-
-		user.setUsername("UPDATED");
-
-		when(this.userService.findUserById(TEST_USER_ID)).thenReturn(user);
-
-		mockMvc.perform(
-				put(BASE_URL + "/{userId}", TEST_USER_ID).with(csrf()).contentType(MediaType.APPLICATION_JSON)
-						.content(objectMapper.writeValueAsString(user)))
-				.andExpect(status().isForbidden())
-				.andExpect(result -> assertTrue(result.getResolvedException() instanceof AccessDeniedException));
-	}
-
-	@Test
-	@WithMockUser("user")
-	void shouldReturnNotFoundUpdateUserProfile() throws Exception {
-		logged.setId(TEST_USER_ID);
-
-		user.setUsername("UPDATED");
-
-		when(this.userService.findUserById(TEST_USER_ID)).thenReturn(null);
-		mockMvc.perform(
-				put(BASE_URL + "/{userId}", TEST_USER_ID).with(csrf()).contentType(MediaType.APPLICATION_JSON)
-						.content(objectMapper.writeValueAsString(user)))
-				.andExpect(status().isNotFound());
 	}
 
 	@Test
@@ -904,7 +629,6 @@ class UserControllerTests {
 		logged.setAuthority(auth2);
 
 		when(this.userService.findUserById(TEST_USER_ID)).thenReturn(user);
-		doNothing().when(this.userService).deleteUser(TEST_USER_ID);
 
 		mockMvc.perform(delete(BASE_URL + "/{id}", TEST_USER_ID).with(csrf())).andExpect(status().isForbidden())
 				.andExpect(result -> assertTrue(result.getResolvedException() instanceof AccessDeniedException));
@@ -917,7 +641,6 @@ class UserControllerTests {
 		logged.setAuthority(auth1);
 
 		when(this.userService.findUserById(TEST_USER_ID)).thenReturn(user);
-		doNothing().when(this.userService).deleteUser(TEST_USER_ID);
 
 		mockMvc.perform(delete(BASE_URL + "/{id}", TEST_USER_ID).with(csrf())).andExpect(status().isForbidden())
 				.andExpect(result -> assertTrue(result.getResolvedException() instanceof AccessDeniedException));

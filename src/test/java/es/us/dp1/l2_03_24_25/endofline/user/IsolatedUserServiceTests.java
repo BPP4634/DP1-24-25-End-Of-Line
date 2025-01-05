@@ -18,7 +18,9 @@ import org.springframework.data.domain.Pageable;
 import es.us.dp1.l2_03_24_25.endofline.card.Card;
 import es.us.dp1.l2_03_24_25.endofline.card.CardService;
 import es.us.dp1.l2_03_24_25.endofline.card.RawCard;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.BadRequestException;
 import es.us.dp1.l2_03_24_25.endofline.match.Match;
+import es.us.dp1.l2_03_24_25.endofline.user.payload.CreateFriendRequest;
 
 @ExtendWith(MockitoExtension.class)
 public class IsolatedUserServiceTests {
@@ -36,6 +38,7 @@ public class IsolatedUserServiceTests {
     private Card c1, c2, c3;
     private RawCard r1, r2, r3;
     private Pageable pageable;
+    private CreateFriendRequest cfr;
 
     @BeforeEach
     public void setup() {
@@ -43,17 +46,22 @@ public class IsolatedUserServiceTests {
         us = new UserService(ur, cs, null);
 
         u1 = new User();
+        u1.setId(50);
+        u1.setFriendRequests(new HashSet<>());
 
         u2 = new User();
+        u2.setId(51);
         u2.setOnline(true);
         u2.setFriends(new HashSet<>(Set.of(u1)));
 
         u3 = new User();
+        u3.setId(52);
         u3.setOnline(false);
         u3.setFriendRequests(new HashSet<>(Set.of(u2)));
         u3.setFriends(new HashSet<>(Set.of(u1)));
 
         u4 = new User();
+        u4.setId(53);
         u4.setFriendRequests(new HashSet<>(Set.of(u2)));
         u4.setFriends(new HashSet<>());
 
@@ -79,6 +87,9 @@ public class IsolatedUserServiceTests {
         c2.setRawCard(r2);
         c3 = new Card();
         c3.setRawCard(r3);
+
+        cfr = new CreateFriendRequest();
+        cfr.setUsername("player20");
 
         pageable = PageRequest.of(0, 10);
 
@@ -132,8 +143,25 @@ public class IsolatedUserServiceTests {
     @Test
     public void shouldAddFriendRequest() {
         int original = u2.getFriendRequests().size();
-        us.addFriendRequest(u3, u2);
+        when(ur.findByUsername(cfr.getUsername())).thenReturn(Optional.of(u2));
+        us.addFriendRequest(u3, cfr);
         assertTrue(original < u2.getFriendRequests().size());
+    }
+
+    @Test
+    public void shouldNotAddFriendRequest() {
+        when(ur.findByUsername(cfr.getUsername())).thenReturn(Optional.of(u1));
+        BadRequestException exception = assertThrows(BadRequestException.class,
+                () -> us.addFriendRequest(u3, cfr));
+        assertEquals("Friend already exists", exception.getMessage());
+    }
+
+    @Test
+    public void shouldNotSendFriendRequestToSelf() {
+        when(ur.findByUsername(cfr.getUsername())).thenReturn(Optional.of(u1));
+        BadRequestException exception = assertThrows(BadRequestException.class,
+                () -> us.addFriendRequest(u1, cfr));
+        assertEquals("You cannot be friends with yourself", exception.getMessage());
     }
 
     @Test
@@ -145,6 +173,13 @@ public class IsolatedUserServiceTests {
         assertTrue(friendsOfU3 < u3.getFriends().size());
         assertTrue(friendRequestsOfU3 > u3.getFriendRequests().size());
         assertTrue(friendsOfU2 < u2.getFriends().size());
+    }
+
+    @Test
+    public void shouldNotAcceptFriendRequest() {
+        BadRequestException exception = assertThrows(BadRequestException.class,
+                () -> us.acceptFriendRequest(u3, u1));
+        assertEquals("Friend request is previously required to accept it", exception.getMessage());
     }
 
     @Test
@@ -164,12 +199,26 @@ public class IsolatedUserServiceTests {
     }
 
     @Test
+    public void shouldNotDeleteFriendRequest() {
+        BadRequestException exception = assertThrows(BadRequestException.class,
+                () ->  us.deleteFriendRequest(u1, u4));
+        assertEquals("Friend request is previously required to delete it", exception.getMessage());
+    }
+
+    @Test
     public void shouldDeleteFriend() {
         int friendsOfU1 = u1.getFriends().size();
         int friendsOfU2 = u2.getFriends().size();
         us.deleteFriend(u1, u2);
         assertTrue(friendsOfU1 > u1.getFriends().size());
         assertTrue(friendsOfU2 > u2.getFriends().size());
+    }
+
+    @Test
+    public void shouldNotDeleteFriend() {
+        BadRequestException exception = assertThrows(BadRequestException.class,
+                () ->  us.deleteFriend(u1, u4));
+        assertEquals("Friendship is required to delete it", exception.getMessage());
     }
 
     @Test
