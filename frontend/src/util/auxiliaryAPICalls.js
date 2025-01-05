@@ -142,8 +142,8 @@ export async function getAllUsers(page, pageSize){
     return await createRequestWithDataBack(`/api/v1/users?page=${page}&size=${pageSize}`, "GET").catch(() => { return Promise.reject("The list of users is not feasible") })
 }
 
-export async function getAllFriendsOnlineOfMinePageable(page, pageSize){
-    return await createRequestWithDataBack(`/api/v1/users/${userJWT.id}/friends?online=true&page=${page}&size=${pageSize}`, "GET").catch(() => { return Promise.reject("An error ocurred when trying to fetch your online friends list") })
+export async function getAllFriendsOnlineOfMinePageable(){
+    return await createRequestWithDataBack(`/api/v1/users/${userJWT.id}/friends?online=true`, "GET").catch(() => { return Promise.reject("An error ocurred when trying to fetch your online friends list") })
 }
 
 export async function getAllFriendsOfMinePageable(page, pageSize){

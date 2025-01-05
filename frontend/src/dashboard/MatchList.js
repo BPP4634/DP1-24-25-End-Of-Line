@@ -9,6 +9,8 @@ import getIdFromUrl from "../util/getIdFromUrl";
 import useEnhancedInterval from "../util/useEnhancedInterval.js"
 import { getAllMatches, joinMatch } from "../util/auxiliaryAPICalls.js";
 
+const currentUser = tokenService.getUser()
+
 export default function MatchList( { friends } ) {
     const [message, setMessage] = useState(null)
     const [isErrorVisible, setIsErrorVisible] = useState(false)
@@ -70,11 +72,12 @@ export default function MatchList( { friends } ) {
     const matchesList = data.content.map(match => {
         const playersList = match.players.map(p => p.username);
         const friendsList = friends.map(f => f.username);
+        const matchGuestsList = match.matchGuests.map(g => g.username);
 
-        const isJoinable = match.status === "ESPERANDO";
-        const isFinished = match.status === "TERMINADO";
+        const isJoinable = match.status === "ESPERANDO" && (matchGuestsList.length === 0 || matchGuestsList.includes(currentUser.username));
+        const isFinished = match.status === "TERMINADA";
 
-        const isWatchable = playersList.every((p) => friendsList.includes(p)) || isAdmin;
+        const isWatchable = match.status === "EMPEZADO" && (playersList.every((p) => friendsList.includes(p)) || isAdmin);
 
         return (
             <tr key={match.id}>
