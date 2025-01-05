@@ -74,7 +74,7 @@ export default function MatchList( { friends } ) {
         const isJoinable = match.status === "ESPERANDO";
         const isFinished = match.status === "TERMINADO";
 
-        const isWatchable = playersList.every((p) => friendsList.includes(p));
+        const isWatchable = playersList.every((p) => friendsList.includes(p)) || isAdmin;
 
         return (
             <tr key={match.id}>
