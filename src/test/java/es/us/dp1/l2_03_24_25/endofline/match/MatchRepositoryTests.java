@@ -77,13 +77,13 @@ public class MatchRepositoryTests {
     }
 
     @Test
-    void shouldFindByPlayersIdAndEndDateIsNull() {
-        assertTrue(this.matchRepository.findByPlayersIdAndEndDateIsNull(j1.getId()).get().getName().equals(m.getName()));
+    void shouldfindByPlayersIdAndNotLosersIdAndEndDateIsNull() {
+        assertTrue(this.matchRepository.findByPlayersIdAndNotLosersIdAndEndDateIsNull(j1.getId()).get().getName().equals(m.getName()));
     }
 
     @Test
-    void shouldNotFindByPlayersIdAndEndDateIsNull() {
-        assertThrows(NoSuchElementException.class, () -> this.matchRepository.findByPlayersIdAndEndDateIsNull(j2.getId()).get());
+    void shouldNotfindByPlayersIdAndNotLosersIdAndEndDateIsNull() {
+        assertThrows(NoSuchElementException.class, () -> this.matchRepository.findByPlayersIdAndNotLosersIdAndEndDateIsNull(j2.getId()).get());
     }
 
     @Test

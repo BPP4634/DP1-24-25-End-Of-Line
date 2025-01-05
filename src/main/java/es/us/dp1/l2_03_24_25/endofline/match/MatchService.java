@@ -174,7 +174,7 @@ public class MatchService {
     @Transactional(readOnly = true)
     public Match findCurrentMatchOfPlayer(User user) {
         Integer userId = user.getId();
-        Optional<Match> matchFound = matchRepository.findByPlayersIdAndEndDateIsNull(userId);
+        Optional<Match> matchFound = matchRepository.findByPlayersIdAndNotLosersIdAndEndDateIsNull(userId);
         return matchFound.orElse(null);
     }
 

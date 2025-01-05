@@ -14,7 +14,8 @@ public interface MatchRepository extends CrudRepository<Match, Integer> {
 
     Page<Match> findAll(Pageable pageable);
 
-    Optional<Match> findByPlayersIdAndEndDateIsNull(Integer id);
+    @Query("SELECT m FROM Match m WHERE m.endDate IS NULL AND :userId IN (SELECT p.id FROM m.players p) AND :userId NOT IN (SELECT l.id FROM m.losers l)")
+    Optional<Match> findByPlayersIdAndNotLosersIdAndEndDateIsNull(Integer userId);
 
     @Query("SELECT m FROM Match m WHERE m.endDate IS NULL AND (size(m.matchGuests) = 0 OR :user MEMBER OF m.matchGuests)")
     Page<Match> findByEndDateIsNull(User user, Pageable pageable);
