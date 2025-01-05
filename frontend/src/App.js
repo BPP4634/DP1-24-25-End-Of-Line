@@ -22,7 +22,6 @@ import Match from "./match/index";
 import UserEdit from "./profile/userEdit";
 import Profile from "./profile/profile";
 import Social from "./social";
-import UserList from "./social/UserList";
 import FriendList from "./social/FriendList";
 import FriendRequestList from "./social/FriendRequestList";
 
@@ -98,7 +97,6 @@ function App() {
                 <Route path="/profile/:userId" exact={true} element={<PrivateRoute><Profile /></PrivateRoute>} />
                 <Route path="/profile/:userId/edit" exact={true} element={<PrivateRoute><UserEdit /></PrivateRoute>} />
                 <Route path="/social" exact={true} element={<PrivateRoute><Social /></PrivateRoute>} />
-                <Route path="/social/users" exact={true} element={<PrivateRoute><UserList /></PrivateRoute>} />
                 <Route path="/social/friends" exact={true} element={<PrivateRoute><FriendList /></PrivateRoute>} />
                 <Route path="/social/friendrequests" exact={true} element={<PrivateRoute><FriendRequestList /></PrivateRoute>} />
             </>

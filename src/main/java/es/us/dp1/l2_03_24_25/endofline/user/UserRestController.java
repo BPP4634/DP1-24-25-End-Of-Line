@@ -38,7 +38,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import es.us.dp1.l2_03_24_25.endofline.auth.payload.response.MessageResponse;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.AccessDeniedException;
-import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
+import es.us.dp1.l2_03_24_25.endofline.user.payload.CreateFriendRequest;
 import es.us.dp1.l2_03_24_25.endofline.user.payload.EditUserRequest;
 import es.us.dp1.l2_03_24_25.endofline.util.RestPreconditions;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -61,48 +61,54 @@ class UserRestController {
 	}
 
 	@GetMapping
-	public ResponseEntity<Page<UserDTO>> findUsers(
-			@RequestParam(name = "auth", required = false) String auth,
-			@RequestParam(name = "following", required = false) String following,
-			@RequestParam(name = "online", required = false) String online,
+	public ResponseEntity<Page<User>> findAll(@RequestParam(required = false) String auth,
 			Pageable pageable) {
-		Page<User> users;
+		Page<User> res = null;
 		User currentUser = userService.findCurrentUser();
-		if (currentUser.hasAuthority(ADMIN) && auth != null && following == null && online == null) {
-			users = (Page<User>) userService.findAllByAuthority(auth);
-		} else if (currentUser.hasAuthority(ADMIN) && following == null && online == null) {
-			users = userService.findAllByPage(pageable);
-		} else if (following != null && following.equals("false") && auth == null && online == null) {
-			users = userService.getAllNoFriendsOfMinePageable(currentUser, pageable);
-		} else if (following != null && following.equals("true") && auth == null && online == null) {
-			users = userService.getAllFriendsOfMinePageable(currentUser, pageable);
-		} else if (following != null && following.equals("true") && online.equals("true") && auth == null) {
-			users = userService.getAllFriendsOnlineOfMine(currentUser, pageable);
+		if (currentUser.hasAuthority(ADMIN) && auth != null) {
+			res = (Page<User>) userService.findAllByAuthority(auth);
+		} else if (currentUser.hasAuthority(ADMIN)) {
+			res = userService.findAllByPage(pageable);
 		} else {
 			throw new AccessDeniedException();
 		}
-		List<UserDTO> userDTOs = users.stream().map(UserDTO::new).toList();
-		Page<UserDTO> res = new PageImpl<>(userDTOs, pageable, users.getTotalElements());
+		return new ResponseEntity<>(res, HttpStatus.OK);
+	}
+
+	@GetMapping(value = "{userId}/friends")
+	public ResponseEntity<Page<LimitedUserDTO>> findAllFriends(
+			@PathVariable("userId") Integer userId,
+			@RequestParam(name = "online", required = false) String online,
+			Pageable pageable) {
+		User currentUser = userService.findCurrentUser();
+		if (!currentUser.getId().equals(userId)) {
+			throw new AccessDeniedException();
+		}
+		Page<User> users;
+		if (online == null) {
+			users = userService.getAllFriendsOfMinePageable(currentUser, pageable);
+		} else {
+			users = userService.getAllFriendsOnlineOfMine(currentUser, pageable);
+		}
+		List<LimitedUserDTO> userDTOs = users.stream().map(LimitedUserDTO::new).toList();
+		Page<LimitedUserDTO> res = new PageImpl<>(userDTOs, pageable, users.getTotalElements());
 		return new ResponseEntity<>(res, HttpStatus.OK);
 	}
 
 	@GetMapping(value = "{userId}/friendrequests")
-	public ResponseEntity<Page<UserDTO>> findAllFriendRequests(
+	public ResponseEntity<Page<LimitedUserDTO>> findAllFriendRequests(
 			@PathVariable("userId") Integer userId,
 			Pageable pageable) {
 		Page<User> users;
 		User user = userService.findUserById(userId);
-		if (user == null) {
-			throw new ResourceNotFoundException("User " + userId + " not found");
-		}
 		User currentUser = userService.findCurrentUser();
 		if (currentUser.getId().equals(userId)) {
 			users = userService.findAllFriendRequests(user, pageable);
 		} else {
 			throw new AccessDeniedException();
 		}
-		List<UserDTO> userDTOs = users.stream().map(UserDTO::new).toList();
-		Page<UserDTO> res = new PageImpl<>(userDTOs, pageable, users.getTotalElements());
+		List<LimitedUserDTO> userDTOs = users.stream().map(LimitedUserDTO::new).toList();
+		Page<LimitedUserDTO> res = new PageImpl<>(userDTOs, pageable, users.getTotalElements());
 		return new ResponseEntity<>(res, HttpStatus.OK);
 	}
 
@@ -115,9 +121,6 @@ class UserRestController {
 	@GetMapping(value = "{id}")
 	public ResponseEntity<UserDTO> findById(@PathVariable("id") Integer id) {
 		User user = userService.findUserById(id);
-		if (user == null) {
-			throw new ResourceNotFoundException("User " + id + " not found");
-		}
 		User currentUser = userService.findCurrentUser();
 		UserDTO res;
 		if (currentUser.getId().equals(id) || currentUser.hasAuthority(ADMIN)) {
@@ -141,20 +144,12 @@ class UserRestController {
 		return new ResponseEntity<>(savedUser, HttpStatus.CREATED);
 	}
 
-	@PostMapping(value = "{userId}/friendrequests/{userToFollowId}")
+	@PostMapping(value = "{userId}/friendrequests")
 	@ResponseStatus(HttpStatus.CREATED)
-	public ResponseEntity<UserDTO> createFriendRequest(
-			@PathVariable("userId") Integer userId,
-			@PathVariable("userToFollowId") Integer userToFollowId) {
-		User user = userService.findUserById(userId);
-		if (user == null) {
-			throw new ResourceNotFoundException("User " + userId + " not found");
-		}
-		User userToFollow = userService.findUserById(userToFollowId);
-		if (userToFollow == null) {
-			throw new ResourceNotFoundException("User " + userToFollowId + " not found");
-		}
+	public ResponseEntity<UserDTO> createFriendRequest(@RequestBody @Valid CreateFriendRequest userToFollow,
+			@PathVariable("userId") Integer userId) {
 		User currentUser = userService.findCurrentUser();
+		User user = userService.findUserById(userId);
 		if (currentUser.getId().equals(userId)) {
 			user = userService.addFriendRequest(user, userToFollow);
 		} else {
@@ -189,13 +184,7 @@ class UserRestController {
 			@PathVariable("userId") Integer userId,
 			@PathVariable("userToFollowId") Integer userToFollowId) {
 		User user = userService.findUserById(userId);
-		if (user == null) {
-			throw new ResourceNotFoundException("User " + userId + " not found");
-		}
 		User userToFollow = userService.findUserById(userToFollowId);
-		if (userToFollow == null) {
-			throw new ResourceNotFoundException("User " + userToFollowId + " not found");
-		}
 		User currentUser = userService.findCurrentUser();
 		if (currentUser.getId().equals(userId)) {
 			user = userService.acceptFriendRequest(user, userToFollow);
@@ -212,13 +201,7 @@ class UserRestController {
 			@PathVariable("userId") Integer userId,
 			@PathVariable("userToDenyFollowId") Integer userToDenyFollowId) {
 		User user = userService.findUserById(userId);
-		if (user == null) {
-			throw new ResourceNotFoundException("User " + userId + " not found");
-		}
 		User userToFollow = userService.findUserById(userToDenyFollowId);
-		if (userToFollow == null) {
-			throw new ResourceNotFoundException("User " + userToDenyFollowId + " not found");
-		}
 		User currentUser = userService.findCurrentUser();
 		if (currentUser.getId().equals(userId)) {
 			user = userService.deleteFriendRequest(user, userToFollow);
@@ -234,13 +217,7 @@ class UserRestController {
 			@PathVariable("userId") Integer userId,
 			@PathVariable("friendId") Integer friendId) {
 		User user = userService.findUserById(userId);
-		if (user == null) {
-			throw new ResourceNotFoundException("User " + userId + " not found");
-		}
 		User friend = userService.findUserById(friendId);
-		if (friend == null) {
-			throw new ResourceNotFoundException("User " + friendId + " not found");
-		}
 		User currentUser = userService.findCurrentUser();
 		if (currentUser.getId().equals(userId)) {
 			user = userService.deleteFriend(user, friend);

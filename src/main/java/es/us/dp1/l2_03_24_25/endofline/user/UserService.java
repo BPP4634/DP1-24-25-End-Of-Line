@@ -17,9 +17,7 @@ package es.us.dp1.l2_03_24_25.endofline.user;
 
 import jakarta.validation.Valid;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.BeanUtils;
@@ -35,8 +33,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import es.us.dp1.l2_03_24_25.endofline.card.Card;
 import es.us.dp1.l2_03_24_25.endofline.card.CardService;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.BadRequestException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
 import es.us.dp1.l2_03_24_25.endofline.match.Match;
+import es.us.dp1.l2_03_24_25.endofline.user.payload.CreateFriendRequest;
 
 @Service
 public class UserService {
@@ -159,38 +159,62 @@ public class UserService {
 	}
 
 	@Transactional
-	public User addFriendRequest(User user, User requestedUser) {
-		requestedUser.getFriendRequests().add(user);
-		userRepository.save(requestedUser);
+	public User addFriendRequest(User user, CreateFriendRequest userToFollow) {
+		String usernameUserToFollow = userToFollow.getUsername().trim();
+		User requestedUser = findUserByUsername(usernameUserToFollow);
+		if (user.getId() != requestedUser.getId()) {
+			Set<User> friends = requestedUser.getFriends();
+			if (!friends.contains(user)) {
+				requestedUser.getFriendRequests().add(user);
+				userRepository.save(requestedUser);
+			} else {
+				throw new BadRequestException("Friend already exists");
+			}
+		} else {
+			throw new BadRequestException("You cannot be friends with yourself");
+		}
 		return user;
 	}
 
 	@Transactional
 	public User acceptFriendRequest(User user, User requestedUser) {
-		user.getFriends().add(requestedUser);
-		requestedUser.getFriends().add(user);
-		user.getFriendRequests().remove(requestedUser);
-		if (requestedUser.getFriendRequests().contains(user)) {
-			requestedUser.getFriendRequests().remove(user);
+		if (user.getFriendRequests().contains(requestedUser)) {
+			user.getFriends().add(requestedUser);
+			requestedUser.getFriends().add(user);
+			user.getFriendRequests().remove(requestedUser);
+			if (requestedUser.getFriendRequests().contains(user)) {
+				requestedUser.getFriendRequests().remove(user);
+			}
+			userRepository.save(user);
+			userRepository.save(requestedUser);
+		} else {
+			throw new BadRequestException("Friend request is previously required to accept it");
 		}
-		userRepository.save(user);
-		userRepository.save(requestedUser);
 		return user;
 	}
 
 	@Transactional
 	public User deleteFriendRequest(User user, User requestedUser) {
-		user.getFriendRequests().remove(requestedUser);
-		userRepository.save(user);
+		if (user.getFriendRequests().contains(requestedUser)) {
+			user.getFriendRequests().remove(requestedUser);
+			userRepository.save(user);
+		} else {
+			throw new BadRequestException("Friend request is previously required to delete it");
+		}
 		return user;
 	}
 
 	@Transactional
 	public User deleteFriend(User user, User friend) {
-		user.getFriends().remove(friend);
-		friend.getFriends().remove(user);
-		userRepository.save(user);
-		userRepository.save(friend);
+		if (user.getFriends().contains(friend)) {
+			user.getFriends().remove(friend);
+			friend.getFriends().remove(user);
+			userRepository.save(user);
+			userRepository.save(friend);
+		} else {
+			throw new BadRequestException("Friendship is required to delete it");
+		}
+
 		return user;
 	}
 

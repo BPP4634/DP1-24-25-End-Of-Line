@@ -20,6 +20,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -212,6 +213,18 @@ public class CardControllerTests {
             .with(csrf())
         ).andExpect(status().isOk())
         .andExpect(content().string(objectMapper.writeValueAsString(List.of(new CardResponseDTO(c2), new CardResponseDTO(c3)))));
+    }
+
+    @Test
+    @WithMockUser(username = "player1", authorities = "PLAYER")
+    public void shouldChangeFirstCards() throws Exception {
+        
+        when(ms.findMatchById(anyInt())).thenReturn(m);
+        when(us.findUserById(anyInt())).thenReturn(j5);
+        when(cs.getAllCardsOfPlayer(m, j5, false)).thenReturn(List.of(c2,c3));
+
+        mockMvc.perform(put(BASE_URL + "/matches/" + m.getId() + "/users/" + j5.getId()).with(csrf()))
+        .andExpect(status().isOk()).andExpect(content().string(objectMapper.writeValueAsString(List.of(new CardResponseDTO(c2), new CardResponseDTO(c3)))));
     }
 
     @Test
