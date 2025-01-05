@@ -136,7 +136,7 @@ public class MatchServiceTests {
 
     @Test
     void shouldFindAll() {
-        assertTrue(this.matchService.findAll(pageable).stream().map(m -> m.getId()).toList().contains(m1.getId()));
+        assertTrue(this.matchService.findAll(pageable, j1, 2).stream().map(m -> m.getId()).toList().contains(m1.getId()));
     }
 
     @Test
@@ -197,28 +197,28 @@ public class MatchServiceTests {
     @Test
 	@Transactional
 	void shouldSaveMatch() {
-		int count = this.matchService.findAll(pageable).getSize();
+		int count = this.matchService.findAll(pageable, j1, 2).getSize();
 		this.matchService.saveMatch(m2);
 		assertNotEquals(0, m2.getId().longValue());
 		assertNotNull(m2.getId());
 
-		int finalCount = this.matchService.findAll(pageable).getSize();
+		int finalCount = this.matchService.findAll(pageable, j1, 2).getSize();
 		assertEquals(count + 1, finalCount);
 	}
 
     @Test
 	@Transactional
 	void shouldDeleteMatch() {
-		int count = this.matchService.findAll(pageable).getSize();
+		int count = this.matchService.findAll(pageable, j1, 2).getSize();
 		this.matchService.saveMatch(m2);
 		assertNotEquals(0, m2.getId().longValue());
 		assertNotNull(m2.getId());
 
-		int finalCount = this.matchService.findAll(pageable).getSize();
+		int finalCount = this.matchService.findAll(pageable, j1, 2).getSize();
 		assertEquals(count + 1, finalCount);
 
         this.matchService.deleteMatch(m2);
-        int finalFinalCount = this.matchService.findAll(pageable).getSize();
+        int finalFinalCount = this.matchService.findAll(pageable, j1, 2).getSize();
         assertEquals(count + 1, finalFinalCount);
         assertThrows(ResourceNotFoundException.class, () -> this.matchService.findMatchById(m2.getId()));
 	}

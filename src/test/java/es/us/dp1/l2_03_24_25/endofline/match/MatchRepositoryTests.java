@@ -88,7 +88,7 @@ public class MatchRepositoryTests {
 
     @Test
     void shouldFindByEndDateIsNotNull() {
-        Page<Match> endDateIsNotNull = this.matchRepository.findByEndDateIsNotNull(pageable);
+        Page<Match> endDateIsNotNull = this.matchRepository.findByEndDateIsNotNull(j1, pageable, 2);
         assertEquals(endDateIsNotNull.getSize(), 1);
         assertTrue(endDateIsNotNull.getContent().contains(mTerminada));
     }
@@ -116,7 +116,7 @@ public class MatchRepositoryTests {
 
     @Test
     void shouldFindWatchable() {
-        Page<Match> watchable = this.matchRepository.findWatchable(j1, pageable);
+        Page<Match> watchable = this.matchRepository.findWatchable(j1, pageable, 2);
         assertEquals(watchable.getSize(), 2);
         assertTrue(watchable.getContent().contains(mEmpezada));
         assertTrue(watchable.getContent().contains(mCompleta));
@@ -124,7 +124,7 @@ public class MatchRepositoryTests {
 
     @Test
     void shouldFindActive() {
-        Page<Match> active = this.matchRepository.findByEndDateIsNull(j1, pageable);
+        Page<Match> active = this.matchRepository.findByEndDateIsNull(j1, pageable, 2);
         assertEquals(active.getSize(), 4);
         assertTrue(active.getContent().contains(mEmpezada));
         assertTrue(active.getContent().contains(mCompleta));
@@ -133,7 +133,7 @@ public class MatchRepositoryTests {
 
     @Test
     void shouldFindFinished() {
-        Page<Match> findFinished = this.matchRepository.findByEndDateIsNotNull(pageable);
+        Page<Match> findFinished = this.matchRepository.findByEndDateIsNotNull(j1, pageable, 2);
         assertEquals(findFinished.getSize(), 1);
         assertTrue(findFinished.getContent().contains(mTerminada));
     }
