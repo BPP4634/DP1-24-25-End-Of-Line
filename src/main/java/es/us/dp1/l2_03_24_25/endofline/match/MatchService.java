@@ -56,8 +56,8 @@ public class MatchService {
     }
 
     @Transactional(readOnly = true)
-    public Page<Match> findAll(Pageable pageable) {
-        return matchRepository.findAll(pageable);
+    public Page<Match> findAll(Pageable pageable, User user, Integer authorityId) {
+        return matchRepository.findAllByAuthority(pageable, user, authorityId);
     }
 
     @Transactional(readOnly = true)
@@ -65,17 +65,17 @@ public class MatchService {
         User currentUser = userService.findCurrentUser();
         Page<Match> matches = Page.empty(pageable);
         if (filter == null) {
-            matches = findAll(pageable);
+            matches = findAll(pageable, currentUser, currentUser.getAuthority().getId());
         } else if (filter.equals("active")) {
-            matches = matchRepository.findByEndDateIsNull(currentUser, pageable);
+            matches = matchRepository.findByEndDateIsNull(currentUser, pageable, currentUser.getAuthority().getId());
         } else if (filter.equals("joinable")) {
             matches = matchRepository.findByStatusEsperando(currentUser, pageable);
         } else if (filter.equals("invitations")) {
             matches = matchRepository.findInvitations(currentUser, pageable);
         } else if (filter.equals("watchable")) {
-            matches = matchRepository.findWatchable(currentUser, pageable);
+            matches = matchRepository.findWatchable(currentUser, pageable, currentUser.getAuthority().getId());
         } else if (filter.equals("finished")) {
-            matches = matchRepository.findByEndDateIsNotNull(pageable);
+            matches = matchRepository.findByEndDateIsNotNull(currentUser, pageable, currentUser.getAuthority().getId());
         }
         return matches;
     }
