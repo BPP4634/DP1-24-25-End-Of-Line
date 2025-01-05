@@ -5,10 +5,9 @@ export default async function retrieveUserIsPlaying(navigate, matchId, page, isS
     //TODO: arreglar que en los componentes que usan esta función, solo se muestre una vez el mensajito
     const userJWT = tokenService.getUser();
     try {
-        const response = await getMatchOfMine()
-        if (response.status === 200) {
-            const jsonResponse = await response.json();
-            const match = jsonResponse[0];
+        getMatchOfMine()
+        .then((response) => { 
+            const match = response[0];
             //El jugador está en el dashboard y está metido en partida
             if (!matchId && match) {
                 //window.alert("You're already in a match!")
@@ -80,9 +79,7 @@ export default async function retrieveUserIsPlaying(navigate, matchId, page, isS
                     })
                 }
             }
-        } else {
-            window.alert("Something wrong happened when retrieving the match you are in!")
-        }
+        }).catch((errMsg) => window.alert(errMsg))
     } catch (err) {
         console.error(err)
     }

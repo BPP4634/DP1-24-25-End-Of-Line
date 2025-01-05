@@ -11,9 +11,13 @@ import { getAllMatches, joinMatch } from "../util/auxiliaryAPICalls.js";
 
 export default function MatchList( { friends } ) {
     const [message, setMessage] = useState(null)
+    const [isErrorVisible, setIsErrorVisible] = useState(false)
+    const navigate = useNavigate()
+    const [alerts, setAlerts] = useState([])
+
     const [page, setPage] = useState(0);
     const [pageSize, ] = useState(5);
-    const [visible, setVisible] = useState(false)
+    
     let status = getIdFromUrl(2)
     let statusFilter = status ? `filter=${status}&` : ''
     const actualUser = tokenService.getUser();
@@ -21,7 +25,12 @@ export default function MatchList( { friends } ) {
 
     const [matches, setMatches] = useState(data.content)
 
-    useEnhancedInterval(() => { getAllMatches(statusFilter, page, pageSize).then((ms) => setData(ms)) }, 500)
+    useEnhancedInterval(() => { 
+        if(!isErrorVisible){
+            getAllMatches(statusFilter, page, pageSize)
+            .then((ms) => setData(ms))
+            .catch((errMsg) => { setMessage(errMsg); setIsErrorVisible(true)})}
+        }, 500)
 
     if (data.content.length === 0 & page > 0) {
         setPage(page - 1);
@@ -39,10 +48,6 @@ export default function MatchList( { friends } ) {
         }
       }
 
-    const navigate = useNavigate()
-    const [alerts, setAlerts] = useState([])
-
-
     async function handleClickJoin(matchToJoin) {
         setMessage(null);
         const matchJSON = joinMatch(matchToJoin.id, actualUser.id)
@@ -52,7 +57,7 @@ export default function MatchList( { friends } ) {
                     match: matchJoined
                 }
             })
-        })
+        }).catch((errMsg) => { setMessage(errMsg); setIsErrorVisible(true)});
     }
 
     async function handleClickWatch(matchToWatch) {
@@ -101,9 +106,9 @@ export default function MatchList( { friends } ) {
                                     match.id,
                                     [matches, setMatches],
                                     [alerts, setAlerts],
-                                    { modal },
+                                    { modal: errorModal },
                                     setMessage,
-                                    setVisible
+                                    setIsErrorVisible
                                 )}>
                             Delete
                         </Button>}
@@ -113,14 +118,14 @@ export default function MatchList( { friends } ) {
         );
     });
 
-    const modal = getErrorModal(setVisible, visible, message);
+    const errorModal = getErrorModal(setIsErrorVisible, isErrorVisible, message);
 
     return (
         <>
+            {errorModal}
             <div className="table-dashboard">
                 <h1 className='text-center' style={{color: 'white'}}>Matches</h1>
                 {alerts.map((a) => a.alert)}
-                {modal}
                 <Table aria-label="matches" className="match-list-table">
                     <thead>
                         <tr>

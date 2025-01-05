@@ -153,7 +153,7 @@ export class Match {
                 validPositions.push(pos)
             } else if(this.mode === "COOPERATIVE" && !player.energyUsing && player.energy > 0){
                 playerOfObstacle = this.players.filter((p) => p.history.find((po) => po.x === pos[0].x && po.y === pos[0].y ))[0]
-                if(playerOfObstacle.id !== player.id && playerOfObstacle.color === player.color){
+                if(playerOfObstacle && playerOfObstacle.id !== player.id && playerOfObstacle.color === player.color){
                     positionBypass = pos[0].go(pos[1], this.size)
                     cardBypass = this.board[this.getIndex(positionBypass)]
                     if(cardBypass === null){

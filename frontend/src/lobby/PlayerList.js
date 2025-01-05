@@ -4,18 +4,19 @@ import tokenService from "../services/token.service.js";
 import { Table, Button, ButtonGroup } from "reactstrap";
 import symbolColoring from '../static/images/cards/SymbolColoring.js';
 import { kickPlayerFromMatch } from '../util/auxiliaryAPICalls.js';
+import { useState } from 'react';
+import getErrorModal from '../util/getErrorModal.js';
 
 const actualUser = tokenService.getUser();
 
 export default function PlayerList({ match }) {
 
+    const [isErrorVisible, setIsErrorVisible] = useState(false)
+    const [message, setMessage] = useState(null)
+
     async function handleKickButton(playerId) {
-        const response = await kickPlayerFromMatch(match.id, playerId)
-        if (response.status === 200) {
-            window.alert("Player kicked :(")
-        } else {
-            window.alert("Invalid kick from match")
-        }
+        await kickPlayerFromMatch(match.id, playerId)
+        .catch((errMsg) => { setMessage(errMsg); setIsErrorVisible(true)});
     }
 
     const isCreator = match && match.creator.id === actualUser.id;
@@ -46,8 +47,11 @@ export default function PlayerList({ match }) {
         );
     });
 
+    const errorModal = getErrorModal(setIsErrorVisible, isErrorVisible, message)
+
     return (
         <>
+            {errorModal}
             <div className="hero-div">
                 <h1>Lobby</h1>
                 <h3>Ready to win?</h3>

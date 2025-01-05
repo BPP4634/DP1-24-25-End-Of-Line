@@ -2,11 +2,14 @@ import tokenService from "../services/token.service.js";
 import { useState } from "react";
 import { Alert, Button, Input } from "reactstrap"
 import '../static/css/match/chat.css'
+import { createComment } from "../util/auxiliaryAPICalls.js";
+import getErrorModal from "../util/getErrorModal.js";
 
 const currentUser = tokenService.getUser();
 
 export default function Chat({ matchId, chat}) {
-    const jwt = tokenService.getLocalAccessToken();
+
+    const [isErrorVisible, setIsErrorVisible] = useState(false)
     const [message, setMessage] = useState(null);
     const [comment, setComment] = useState({ text: "" });
 
@@ -22,26 +25,9 @@ export default function Chat({ matchId, chat}) {
     function handlePostComment(values) {
         const reqBody = values;
         setMessage(null);
-        fetch(`/api/v1/comments/matches/${matchId}/users/${currentUser.id}`, {
-            headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${jwt}`,
-                Accept: "application/json",
-            },
-            method: "POST",
-            body: JSON.stringify(reqBody)
-        }).then((response) => {
-            if (response.status === 201) {
-                return response.json()
-            } else {
-                return Promise.reject("Invalid comment")
-            }
-        }).then((json) => {
-            setComment({ text: "" })
-        }).catch((error) => {
-            setMessage(error)
-            setComment({ text: "" })
-        })
+        createComment(matchId, currentUser.id, reqBody)
+        .catch((errMsg) => { setMessage(errMsg); setIsErrorVisible(true) }) 
+        setComment({ text: "" })
     }
 
 
@@ -51,7 +37,11 @@ export default function Chat({ matchId, chat}) {
         setComment({ ...comment, text: text })
     }
 
+    const errorModal = getErrorModal(setIsErrorVisible, isErrorVisible, message)
+
     return (
+    <>  
+        {errorModal}
         <div className="match-chat-container">
             <h4 className='match-chat-text'>Chat</h4>
             <div className="chat-container">
@@ -78,6 +68,7 @@ export default function Chat({ matchId, chat}) {
                     onClick={() => handlePostComment(comment)}>Send</Button>
             </div>
         </div>
+    </>
     )
 
 }
