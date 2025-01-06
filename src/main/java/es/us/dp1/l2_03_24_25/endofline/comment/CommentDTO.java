@@ -1,5 +1,6 @@
 package es.us.dp1.l2_03_24_25.endofline.comment;
 
+import es.us.dp1.l2_03_24_25.endofline.match.LimitedMatchDTO;
 import es.us.dp1.l2_03_24_25.endofline.match.MatchDTO;
 import es.us.dp1.l2_03_24_25.endofline.user.LimitedUserDTO;
 import jakarta.persistence.Id;
@@ -26,13 +27,13 @@ public class CommentDTO {
     LimitedUserDTO user;
 
     @NotNull
-    MatchDTO match;
+    LimitedMatchDTO match;
 
     public CommentDTO(Comment c) {
         this.id = c.getId();
         this.text = c.getText();
         this.user = new LimitedUserDTO(c.getUser());
-        this.match = new MatchDTO(c.getMatch());
+        this.match = new LimitedMatchDTO(c.getMatch());
     }
 
 }

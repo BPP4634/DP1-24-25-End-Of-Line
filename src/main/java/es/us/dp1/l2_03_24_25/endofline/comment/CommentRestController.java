@@ -66,6 +66,7 @@ public class CommentRestController {
         } else {
             throw new AccessDeniedException();
         }
+
         CommentDTO commentDTO = new CommentDTO(newComment);
         return new ResponseEntity<>(commentDTO, HttpStatus.CREATED);
     }

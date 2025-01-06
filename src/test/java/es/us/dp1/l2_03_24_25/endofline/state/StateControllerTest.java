@@ -47,10 +47,6 @@ public class StateControllerTest {
 
     private static final String BASE_URL = "/api/v1/states";
 
-    @SuppressWarnings("unused")
-	@Autowired
-	private StateRestController stateController;
-
     @Autowired
     private WebApplicationContext context;
 
