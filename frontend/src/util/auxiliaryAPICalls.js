@@ -142,12 +142,12 @@ export async function getAllUsers(page, pageSize){
     return await createRequestWithDataBack(`/api/v1/users?page=${page}&size=${pageSize}`, "GET").catch(() => { return Promise.reject("The list of users is not feasible") })
 }
 
-export async function getAllFriendsOnlineOfMinePageable(page, pageSize){
-    return await createRequestWithDataBack(`/api/v1/users?following=true&online=true&page=${page}&size=${pageSize}`, "GET").catch(() => { return Promise.reject("An error ocurred when trying to fetch your online friends list") })
+export async function getAllFriendsOnlineOfMinePageable(){
+    return await createRequestWithDataBack(`/api/v1/users/${userJWT.id}/friends?online=true`, "GET").catch(() => { return Promise.reject("An error ocurred when trying to fetch your online friends list") })
 }
 
 export async function getAllFriendsOfMinePageable(page, pageSize){
-    return await createRequestWithDataBack(`/api/v1/users?following=true&page=${page}&size=${pageSize}`, "GET").catch(() => { return Promise.reject("An error ocurred when trying to fetch your friends list") })
+    return await createRequestWithDataBack(`/api/v1/users/${userJWT.id}/friends?page=${page}&size=${pageSize}`, "GET").catch(() => { return Promise.reject("An error ocurred when trying to fetch your friends list") })
 }
 
 export async function deleteFriend(playerId){
@@ -158,20 +158,12 @@ export async function getAllFriendRequestsOfMinePageable(page, pageSize){
     return await createRequestWithDataBack(`/api/v1/users/${userJWT.id}/friendrequests?page=${page}&size=${pageSize}`, "GET").catch(() => { return Promise.reject("Seems like we're having trouble retrieving your friend requests") })
 }
 
-export async function createFriendRequest(playerId){
-    return await createRequestNoDataBack(`/api/v1/users/${userJWT.id}/friendrequests/${playerId}`, "POST").catch(() => { return Promise.reject("Seems like we're having trouble creating this friend request") })
-}
-
 export async function acceptFriendRequestOf(playerId){
     return await createRequestNoDataBack(`/api/v1/users/${userJWT.id}/friendrequests/${playerId}`, "PUT").catch(() => { return Promise.reject("Seems like we're having trouble accepting this friend request") })
 }
 
 export async function denyFriendRequestOf(playerId){
     return await createRequestNoDataBack(`/api/v1/users/${userJWT.id}/friendrequests/${playerId}`, "DELETE").catch(() => { return Promise.reject("Seems like we're having trouble denying this friend request") })
-}
-
-export async function getAllNoFriendsOfMinePageable(page, pageSize){
-    return await createRequestWithDataBack(`/api/v1/users?following=false&page=${page}&size=${pageSize}`, "GET").catch(() => { return Promise.reject("We couldn't fetch the list of players you were looking for") })
 }
 
 export async function createComment(matchId, playerId, comment){

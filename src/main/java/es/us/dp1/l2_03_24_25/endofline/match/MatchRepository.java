@@ -14,12 +14,17 @@ public interface MatchRepository extends CrudRepository<Match, Integer> {
 
     Page<Match> findAll(Pageable pageable);
 
-    Optional<Match> findByPlayersIdAndEndDateIsNull(Integer id);
+    @Query("SELECT m FROM Match m WHERE size(m.matchGuests) = 0 OR :user MEMBER OF m.matchGuests OR :authorityId=1")
+    Page<Match> findAllByAuthority(Pageable pageable, User user, Integer authorityId);
 
-    @Query("SELECT m FROM Match m WHERE m.endDate IS NULL AND (size(m.matchGuests) = 0 OR :user MEMBER OF m.matchGuests)")
-    Page<Match> findByEndDateIsNull(User user, Pageable pageable);
+    @Query("SELECT m FROM Match m WHERE m.endDate IS NULL AND :userId IN (SELECT p.id FROM m.players p) AND :userId NOT IN (SELECT l.id FROM m.losers l)")
+    Optional<Match> findByPlayersIdAndNotLosersIdAndEndDateIsNull(Integer userId);
 
-    Page<Match> findByEndDateIsNotNull(Pageable pageable);
+    @Query("SELECT m FROM Match m WHERE m.endDate IS NULL AND (size(m.matchGuests) = 0 OR :user MEMBER OF m.matchGuests OR :authorityId=1)")
+    Page<Match> findByEndDateIsNull(User user, Pageable pageable, Integer authorityId);
+
+    @Query("SELECT m FROM Match m WHERE m.endDate IS NOT NULL AND (size(m.matchGuests) = 0 OR :user MEMBER OF m.matchGuests OR :authorityId=1)")
+    Page<Match> findByEndDateIsNotNull(User user, Pageable pageable, Integer authorityId);
 
     Page<Match> findByStartDateIsNotNull(Pageable pageable);
 
@@ -34,8 +39,8 @@ public interface MatchRepository extends CrudRepository<Match, Integer> {
     @Query("SELECT m FROM Match m WHERE size(m.players) < m.maxPlayers AND m.startDate IS NULL AND m.endDate IS NULL AND (size(m.matchGuests) = 0 OR :user MEMBER OF m.matchGuests)")
     Page<Match> findByStatusEsperando(User user, Pageable pageable);
 
-    @Query("SELECT m FROM Match m WHERE m.startDate IS NOT NULL AND (m.endDate IS NULL OR (size(m.players) = m.maxPlayers AND m.startDate IS NULL AND m.endDate IS NULL)) AND (size(m.matchGuests) = 0 OR :user MEMBER OF m.matchGuests)")
-    Page<Match> findWatchable(User user, Pageable pageable);
+    @Query("SELECT m FROM Match m WHERE m.startDate IS NOT NULL AND (m.endDate IS NULL OR (size(m.players) = m.maxPlayers AND m.startDate IS NULL AND m.endDate IS NULL)) AND (size(m.matchGuests) = 0 OR :user MEMBER OF m.matchGuests OR :authorityId=1)")
+    Page<Match> findWatchable(User user, Pageable pageable, Integer authorityId);
 
     @Query("SELECT m FROM Match m WHERE :user MEMBER OF m.matchGuests")
     Page<Match> findInvitations(User user, Pageable pageable);

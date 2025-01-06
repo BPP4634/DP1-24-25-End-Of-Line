@@ -16,16 +16,14 @@ export default function Dashboard() {
     const [message, setMessage] = useState(null)
 
     const navigate = useNavigate();
-    const site = getIdFromUrl(2);
-    const [page,] = useState(0);
-    const [pageSize,] = useState(10);
+    const page = getIdFromUrl(2);
 
     const [friends, setFriends] = useState([])
 
     
     useEnhancedInterval(() => { 
         if(!isErrorVisible){
-            getAllFriendsOnlineOfMinePageable(page, pageSize)
+            getAllFriendsOnlineOfMinePageable()
             .then((fs) => { setFriends(fs.content) })
             .catch((errMsg) => { setMessage(errMsg); setIsErrorVisible(true)})}
         }, 2000)
@@ -45,8 +43,8 @@ export default function Dashboard() {
     }
 
     const colorButton = (filter) => {
-        if (site)
-            return filter !== site ? "primary" : "secondary";
+        if (page)
+            return filter !== page ? "primary" : "secondary";
         else
             return filter ? "primary" : "secondary"
     }
