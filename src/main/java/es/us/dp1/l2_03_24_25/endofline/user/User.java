@@ -57,6 +57,14 @@ public class User extends BaseEntity {
 	//No se calcula como matchesPlayed-matchesWon porque hay que tener en cuenta los empates
 	@Formula("(SELECT COUNT(DISTINCT mw.match_id) FROM matches_winners mw WHERE NOT mw.winners_id=id AND mw.match_id IN (SELECT mp.match_id FROM matches_players mp WHERE mp.players_id=id) AND mw.match_id NOT IN (SELECT mw2.match_id FROM matches_winners mw2 WHERE mw2.winners_id=id))")
 	Integer matchesLost;
+
+	Integer matchesSpectated = 0;
+	
+	@Formula("(SELECT COUNT(3-s.energy) FROM states s WHERE s.player_id=id)")
+	Integer totalEnergyUsed;
+
+	@Formula("(SELECT COUNT(c.id) FROM cards c WHERE c.player_id=id AND c.x!=null)")
+	Integer totalCardsPlaced;
 	
 	@ManyToMany(fetch = FetchType.LAZY)
 	@JsonIgnore

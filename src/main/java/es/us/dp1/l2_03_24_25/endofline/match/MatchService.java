@@ -228,8 +228,8 @@ public class MatchService {
             Boolean playerHasPossiblePositionsUsingJumpTeamMate = true;
             State state = stateService.getTurnOfPlayer(match, player);
             playerHasPossiblePositions = checkPossiblePositions(match, player, allCardsPlaced, state);
-            if (state.getEnergy() > 0 && round >= 3
-                    || playerHasPlayed && round == 2) {
+            if (state.getEnergy() > 0 && (round >= 3
+                    || playerHasPlayed && round == 2)) {
                 state.setEnergyType(EnergyType.REVERSE);
                 playerHasPossiblePositionsUsingReverse = checkPossiblePositions(match, player,
                         allCardsPlaced, state);
