@@ -9,6 +9,9 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface CardRepository extends CrudRepository<Card, Integer> {
 
+    @Query("SELECT c FROM Card c WHERE c.x IS NOT NULL ORDER BY c.placedDate")
+    List<Card> findAllCardsPlaced();
+
     @Query("SELECT c FROM Card c WHERE :matchId = c.match.id AND c.x IS NOT NULL ORDER BY c.placedDate")
     List<Card> findAllCardsPlacedOfMatch(Integer matchId);
 

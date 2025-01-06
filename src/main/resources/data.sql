@@ -87,7 +87,7 @@ INSERT INTO matches(id,creator_id,max_players,end_date,start_date,name,mode,roun
 
 INSERT INTO matches_players(match_id,players_id) VALUES (1,4);
 INSERT INTO matches_players(match_id,players_id) VALUES (1,8);
-INSERT INTO matches_players(match_id,players_id) VALUES (1,28);
+INSERT INTO matches_players(match_id,players_id) VALUES (1,10);
 INSERT INTO matches_players(match_id,players_id) VALUES (2,6);
 INSERT INTO matches_players(match_id,players_id) VALUES (2,20);
 INSERT INTO matches_players(match_id,players_id) VALUES (2,5);
@@ -110,6 +110,8 @@ INSERT INTO matches_players(match_id,players_id) VALUES (8,32);
 INSERT INTO matches_players(match_id,players_id) VALUES (8,33);
 
 INSERT INTO matches_match_guests(match_id,match_guests_id) VALUES (6,31);
+
+INSERT INTO matches_winners(match_id,winners_id) VALUES (4,10);
 
 
 /* 0 equivale a Norte, 1 equivale a Este, 2 equivale a Sur y 3 equivale a Oeste */
@@ -135,15 +137,15 @@ INSERT INTO raw_cards(id,valor,outputs) VALUES (9,null,ARRAY[0]);
 
 -- Datos para partida empezada
 
-INSERT INTO matches_match_order(match_id,match_order_id) VALUES (1,8), (1,28), (1,4);
+INSERT INTO matches_match_order(match_id,match_order_id) VALUES (1,8), (1,10), (1,4);
 
 INSERT INTO cards(id,match_id,player_id,raw_card_id) VALUES (4,1,4,1), (5,1,4,2), (6,1,4,3), (7,1,4,5), (19,1,4,5),
                                                             (9,1,8,1), (10,1,8,2), (11,1,8,3), (12,1,8,5), (21,1,8,5),
-                                                            (14,1,28,1), (15,1,28,2), (16,1,28,3), (17,1,28,5), (22,1,28,5);
+                                                            (14,1,10,1), (15,1,10,2), (16,1,10,3), (17,1,10,5), (22,1,10,5);
 INSERT INTO cards(id,match_id,player_id,raw_card_id,rotation,y,x,placed_date) VALUES (1,1,4,9,0,2,3,'2022-02-11 22:22:01'), (8,1,4,5,0,1,3,'2022-02-11 22:22:04'),
                                                                                      (2,1,8,9,1,3,4,'2022-02-11 22:22:02'), (13,1,8,8,1,3,5,'2022-02-11 22:22:05'),
-                                                                                     (3,1,28,9,3,3,2,'2022-02-11 22:22:03'), (18,1,28,5,3,3,1,'2022-02-11 22:22:06');
+                                                                                     (3,1,10,9,3,3,2,'2022-02-11 22:22:03'), (18,1,10,5,3,3,1,'2022-02-11 22:22:06');
 
 INSERT INTO states(id, energy, player_id, match_id, has_reloaded_hand) VALUES (1, 1, 4, 1, false);
 INSERT INTO states(id, energy, player_id, match_id, has_reloaded_hand) VALUES (2, 1, 8, 1, false);
-INSERT INTO states(id, energy, player_id, match_id, has_reloaded_hand) VALUES (3, 1, 28, 1, false);
+INSERT INTO states(id, energy, player_id, match_id, has_reloaded_hand) VALUES (3, 1, 10, 1, false);
