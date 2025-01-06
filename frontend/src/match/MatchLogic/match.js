@@ -93,7 +93,7 @@ export class Match {
 
 
     //Antes de hacer el movimiento, en vez de pasarle la rotación como parámetro, ya es la propia carta la que tiene el parámetro de rotación
-    makeMove(playerId, pos, card, isNewMove) {
+    async makeMove(playerId, pos, card, isNewMove) {
         this.setCard(pos, isNewMove ? card.rotate(card.rotation / 90) : card)
         
         const truePlacedDate = new Date()
@@ -114,9 +114,10 @@ export class Match {
 
             if (player.placed.length === this.getMaxCardsToPlace(playerId) || legalMoves.length === 0) {
                 const cardsFormatted = player.placed.map(({ card, pos }) => card.exportPlacedCard(pos))
-                sendMovesToBackend(this, player.id, cardsFormatted);
+                return sendMovesToBackend(this, player.id, cardsFormatted);
             }
         }
+        return Promise.resolve()
     }
 
     //Index indica si quieres la última carta (1) o la penúltima (2) TODO: reformatear a constante
@@ -198,9 +199,7 @@ export class Match {
         }
     }
 
-
-    //Alomejor hay que ponerlo como estaba antes: es decir, las actualizaciones en las mismas comprobaciones
-    updateMatch(newMatchData){
+    async updateMatch(newMatchData){
         let changed = false
 
         if(newMatchData.turn !== this.turn || 
@@ -214,18 +213,21 @@ export class Match {
             this.round = newMatchData.round;
             this.matchOrder = newMatchData.matchOrder;
             this.losers = newMatchData.losers;
-            getAllCardsPlaced(this)
+            
+            return getAllCardsPlaced(this)
                 .then((cards) => {
                     this.loadBoard(cards);
                 })
                 .then(() => {
                     if (this.playerPlaying.id !== this.idOfActualPlayer){
-                        updateAllInfoFromPlayer(this, this.playerPlaying.id);
+                        return updateAllInfoFromPlayer(this, this.playerPlaying.id);
                     } else {
-                        updateStateOfPlayer(this, this.idOfActualPlayer)
+                        return updateStateOfPlayer(this, this.idOfActualPlayer)
                     }
                 })
         }
+
+        return Promise.resolve()
     }
 
     static areListOfPlayersEquals(list1, list2){

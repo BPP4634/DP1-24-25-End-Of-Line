@@ -5,8 +5,12 @@ import { useEffect, useState } from "react"
 
 import "../static/css/match/playerSelection.css"
 import { updateHandCardsOfPlayer } from "../util/auxiliaryAPICalls"
+import getErrorModal from "../util/getErrorModal"
 
 export default function PlayerSelection({ match, playerSelectedState, autoWatchState }){
+
+    const [isErrorVisible, setIsErrorVisible] = useState(false)
+    const [message, setMessage] = useState(null)
 
     const [playerSelected, setPlayerSelected] = playerSelectedState
     const [autoWatch, setAutoWatch] = autoWatchState
@@ -14,7 +18,7 @@ export default function PlayerSelection({ match, playerSelectedState, autoWatchS
     function handlePlayerClick(player){
         if(!autoWatch){
             setPlayerSelected(player)
-            updateHandCardsOfPlayer(match, player.id)
+            updateHandCardsOfPlayer(match, player.id).catch((errMsg) => { setMessage(errMsg); setIsErrorVisible(true)})
         }
     }
 
@@ -38,13 +42,18 @@ export default function PlayerSelection({ match, playerSelectedState, autoWatchS
         return <h4 className='players-button' style={{cursor: autoWatch ? "default": "pointer", backgroundColor: isSelected ? "red" : "transparent"}} onClick={() => handlePlayerClick(player)}>{player.username}</h4>
     })
 
+    const errorModal = getErrorModal(setIsErrorVisible, isErrorVisible, message)
+
     return (
-        <div className='players-container'>
-            <h4 className='match-players-text'>Watch players</h4>
-            <SwitchButton idLabel='autoWatch' inputState={autoWatchState}/>
-            <div className="watch-players-container" style={{ gridTemplateColumns: "auto auto", filter: autoWatchState[0] ? "blur(10px)" : "none"}}>
-                {playersToWatch}
+        <>
+            {errorModal}
+            <div className='players-container'>
+                <h4 className='match-players-text'>Watch players</h4>
+                <SwitchButton idLabel='autoWatch' inputState={autoWatchState}/>
+                <div className="watch-players-container" style={{ gridTemplateColumns: "auto auto", filter: autoWatchState[0] ? "blur(10px)" : "none"}}>
+                    {playersToWatch}
+                </div>
             </div>
-        </div>
+        </>
     )
 }

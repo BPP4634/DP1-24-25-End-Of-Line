@@ -46,13 +46,14 @@ async function createRequestWithDataBack(uri, method, body){
 }
 
 export async function sendMovesToBackend(match, playerId, cards){
-    return createRequestNoDataBack("/api/v1/cards/matches/" + match.id + "/users/" + playerId, "PATCH", JSON.stringify(cards))
-    .then(() => {
-        getMatchById(match.id).then((m) => {
-            match.updateMatch(m)
+    return await createRequestNoDataBack("/api/v1/cards/matches/" + match.id + "/users/" + playerId, "PATCH", JSON.stringify(cards))
+    .then(async () => {
+        return await getMatchById(match.id).then((m) => {
+            
             const playerUpdating = match.getPlayerById(playerId)
             playerUpdating.placed = []
             playerUpdating.energyUsing = null
+            return match.updateMatch(m)
         })
     }).catch(() => { return Promise.reject("Your cards were lost via internet, ... 2nd chance I guess") })
 
@@ -64,38 +65,36 @@ export async function getAllCardsPlaced(match) {
 }
 
 export async function updateAllInfoFromPlayer(match, playerId) {
-    return updateHandCardsOfPlayer(match, playerId).then(() => {
-        updateStateOfPlayer(match, playerId)   
-    }).catch(() => { return Promise.reject("An error ocurred when fetching ALL info from players") })
+    return await updateHandCardsOfPlayer(match, playerId).then(async () => {
+        return await updateStateOfPlayer(match, playerId)
+    })
     
 }
 
 export async function updateHandCardsOfPlayer(match, playerId) {
     const handJSON = createRequestWithDataBack("/api/v1/cards/matches/" + match.id + "/users/ " + playerId + "?placed=false", "GET")
-    handJSON.then((hand) => {
+    return await handJSON.then((hand) => {
         match.getPlayerById(playerId).hand = hand.map(c => Card.initCard(c));
     }).catch(() => { return Promise.reject("We're getting an error when trying to obtain the hand of players") })
 }
 
 export async function reloadHand(match, playerId) {
     const handJSON = createRequestWithDataBack("/api/v1/cards/matches/" + match.id + "/users/ " + playerId, "PUT")
-    handJSON.then((hand) => {
-        updateStateOfPlayer(match, playerId)
+    return await handJSON.then(async (hand) => {
         match.getPlayerById(playerId).hand = hand.map(c => Card.initCard(c));
+        return await updateStateOfPlayer(match, playerId)
     }).catch(() => { return Promise.reject("Backend told us you can't use anything but this hand cards") })
-    return handJSON
 }
 
 export async function updateStateOfPlayer(match, playerId){
     const stateJSON = createRequestWithDataBack("/api/v1/states/matches/"+ match.id + "/users/" + playerId, "GET")
-    stateJSON.then((state) => {
+    return await stateJSON.then((state) => {
         const player = match.getPlayerById(playerId)
         player.startTime = state.startTime
         player.energy = state.energy
         player.energyUsing = state.energyType
         player.hasReloadedHand = state.hasReloadedHand
     }).catch(() => { return Promise.reject("We are having trouble getting info from players, we're sorry") })
-    return stateJSON
 }
 
 export async function exitPlayerFromMatch(match, playerId){

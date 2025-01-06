@@ -76,7 +76,9 @@ export default function MatchApp() {
 
     useEnhancedInterval(() => { 
         if(!isErrorVisible){
-            updateMatchState([match, setMatch], matchId, jwt, currentUser.id, isPlaying); 
+            updateMatchState([match, setMatch], matchId, jwt, currentUser.id, isPlaying)
+            .catch((errMsg) => { console.log("Capturado bien: " + errMsg);setMessage(errMsg); setIsErrorVisible(true) }) 
+
             getMessagesOfMatch(matchId).then((c) => { setChat(c) })
             .catch((errMsg) => { setMessage(errMsg); setIsErrorVisible(true) }) 
         }
@@ -127,7 +129,7 @@ export default function MatchApp() {
             }
             card.rotation = rotation * 90;
     
-            match.makeMove(match.idOfActualPlayer, pos, card, true);
+            match.makeMove(match.idOfActualPlayer, pos, card, true).catch((errMsg) => {setMessage(errMsg); setIsErrorVisible(true)})
             setSelectedCard(null);
             setLegalMoves([]);
         } else {

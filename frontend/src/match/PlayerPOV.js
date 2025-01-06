@@ -27,7 +27,7 @@ export default function PlayerPOV({ isModifiable, isVisible, player, selectedCar
 
     async function handleExpandHand() {
         if (needToDraw) {
-            updateHandCardsOfPlayer(match, player.id)
+            updateHandCardsOfPlayer(match, player.id).catch((errMsg) => { setMessage(errMsg); setIsErrorVisible(true)})
         } else if (canReloadHand) {
             reloadHand(match, player.id).catch((errMsg) => { setMessage(errMsg); setIsErrorVisible(true)});
         }
