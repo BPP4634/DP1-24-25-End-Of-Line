@@ -173,3 +173,13 @@ export async function createComment(matchId, playerId, comment){
 export async function createMatch(newMatch){
     return await createRequestWithDataBack("/api/v1/matches", "POST", JSON.stringify(newMatch)).catch(() => { return Promise.reject("An error ocurred when creating this match") })
 }
+
+export async function createFriendRequest(body) {
+    return await createRequestNoDataBack(`/api/v1/users/${userJWT.id}/friendrequests)`, "POST", body).then((response) => {
+        if (response.status === 404) {
+            return Promise.reject("Username not found")
+        } else if(!response.ok){
+            return Promise.reject("Invalid follow request")
+        }
+    })
+}
