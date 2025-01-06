@@ -65,6 +65,11 @@ public class User extends BaseEntity {
 
 	@Formula("(SELECT COUNT(c.id) FROM cards c WHERE c.player_id=id AND c.x IS NOT NULL)")
 	Integer totalCardsPlaced;
+
+	@Column(name="totalPlayTime",columnDefinition = "long default 0")
+	Long totalPlayTime = 0L;
+
+	Long recordGameTime;
 	
 	@ManyToMany(fetch = FetchType.LAZY)
 	@JsonIgnore

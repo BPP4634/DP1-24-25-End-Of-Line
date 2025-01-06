@@ -97,7 +97,6 @@ function App() {
                 <Route path="/developers" element={<DeveloperList />} />
                 <Route path="/profile/:userId" exact={true} element={<PrivateRoute><Profile /></PrivateRoute>} />
                 <Route path="/profile/:userId/edit" exact={true} element={<PrivateRoute><UserEdit /></PrivateRoute>} />
-                <Route path="/globalstatistics" exact={true} element={<GlobalStatistics />} />
                 <Route path="/social" exact={true} element={<PrivateRoute><Social /></PrivateRoute>} />
                 <Route path="/social/friends" exact={true} element={<PrivateRoute><FriendList /></PrivateRoute>} />
                 <Route path="/social/friendrequests" exact={true} element={<PrivateRoute><FriendRequestList /></PrivateRoute>} />
@@ -111,6 +110,7 @@ function App() {
                 <AppNavbar />
                 <Routes>
                     <Route path="/" exact={true} element={<Home />} />
+                    <Route path="/globalstatistics" element={<GlobalStatistics />} />
                     <Route path="/docs" element={<SwaggerDocs />} />
                     {publicRoutes}
                     {userRoutes}

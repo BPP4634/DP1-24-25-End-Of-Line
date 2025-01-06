@@ -9,23 +9,19 @@ import lombok.Setter;
 @Setter
 public class GlobalStatistics {
 
-    Integer totalMatchesPlayed;
+    Integer totalPlayers;
 
-    Integer avgMatchesPlayedByPlayer;
+    Integer totalMatchesPlayed;
 
     Integer maxMatchesPlayedByPlayer;
 
     List<String> playersThatPlayedMoreMatches;
 
-    //Integer minMatchesPlayedByPlayer;
+    Double avgNumberOfPlayersInMatch;
 
-    //String playerThatPlayedLessMatches;
+    Double avgNumberOfPlayersInBattleRoyale;
 
-    Integer avgNumberOfPlayersInMatch;
-
-    Integer avgNumberOfPlayersInBattleRoyale;
-
-    Integer avgNumberOfPlayersInCooperative;
+    Double avgNumberOfPlayersInCooperative;
 
     Integer maxMatchesWonByPlayer;
 
@@ -33,37 +29,21 @@ public class GlobalStatistics {
 
     Integer totalCardsPlacedInGame;
 
-    Integer avgCardsPlaced;
-
     Integer maxCardsPlacedByPlayer;
 
     List<String> playersThatPlacedMoreCards;
 
     //In seconds
-    Integer totalPlayTime;
 
-    Integer totalPlayTimeByPlayer;
+    Long totalPlayTimeByPlayer;
 
-    Integer avgPlayTimeByPlayer;
-
-    Integer maxPlayTimeByPlayer;
+    Long maxPlayTimeByPlayer;
     
     List<String> playersThatPlayedMoreTime;
 
-    //Integer minPlayTimeByPlayer;
-
-    //String playerThatPlayedLessTime;
-
-    Integer minTimeByPlayerInOneMatch;
+    Long minTimeByPlayerInOneMatch;
     
     List<String> playersThatPlayedFaster;
-
-    Integer maxTimeByPlayerInOneMatch;
-    
-    List<String> playersThatPlayedSlower;
-
-
-
 
     
 }

@@ -31,20 +31,30 @@ public class GlobalStatisticsService {
         GlobalStatistics result = new GlobalStatistics();
         Integer totalMatches = ((List<Match>) matchRepository.findAll()).size();
         Integer totalPlayers = ((List<User>) userRepository.findAll()).size();
+        result.setTotalPlayers(totalPlayers);
+        
         result.setTotalMatchesPlayed(totalMatches);
-        result.setAvgMatchesPlayedByPlayer(totalMatches/totalPlayers);
         result.setMaxMatchesPlayedByPlayer(userRepository.findMaxMatchesPlayedByPlayer());
         result.setPlayersThatPlayedMoreMatches(userRepository.findPlayersThatPlayedMoreMatches());
+        result.setMaxMatchesWonByPlayer(userRepository.findMaxMatchesWonByPlayer());
+        result.setPlayersThatWonMoreMatches(userRepository.findPlayersThatWonMoreMatches());
+
         result.setAvgNumberOfPlayersInMatch(matchRepository.findAvgNumberOfPlayersInMatch());
         result.setAvgNumberOfPlayersInBattleRoyale(matchRepository.findAvgNumberOfPlayersInBattleRoyale());
         result.setAvgNumberOfPlayersInCooperative(matchRepository.findAvgNumberOfPlayersInCooperative());
-        result.setMaxMatchesWonByPlayer(userRepository.findMaxMatchesWonByPlayer());
-        result.setPlayersThatWonMoreMatches(userRepository.findPlayersThatWonMoreMatches());
+
         Integer totalCards = cardRepository.findAllCardsPlaced().size();
         result.setTotalCardsPlacedInGame(totalCards);
-        result.setAvgCardsPlaced(totalCards/totalPlayers);
         result.setMaxCardsPlacedByPlayer(userRepository.findMaxCardsPlacedByPlayer());
         result.setPlayersThatPlacedMoreCards(userRepository.findPlayersThatPlacedMoreCards());
+
+        result.setTotalPlayTimeByPlayer(userRepository.findTotalPlayTimeByPlayers());
+        result.setMaxPlayTimeByPlayer(userRepository.findMaxPlayTimeByPlayers());
+        result.setPlayersThatPlayedMoreTime(userRepository.findPlayersThatPlayedMoreTime());
+
+        result.setMinTimeByPlayerInOneMatch(userRepository.findMinTimeByPlayerInOneMatch());
+        result.setPlayersThatPlayedFaster(userRepository.findPlayersThatPlayedFaster());
+
         return result;
     }
     
