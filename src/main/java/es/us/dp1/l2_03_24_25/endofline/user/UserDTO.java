@@ -32,6 +32,10 @@ public class UserDTO {
 
     Integer totalCardsPlaced;
 
+    Long totalPlayTime;
+
+    Long recordGameTime;
+
     Set<String> friends;
 
     Set<String> friendRequests;
@@ -48,6 +52,8 @@ public class UserDTO {
         this.matchesSpectated = u.getMatchesSpectated();
         this.totalEnergyUsed = u.getTotalEnergyUsed();
         this.totalCardsPlaced = u.getTotalCardsPlaced();
+        this.totalPlayTime = u.getTotalPlayTime();
+        this.recordGameTime = u.getRecordGameTime();
         this.friends = u.getFriends() != null ? u.getFriends().stream().map(f->f.getUsername()).collect(Collectors.toSet()) : null;
         this.friendRequests = u.getFriendRequests() != null ? u.getFriendRequests().stream().map(f->f.getUsername()).collect(Collectors.toSet()) : null;
         this.online = u.getOnline() != null ? u.getOnline() : null;

@@ -339,6 +339,14 @@ public class MatchService {
             match.getWinners().addAll(losersOfWinnerTeam);
         }
         match.setEndDate(Date.from(Instant.now()));
+        Long gameDuration = (match.getStartDate().getTime()-match.getEndDate().getTime())/1000;
+        for (User player: match.getPlayers()) {
+            player.setTotalPlayTime(player.getTotalPlayTime()+gameDuration);
+            if (gameDuration==null || gameDuration<player.getRecordGameTime()) {
+                player.setRecordGameTime(gameDuration);
+            }
+            userService.saveUser(player);
+        }
         matchRepository.save(match);
     }
 

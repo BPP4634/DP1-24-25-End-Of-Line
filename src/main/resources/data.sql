@@ -10,7 +10,7 @@ INSERT INTO appusers(id,username,password,authority) VALUES (6,'player3','$2a$10
 INSERT INTO appusers(id,username,password,authority) VALUES (7,'player4','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
 INSERT INTO appusers(id,username,password,authority) VALUES (8,'player5','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
 INSERT INTO appusers(id,username,password,authority) VALUES (9,'player6','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
-INSERT INTO appusers(id,username,password,authority) VALUES (10,'player7','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
+INSERT INTO appusers(id,username,password,authority,total_play_time,record_game_time) VALUES (10,'player7','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2, 299, 299);
 INSERT INTO appusers(id,username,password,authority) VALUES (11,'player8','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
 INSERT INTO appusers(id,username,password,authority) VALUES (12,'player9','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
 INSERT INTO appusers(id,username,password,authority) VALUES (13,'player10','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
@@ -62,7 +62,7 @@ INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUE
 INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (22,'Placeholder','Coloca 100 cartas',100.0,'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTE972QxNYJ1htz45hUPn79zICQlD9XZvptFw&s','CARDS_PLACED');
 
 INSERT INTO matches(id,creator_id,max_players,end_date,start_date,name,mode,round,turn)
-    VALUES (1,4,3,null,'2024-11-07','Partida empezada','BATTLEROYALE',2,0);
+    VALUES (1,4,3,null,curdate()+curtime(),'Partida empezada','BATTLEROYALE',2,0);
 
 INSERT INTO matches(id,creator_id,max_players,end_date,start_date,name,mode,round,turn)
     VALUES (2,6,8,null, null,'Partida esperando','COOPERATIVE',0,0);
@@ -147,5 +147,5 @@ INSERT INTO cards(id,match_id,player_id,raw_card_id,rotation,y,x,placed_date) VA
                                                                                      (3,1,10,9,3,3,2,'2022-02-11 22:22:03'), (18,1,10,5,3,3,1,'2022-02-11 22:22:06');
 
 INSERT INTO states(id, energy, player_id, match_id, has_reloaded_hand) VALUES (1, 1, 4, 1, false);
-INSERT INTO states(id, energy, player_id, match_id, has_reloaded_hand) VALUES (2, 1, 8, 1, false);
+INSERT INTO states(id, energy, player_id, match_id, has_reloaded_hand, start_time) VALUES (2, 1, 8, 1, false, curdate()+curtime());
 INSERT INTO states(id, energy, player_id, match_id, has_reloaded_hand) VALUES (3, 1, 10, 1, false);

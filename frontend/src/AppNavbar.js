@@ -89,7 +89,7 @@ function AppNavbar() {
         publicLinks = (
             <>
                 <NavItem>
-                    <NavLink style={{ color: "white" }} id="docs" tag={Link} to="/globalstatistics">Global Statistics</NavLink>
+                    <NavLink style={{ color: "white" }} id="globalstatistics" tag={Link} to="/globalstatistics">Global Statistics</NavLink>
                 </NavItem>
                 <NavItem>
                     <NavLink style={{ color: "white" }} id="docs" tag={Link} to="/docs">Docs</NavLink>
@@ -119,7 +119,7 @@ function AppNavbar() {
         userLogout = (
             <>
                 <NavItem>
-                    <NavLink style={{ color: "white" }} id="docs" tag={Link} to="/globalstatistics">Global Statistics</NavLink>
+                    <NavLink style={{ color: "white" }} id="globalstatistics" tag={Link} to="/globalstatistics">Global Statistics</NavLink>
                 </NavItem>
                 <NavItem>
                     <NavLink style={{ color: "white" }} id="docs" tag={Link} to="/docs">Docs</NavLink>

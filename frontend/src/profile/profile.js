@@ -80,6 +80,26 @@ export default function Profile() {
         navigate(`/profile/${id}/edit`);
     }
 
+    function parseSeconds(elem) {
+        let res = "Loading..."
+        if (elem!=null) {
+            res=""
+            if (elem>60*60) {
+                res+=Math.floor(elem/(60*60))+" hours"
+                res+=elem%(60*60)>0?`, ${elem%(60*60)%60} minutes`:""
+                res+=elem%60>0?` and ${elem%(60)} seconds`:""
+            }
+            else if (elem>60) {
+                res+=Math.floor(elem/60)+" minutes"
+                res+=elem%60>0?` and ${elem%(60)+" seconds"}`:""
+            }
+            else {
+                res+=elem+" seconds"
+            }
+        }
+        return res
+    }
+
     return (
         <div className="profile-page-container">
             <div className="vertically-centered">
@@ -137,10 +157,15 @@ export default function Profile() {
                         </thead>
                         <tbody>{matchesCreatedList}</tbody>
                     </Table>}
+                <h3 className="text-center" style={{ color: 'white' }}>Matches spectated: {user.matchesSpectated}</h3>
+                <h3 className="text-center" style={{ color: 'white' }}>Total energy used: {user.totalEnergyUsed}</h3>
+                <h3 className="text-center" style={{ color: 'white' }}>Total cards placed: {user.totalCardsPlaced}</h3>
+                <h3 className="text-center" style={{ color: 'white' }}>Total played time: {parseSeconds(user.totalPlayTime)}</h3>
+                {user.recordGameTime && <h3 className="text-center" style={{ color: 'white' }}>Fastest match: {parseSeconds(user.recordGameTime)}</h3>}
                 </div>
                 <div className="hero-div">
-                    <h3 style={{ color: 'white' }}>Matches Won: {user.matchesWon}</h3>
-                    <h3 style={{ color: 'white' }}>Matches Lost: {user.matchesLost}</h3>
+                    <h3 style={{ color: 'white' }}>Matches won: {user.matchesWon}</h3>
+                    <h3 style={{ color: 'white' }}>Matches lost: {user.matchesLost}</h3>
                 </div>
             <br></br><br></br>
             </div>
