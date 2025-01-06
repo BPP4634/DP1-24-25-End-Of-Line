@@ -69,6 +69,7 @@ public class SecurityConfiguration {
 						.requestMatchers(AntPathRequestMatcher.antMatcher("/swagger-ui/**")).permitAll()
 						.requestMatchers(AntPathRequestMatcher.antMatcher("/api/v1/developers")).permitAll()
 						.requestMatchers(AntPathRequestMatcher.antMatcher("/api/v1/plan")).permitAll()
+						.requestMatchers(AntPathRequestMatcher.antMatcher("/api/v1/statistics")).permitAll()
 						.requestMatchers(AntPathRequestMatcher.antMatcher("/api/v1/users/**")).hasAnyAuthority(ADMIN, PLAYER)
 						.requestMatchers(AntPathRequestMatcher.antMatcher("/api/v1/matches/**")).permitAll()
 						.requestMatchers(AntPathRequestMatcher.antMatcher("/h2-console/**")).permitAll()

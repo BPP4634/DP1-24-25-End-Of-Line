@@ -45,4 +45,13 @@ public interface MatchRepository extends CrudRepository<Match, Integer> {
     @Query("SELECT m FROM Match m WHERE :user MEMBER OF m.matchGuests")
     Page<Match> findInvitations(User user, Pageable pageable);
 
+    @Query("SELECT AVG(size(m.players)) FROM Match m")
+    Integer findAvgNumberOfPlayersInMatch();
+
+    @Query("SELECT AVG(size(m.players)) FROM Match m WHERE m.mode=BATTLEROYALE")
+    Integer findAvgNumberOfPlayersInBattleRoyale();
+
+    @Query("SELECT AVG(size(m.players)) FROM Match m WHERE m.mode=COOPERATIVE")
+    Integer findAvgNumberOfPlayersInCooperative();
+
 }

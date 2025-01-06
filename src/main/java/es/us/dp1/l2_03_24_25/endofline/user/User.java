@@ -63,7 +63,7 @@ public class User extends BaseEntity {
 	@Formula("(SELECT COUNT(3-s.energy) FROM states s WHERE s.player_id=id)")
 	Integer totalEnergyUsed;
 
-	@Formula("(SELECT COUNT(c.id) FROM cards c WHERE c.player_id=id AND c.x!=null)")
+	@Formula("(SELECT COUNT(c.id) FROM cards c WHERE c.player_id=id AND c.x IS NOT NULL)")
 	Integer totalCardsPlaced;
 	
 	@ManyToMany(fetch = FetchType.LAZY)
