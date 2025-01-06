@@ -94,7 +94,7 @@ export class Match {
 
     //Antes de hacer el movimiento, en vez de pasarle la rotación como parámetro, ya es la propia carta la que tiene el parámetro de rotación
     makeMove(playerId, pos, card, isNewMove) {
-        this.setCard(pos, card.rotate(card.rotation / 90))
+        this.setCard(pos, isNewMove ? card.rotate(card.rotation / 90) : card)
         
         const truePlacedDate = new Date()
         truePlacedDate.setHours(truePlacedDate.getHours()+1)
@@ -137,6 +137,7 @@ export class Match {
         const index = isUsingReverse && this.round > 2? 2:1;
 
         const lastCard = this.getLastCardOfPlayer(playerId, index);
+
         const positions = lastCard.outputs.map(dir => {
             return [
                 player.getPosition(index).go(dir, this.size),
@@ -150,8 +151,8 @@ export class Match {
         for(let pos of positions){
             cardObstacle = this.board[this.getIndex(pos[0])]
             if(cardObstacle === null){
-                validPositions.push(pos)
-            } else if(this.mode === "COOPERATIVE" && !player.energyUsing && player.energy > 0){
+                validPositions.push([...pos, false])
+            } else if(this.mode === "COOPERATIVE" && !player.energyUsing && player.energy > 0 && this.round > 2){
                 playerOfObstacle = this.players.filter((p) => p.history.find((po) => po.x === pos[0].x && po.y === pos[0].y ))[0]
                 if(playerOfObstacle && playerOfObstacle.id !== player.id && playerOfObstacle.color === player.color){
                     positionBypass = pos[0].go(pos[1], this.size)

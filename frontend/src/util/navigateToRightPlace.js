@@ -35,7 +35,7 @@ export default async function retrieveUserIsPlaying(navigate, matchId, page, isS
                     navigate("/dashboard/active");
                     //window.alert("You aren't in a match!");
                 //Pero el jugador no está en la partida que le corresponde
-                } else if (match.id != matchId){
+                } else if (match && match.id != matchId){
                     
                     if(match.status == "EMPEZADO") {
                         console.log("You should be in your match not others!")
@@ -54,7 +54,7 @@ export default async function retrieveUserIsPlaying(navigate, matchId, page, isS
                     }
                     //window.alert("That wasn't your match!");
                 //Pero el jugador está en el lobby y la partida ya está empezada
-                } else if (match.status == "EMPEZADO" && page != "match"){
+                } else if (match && match.status == "EMPEZADO" && page != "match"){
                     console.log("You should be in your match not in lobby!")
                     navigate("/match/" + match.id, { 
                         state: {
@@ -62,7 +62,7 @@ export default async function retrieveUserIsPlaying(navigate, matchId, page, isS
                         }
                     });
                 //Pero el jugador está en la partida y la partida no ha empezado
-                } else if ((match.status == "ESPERANDO" || match.status == "COMPLETO") && page != "lobby"){
+                } else if (match && (match.status == "ESPERANDO" || match.status == "COMPLETO") && page != "lobby"){
                     console.log("You should be in lobby not in match!")
                     navigate("/lobby/" + match.id, { 
                         state: {
@@ -70,7 +70,7 @@ export default async function retrieveUserIsPlaying(navigate, matchId, page, isS
                         }
                     });
                 //Pero el jugador está en una partida y quiere mirar su misma partida
-                } else if (match.status == "EMPEZADO" && page === "match" && isSpectating){
+                } else if (match && match.status == "EMPEZADO" && page === "match" && isSpectating){
                     console.log("You should be playing not watching this game!")
                     navigate("/match/" + match.id, { 
                         state: {

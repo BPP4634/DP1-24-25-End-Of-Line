@@ -22,6 +22,7 @@ export default function Dashboard() {
 
     const [friends, setFriends] = useState([])
 
+    
     useEnhancedInterval(() => { 
         if(!isErrorVisible){
             getAllFriendsOnlineOfMinePageable(page, pageSize)

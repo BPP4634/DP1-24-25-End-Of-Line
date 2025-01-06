@@ -20,7 +20,7 @@ export default function CreateMatch() {
     const [page, ] = useState(0);
     const [pageSize,] = useState(30);
     const [friends, setFriends] = useState([])
-
+    
     useEnhancedInterval(() => { 
         if(!isErrorVisible){
             getAllFriendsOfMinePageable(page, pageSize)

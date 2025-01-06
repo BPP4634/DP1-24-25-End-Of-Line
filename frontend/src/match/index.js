@@ -54,6 +54,7 @@ export default function MatchApp() {
     const [isCreatorExitModalOpen, setIsCreatorExitModalOpen] = useState(false);
     const [isLoserScreenVisible, setIsLoserScreenVisible] = useState(false);
     const [isWinnerScreenVisible, setIsWinnerScreenVisible] = useState(false);
+    const [moveSelectedForJumpingTeammate, setMoveSelectedForJumpingTeammate] = useState(null);
 
     //Estado para el mensaje de ayuda
     const [isHintVisible, setIsHintVisible] = useState(false)
@@ -65,6 +66,7 @@ export default function MatchApp() {
     //Funciones anónimas para controlar los modales
     const toggleExitModal = () => setIsExitModalOpen(!isExitModalOpen);
     const toggleCreatorExitModal = () => setIsCreatorExitModalOpen(!isCreatorExitModalOpen);
+    const toggleJumpTeammateModal = (move) => setMoveSelectedForJumpingTeammate(moveSelectedForJumpingTeammate ? null : move)
 
     const toggleEnergySelectedNoValue = () => setIsEnergySelected(!isEnergySelected);
     const toggleEnergySelectedWithValue = (energyUsed) => {
@@ -114,24 +116,25 @@ export default function MatchApp() {
     }
 
     const handlePlaceCard = async (pos, rotation, needsJumpTeammateEnergy) => {
+        if(!needsJumpTeammateEnergy){
+            const ownPlayer = match.getPlayerById(match.idOfActualPlayer);
 
-        const ownPlayer = match.getPlayerById(match.idOfActualPlayer);
-
-        if(needsJumpTeammateEnergy){
-            makeEnergyMessage(match, "JUMP_TEAMMATE").catch((errMsg) => { setMessage(errMsg); setIsErrorVisible(true)});
+            const card = selectedCard.clone();
+            
+            const indexOfCard = ownPlayer.hand.indexOf(selectedCard);
+            if (indexOfCard > -1) {
+                ownPlayer.hand.splice(indexOfCard, 1);
+            }
+            card.rotation = rotation * 90;
+    
+            match.makeMove(match.idOfActualPlayer, pos, card, true);
+            setSelectedCard(null);
+            setLegalMoves([]);
+        } else {
+            toggleJumpTeammateModal([pos, rotation])
         }
-
-        const card = selectedCard.clone();
         
-        const indexOfCard = ownPlayer.hand.indexOf(selectedCard);
-        if (indexOfCard > -1) {
-            ownPlayer.hand.splice(indexOfCard, 1);
-        }
-        card.rotation = rotation * 90;
-
-        match.makeMove(match.idOfActualPlayer, pos, card, true);
-        setSelectedCard(null);
-        setLegalMoves([]);
+        
     };
 
     async function handleClickExit() {
@@ -139,6 +142,12 @@ export default function MatchApp() {
         .then(() => navigate('/dashboard/active'))
         .catch((errMsg) => { setMessage(errMsg); setIsErrorVisible(true)});
         toggleExitModal();
+    }
+
+    async function handleMakeMoveJumping(){
+        makeEnergyMessage(match, "JUMP_TEAMMATE").catch((errMsg) => { setMessage(errMsg); setIsErrorVisible(true)});
+        toggleJumpTeammateModal()
+        handlePlaceCard(moveSelectedForJumpingTeammate[0], moveSelectedForJumpingTeammate[1], false)
     }
 
     const energyOptions = listOfEnergies.map((energy) => {
@@ -240,6 +249,15 @@ export default function MatchApp() {
                 <ModalFooter>
                     <Button color="danger" onClick={handleClickExit}>Yes, leave</Button>
                     <Button color="secondary" onClick={toggleCreatorExitModal}>Cancel</Button>
+                </ModalFooter>
+            </Modal>
+            <Modal isOpen={moveSelectedForJumpingTeammate} toggle={toggleJumpTeammateModal}>
+                <ModalBody>
+                    You are about to jump your teammate, that will lead to using your energy. Do you want to continue?
+                </ModalBody>
+                <ModalFooter>
+                    <Button color="danger" onClick={handleMakeMoveJumping}>Yes, proceed</Button>
+                    <Button color="secondary" onClick={toggleJumpTeammateModal}>Cancel</Button>
                 </ModalFooter>
             </Modal>
         </>

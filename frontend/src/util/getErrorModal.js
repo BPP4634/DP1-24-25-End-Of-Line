@@ -29,7 +29,7 @@ export default function getErrorModal(setVisible, visible = false, message = nul
     if (message) {
         const closeBtn = (
             <div style={{flex: 1, display: "flex"}}>
-                <button className="close" onClick={() => handleVisible(setVisible, visible)} type="button" style={{marginLeft: "auto"}}>
+                <button className="close" onClick={() => setVisible(!visible)} type="button" style={{marginLeft: "auto"}}>
                     &times;
                 </button>
             </div>
