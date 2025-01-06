@@ -4,14 +4,17 @@ import { Button, Input, Alert } from "reactstrap";
 import '../static/css/social/social.css'
 import { useNavigate } from 'react-router-dom';
 import { useState } from "react";
+import { createFriendRequest } from "../util/auxiliaryAPICalls.js";
 
 const currentUser = tokenService.getUser();
 
 export default function UserList() {
     const jwt = tokenService.getLocalAccessToken();
     const navigate = useNavigate();
+
     const [message, setMessage] = useState(null);
-    const [visible, setVisible] = useState(false);
+    const [isErrorVisible, setIsErrorVisible] = useState(false);
+
     const [text, setText] = useState("");
 
     const handleClickToFriendList = () => {
@@ -24,33 +27,12 @@ export default function UserList() {
 
     function handleSendFriendRequest() {
         const reqBody = { username: text };
-        setMessage(null);
-        fetch(`/api/v1/users/${currentUser.id}/friendrequests`, {
-            headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${jwt}`,
-                Accept: "application/json",
-            },
-            method: "POST",
-            body: JSON.stringify(reqBody)
-        }).then((response) => {
-            if (response.status === 201) {
-                return response.json()
-            } else if (response.status === 404) {
-                return Promise.reject("Username not found")
-            } else {
-                return Promise.reject("Invalid follow request")
-            }
-        }).then((json) => {
-            setMessage("Follow request sent")
-            setText("")
-        }).catch((error) => {
-            setMessage(error)
-            setText("")
-        })
+        createFriendRequest(reqBody)
+        .catch((errMsg) => { setMessage(errMsg); setIsErrorVisible(true)})
+        setText("")
     }
 
-    const modal = getErrorModal(setVisible, visible, message);
+    const modal = getErrorModal(setIsErrorVisible, isErrorVisible, message);
 
     function handleChangeUsername(event) {
         setText(event.target.value)
