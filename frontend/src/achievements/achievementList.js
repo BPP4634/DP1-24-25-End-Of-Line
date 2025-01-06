@@ -10,7 +10,6 @@ import { useState } from "react";
 import getErrorModal from "./../util/getErrorModal";
 import jwt_decode from "jwt-decode";
 
-
 export default function AchievementList() {
     const imgnotfound = "https://cdn-icons-png.flaticon.com/512/5778/5778223.png";
     const jwt = tokenService.getLocalAccessToken();
@@ -22,6 +21,34 @@ export default function AchievementList() {
         `/api/v1/achievements`,
         jwt
     );
+    const userJWT = tokenService.getUser()
+    const [user,] = useFetchState(
+            [],
+            `/api/v1/users/${userJWT.id}`,
+            jwt,
+            setMessage,
+            setVisible);
+
+    //TODO: finish this
+    const accomplishedAchievement = (metric, treshold) => {
+        switch (metric) {
+        case "GAMES_PLAYED":
+            return user.matchesPlayed>=treshold;
+        case "VICTORIES":
+            return user.matchesWon>=treshold;
+        case "TOTAL_PLAY_TIME":
+            return 0>=treshold;
+        case "SPECTATOR":
+            return user.matchesSpectated>=treshold;
+        case "IN_GAME":
+            return 10<=treshold;
+        case "ENERGY_USED":
+            return user.totalEnergyUsed>=treshold;
+        case "CARDS_PLACED":
+            return user.totalCardsPlaced>=treshold;
+        default:
+            return false;
+    }}
 
     const roles = jwt_decode(jwt).authorities;
     const isAdmin = roles.includes("ADMIN");
@@ -40,6 +67,7 @@ export default function AchievementList() {
                 </td>
                 <td className="text-center">{a.threshold}</td>
                 <td className="text-center">{a.metric}</td>
+                <td className="text-center">{accomplishedAchievement(a.metric,a.threshold)?"Yes":"No"}</td>
                 {isAdmin && (
                     <td className="text-center">
                         <Button outline color="warning">
@@ -86,6 +114,7 @@ export default function AchievementList() {
                             <th className="text-center">Image</th>
                             <th className="text-center">Threshold</th>
                             <th className="text-center">Metric</th>
+                            <td className="text-center">Accomplished</td>
                             {isAdmin && <th className="text-center">Actions</th>}
                         </tr>
                     </thead>

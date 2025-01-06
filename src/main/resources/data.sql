@@ -37,17 +37,29 @@ INSERT INTO appusers(id,username,password,authority) VALUES (33,'FastestHedgehog
 
 INSERT INTO appusers_friends(user_id,friends_id) VALUES (29,31), (31,29);
 
+--TODO: inventar nombres
 INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (1,'Experiencia basica','Juega 10 partidas o mas',10.0,'https://cdn-icons-png.flaticon.com/512/5243/5243423.png','GAMES_PLAYED');
 INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (2,'Explorador','Juega 25 partidas o mas',25.0,'https://cdn-icons-png.flaticon.com/512/603/603855.png','GAMES_PLAYED');
-INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (3,'El as del juego','Gana en una partida de un solo jugador',10.0,'https://cdn-icons-png.flaticon.com/256/12425/12425552.png','VICTORIES');
-INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (4,'El rey del tablero','Gana en una partida en multijugador',10.0,'https://cdn-icons-png.flaticon.com/256/5093/5093939.png','VICTORIES');
-INSERT INTO achievements(id,name,description,threshold,metric) VALUES (5,'Experto','Gana 20 partidas o mas',20.0,'VICTORIES');
-INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (6,'Gotta go fast!','Termina una partida en menos de 5 minutos',15.0,'https://cdn-icons-png.flaticon.com/256/11104/11104141.png','TOTAL_PLAY_TIME');
-INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (7,'AFK','Permanece en la pantalla de elegir partida durante 10 minutos',0.1,'https://cdn-icons-png.flaticon.com/256/10097/10097645.png','TOTAL_PLAY_TIME');
-INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (8,'El ojo que todo lo ve','Visualiza una partida como espectador',5.0,'https://cdn-icons-png.flaticon.com/256/17727/17727734.png','SPECTATOR');
-INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (9,'Its Super Effective!','Gana una partida usando 3 veces el mismo potenciador',10.0,'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTE972QxNYJ1htz45hUPn79zICQlD9XZvptFw&s','IN_GAME');
-INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (10,'Nevermind','Gana una partida sin usar potenciadores',20.0,'https://seeklogo.com/images/N/nirvana-logo-7F1DF5AC2E-seeklogo.com.png','IN_GAME');
-INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (11,'TEAM KILL!','Haz que todos los jugadores rivales(minimo 3) en una partida battle royale pierdan por chocarse con tu linea',40.0,'https://a.thumbs.redditmedia.com/n82C6vrtXGUhVHW-7RDQd-b1x0UBCLBlbIlf3ay35D0.png','IN_GAME');
+INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (3,'Placeholder','Juega 50 partidas o mas',25.0,'https://cdn-icons-png.flaticon.com/512/603/603855.png','GAMES_PLAYED');
+INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (4,'El as del juego','Gana 1 partida',10.0,'https://cdn-icons-png.flaticon.com/256/12425/12425552.png','VICTORIES');
+INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (5,'El rey del tablero','Gana 5 partidas',1.0,'https://cdn-icons-png.flaticon.com/256/5093/5093939.png','VICTORIES');
+INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (6,'Placeholder','Gana 10 partidas',1.0,'https://cdn-icons-png.flaticon.com/256/5093/5093939.png','VICTORIES');
+INSERT INTO achievements(id,name,description,threshold,metric) VALUES (7,'Experto','Gana 20 partidas o mas',20.0,'VICTORIES');
+INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (8,'Placeholder','Juega un total de 30 minutos',30.0,'https://cdn-icons-png.flaticon.com/256/11104/11104141.png','TOTAL_PLAY_TIME');
+INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (9,'Placeholder','Juega un total de 1 hora',60.0,'https://cdn-icons-png.flaticon.com/256/11104/11104141.png','TOTAL_PLAY_TIME');
+INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (10,'Placeholder','Juega un total de 2 horas',120.0,'https://cdn-icons-png.flaticon.com/256/11104/11104141.png','TOTAL_PLAY_TIME');
+INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (11,'Placeholder','Termina una partida en menos de 5 minutos',5.0,'https://cdn-icons-png.flaticon.com/256/11104/11104141.png','IN_GAME');
+INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (12,'Placeholder','Termina una partida en menos de 3 minutos',3.0,'https://cdn-icons-png.flaticon.com/256/11104/11104141.png','IN_GAME');
+INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (13,'Gotta go fast!','Termina una partida en menos de 1 minutos',1.0,'https://cdn-icons-png.flaticon.com/256/11104/11104141.png','IN_GAME');
+INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (14,'Placeholder','Entra en 1 partida como espectador',1.0,'https://cdn-icons-png.flaticon.com/256/17727/17727734.png','SPECTATOR');
+INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (15,'Placeholder','Entra en 5 partidas como espectador',5.0,'https://cdn-icons-png.flaticon.com/256/17727/17727734.png','SPECTATOR');
+INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (16,'El ojo que todo lo ve','Entra en 10 partidas como espectador',10.0,'https://cdn-icons-png.flaticon.com/256/17727/17727734.png','SPECTATOR');
+INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (17,'Placeholder','Gasta 1 punto de energia',10.0,'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTE972QxNYJ1htz45hUPn79zICQlD9XZvptFw&s','ENERGY_USED');
+INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (18,'Placeholder','Gasta 5 puntos de energia',10.0,'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTE972QxNYJ1htz45hUPn79zICQlD9XZvptFw&s','ENERGY_USED');
+INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (19,'Its Super Effective!','Gasta 10 puntos de energia',10.0,'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTE972QxNYJ1htz45hUPn79zICQlD9XZvptFw&s','ENERGY_USED');
+INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (20,'Placeholder','Coloca 10 cartas',10.0,'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTE972QxNYJ1htz45hUPn79zICQlD9XZvptFw&s','CARDS_PLACED');
+INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (21,'Placeholder','Coloca 50 cartas',50.0,'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTE972QxNYJ1htz45hUPn79zICQlD9XZvptFw&s','CARDS_PLACED');
+INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (22,'Placeholder','Coloca 100 cartas',100.0,'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTE972QxNYJ1htz45hUPn79zICQlD9XZvptFw&s','CARDS_PLACED');
 
 INSERT INTO matches(id,creator_id,max_players,end_date,start_date,name,mode,round,turn)
     VALUES (1,4,3,null,'2024-11-07','Partida empezada','BATTLEROYALE',2,0);
@@ -75,7 +87,7 @@ INSERT INTO matches(id,creator_id,max_players,end_date,start_date,name,mode,roun
 
 INSERT INTO matches_players(match_id,players_id) VALUES (1,4);
 INSERT INTO matches_players(match_id,players_id) VALUES (1,8);
-INSERT INTO matches_players(match_id,players_id) VALUES (1,28);
+INSERT INTO matches_players(match_id,players_id) VALUES (1,10);
 INSERT INTO matches_players(match_id,players_id) VALUES (2,6);
 INSERT INTO matches_players(match_id,players_id) VALUES (2,20);
 INSERT INTO matches_players(match_id,players_id) VALUES (2,5);
@@ -98,6 +110,8 @@ INSERT INTO matches_players(match_id,players_id) VALUES (8,32);
 INSERT INTO matches_players(match_id,players_id) VALUES (8,33);
 
 INSERT INTO matches_match_guests(match_id,match_guests_id) VALUES (6,31);
+
+INSERT INTO matches_winners(match_id,winners_id) VALUES (4,10);
 
 
 /* 0 equivale a Norte, 1 equivale a Este, 2 equivale a Sur y 3 equivale a Oeste */
@@ -123,15 +137,15 @@ INSERT INTO raw_cards(id,valor,outputs) VALUES (9,null,ARRAY[0]);
 
 -- Datos para partida empezada
 
-INSERT INTO matches_match_order(match_id,match_order_id) VALUES (1,8), (1,28), (1,4);
+INSERT INTO matches_match_order(match_id,match_order_id) VALUES (1,8), (1,10), (1,4);
 
 INSERT INTO cards(id,match_id,player_id,raw_card_id) VALUES (4,1,4,1), (5,1,4,2), (6,1,4,3), (7,1,4,5), (19,1,4,5),
                                                             (9,1,8,1), (10,1,8,2), (11,1,8,3), (12,1,8,5), (21,1,8,5),
-                                                            (14,1,28,1), (15,1,28,2), (16,1,28,3), (17,1,28,5), (22,1,28,5);
+                                                            (14,1,10,1), (15,1,10,2), (16,1,10,3), (17,1,10,5), (22,1,10,5);
 INSERT INTO cards(id,match_id,player_id,raw_card_id,rotation,y,x,placed_date) VALUES (1,1,4,9,0,2,3,'2022-02-11 22:22:01'), (8,1,4,5,0,1,3,'2022-02-11 22:22:04'),
                                                                                      (2,1,8,9,1,3,4,'2022-02-11 22:22:02'), (13,1,8,8,1,3,5,'2022-02-11 22:22:05'),
-                                                                                     (3,1,28,9,3,3,2,'2022-02-11 22:22:03'), (18,1,28,5,3,3,1,'2022-02-11 22:22:06');
+                                                                                     (3,1,10,9,3,3,2,'2022-02-11 22:22:03'), (18,1,10,5,3,3,1,'2022-02-11 22:22:06');
 
 INSERT INTO states(id, energy, player_id, match_id, has_reloaded_hand) VALUES (1, 1, 4, 1, false);
 INSERT INTO states(id, energy, player_id, match_id, has_reloaded_hand) VALUES (2, 1, 8, 1, false);
-INSERT INTO states(id, energy, player_id, match_id, has_reloaded_hand) VALUES (3, 1, 28, 1, false);
+INSERT INTO states(id, energy, player_id, match_id, has_reloaded_hand) VALUES (3, 1, 10, 1, false);

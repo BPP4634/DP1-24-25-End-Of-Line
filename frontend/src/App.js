@@ -23,6 +23,7 @@ import UserEdit from "./profile/userEdit";
 import Profile from "./profile/profile";
 import Social from "./social";
 import FriendList from "./social/FriendList";
+import GlobalStatistics from "./statistics/GlobalStatistics";
 import FriendRequestList from "./social/FriendRequestList";
 
 
@@ -96,6 +97,7 @@ function App() {
                 <Route path="/developers" element={<DeveloperList />} />
                 <Route path="/profile/:userId" exact={true} element={<PrivateRoute><Profile /></PrivateRoute>} />
                 <Route path="/profile/:userId/edit" exact={true} element={<PrivateRoute><UserEdit /></PrivateRoute>} />
+                <Route path="/globalstatistics" exact={true} element={<GlobalStatistics />} />
                 <Route path="/social" exact={true} element={<PrivateRoute><Social /></PrivateRoute>} />
                 <Route path="/social/friends" exact={true} element={<PrivateRoute><FriendList /></PrivateRoute>} />
                 <Route path="/social/friendrequests" exact={true} element={<PrivateRoute><FriendRequestList /></PrivateRoute>} />
