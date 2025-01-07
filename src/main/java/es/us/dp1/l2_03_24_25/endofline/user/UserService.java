@@ -139,11 +139,6 @@ public class UserService {
 	}
 
 	@Transactional(readOnly = true)
-	public Page<User> getAllNoFriendsOfMinePageable(User user, Pageable pageable) {
-		return userRepository.findAllNoFollowingUsers(user.getId(), pageable);
-	}
-
-	@Transactional(readOnly = true)
 	public Page<User> getAllFriendsOfMinePageable(User user, Pageable pageable) {
 		return userRepository.findAllFriends(user.getId(), pageable);
 	}
