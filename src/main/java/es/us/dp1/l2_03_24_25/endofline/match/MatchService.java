@@ -223,9 +223,9 @@ public class MatchService {
         Integer round = match.getRound();
         for (User player : players) {
             Boolean playerHasPlayed = checkPlayerHasPlayed(player, match);
-            Boolean playerHasPossiblePositions = true;
-            Boolean playerHasPossiblePositionsUsingReverse = true;
-            Boolean playerHasPossiblePositionsUsingJumpTeamMate = true;
+            Boolean playerHasPossiblePositions = false;
+            Boolean playerHasPossiblePositionsUsingReverse = false;
+            Boolean playerHasPossiblePositionsUsingJumpTeamMate = false;
             State state = stateService.getTurnOfPlayer(match, player);
             playerHasPossiblePositions = checkPossiblePositions(match, player, allCardsPlaced, state);
             if (state.getEnergy() > 0 && (round >= 3
@@ -239,7 +239,7 @@ public class MatchService {
                             allCardsPlaced);
                 }
             }
-            if ((!playerHasPossiblePositions && round <= 2)
+            if ((!playerHasPossiblePositions && round < 2)
                     || (!playerHasPossiblePositions && !playerHasPossiblePositionsUsingReverse)
                     || (!playerHasPossiblePositions && !playerHasPossiblePositionsUsingReverse
                             && !playerHasPossiblePositionsUsingJumpTeamMate
