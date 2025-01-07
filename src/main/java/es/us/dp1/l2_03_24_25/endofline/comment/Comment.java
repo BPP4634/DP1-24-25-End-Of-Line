@@ -1,5 +1,8 @@
 package es.us.dp1.l2_03_24_25.endofline.comment;
 
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
+
 import es.us.dp1.l2_03_24_25.endofline.match.Match;
 import es.us.dp1.l2_03_24_25.endofline.model.BaseEntity;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
@@ -27,6 +30,7 @@ public class Comment extends BaseEntity {
 
     @NotNull
     @ManyToOne
+    @OnDelete(action = OnDeleteAction.CASCADE)
     Match match;
     
 }

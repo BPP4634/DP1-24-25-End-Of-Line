@@ -2,6 +2,9 @@ package es.us.dp1.l2_03_24_25.endofline.state;
 
 import java.time.LocalDateTime;
 
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
+
 import es.us.dp1.l2_03_24_25.endofline.match.Match;
 import es.us.dp1.l2_03_24_25.endofline.model.BaseEntity;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
@@ -42,6 +45,7 @@ public class State extends BaseEntity{
 
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     Match match;
 
     @Enumerated(EnumType.STRING)
