@@ -92,7 +92,7 @@ INSERT INTO matches(id,creator_id,max_players,end_date,start_date,name,mode,roun
     VALUES (10,32,2,null,null,'1 VS 1','BATTLEROYALE',0,0);
 
 INSERT INTO matches(id,creator_id,max_players,end_date,start_date,name,mode,round,turn)
-    VALUES (11,30,4,'2025-01-07 20:06:48','2025-01-07 20:02:40','Crossover','BATTLEROYALE',6,0);
+    VALUES (11,30,4,'2025-01-07 20:06:48','2025-01-07 20:02:40','Crossover','COOPERATIVE',6,0);
 
 INSERT INTO matches_players(match_id,players_id) VALUES (1,4);
 INSERT INTO matches_players(match_id,players_id) VALUES (1,8);
