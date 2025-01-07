@@ -9,6 +9,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
 
+import java.util.HashSet;
 import java.util.Set;
 
 import org.hibernate.annotations.Formula;
@@ -58,7 +59,7 @@ public class User extends BaseEntity {
 	@Formula("(SELECT COUNT(DISTINCT mw.match_id) FROM matches_winners mw WHERE NOT mw.winners_id=id AND mw.match_id IN (SELECT mp.match_id FROM matches_players mp WHERE mp.players_id=id) AND mw.match_id NOT IN (SELECT mw2.match_id FROM matches_winners mw2 WHERE mw2.winners_id=id))")
 	Integer matchesLost;
 
-	Integer matchesSpectated = 0;
+	Set<Integer> matchesSpectated = new HashSet<>();
 	
 	@Formula("(SELECT COUNT(3-s.energy) FROM states s WHERE s.player_id=id)")
 	Integer totalEnergyUsed;

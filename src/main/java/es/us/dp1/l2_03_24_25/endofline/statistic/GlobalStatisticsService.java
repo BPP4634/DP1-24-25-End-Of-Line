@@ -1,6 +1,7 @@
 package es.us.dp1.l2_03_24_25.endofline.statistic;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -10,6 +11,7 @@ import es.us.dp1.l2_03_24_25.endofline.card.CardRepository;
 import es.us.dp1.l2_03_24_25.endofline.match.Match;
 import es.us.dp1.l2_03_24_25.endofline.match.MatchRepository;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
+import es.us.dp1.l2_03_24_25.endofline.user.UserDTO;
 import es.us.dp1.l2_03_24_25.endofline.user.UserRepository;
 
 @Service
@@ -55,7 +57,15 @@ public class GlobalStatisticsService {
         result.setMinTimeByPlayerInOneMatch(userRepository.findMinTimeByPlayerInOneMatch());
         result.setPlayersThatPlayedFaster(userRepository.findPlayersThatPlayedFaster());
 
+        result.setRankingOfMorePlayedGames(parserUserList(userRepository.findOrderByMatchesPlayedDesc()));
+        result.setRankingOfMoreWonGames(parserUserList(userRepository.findOrderByMatchesWonDesc()));
+
         return result;
     }
-    
+
+    private List<UserDTO> parserUserList(List<User> userList) {
+        return userList.stream().map(u -> new UserDTO(u)).collect(Collectors.toList());
+    }
+
+
 }

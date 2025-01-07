@@ -182,3 +182,7 @@ export async function createFriendRequest(body) {
         }
     })
 }
+
+export async function spectateMatch(matchId, userId){
+    return await createRequestWithDataBack(`/${matchId}/spectate/${userId}`, "PATCH").catch(() => { return Promise.reject("An error ocurred when spectating this match") })
+}

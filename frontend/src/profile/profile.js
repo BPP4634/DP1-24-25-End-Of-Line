@@ -161,7 +161,7 @@ export default function Profile() {
                 <h3 className="text-center" style={{ color: 'white' }}>Total energy used: {user.totalEnergyUsed}</h3>
                 <h3 className="text-center" style={{ color: 'white' }}>Total cards placed: {user.totalCardsPlaced}</h3>
                 <h3 className="text-center" style={{ color: 'white' }}>Total played time: {parseSeconds(user.totalPlayTime)}</h3>
-                {user.recordGameTime && <h3 className="text-center" style={{ color: 'white' }}>Fastest match: {parseSeconds(user.recordGameTime)}</h3>}
+                {user.recordGameTime<2562047788015215/(60*60) && <h3 className="text-center" style={{ color: 'white' }}>Fastest match: {parseSeconds(user.recordGameTime)}</h3>}
                 </div>
                 <div className="hero-div">
                     <h3 style={{ color: 'white' }}>Matches won: {user.matchesWon}</h3>

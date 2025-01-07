@@ -15,11 +15,10 @@ import { beautifyEnergy } from './MatchLogic/utils';
 import PlayerSelection from './PlayerSelection.js';
 import Chat from './Chat.js';
 import Clock from './Clock.js';
-import { makeEnergyMessage} from '../util/auxiliaryAPICalls.js';
+import { makeEnergyMessage, getMessagesOfMatch, spectateMatch} from '../util/auxiliaryAPICalls.js';
 import HintMessage from '../util/Hint.js';
 import updateMatchState from './MatchLogic/updateMatchState.js';
 import useEnhancedInterval from '../util/useEnhancedInterval.js';
-import { getMessagesOfMatch } from '../util/auxiliaryAPICalls.js';
 import getErrorModal from '../util/getErrorModal.js';
 
 export default function MatchApp() {
@@ -33,6 +32,12 @@ export default function MatchApp() {
     const jwt = tokenService.getLocalAccessToken();
     const navigate = useNavigate();
     const currentUser = tokenService.getUser();
+
+    /*
+    if (!isPlaying) {
+        spectateMatch(matchId,currentUser.id)
+    }
+    */
 
     //Estado para la partida y los mensajes del chat
     const [match, setMatch] = useState(null);
