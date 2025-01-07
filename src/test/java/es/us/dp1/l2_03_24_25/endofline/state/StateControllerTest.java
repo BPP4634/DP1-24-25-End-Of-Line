@@ -106,6 +106,7 @@ public class StateControllerTest {
         m2.setCreator(j6);
         ArrayList<User> m2Players = new ArrayList<>(); m2Players.add(j6);
         m2.setPlayers(m2Players);
+        m2.setRound(3);
 
         RawCard r1 = new RawCard();
         r1.setId(19);
@@ -155,7 +156,7 @@ public class StateControllerTest {
     }
     
     @Test
-    @WithMockUser(username = "bpp9011", authorities = "PLAYER")
+    @WithMockUser(username = "bpp4634", authorities = "PLAYER")
     public void shouldUseEnergy() throws Exception{
 
         when(userService.findCurrentUser()).thenReturn(j6);

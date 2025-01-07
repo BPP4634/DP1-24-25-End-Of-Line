@@ -7,7 +7,7 @@ import lombok.Getter;
 
 @ResponseStatus(value = HttpStatus.FORBIDDEN)
 @Getter
-public class NotEnoughEnergy extends RuntimeException{
+public class NotEnoughEnergy extends AccessDeniedException{
 
     public NotEnoughEnergy(String actualPlayer) {
 		super(String.format("The player %s has already used all their energy points", actualPlayer));

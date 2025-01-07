@@ -55,7 +55,7 @@ public class StateRepositoryTests {
         s1.setMatch(m);
         s1.setEnergyType(EnergyType.BRAKE);
 
-        assertEquals(s1.getId(), this.stateRepository.findByMatchIdAndPlayerId(m.getId(), j5.getId()).get().getId());
+        assertEquals(s1.getId(), this.stateRepository.findByMatchIdAndPlayerId(m.getId(), j1.getId()).get().getId());
     }
 
     @Test

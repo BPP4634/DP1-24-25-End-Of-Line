@@ -7,7 +7,7 @@ import lombok.Getter;
 
 @ResponseStatus(value = HttpStatus.BAD_REQUEST)
 @Getter
-public class ResourceNotOwnedException extends RuntimeException {
+public class ResourceNotOwnedException extends BadRequestException {
 
 	private static final long serialVersionUID = -3906338266891937036L;
 

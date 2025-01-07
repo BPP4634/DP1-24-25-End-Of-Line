@@ -7,13 +7,13 @@ import lombok.Getter;
 
 @ResponseStatus(value = HttpStatus.FORBIDDEN)
 @Getter
-public class NotTheUserException extends RuntimeException{
+public class NotTheUserException extends AccessDeniedException {
 
     public NotTheUserException(String matchName, String playerToAdd, String actualPlayer) {
 		super(String.format("The player %s cannot add %s to the match %s, only a player can add themself", actualPlayer, playerToAdd, matchName));
 	}
 
-	public NotTheUserException(String message) {
+	public NotTheUserException(final String message) {
 		super(message);
 	}
 

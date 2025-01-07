@@ -7,7 +7,7 @@ import lombok.Getter;
 
 @ResponseStatus(value = HttpStatus.FORBIDDEN)
 @Getter
-public class LessThanZeroMatch  extends RuntimeException{
+public class LessThanZeroMatch  extends AccessDeniedException{
 
     public LessThanZeroMatch() {
 		super("The user is not in a match");

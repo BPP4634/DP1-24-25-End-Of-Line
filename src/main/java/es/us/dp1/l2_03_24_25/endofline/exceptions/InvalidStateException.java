@@ -7,7 +7,7 @@ import lombok.Getter;
 
 @ResponseStatus(value = HttpStatus.FORBIDDEN)
 @Getter
-public class InvalidStateException extends RuntimeException{
+public class InvalidStateException extends AccessDeniedException{
 
     public InvalidStateException() {
 		super("Invalid state");

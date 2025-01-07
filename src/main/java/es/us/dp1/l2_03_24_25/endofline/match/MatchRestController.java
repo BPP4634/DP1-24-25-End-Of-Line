@@ -99,19 +99,19 @@ class MatchRestController {
     }
 
     @PostMapping(value = "/{matchId}/users/{userId}")
+    @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<LimitedMatchDTO> addNewPlayer(
             @PathVariable("matchId") Integer matchId,
-            @PathVariable("userId") Integer userId) {
+            @PathVariable("userId") Integer userId){
         Match match = matchService.findMatchById(matchId);
         User user = userService.findUserById(userId);
         User actualPlayer = userService.findCurrentUser();
         if (!user.equals(actualPlayer)) {
-            throw new NotTheUserException(match.getName(), user.getUsername(),
-                    actualPlayer.getUsername());
+            throw new NotTheUserException(match.getName(), user.getUsername(), actualPlayer.getUsername());
         }
         Match matchUpdated = matchService.addNewPlayer(match, user);
         LimitedMatchDTO matchDTO = new LimitedMatchDTO(matchUpdated);
-        return new ResponseEntity<>(matchDTO, HttpStatus.OK);
+        return new ResponseEntity<>(matchDTO, HttpStatus.CREATED);
     }
 
     @PatchMapping(value = "/{matchId}/start")

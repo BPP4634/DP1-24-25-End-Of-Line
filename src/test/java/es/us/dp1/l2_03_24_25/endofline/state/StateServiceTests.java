@@ -44,7 +44,7 @@ public class StateServiceTests {
         s1.setId(1);
         s1.setEnergy(1);
         s1.setStartTime(LocalDateTime.of(2022, 2, 11, 22, 22, 0));
-        s1.setPlayer(j5);
+        s1.setPlayer(j1);
         s1.setMatch(m);
         s1.setEnergyType(EnergyType.EXTRA_GAS);
     }
@@ -86,7 +86,7 @@ public class StateServiceTests {
 
     @Test
     void shouldGetTurnOfPlayer() {
-        State state = stateService.getTurnOfPlayer(m, j5);
+        State state = stateService.getTurnOfPlayer(m, j1);
 
         assertNotNull(state);
         assertEquals(s1.getId(), state.getId());

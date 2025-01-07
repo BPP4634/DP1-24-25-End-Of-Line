@@ -7,7 +7,7 @@ import lombok.Getter;
 
 @ResponseStatus(value = HttpStatus.FORBIDDEN)
 @Getter
-public class NotLoggedInException extends RuntimeException {
+public class NotLoggedInException extends AccessDeniedException {
 
     
 	public NotLoggedInException() {

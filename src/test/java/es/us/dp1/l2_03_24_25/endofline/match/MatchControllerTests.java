@@ -159,14 +159,14 @@ public class MatchControllerTests {
     @Test
 	void shouldNotCreateMatch() throws Exception {
 		mockMvc.perform(post(BASE_URL).with(csrf()).contentType(MediaType.APPLICATION_JSON)
-				.content(objectMapper.writeValueAsString(m2))).andExpect(status().isInternalServerError());
+				.content(objectMapper.writeValueAsString(c1))).andExpect(status().isForbidden());
 	}
 
     @Test
     @WithMockUser(value = "player3")
 	void shouldNotCreateMatchIfAlreadyInAMatch() throws Exception {
 		mockMvc.perform(post(BASE_URL).with(csrf()).contentType(MediaType.APPLICATION_JSON)
-				.content(objectMapper.writeValueAsString(m2))).andExpect(status().isInternalServerError());
+				.content(objectMapper.writeValueAsString(c1))).andExpect(status().isForbidden());
 	}
 
     @Test
@@ -178,15 +178,22 @@ public class MatchControllerTests {
     @Test
     @WithMockUser(value = "bbp9011")
     void shouldAddNewPlayer() throws Exception {
-        mockMvc.perform(post(BASE_URL + "/{matchId}/users/{userId}", 2, 17).with(csrf()).contentType(MediaType.APPLICATION_JSON)
-				).andExpect(status().isOk()).andExpect(jsonPath("$.name").value("Partida esperando"));
+        mockMvc.perform(post(BASE_URL + "/{matchId}/users/{userId}", 2, 17).with(csrf())
+				).andExpect(status().isCreated()).andExpect(jsonPath("$.name").value("Partida esperando"));
+	}
+
+    @Test
+    @WithMockUser(value = "bpp4634", authorities = "PLAYER")
+    void shouldNotAddNewPlayerNotAllowed() throws Exception {
+        mockMvc.perform(post(BASE_URL + "/{matchId}/users/{userId}", 2, 5)
+				).andExpect(status().isForbidden());
 	}
 
     @Test
     @WithMockUser(value = "bbp9011")
-    void shouldNotNewPlayer() throws Exception {
-        mockMvc.perform(post(BASE_URL + "/{matchId}/users/{userId}", 2, 16).with(csrf()).contentType(MediaType.APPLICATION_JSON)
-				).andExpect(status().isInternalServerError());
+    void shouldNotAddNewPlayerNotFound() throws Exception {
+        mockMvc.perform(post(BASE_URL + "/{matchId}/users/{userId}", 2, 160).with(csrf())
+				).andExpect(status().isNotFound());
 	}
 
     @Test
@@ -205,14 +212,14 @@ public class MatchControllerTests {
             .contentType(MediaType.APPLICATION_JSON)).andExpect(status().isNotFound());
 
         mockMvc.perform(patch(BASE_URL + "/{matchId}/start", 3).with(csrf())
-            .contentType(MediaType.APPLICATION_JSON)).andExpect(status().isInternalServerError());
+            .contentType(MediaType.APPLICATION_JSON)).andExpect(status().isForbidden());
     }
 
     @Test
     @WithMockUser(value = "Forever_alone")
 	void shouldNotStartIncompleteMatch() throws Exception {
         mockMvc.perform(patch(BASE_URL + "/{matchId}/start", 5).with(csrf())
-        .contentType(MediaType.APPLICATION_JSON)).andExpect(status().isInternalServerError());
+        .contentType(MediaType.APPLICATION_JSON)).andExpect(status().isForbidden());
     }
 
 

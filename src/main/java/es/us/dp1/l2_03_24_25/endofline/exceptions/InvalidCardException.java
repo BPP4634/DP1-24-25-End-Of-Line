@@ -7,7 +7,7 @@ import lombok.Getter;
 
 @ResponseStatus(value = HttpStatus.FORBIDDEN)
 @Getter
-public class InvalidCardException extends RuntimeException{
+public class InvalidCardException extends AccessDeniedException{
 
     public InvalidCardException() {
 		super("Invalid card location");

@@ -7,7 +7,7 @@ import lombok.Getter;
 
 @ResponseStatus(value = HttpStatus.FORBIDDEN)
 @Getter
-public class MoreThanOneMatchException extends RuntimeException{
+public class MoreThanOneMatchException extends AccessDeniedException{
 
     public MoreThanOneMatchException() {
 		super("The user is already in a match");
