@@ -34,7 +34,7 @@ public class StateService {
         Optional<State> opState = stateRepository.findByMatchIdAndPlayerId(match.getId(), player.getId());
         if (opState.isPresent()) {
             State state = opState.get();
-            state.setStartTime(LocalDateTime.now().plusHours(1));
+            state.setStartTime(LocalDateTime.now());
             stateRepository.save(state);
         }
     }

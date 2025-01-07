@@ -14,7 +14,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -260,6 +262,22 @@ public class CardControllerTests {
             .contentType(MediaType.APPLICATION_JSON)
             .content(objectMapper.writeValueAsString(List.of(new CardRequestDTO(newCard1))))
         ).andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(username = "player1", authorities = "PLAYER")
+    public void makeValidEmptyTurn() throws Exception{
+        when(us.findCurrentUser()).thenReturn(j5);
+        when(us.findUserById(j5.getId())).thenReturn(j5);
+        when(ms.findCurrentMatchOfPlayer(j5)).thenReturn(m);
+        when(ms.findMatchById(m.getId())).thenReturn(m);
+        
+        mockMvc.perform(
+            patch(BASE_URL + "/matches/" + m.getId() + "/users/" + j5.getId())            
+            .with(csrf())
+        ).andExpect(status().isOk());
+
+        verify(ms, times(1)).findMatchById(m.getId());
     }
 
     @Test

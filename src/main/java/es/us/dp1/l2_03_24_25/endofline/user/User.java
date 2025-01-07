@@ -70,7 +70,7 @@ public class User extends BaseEntity {
 	@Column(name="totalPlayTime",columnDefinition = "long default 0")
 	Long totalPlayTime = 0L;
 
-	Long recordGameTime;
+	Long recordGameTime = 0L;
 	
 	@ManyToMany(fetch = FetchType.LAZY)
 	@JsonIgnore

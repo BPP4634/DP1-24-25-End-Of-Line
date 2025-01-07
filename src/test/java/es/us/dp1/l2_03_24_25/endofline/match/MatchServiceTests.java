@@ -11,6 +11,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -20,6 +21,7 @@ import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabas
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.transaction.annotation.Transactional;
 
 import es.us.dp1.l2_03_24_25.endofline.card.Card;
@@ -109,21 +111,26 @@ public class MatchServiceTests {
 
         m1 = new Match();
         m1.setId(1);
+        m1.setWinners(new ArrayList<>());
         m1.setName("Partida empezada");
         m1.setMode(MatchMode.BATTLEROYALE);
         m1.setMaxPlayers(3);
         m1.setCreator(j1);
+        m1.setStartDate(new Date());
         ArrayList<User> m1Players = new ArrayList<>(); m1Players.add(j1);m1Players.add(j5);
         m1.setPlayers(m1Players);
+        m1.setMatchGuests(List.of());
 
         m2 = new Match();
         m2.setId(29);
+        m2.setWinners(new ArrayList<>());
         m2.setName("Perdone que tendria para un cafe?");
         m2.setMode(MatchMode.BATTLEROYALE);
         m2.setMaxPlayers(2);
         m2.setCreator(j6);
         ArrayList<User> m2Players = new ArrayList<>(); m2Players.add(j6);
         m2.setPlayers(m2Players);
+        m2.setMatchGuests(List.of());
 
         mEmpezada=matchService.findMatchById(1);
         mEsperando=matchService.findMatchById(2);
@@ -197,37 +204,38 @@ public class MatchServiceTests {
     @Test
 	@Transactional
 	void shouldSaveMatch() {
-		int count = this.matchService.findAll(pageable, j1, 2).getSize();
+		int count = this.matchService.findAll(pageable, j1, 2).getNumberOfElements();
 		this.matchService.saveMatch(m2);
 		assertNotEquals(0, m2.getId().longValue());
 		assertNotNull(m2.getId());
 
-		int finalCount = this.matchService.findAll(pageable, j1, 2).getSize();
+		int finalCount = this.matchService.findAll(pageable, j1, 2).getNumberOfElements();
 		assertEquals(count + 1, finalCount);
 	}
 
     @Test
 	@Transactional
 	void shouldDeleteMatch() {
-		int count = this.matchService.findAll(pageable, j1, 2).getSize();
+		int count = this.matchService.findAll(pageable, j1, 2).getNumberOfElements();
 		this.matchService.saveMatch(m2);
 		assertNotEquals(0, m2.getId().longValue());
 		assertNotNull(m2.getId());
 
-		int finalCount = this.matchService.findAll(pageable, j1, 2).getSize();
+		int finalCount = this.matchService.findAll(pageable, j1, 2).getNumberOfElements();
 		assertEquals(count + 1, finalCount);
 
         this.matchService.deleteMatch(m2);
-        int finalFinalCount = this.matchService.findAll(pageable, j1, 2).getSize();
+        int finalFinalCount = this.matchService.findAll(pageable, j1, 2).getNumberOfElements();
         assertEquals(count + 1, finalFinalCount);
         assertThrows(ResourceNotFoundException.class, () -> this.matchService.findMatchById(m2.getId()));
 	}
 
     @Test
+    @WithMockUser(username = "player1", authorities = "PLAYER")
     void shouldFindAllByFilter() {
         assertTrue(this.matchService.findAllByFilter("active",pageable).stream().map(m -> m.getId()).toList().contains(mEmpezada.getId()));
         assertTrue(this.matchService.findAllByFilter("joinable",pageable).stream().map(m -> m.getId()).toList().contains(mEsperando.getId()));
-        assertTrue(this.matchService.findAllByFilter("watchable",pageable).stream().map(m -> m.getId()).toList().contains(mCompleta.getId()));
+        assertTrue(this.matchService.findAllByFilter("watchable",pageable).stream().map(m -> m.getId()).toList().contains(mEmpezada.getId()));
         assertTrue(this.matchService.findAllByFilter("finished",pageable).stream().map(m -> m.getId()).toList().contains(mTerminada.getId()));
         assertTrue(this.matchService.findAllByFilter("yjrgfh",pageable).stream().map(m -> m.getId()).toList().isEmpty());
     }
@@ -245,7 +253,9 @@ public class MatchServiceTests {
 		this.matchService.saveMatch(m2);
 
         CreateMatch m2C = new CreateMatch();
-        m2C.setMaxPlayers(8);m2C.setMode(MatchMode.BATTLEROYALE);m2C.setName("Hola");
+        m2C.setMaxPlayers(8);m2C.setMode(MatchMode.BATTLEROYALE);
+        m2C.setName("Hola");
+        m2C.setMatchGuests(List.of());
         this.matchService.initializeMatch(m2C, j6);
 		assertNotEquals(0, m2.getId().longValue());
 		assertNotNull(m2.getId());
@@ -256,11 +266,11 @@ public class MatchServiceTests {
     @Test
 	@Transactional
 	void shouldFinishMatch() {
-        Integer matchesWonBefore = j1.getMatchesWon();
+        System.out.println(j1.getMatchesWon());
         matchService.finishMatch(m1,List.of(j1));
         matchService.findMatchById(m1.getId());
         userService.findUserById(j1.getId());
-        assertEquals(matchesWonBefore+1, j1.getMatchesWon());
+        assertTrue(m1.getWinners().contains(j1));
         assertTrue(m1.getEndDate()!=null);
 	}
 

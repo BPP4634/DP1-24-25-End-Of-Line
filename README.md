@@ -1,23 +1,13 @@
-# React Petclinic
-Small project based on spring-petclinic for teaching SPA architectures with react, java and spring developer for teaching DP1 at the Software Engineering degree of University of Sevilla.
+# END OF LINE
+Game based on the movie Tron, where you need to be the last man standing as to get the victory.
 
-This is a fork of https://github.com/spring-projects/spring-petclinic  The main changes that have been performed were:
-- Trimming several parts of the application to keep the example low
-- Reorganize some parts of the code according to best practices introduced in the course
-- Modifying the Controllers to work as RestControllers creating several API endpoings
-- Modifying the security configuration to use JWT
-- Creating a React frontend.
-
-## Understanding the Spring Petclinic application  backend with a few diagrams
-<a href="https://speakerdeck.com/michaelisvy/spring-petclinic-sample-application">See the presentation here</a>
-
-## Running petclinic backend locally
-Petclinic is a [Spring Boot](https://spring.io/guides/gs/spring-boot) application built using [Maven](https://spring.io/guides/gs/maven/). You can build a jar file and run it from the command line:
+## Running End of line backend locally
+End of line is a [Spring Boot](https://spring.io/guides/gs/spring-boot) application built using [Maven](https://spring.io/guides/gs/maven/). You can build a jar file and run it from the command line:
 
 
 ```
-git clone https://github.com/gii-is-DP1/spring-petclinic.git
-cd spring-petclinic
+git clone https://github.com/gii-is-DP1/DP1-2024-2025--l2-03.git
+cd dp1-2024-2025--l2-03
 ./mvnw package
 java -jar target/*.jar
 ```
@@ -33,10 +23,10 @@ Or you can run it from Maven directly using the Spring Boot Maven plugin. If you
 ```
 ## Database configuration
 
-In its default configuration, Petclinic uses an in-memory database (H2) which
+In its default configuration, End of line uses an in-memory database (H2) which
 gets populated at startup with data. The INSERTs are specified in the file data.sql.
 
-## Working with React Petclinic in your IDE
+## Working with React End of line in your IDE
 
 ### Prerequisites
 The following items should be installed in your system:
@@ -54,7 +44,7 @@ The following items should be installed in your system:
 
 1) On the command line
 ```
-git clone https://github.com/gii-is-DP1/spring-petclinic.git
+git clone https://github.com/gii-is-DP1/DP1-2024-2025--l2-03.git
 ```
 2) Inside Eclipse or STS
 ```
@@ -68,13 +58,13 @@ Then either build on the command line `./mvnw generate-resources` or using the E
 In the main menu, choose `File -> Open` and select the Petclinic [pom.xml](pom.xml). Click on the `Open` button.
 
 CSS files are generated from the Maven build. You can either build them on the command line `./mvnw generate-resources`
-or right click on the `spring-petclinic` project then `Maven -> Generates sources and Update Folders`.
+or right click on the `spring-endofline` project then `Maven -> Generates sources and Update Folders`.
 
-A run configuration named `PetClinicApplication` should have been created for you if you're using a recent Ultimate
-version. Otherwise, run the application by right clicking on the `PetClinicApplication` main class and choosing
-`Run 'PetClinicApplication'`.
+A run configuration named `GameApplication` should have been created for you if you're using a recent Ultimate
+version. Otherwise, run the application by right clicking on the `GameApplication` main class and choosing
+`Run 'GameApplication'`.
 
-4) Navigate to Petclinic
+4) Navigate to End of Line
 Visit [http://localhost:8080/swagger-ui/index.html](http://localhost:8080/swagger-ui/index.html) in your browser.
 
 
@@ -82,15 +72,15 @@ Visit [http://localhost:8080/swagger-ui/index.html](http://localhost:8080/swagge
 
 |Spring Boot Configuration | Class or Java property files  |
 |--------------------------|---|
-|The Main Class | [PetClinicApplication](https://github.com/gii-is-DP1/spring-petclinic/blob/master/src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java) |
-|Properties Files | [application.properties](https://github.com/gii-is-DP1/spring-petclinic/blob/master/src/main/resources) |
+|The Main Class | [GameApplication](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/blob/main/src/main/java/es/us/dp1/l2_03_24_25/endofline/GameApplication.java) |
+|Properties Files | [application.properties](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/blob/main/src/main/resources/application.properties) |
 
 
 ## Starting the frontend
 
-The Spring Petclinic is implemented with a React frontend in the folder named "frontend".
+The Spring End of line is implemented with a React frontend in the folder named "frontend".
 You can start the development server to see frontend using the command (maybe you should use the command npm insall prior to this):
 ```
 npm start
 ```
-You can then access the PetClinic frontend at [http://localhost:3000](http://localhost:3000)
+You can then access the End of line frontend at [http://localhost:3000](http://localhost:3000)

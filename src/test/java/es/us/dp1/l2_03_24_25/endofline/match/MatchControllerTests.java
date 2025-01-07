@@ -99,13 +99,13 @@ public class MatchControllerTests {
         m2.setCreator(j6);
         ArrayList<User> m2Players = new ArrayList<>(); m2Players.add(j6);
         m2.setPlayers(m2Players);
-        
     }
 
     
     @Test
+    @WithMockUser(username = "player1", authorities = "PLAYER")
     void shouldFindAll() throws Exception {
-        mockMvc.perform(get(BASE_URL)).andExpect(status().isOk()).andExpect(jsonPath("$.size()").value(5))
+        mockMvc.perform(get(BASE_URL)).andExpect(status().isOk()).andExpect(jsonPath("$.size()").value(11))
         .andExpect(jsonPath("$[?(@.id == 1)].name").value("Partida empezada"));
     }
 

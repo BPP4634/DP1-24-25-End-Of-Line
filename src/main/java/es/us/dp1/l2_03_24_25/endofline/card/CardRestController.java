@@ -82,7 +82,7 @@ public class CardRestController {
 
     @PatchMapping(value = "/matches/{matchId}/users/{userId}")
     public ResponseEntity<List<CardResponseDTO>> changeTurn(
-            @RequestBody @Valid List<CardRequestDTO> newcardRequestDTOs,
+            @RequestBody(required = false) @Valid List<CardRequestDTO> newcardRequestDTOs,
             @PathVariable("matchId") Integer matchId,
             @PathVariable("userId") Integer userId) {
         // Formato de ejemplo: localhost:8000/api/v1/cards/matches/200/users/12
