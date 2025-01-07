@@ -97,9 +97,9 @@ public class IsolatedUserServiceTests {
 
     @Test
     public void shouldOrderPlayersForRoundNumberGreaterThanOne() {
-        when(cs.getLastCardPlaced(m2, u1)).thenReturn(c1);
-        when(cs.getLastCardPlaced(m2, u2)).thenReturn(c2);
-        when(cs.getLastCardPlaced(m2, u3)).thenReturn(c3);
+        when(cs.getLastCardPlaced(m2, u1, true)).thenReturn(c1);
+        when(cs.getLastCardPlaced(m2, u2, true)).thenReturn(c2);
+        when(cs.getLastCardPlaced(m2, u3, true)).thenReturn(c3);
         List<User> orderedPlayers = us.orderPlayers(m2, List.of(u1, u2, u3));
         assertEquals(orderedPlayers, List.of(u3, u2, u1));
     }

@@ -52,7 +52,7 @@ public class User extends BaseEntity {
 	@Formula("(SELECT COUNT(mw.match_id) FROM matches_winners mw WHERE mw.winners_id=id)")
 	Integer matchesWon;
 
-	@Formula("(SELECT COUNT(mp.match_id) FROM matches_players mp WHERE mp.players_id=id)")
+	@Formula("(SELECT COUNT(mp.match_id) FROM matches_players mp WHERE mp.players_id=id AND (SELECT m.start_date FROM matches m WHERE m.id=mp.match_id) IS NOT NULL)")
 	Integer matchesPlayed;
 
 	//No se calcula como matchesPlayed-matchesWon porque hay que tener en cuenta los empates
@@ -61,7 +61,7 @@ public class User extends BaseEntity {
 
 	Set<Integer> matchesSpectated = new HashSet<>();
 	
-	@Formula("(SELECT COUNT(3-s.energy) FROM states s WHERE s.player_id=id)")
+	@Formula("(SELECT SUM(3-s.energy) FROM states s WHERE s.player_id=id)")
 	Integer totalEnergyUsed;
 
 	@Formula("(SELECT COUNT(c.id) FROM cards c WHERE c.player_id=id AND c.x IS NOT NULL)")

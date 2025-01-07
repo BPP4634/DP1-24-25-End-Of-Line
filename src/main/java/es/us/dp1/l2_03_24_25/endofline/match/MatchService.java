@@ -235,10 +235,8 @@ public class MatchService {
                         allCardsPlaced, state);
                 state.setEnergyType(null);
                 if (match.getMode().equals(MatchMode.COOPERATIVE)) {
-                    state.setEnergyType(EnergyType.JUMP_TEAMMATE);
                     playerHasPossiblePositionsUsingJumpTeamMate = checkPossiblePositionsForCooperative(match, player,
-                            allCardsPlaced, state);
-                    state.setEnergyType(null);
+                            allCardsPlaced);
                 }
             }
             if ((!playerHasPossiblePositions && round <= 2)
@@ -277,7 +275,11 @@ public class MatchService {
 
     private Boolean checkPossiblePositions(Match match, User p, List<Card> allCardsPlaced, State state) {
         Boolean playerHasPossiblePositions = true;
-        Card lastPlacedCard = cardService.getLastCardPlaced(match, p);
+        Boolean ultima = true;
+        if (state.getEnergyType()!=null && state.getEnergyType().equals(EnergyType.REVERSE)) {
+            ultima = false;
+        }
+        Card lastPlacedCard = cardService.getLastCardPlaced(match, p, ultima);
         Integer rotationLPC = lastPlacedCard.getRotation();
         Set<Integer> realOutputs = lastPlacedCard.getRawCard().getOutputs().stream().map(e -> (e + rotationLPC) % 4)
                 .collect(Collectors.toSet());
@@ -289,9 +291,9 @@ public class MatchService {
         return playerHasPossiblePositions;
     }
 
-    private Boolean checkPossiblePositionsForCooperative(Match match, User p, List<Card> allCardsPlaced, State state) {
+    private Boolean checkPossiblePositionsForCooperative(Match match, User p, List<Card> allCardsPlaced) {
         Boolean playerHasPossiblePositionsUsingJumpTeamMate = true;
-        Card lastPlacedCard = cardService.getLastCardPlaced(match, p);
+        Card lastPlacedCard = cardService.getLastCardPlaced(match, p, true);
         List<Card> allCardsPlacedOfSameColor = allCardsPlaced.stream()
                 .filter(e -> e.getColor().equals(lastPlacedCard.getColor())).collect(Collectors.toList());
         Integer rotationLPC = lastPlacedCard.getRotation();
@@ -339,10 +341,10 @@ public class MatchService {
             match.getWinners().addAll(losersOfWinnerTeam);
         }
         match.setEndDate(Date.from(Instant.now()));
-        Long gameDuration = (match.getStartDate().getTime()-match.getEndDate().getTime())/1000;
+        Long gameDuration = (match.getEndDate().getTime()-match.getStartDate().getTime())/1000;
         for (User player: match.getPlayers()) {
             player.setTotalPlayTime(player.getTotalPlayTime()+gameDuration);
-            if (gameDuration==null || gameDuration<player.getRecordGameTime()) {
+            if (player.getRecordGameTime()==null || gameDuration<player.getRecordGameTime()) {
                 player.setRecordGameTime(gameDuration);
             }
             userService.saveUser(player);
