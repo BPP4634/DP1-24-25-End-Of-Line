@@ -116,7 +116,6 @@ public class MatchServiceTests {
         m1.setMode(MatchMode.BATTLEROYALE);
         m1.setMaxPlayers(3);
         m1.setCreator(j1);
-        m1.setStartDate(new Date());
         ArrayList<User> m1Players = new ArrayList<>(); m1Players.add(j1);m1Players.add(j5);
         m1.setPlayers(m1Players);
         m1.setMatchGuests(List.of());
@@ -128,9 +127,10 @@ public class MatchServiceTests {
         m2.setMode(MatchMode.BATTLEROYALE);
         m2.setMaxPlayers(2);
         m2.setCreator(j6);
-        ArrayList<User> m2Players = new ArrayList<>(); m2Players.add(j6);
+        ArrayList<User> m2Players = new ArrayList<>(); m2Players.add(j6); m2Players.add(j1);
         m2.setPlayers(m2Players);
         m2.setMatchGuests(List.of());
+        m2.setStartDate(new Date());
 
         mEmpezada=matchService.findMatchById(1);
         mEsperando=matchService.findMatchById(2);
@@ -204,28 +204,28 @@ public class MatchServiceTests {
     @Test
 	@Transactional
 	void shouldSaveMatch() {
-		int count = this.matchService.findAll(pageable, j1, 2).getNumberOfElements();
+		long count = this.matchService.findAll(pageable, j1, 2).getTotalElements();
 		this.matchService.saveMatch(m2);
 		assertNotEquals(0, m2.getId().longValue());
 		assertNotNull(m2.getId());
 
-		int finalCount = this.matchService.findAll(pageable, j1, 2).getNumberOfElements();
+		long finalCount = this.matchService.findAll(pageable, j1, 2).getTotalElements();
 		assertEquals(count + 1, finalCount);
 	}
 
     @Test
 	@Transactional
 	void shouldDeleteMatch() {
-		int count = this.matchService.findAll(pageable, j1, 2).getNumberOfElements();
+		long count = this.matchService.findAll(pageable, j1, 2).getTotalElements();
 		this.matchService.saveMatch(m2);
 		assertNotEquals(0, m2.getId().longValue());
 		assertNotNull(m2.getId());
 
-		int finalCount = this.matchService.findAll(pageable, j1, 2).getNumberOfElements();
+		long finalCount = this.matchService.findAll(pageable, j1, 2).getTotalElements();
 		assertEquals(count + 1, finalCount);
 
         this.matchService.deleteMatch(m2);
-        int finalFinalCount = this.matchService.findAll(pageable, j1, 2).getNumberOfElements();
+        long finalFinalCount = this.matchService.findAll(pageable, j1, 2).getTotalElements();
         assertEquals(count + 1, finalFinalCount);
         assertThrows(ResourceNotFoundException.class, () -> this.matchService.findMatchById(m2.getId()));
 	}
@@ -266,12 +266,9 @@ public class MatchServiceTests {
     @Test
 	@Transactional
 	void shouldFinishMatch() {
-        System.out.println(j1.getMatchesWon());
-        matchService.finishMatch(m1,List.of(j1));
-        matchService.findMatchById(m1.getId());
-        userService.findUserById(j1.getId());
-        assertTrue(m1.getWinners().contains(j1));
-        assertTrue(m1.getEndDate()!=null);
+        matchService.finishMatch(m2,List.of(j1));
+        assertTrue(m2.getWinners().contains(j1));
+        assertTrue(m2.getEndDate()!=null);
 	}
 
     @Test

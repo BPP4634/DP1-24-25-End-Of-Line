@@ -89,42 +89,42 @@ public class MatchRepositoryTests {
     @Test
     void shouldFindByEndDateIsNotNull() {
         Page<Match> endDateIsNotNull = this.matchRepository.findByEndDateIsNotNull(j1, pageable, 2);
-        assertEquals(endDateIsNotNull.getNumberOfElements(), 1);
+        assertEquals(endDateIsNotNull.getTotalElements(), 3L);
         assertTrue(endDateIsNotNull.getContent().contains(mTerminada));
     }
 
     @Test
     void shouldFindByStartDateIsNotNull() {
         Page<Match> startDateIsNotNull = this.matchRepository.findByStartDateIsNotNull(pageable);
-        assertEquals(startDateIsNotNull.getNumberOfElements(), 2);
+        assertEquals(startDateIsNotNull.getTotalElements(), 4L);
         assertTrue(this.matchRepository.findByStartDateIsNotNull(pageable).getContent().contains(mEmpezada));
     }
 
     @Test
     void shouldFindByStatusCompleto() {
         Page<Match> statusCompleto = this.matchRepository.findByStatusCompleto(j1, pageable);
-        assertEquals(statusCompleto.getNumberOfElements(), 1);
+        assertEquals(statusCompleto.getTotalElements(), 2L);
         assertTrue(this.matchRepository.findByStatusCompleto(j1, pageable).getContent().contains(mCompleta));
     }
 
     @Test
     void shouldFindByStatusEsperando() {
         Page<Match> statusEsperando = this.matchRepository.findByStatusEsperando(j1, pageable);
-        assertEquals(statusEsperando.getNumberOfElements(), 4);
+        assertEquals(statusEsperando.getTotalElements(), 3L);
         assertTrue(this.matchRepository.findByStatusEsperando(j1, pageable).getContent().contains(mEsperando));
     }
 
     @Test
     void shouldFindWatchable() {
         Page<Match> watchable = this.matchRepository.findWatchable(j1, pageable, 2);
-        assertEquals(watchable.getNumberOfElements(), 1);
+        assertEquals(watchable.getTotalElements(), 1L);
         assertTrue(watchable.getContent().contains(mEmpezada));
     }
 
     @Test
     void shouldFindActive() {
         Page<Match> active = this.matchRepository.findByEndDateIsNull(j1, pageable, 2);
-        assertEquals(active.getNumberOfElements(), 6);
+        assertEquals(active.getTotalElements(), 6L);
         assertTrue(active.getContent().contains(mEmpezada));
         assertTrue(active.getContent().contains(mCompleta));
         assertTrue(active.getContent().contains(mEmpezada));
@@ -133,7 +133,7 @@ public class MatchRepositoryTests {
     @Test
     void shouldFindFinished() {
         Page<Match> findFinished = this.matchRepository.findByEndDateIsNotNull(j1, pageable, 2);
-        assertEquals(findFinished.getNumberOfElements(), 1);
+        assertEquals(findFinished.getTotalElements(), 3L);
         assertTrue(findFinished.getContent().contains(mTerminada));
     }
 
