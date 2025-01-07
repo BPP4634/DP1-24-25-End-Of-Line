@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.ArrayList;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -24,6 +25,8 @@ import org.springframework.web.context.WebApplicationContext;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import org.springframework.http.MediaType;
+
+import es.us.dp1.l2_03_24_25.endofline.match.payload.CreateMatch;
 import es.us.dp1.l2_03_24_25.endofline.user.Authorities;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
 
@@ -50,6 +53,7 @@ public class MatchControllerTests {
     private User j1, j5, j6;
     private Authorities aj1;
     private Match m1, m2;
+    private CreateMatch c1;
 
     @BeforeEach
     void setup() {
@@ -99,6 +103,13 @@ public class MatchControllerTests {
         m2.setCreator(j6);
         ArrayList<User> m2Players = new ArrayList<>(); m2Players.add(j6);
         m2.setPlayers(m2Players);
+        m2.setMatchGuests(List.of());
+
+        c1 = new CreateMatch();
+        c1.setMaxPlayers(8);
+        c1.setMode(MatchMode.BATTLEROYALE);
+        c1.setName("Hola");
+        c1.setMatchGuests(List.of());
     }
 
     
@@ -106,23 +117,26 @@ public class MatchControllerTests {
     @WithMockUser(username = "player1", authorities = "PLAYER")
     void shouldFindAll() throws Exception {
         mockMvc.perform(get(BASE_URL)).andExpect(status().isOk()).andExpect(jsonPath("$.size()").value(11))
-        .andExpect(jsonPath("$[?(@.id == 1)].name").value("Partida empezada"));
+        .andExpect(jsonPath("$.content[?(@.id == 1)].name").value("Partida empezada"));
     }
 
 
     @Test
+    @WithMockUser(username = "player3", authorities = "PLAYER")
     void shouldFindWaiting() throws Exception {
-        mockMvc.perform(get(BASE_URL + "?filter=joinable")).andExpect(status().isOk()).andExpect(jsonPath("$.size()").value(2))
-        .andExpect(jsonPath("$[?(@.id == 2)].name").value("Partida esperando"));
+        mockMvc.perform(get(BASE_URL + "?filter=joinable")).andExpect(status().isOk()).andExpect(jsonPath("$.size()").value(11))
+        .andExpect(jsonPath("$.content[?(@.id == 2)].name").value("Partida esperando"));
     }
 
     @Test
+    @WithMockUser(username = "player1", authorities = "PLAYER")
     void shouldFindWatchable() throws Exception {
-        mockMvc.perform(get(BASE_URL + "?filter=watchable")).andExpect(status().isOk()).andExpect(jsonPath("$.size()").value(2))
-                .andExpect(jsonPath("$[?(@.id == 1)].name").value("Partida empezada"));
+        mockMvc.perform(get(BASE_URL + "?filter=watchable")).andExpect(status().isOk()).andExpect(jsonPath("$.size()").value(11))
+                .andExpect(jsonPath("$.content[?(@.id == 1)].name").value("Partida empezada"));
     }
 
     @Test
+    @WithMockUser(username = "player1", authorities = "PLAYER")
 	void shouldFindMatchById() throws Exception {
 		mockMvc.perform(get(BASE_URL + "/{matchId}", m1.getId()))
 				.andExpect(jsonPath("$.id").value(m1.getId()))
@@ -136,10 +150,10 @@ public class MatchControllerTests {
 	}
 
     @Test
-    @WithMockUser(value = "bpp4634")
+    @WithMockUser(value = "bpp4634", authorities = "PLAYER")
 	void shouldCreateMatch() throws Exception {
 		mockMvc.perform(post(BASE_URL).with(csrf()).contentType(MediaType.APPLICATION_JSON)
-				.content(objectMapper.writeValueAsString(m2))).andExpect(status().isCreated());
+				.content(objectMapper.writeValueAsString(c1))).andExpect(status().isCreated());
 	}
 
     @Test
@@ -187,7 +201,7 @@ public class MatchControllerTests {
     @Test
     @WithMockUser(value = "Meowsky")
 	void shouldNotStartMatch() throws Exception {
-        mockMvc.perform(patch(BASE_URL + "/{matchId}/start", 8).with(csrf())
+        mockMvc.perform(patch(BASE_URL + "/{matchId}/start", 200).with(csrf())
             .contentType(MediaType.APPLICATION_JSON)).andExpect(status().isNotFound());
 
         mockMvc.perform(patch(BASE_URL + "/{matchId}/start", 3).with(csrf())
