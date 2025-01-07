@@ -32,8 +32,8 @@ INSERT INTO appusers(id,username,password,authority) VALUES (28,'Random','$2a$10
 INSERT INTO appusers(id,username,password,authority) VALUES (29,'Odysseus','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
 INSERT INTO appusers(id,username,password,authority) VALUES (30,'Jon Snow','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
 INSERT INTO appusers(id,username,password,authority) VALUES (31,'Penelope','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
-INSERT INTO appusers(id,username,password,authority) VALUES (32,'the_ultimate_lifeform','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
-INSERT INTO appusers(id,username,password,authority) VALUES (33,'FastestHedgehogAlive','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
+INSERT INTO appusers(id,username,password,authority,total_play_time,record_game_time) VALUES (32,'the_ultimate_lifeform','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2,71,105);
+INSERT INTO appusers(id,username,password,authority,total_play_time,record_game_time) VALUES (33,'FastestHedgehogAlive','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2,71,105);
 
 INSERT INTO appusers_friends(user_id,friends_id) VALUES (29,31), (31,29);
 
@@ -83,7 +83,13 @@ INSERT INTO matches(id,creator_id,max_players,end_date,start_date,name,mode,roun
     VALUES (7,30,8,null,null,'Battle of the bastards','COOPERATIVE',0,0);
 
 INSERT INTO matches(id,creator_id,max_players,end_date,start_date,name,mode,round,turn)
-    VALUES (8,32,8,null,null,'1 VS 1','BATTLEROYALE',0,0);
+    VALUES (8,32,8,'2025-01-07 17:00:22','2025-01-07 17:01:33','Escape from the city','BATTLEROYALE',3,0);
+
+INSERT INTO matches(id,creator_id,max_players,end_date,start_date,name,mode,round,turn)
+    VALUES (9,32,4,'2025-01-07 17:02:09','2025-01-07 17:02:44','Live and learn','BATTLEROYALE',2,1);
+
+INSERT INTO matches(id,creator_id,max_players,end_date,start_date,name,mode,round,turn)
+    VALUES (10,32,2,null,null,'1 VS 1','BATTLEROYALE',0,0);
 
 INSERT INTO matches_players(match_id,players_id) VALUES (1,4);
 INSERT INTO matches_players(match_id,players_id) VALUES (1,8);
@@ -108,11 +114,12 @@ INSERT INTO matches_players(match_id,players_id) VALUES (6,29);
 INSERT INTO matches_players(match_id,players_id) VALUES (7,30);
 INSERT INTO matches_players(match_id,players_id) VALUES (8,32);
 INSERT INTO matches_players(match_id,players_id) VALUES (8,33);
+INSERT INTO matches_players(match_id,players_id) VALUES (9,32);
+INSERT INTO matches_players(match_id,players_id) VALUES (9,33);
+INSERT INTO matches_players(match_id,players_id) VALUES (10,32);
+INSERT INTO matches_players(match_id,players_id) VALUES (10,33);
 
 INSERT INTO matches_match_guests(match_id,match_guests_id) VALUES (6,31);
-
-INSERT INTO matches_winners(match_id,winners_id) VALUES (4,10);
-
 
 /* 0 equivale a Norte, 1 equivale a Este, 2 equivale a Sur y 3 equivale a Oeste */
 
@@ -135,17 +142,43 @@ INSERT INTO raw_cards(id,valor,outputs) VALUES (8,5,ARRAY[0,1,3]);
 -- Carta inicial
 INSERT INTO raw_cards(id,valor,outputs) VALUES (9,null,ARRAY[0]);
 
--- Datos para partida empezada
+-- Datos para partidas empezada
 
-INSERT INTO matches_match_order(match_id,match_order_id) VALUES (1,8), (1,10), (1,4);
+INSERT INTO matches_winners(match_id,winners_id) VALUES (4,10);
+INSERT INTO matches_winners(match_id,winners_id) VALUES (8,32);
+INSERT INTO matches_winners(match_id,winners_id) VALUES (9,32);
+
+INSERT INTO matches_match_order(match_id,match_order_id) VALUES (1,8), (1,10), (1,4),
+                                                                (8,32), (8,33),
+                                                                (9,32), (9,33);
+
+INSERT INTO matches_losers(match_id,losers_id) VALUES (8,33), (9,33);
 
 INSERT INTO cards(id,match_id,player_id,raw_card_id) VALUES (4,1,4,1), (5,1,4,2), (6,1,4,3), (7,1,4,5), (19,1,4,5),
                                                             (9,1,8,1), (10,1,8,2), (11,1,8,3), (12,1,8,5), (21,1,8,5),
-                                                            (14,1,10,1), (15,1,10,2), (16,1,10,3), (17,1,10,5), (22,1,10,5);
+                                                            (14,1,10,1), (15,1,10,2), (16,1,10,3), (17,1,10,5), (22,1,10,5),
+
+                                                            (29,8,32,6), (38,8,32,4), (39,8,32,6),
+                                                            (32,8,33,1), (34,8,33,6), (35,8,33,7), (36,8,33,6), (37,8,33,3),
+
+                                                            (44,9,32,7), (47,9,32,7), (52,9,32,1),
+                                                            (43,9,33,3), (49,9,33,7), (51,9,33,1), (53,9,33,2);
+
 INSERT INTO cards(id,match_id,player_id,raw_card_id,rotation,y,x,placed_date) VALUES (1,1,4,9,0,2,3,'2022-02-11 22:22:01'), (8,1,4,5,0,1,3,'2022-02-11 22:22:04'),
                                                                                      (2,1,8,9,1,3,4,'2022-02-11 22:22:02'), (13,1,8,8,1,3,5,'2022-02-11 22:22:05'),
-                                                                                     (3,1,10,9,3,3,2,'2022-02-11 22:22:03'), (18,1,10,5,3,3,1,'2022-02-11 22:22:06');
+                                                                                     (3,1,10,9,3,3,2,'2022-02-11 22:22:03'), (18,1,10,5,3,3,1,'2022-02-11 22:22:06'),
+                                                                                     
+                                                                                     (23,8,32,9,0,3,2,'2025-01-07 17:00:22'), (25,8,32,7,0,0,2,'2025-01-07 17:01:26'), (26,8,32,3,1,0,3,'2025-01-07 17:01:31'), (27,8,32,5,0,0,2,'2025-01-07 17:00:48'), (28,8,32,5,0,1,2,'2025-01-07 17:01:23'), (54,8,32,2,2,1,3,'2025-01-07 17:01:33'),
+                                                                                     (24,8,33,9,0,3,4,'2025-01-07 17:00:22'), (30,8,33,2,0,1,4,'2025-01-07 17:01:10'), (31,8,33,4,0,0,4,'2025-01-07 17:01:12'), (33,8,33,8,0,2,4,'2025-01-07 17:01:05'),
 
-INSERT INTO states(id, energy, player_id, match_id, has_reloaded_hand) VALUES (1, 1, 4, 1, false);
-INSERT INTO states(id, energy, player_id, match_id, has_reloaded_hand, start_time) VALUES (2, 1, 8, 1, false, curdate()+curtime());
-INSERT INTO states(id, energy, player_id, match_id, has_reloaded_hand) VALUES (3, 1, 10, 1, false);
+                                                                                     (40,9,32,9,0,3,2,'2025-01-07 17:02:09'), (42,9,32,7,0,0,2,'2025-01-07 17:02:38'), (45,9,32,8,0,2,2,'2025-01-07 17:02:16'), (46,9,32,8,0,1,2,'2025-01-07 17:02:36'),
+                                                                                     (41,9,33,9,0,3,4,'2025-01-07 17:02:09'), (48,9,33,2,3,2,3,'2025-01-07 17:02:44'), (50,9,33,1,0,2,4,'2025-01-07 17:02:31');
+
+INSERT INTO states(id, energy, player_id, match_id, has_reloaded_hand) VALUES   (1, 1, 4, 1, false),
+                                                                                (3, 1, 10, 1, false);
+
+INSERT INTO states(id, energy, player_id, match_id, has_reloaded_hand, start_time) VALUES   (2, 1, 8, 1, false, curdate()+curtime()),
+                                                                                            (4, 3, 32, 8, true, '2025-01-07 17:01:26'),
+                                                                                            (5, 3, 33, 8, true, '2025-01-07 17:01:05'),
+                                                                                            (6, 3, 32, 9, false, '2025-01-07 17:02:31'),
+                                                                                            (7, 3, 33, 9, false, '2025-01-07 17:02:39');

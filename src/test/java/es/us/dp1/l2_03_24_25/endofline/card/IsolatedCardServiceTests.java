@@ -210,17 +210,15 @@ public class IsolatedCardServiceTests {
 
     @Test
     public void shouldGetLastCardPlaced() {
-        when(ss.getTurnOfPlayer(m1, u1)).thenReturn(s1);
         when(cr.findAllCardsPlacedOfPlayer(m1.getId(), u1.getId())).thenReturn(new ArrayList<>(List.of(c1, c2, c3)));
-        Card card = cs.getLastCardPlaced(m1, u1);
+        Card card = cs.getLastCardPlaced(m1, u1, true);
         assertEquals(card, c3);
     }
 
     @Test
     public void shouldPenultimateCardPlaced() {
-        when(ss.getTurnOfPlayer(m1, u1)).thenReturn(s2);
         when(cr.findAllCardsPlacedOfPlayer(m1.getId(), u1.getId())).thenReturn(new ArrayList<>(List.of(c1, c2, c3)));
-        Card card = cs.getLastCardPlaced(m1, u1);
+        Card card = cs.getLastCardPlaced(m1, u1, false);
         assertEquals(card, c2);
     }
 

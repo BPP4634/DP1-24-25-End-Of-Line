@@ -44,15 +44,12 @@ public class CardService {
     }
 
     @Transactional(readOnly = true)
-    public Card getLastCardPlaced(Match match, User player) {
+    public Card getLastCardPlaced(Match match, User player, Boolean ultima) {
         Card card;
-        State state = stateService.getTurnOfPlayer(match, player);
-        EnergyType energyType = state.getEnergyType();
         List<Card> allCardsPlacedOfPlayer = cardRepository.findAllCardsPlacedOfPlayer(match.getId(), player.getId());
         Integer chosenCard = allCardsPlacedOfPlayer.size() - 1;
-        if (energyType != null && energyType.equals(EnergyType.REVERSE)) {
+        if (!ultima) {
             card = allCardsPlacedOfPlayer.get(chosenCard - 1);
-            state.setEnergyType(null);
         } else {
             card = allCardsPlacedOfPlayer.get(chosenCard);
         }
@@ -111,9 +108,14 @@ public class CardService {
     @Transactional
     public Boolean validateTurn(List<Card> cards, Match match, User player) {
         List<Card> allCardsPlaced = getAllCards(match, true);
-        Card lastPlacedCard = getLastCardPlaced(match, player);
-        Integer boardSize = match.getBoardSize();
         State state = stateService.getTurnOfPlayer(match, player);
+        Boolean ultima = true;
+        if (state.getEnergyType()!=null && state.getEnergyType().equals(EnergyType.REVERSE)) {
+            ultima = false;
+            state.setEnergyType(null);
+        }
+        Card lastPlacedCard = getLastCardPlaced(match, player, ultima);
+        Integer boardSize = match.getBoardSize();
         LocalDateTime tiempoMaximo = state.getStartTime().plusSeconds(60);
         LocalDateTime tiempoReal = LocalDateTime.now();
         Integer maxNumberOfCardsToPlace = match.getMaxNumberOfCardsToPlaceByRound();
@@ -259,7 +261,9 @@ public class CardService {
         Set<Integer> possiblePositions = getImpossiblePositions(allCardsPlacedOfSameColor, lastPlacedCard, boardSize,
                 1);
         Set<Integer> impossiblePositions = getImpossiblePositions(allCardsPlaced, lastPlacedCard, boardSize, 2);
-        impossiblePositions.removeAll(possiblePositions);
+        possiblePositions.removeAll(impossiblePositions);
+        Set<Integer> res = new HashSet<>(List.of(0,1,2,3));
+        res.removeAll(possiblePositions);
         return impossiblePositions;
     }
 
