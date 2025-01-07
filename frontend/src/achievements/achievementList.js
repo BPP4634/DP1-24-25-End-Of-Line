@@ -37,11 +37,11 @@ export default function AchievementList() {
         case "VICTORIES":
             return user.matchesWon>=treshold;
         case "TOTAL_PLAY_TIME":
-            return 0>=treshold;
+            return user.totalPlayTime>=treshold;
         case "SPECTATOR":
             return user.matchesSpectated>=treshold;
         case "IN_GAME":
-            return 10<=treshold;
+            return user.recordGameTime<=treshold;
         case "ENERGY_USED":
             return user.totalEnergyUsed>=treshold;
         case "CARDS_PLACED":

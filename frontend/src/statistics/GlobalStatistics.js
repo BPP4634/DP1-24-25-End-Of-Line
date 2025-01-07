@@ -4,6 +4,7 @@ import '../static/css/lobby/lobby.css'
 import '../static/css/profile/profile.css'
 import useFetchState from "../util/useFetchState";
 import { useState } from "react";
+import { Table, Button } from "reactstrap";
 import getErrorModal from "../util/getErrorModal.js";
 
 export default function GlobalStatistics() {
@@ -15,7 +16,8 @@ export default function GlobalStatistics() {
         null,
         setMessage,
         setVisible);
-
+    const [detailsPlayed, setDetailsPlayed] = useState(false);
+    const [detailsWon, setDetailsWon] = useState(false);
     const modal = getErrorModal(setVisible, visible, message);
 
     function parsLista(list, action) {
@@ -54,28 +56,95 @@ export default function GlobalStatistics() {
         return res
     }
 
+    const showDetailsPlayed = () => {
+        setDetailsPlayed(!detailsPlayed);
+    }
+
+    const showDetailsWon = () => {
+        setDetailsWon(!detailsWon);
+    }
+
+    const matchesPlayedByPlayerList = globalstatistics.rankingOfMorePlayedGames==null? [] :
+    globalstatistics.rankingOfMorePlayedGames.map((player) => {
+        return (
+            <tr key={player.id}>
+                <td className='text-center'>{player.username}</td>
+                <td className='text-center'>{player.id}</td>
+                <td className='text-center'>{player.matchesPlayed}</td>
+            </tr>
+        );
+    });
+
+    const matchesWonByPlayerList = globalstatistics.rankingOfMoreWonGames==null? [] :
+    globalstatistics.rankingOfMoreWonGames.map((player) => {
+        return (
+            <tr key={player.id}>
+                <td className='text-center'>{player.username}</td>
+                <td className='text-center'>{player.id}</td>
+                <td className='text-center'>{player.matchesWon}</td>
+            </tr>
+        );
+    });
+
     return (
         <div className="profile-page-container">
-            <div className="vertically-centered">
-                <h1 className="text-center" style={{color: 'white'}}> Global Statistics </h1>
+            <div className="vertically-centered" style={{overflow: 'scroll' }}>
+                <h1 className="text-center" style={{color: 'white', marginTop: '100px'}}> Global Statistics </h1>
                 <br/>
                 <div className="table-dashboard">
-                <h3 className='text-center' style={{ color: 'white', marginTop: '5px', fontSize: '25px'}}>Matches played: {globalstatistics.totalMatchesPlayed}</h3>
-                <h3 className='text-center' style={{ color: 'white', marginTop: '5px', fontSize: '25px'}}>Average of matches played by player: {roundUp(globalstatistics.totalMatchesPlayed/globalstatistics.totalPlayers)}</h3>
-                <h3 className='text-center' style={{ color: 'white', marginTop: '5px', fontSize: '25px'}}>{parsLista(globalstatistics.playersThatPlayedMoreMatches,"played more matches")} with {parsElem(globalstatistics.maxMatchesPlayedByPlayer," match"," matches")} played</h3>
-                <h3 className='text-center' style={{ color: 'white', marginTop: '20px', fontSize: '25px'}}>{parsLista(globalstatistics.playersThatWonMoreMatches,"won more matches")} with {parsElem(globalstatistics.maxMatchesWonByPlayer," match"," matches")} won</h3>
-                <h3 className='text-center' style={{ color: 'white', marginTop: '20px', fontSize: '25px'}}>Average of players in matches: {roundUp(globalstatistics.avgNumberOfPlayersInMatch)}</h3>
-                <h3 className='text-center' style={{ color: 'white', marginTop: '5px', fontSize: '25px'}}>Average of players in battle royale matches: {roundUp(globalstatistics.avgNumberOfPlayersInBattleRoyale)}</h3>
-                <h3 className='text-center' style={{ color: 'white', marginTop: '5px', fontSize: '25px'}}>Average of players in cooperative matches: {roundUp(globalstatistics.avgNumberOfPlayersInCooperative)}</h3>
-                <h3 className='text-center' style={{ color: 'white', marginTop: '20px', fontSize: '25px'}}>Total number of placed cards: {globalstatistics.totalCardsPlacedInGame}</h3>
-                <h3 className='text-center' style={{ color: 'white', marginTop: '5px', fontSize: '25px'}}>Average of placed cards: {roundUp(globalstatistics.totalCardsPlacedInGame/globalstatistics.totalPlayers)}</h3>
-                <h3 className='text-center' style={{ color: 'white', marginTop: '5px', fontSize: '25px'}}>{parsLista(globalstatistics.playersThatPlacedMoreCards,"placed more cards")} with {parsElem(globalstatistics.maxCardsPlacedByPlayer," card"," cards")} placed</h3>
-                <h3 className='text-center' style={{ color: 'white', marginTop: '20px', fontSize: '25px'}}>Total played time by players: {parseSeconds(globalstatistics.totalPlayTimeByPlayer)}</h3>
-                <h3 className='text-center' style={{ color: 'white', marginTop: '5px', fontSize: '25px'}}>Average of played time by player: {parseSeconds(Math.floor(globalstatistics.totalPlayTimeByPlayer/globalstatistics.totalPlayers))}</h3>
-                <h3 className='text-center' style={{ color: 'white', marginTop: '5px', fontSize: '25px'}}>{parsLista(globalstatistics.playersThatPlayedMoreTime,"played more time")} with {parseSeconds(globalstatistics.maxPlayTimeByPlayer)} played</h3>
-                <h3 className='text-center' style={{ color: 'white', marginTop: '5px', fontSize: '25px'}}>{parsLista(globalstatistics.playersThatPlayedFaster,"played faster")} with {parseSeconds(globalstatistics.minTimeByPlayerInOneMatch)} played</h3>
+                <h3 className='text-center' style={{ color: 'white', marginTop: '5px', fontSize: '20px'}}>Matches played: {globalstatistics.totalMatchesPlayed}</h3>
+                <h3 className='text-center' style={{ color: 'white', marginTop: '5px', fontSize: '20px'}}>Average of matches played by player: {roundUp(globalstatistics.totalMatchesPlayed/globalstatistics.totalPlayers)}</h3>
+                <h3 className='text-center' style={{ color: 'white', marginTop: '5px', fontSize: '20px'}}>{parsLista(globalstatistics.playersThatPlayedMoreMatches,"played more matches")} with {parsElem(globalstatistics.maxMatchesPlayedByPlayer," match"," matches")} played</h3>
+                <h3 className='text-center' style={{ color: 'white', marginTop: '20px', fontSize: '20px'}}>{parsLista(globalstatistics.playersThatWonMoreMatches,"won more matches")} with {parsElem(globalstatistics.maxMatchesWonByPlayer," match"," matches")} won</h3>
+                <h3 className='text-center' style={{ color: 'white', marginTop: '20px', fontSize: '20px'}}>Average of players in matches: {roundUp(globalstatistics.avgNumberOfPlayersInMatch)}</h3>
+                <h3 className='text-center' style={{ color: 'white', marginTop: '5px', fontSize: '20px'}}>Average of players in battle royale matches: {roundUp(globalstatistics.avgNumberOfPlayersInBattleRoyale)}</h3>
+                <h3 className='text-center' style={{ color: 'white', marginTop: '5px', fontSize: '20px'}}>Average of players in cooperative matches: {roundUp(globalstatistics.avgNumberOfPlayersInCooperative)}</h3>
+                <h3 className='text-center' style={{ color: 'white', marginTop: '20px', fontSize: '20px'}}>Total number of placed cards: {globalstatistics.totalCardsPlacedInGame}</h3>
+                <h3 className='text-center' style={{ color: 'white', marginTop: '5px', fontSize: '20px'}}>Average of placed cards: {roundUp(globalstatistics.totalCardsPlacedInGame/globalstatistics.totalPlayers)}</h3>
+                <h3 className='text-center' style={{ color: 'white', marginTop: '5px', fontSize: '20px'}}>{parsLista(globalstatistics.playersThatPlacedMoreCards,"placed more cards")} with {parsElem(globalstatistics.maxCardsPlacedByPlayer," card"," cards")} placed</h3>
+                <h3 className='text-center' style={{ color: 'white', marginTop: '20px', fontSize: '20px'}}>Total played time by players: {parseSeconds(globalstatistics.totalPlayTimeByPlayer)}</h3>
+                <h3 className='text-center' style={{ color: 'white', marginTop: '5px', fontSize: '20px'}}>Average of played time by player: {parseSeconds(Math.floor(globalstatistics.totalPlayTimeByPlayer/globalstatistics.totalPlayers))}</h3>
+                <h3 className='text-center' style={{ color: 'white', marginTop: '5px', fontSize: '20px'}}>{parsLista(globalstatistics.playersThatPlayedMoreTime,"played more time")} with {parseSeconds(globalstatistics.maxPlayTimeByPlayer)} played</h3>
+                <h3 className='text-center' style={{ color: 'white', marginTop: '5px', fontSize: '20px'}}>{parsLista(globalstatistics.playersThatPlayedFaster,"played faster")} with {parseSeconds(globalstatistics.minTimeByPlayerInOneMatch)} played</h3>
                 {modal}
                 </div>
+                <h1 className="text-center" style={{color: 'white'}}> Rankings </h1>
+                <h3 className='text-center'>
+                    {!detailsPlayed && <Button className="text-center"
+                        onClick={showDetailsPlayed}> (Show ranking of played games)
+                    </Button>}
+                    {detailsPlayed && <Button className="text-center" outline
+                        onClick={showDetailsPlayed}> (Hide ranking of played games)
+                    </Button>}
+                </h3>
+                {detailsPlayed && <Table aria-label="clinics" className="mt-4">
+                        <thead>
+                            <tr>
+                                <th className='text-center'>Player</th>
+                                <th className='text-center'>Id</th>
+                                <th className='text-center'>Matches played</th>
+                            </tr>
+                        </thead>
+                        <tbody>{matchesPlayedByPlayerList}</tbody>
+                </Table>}
+                <h3 className='text-center'>
+                    {!detailsWon && <Button className="text-center"
+                        onClick={showDetailsWon}> (Show ranking of won games)
+                    </Button>}
+                    {detailsWon && <Button className="text-center" outline
+                        onClick={showDetailsWon}> (Hide ranking of won games)
+                    </Button>}
+                </h3>
+                {detailsWon && <Table aria-label="clinics" className="mt-4">
+                        <thead>
+                            <tr>
+                                <th className='text-center'>Player</th>
+                                <th className='text-center'>Id</th>
+                                <th className='text-center'>Matches won</th>
+                            </tr>
+                        </thead>
+                        <tbody>{matchesWonByPlayerList}</tbody>
+                </Table>}
             </div>
         </div>
     )

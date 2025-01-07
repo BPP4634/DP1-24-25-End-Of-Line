@@ -2,6 +2,7 @@ package es.us.dp1.l2_03_24_25.endofline.statistic;
 
 import java.util.List;
 
+import es.us.dp1.l2_03_24_25.endofline.user.UserDTO;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -44,6 +45,10 @@ public class GlobalStatistics {
     Long minTimeByPlayerInOneMatch;
     
     List<String> playersThatPlayedFaster;
+
+    List<UserDTO> rankingOfMorePlayedGames;
+
+    List<UserDTO> rankingOfMoreWonGames;
 
     
 }

@@ -49,11 +49,11 @@ public class UserDTO {
         this.matchesWon = u.getMatchesWon();
         this.matchesPlayed = u.getMatchesPlayed();
         this.matchesLost = u.getMatchesLost();
-        this.matchesSpectated = u.getMatchesSpectated();
+        this.matchesSpectated = u.getMatchesSpectated()!=null?u.getMatchesSpectated().size():0;
         this.totalEnergyUsed = u.getTotalEnergyUsed();
         this.totalCardsPlaced = u.getTotalCardsPlaced();
         this.totalPlayTime = u.getTotalPlayTime();
-        this.recordGameTime = u.getRecordGameTime();
+        this.recordGameTime = u.getRecordGameTime() != null? u.getRecordGameTime():Long.MAX_VALUE;
         this.friends = u.getFriends() != null ? u.getFriends().stream().map(f->f.getUsername()).collect(Collectors.toSet()) : null;
         this.friendRequests = u.getFriendRequests() != null ? u.getFriendRequests().stream().map(f->f.getUsername()).collect(Collectors.toSet()) : null;
         this.online = u.getOnline() != null ? u.getOnline() : null;

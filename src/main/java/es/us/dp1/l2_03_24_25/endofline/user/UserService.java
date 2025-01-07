@@ -229,4 +229,11 @@ public class UserService {
 		user.setOnline(false);
 		userRepository.save(user);
 	}
+
+	@Transactional
+	public User userSpectateMatch(User user, Integer matchId) throws DataAccessException {
+		user.getMatchesSpectated().add(matchId);
+		userRepository.save(user);
+		return user;
+	}
 }

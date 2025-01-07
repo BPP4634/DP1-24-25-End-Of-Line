@@ -66,6 +66,12 @@ public interface UserRepository extends CrudRepository<User, Integer> {
 	@Query("SELECT u.username FROM User u WHERE u.recordGameTime = (SELECT MAX(u2.recordGameTime) FROM User u2)")
 	List<String> findPlayersThatPlayedFaster();
 
+	@Query("SELECT u FROM User u ORDER BY u.matchesPlayed DESC")
+	List<User> findOrderByMatchesPlayedDesc();
+
+	@Query("SELECT u FROM User u ORDER BY u.matchesWon DESC")
+	List<User> findOrderByMatchesWonDesc();
+
 	// @Query("DELETE FROM Player o WHERE o.user.id = :userId")
 	// @Modifying
 	// void deletePlayerRelation(int userId);

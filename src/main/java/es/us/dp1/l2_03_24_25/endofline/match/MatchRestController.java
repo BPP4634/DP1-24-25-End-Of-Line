@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.us.dp1.l2_03_24_25.endofline.auth.payload.response.MessageResponse;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.AccessDeniedException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.InvalidMatchStartException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.LessThanZeroMatch;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.MoreThanOneMatchException;
@@ -31,6 +32,7 @@ import es.us.dp1.l2_03_24_25.endofline.exceptions.NotTheUserException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
 import es.us.dp1.l2_03_24_25.endofline.match.payload.CreateMatch;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
+import es.us.dp1.l2_03_24_25.endofline.user.UserDTO;
 import es.us.dp1.l2_03_24_25.endofline.user.UserService;
 import es.us.dp1.l2_03_24_25.endofline.util.AuxForPageable;
 import es.us.dp1.l2_03_24_25.endofline.util.RestPreconditions;
@@ -170,5 +172,24 @@ class MatchRestController {
         matchService.removePlayerFromMatch(match, playerToRemove, actualPlayer);
         return new ResponseEntity<>(new MessageResponse("Player deleted from match!"), HttpStatus.OK);
     }
+
+    @PatchMapping(value = "{matchId}/spectate/{userId}")
+	@ResponseStatus(HttpStatus.OK)
+	public ResponseEntity<UserDTO> spectateMatch(
+			@PathVariable("userId") Integer userId,
+			@PathVariable("matchId") Integer matchId) {
+		User user = userService.findUserById(userId);
+        Match match = matchService.findMatchById(matchId);
+        User currentUser = userService.findCurrentUser();
+        if (match == null) {
+            throw new LessThanZeroMatch("The match does not exists");
+        } else if (currentUser.getId().equals(userId) && (match.getPlayers().stream().allMatch(p -> p.getFriends().contains(currentUser)))) {
+			user = userService.userSpectateMatch(currentUser, matchId);
+		} else {
+			throw new AccessDeniedException();
+		}
+		UserDTO userUpdated = new UserDTO(user);
+		return new ResponseEntity<>(userUpdated, HttpStatus.OK);
+	}
 
 }
