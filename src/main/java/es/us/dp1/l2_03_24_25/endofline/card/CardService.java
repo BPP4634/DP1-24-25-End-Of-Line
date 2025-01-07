@@ -141,7 +141,7 @@ public class CardService {
                     if (isValidTurn) {
                         cardRepository.save(card);
                         lastPlacedCard = card;
-                        isValidTurn = cards.indexOf(c) == cards.size() - 1 ? true : false;
+                        isValidTurn = (cards.indexOf(c) == cards.size() - 1 && isValidTurn) ? true : false;
                         if (desp == 2) {
                             state.setEnergyType(null);
                         }

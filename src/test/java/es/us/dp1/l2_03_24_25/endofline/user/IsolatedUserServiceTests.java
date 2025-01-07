@@ -110,15 +110,7 @@ public class IsolatedUserServiceTests {
         List<User> orderedPlayers = us.orderPlayers(m1, List.of(u1, u2, u3));
         assertEquals(orderedPlayers, List.of(u3, u2, u1));
     }
-
-    @Test
-    public void shouldFindAllNoFollowingUsers() {
-        when(ur.findAllNoFollowingUsers(u1.getId(), pageable)).thenReturn(new PageImpl<>(List.of(u2)));
-        Page<User> noFriends = us.getAllNoFriendsOfMinePageable(u1, PageRequest.of(0, 10));
-        assertFalse(noFriends.getContent().contains(u1));
-        assertTrue(noFriends.getContent().contains(u2));
-    }
-
+    
     @Test
     public void shouldFindAllFriends() {
         when(ur.findAllFriends(u1.getId(), pageable)).thenReturn(new PageImpl<>(List.of(u2, u3)));

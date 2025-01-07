@@ -21,9 +21,6 @@ public interface UserRepository extends CrudRepository<User, Integer> {
 	@Query("SELECT u FROM User u WHERE u.authority.authority = :auth")
 	Iterable<User> findAllByAuthority(String auth);
 
-	@Query("SELECT u FROM User u WHERE u.id != :userId AND u NOT IN (SELECT f FROM User us INNER JOIN us.friends f WHERE us.id = :userId)")
-	Page<User> findAllNoFollowingUsers(Integer userId, Pageable pageable);
-
 	@Query("SELECT u.friends FROM User u WHERE u.id = :userId")
 	Page<User> findAllFriends(Integer userId, Pageable pageable);
 
