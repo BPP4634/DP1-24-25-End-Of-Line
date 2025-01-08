@@ -1,33 +1,20 @@
-/* eslint-disable no-unused-vars */
 import { Player } from "./player"
 import { Card } from "./card"
 import { Point } from "./point"
-/* eslint-enable */
-import { mod } from "./utils"
 import { updateAllInfoFromPlayer, updateStateOfPlayer, sendMovesToBackend } from "../../util/auxiliaryAPICalls"
 import { getAllCardsPlaced } from "../../util/auxiliaryAPICalls"
 
-/**
- * 
- */
+const LAST_CARD = 1
+const PENULTIMATE_CARD = 2
+
 export class Match {
     id
     name
 
-    /**
-     * Board size
-     */
     size
 
-    /**
-     * The board is represented by an array of size*size Card objects.
-     * The first element is the top left corner and the last element is the bottom rigth corner.
-     */
     board
 
-    /**
-     * Array of the players of the match.
-     */
     players
 
     idOfActualPlayer
@@ -59,17 +46,9 @@ export class Match {
     }
 
     setCard(pos, card) {
-        if (pos.x >= this.size || pos.y >= this.size) {
-            throw new Error(`index out of bounds (board size is ${this.size})`)
-        }
-
         this.board[this.getIndex(pos)] = card
     }
 
-    /**
-     * Las cartas deben estar ordenadas según se añadieron al tablero,
-     * con las cartas de inicio al principio.
-     */
     loadBoard(cards) {
         cards.forEach(c => {
             
@@ -78,14 +57,14 @@ export class Match {
             const player = this.players.find(p => p.id === c.player.id)
             if(!this.board[this.getIndex(new Point(c.x, c.y))])
                 if (!player) {
-                    // Es una carta de inicio
+                    // Es una carta de inicio (inicializar usuario)
                     const player = new Player(c.player.id, new Point(c.x, c.y))
                     player.username = c.player.username
                     player.color = c.color
                     this.players.push(player)
                     this.setCard(new Point(c.x, c.y), card)
                 } else {
-                    // Otra carta
+                    // Es otra carta (hacer movimiento)
                     this.makeMove(player.id, new Point(c.x, c.y), card, false)
                 }
         })
@@ -97,12 +76,14 @@ export class Match {
         this.setCard(pos, isNewMove ? card.rotate(card.rotation / 90) : card)
         
         const truePlacedDate = new Date()
+        //Se le suma una hora ya que JS devuelve 1 hora menos de la debida, por el huso horario
         truePlacedDate.setHours(truePlacedDate.getHours()+1)
         
         card.placedDate = truePlacedDate.toJSON();
 
         const player = this.getPlayerById(playerId)
         player.history.push(pos)
+
         if(isNewMove){
             player.placed.push({ card, pos })
             
@@ -120,28 +101,23 @@ export class Match {
         return Promise.resolve()
     }
 
-    //Index indica si quieres la última carta (1) o la penúltima (2) TODO: reformatear a constante
-    getLastCardOfPlayer(playerId, index) {
+    getLastCardOfPlayer(playerId, offset) {
         const player = this.getPlayerById(playerId);
-
-        if (!player) {
-            throw new Error(`player with id ${playerId} is not in the match`)
-        }
-
-        return this.board[this.getIndex(player.getPosition(index))]
+        return this.board[this.getIndex(player.getPosition(offset))]
     }
 
+    //Las posiciones son recogidas en una lista con valores: [posición, rotación]
     getLegalPositions(isUsingReverse) {
         const playerId = this.idOfActualPlayer
         const player = this.getPlayerById(playerId)
 
-        const index = isUsingReverse && this.round > 2? 2:1;
+        const offset = isUsingReverse && this.round > 2? PENULTIMATE_CARD:LAST_CARD;
 
-        const lastCard = this.getLastCardOfPlayer(playerId, index);
+        const lastCard = this.getLastCardOfPlayer(playerId, offset);
 
         const positions = lastCard.outputs.map(dir => {
             return [
-                player.getPosition(index).go(dir, this.size),
+                player.getPosition(offset).go(dir, this.size),
                 dir // Rotación que hay que aplicarle a la carta cuando se coloque
             ]
         })
@@ -149,6 +125,7 @@ export class Match {
         const validPositions = []
         let cardObstacle, playerOfObstacle, cardBypass, positionBypass
 
+        //Comprobación para validar movimientos y/o saltar compañeros
         for(let pos of positions){
             cardObstacle = this.board[this.getIndex(pos[0])]
             if(cardObstacle === null){
@@ -199,6 +176,7 @@ export class Match {
         }
     }
 
+    //Método para solo modificar el objeto en caso de un cambio significativo
     async updateMatch(newMatchData){
         let changed = false
 
@@ -230,16 +208,11 @@ export class Match {
         return Promise.resolve()
     }
 
+    //Debido a que no se puede comprobar dos listas con el operador ===, se debe usar este método
     static areListOfPlayersEquals(list1, list2){
-
         if(!list1) list1 = []
         if(!list2) list2 = []
-        if(list1.map((p) => p.id).join(',') === list2.map((p) => p.id).join(',')){
-            return true
-        }
-        else {
-            return false
-        }
+        return list1.map((p) => p.id).join(',') === list2.map((p) => p.id).join(',')
     }
 
 

@@ -29,7 +29,7 @@ export default function PlayerList({ match }) {
         const colorImage = match.mode === "COOPERATIVE" ? symbolColoring["J" + (playerIdInGame > Math.ceil(match.players.length / 2) ? 2 : 1)] : symbolColoring["J" + playerIdInGame];
     
         return (
-            <tr className='table-players'>
+            <tr key={player.id} className='table-players'>
                 <td className='text-center'>{'J' + playerIdInGame}</td>
                 <td className='svg-center'><img src={colorImage}/></td>
                 <td className="text-center">{player.username} {isTableRowCreator ? "(Creator)" : ""}</td>
@@ -56,7 +56,7 @@ export default function PlayerList({ match }) {
                 <h1>Lobby</h1>
                 <h3>Ready to win?</h3>
                 <br />
-                {match && <Table hover='true'>
+                {match && <Table hover={true}>
                     <thead className='table-players'>
                         <tr>
                             <th className='text-center'>Player ID</th>

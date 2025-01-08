@@ -2,33 +2,33 @@ import {
     Table, Button
 } from "reactstrap";
 import tokenService from "../services/token.service";
-import useFetchState from "../util/useFetchState";
 import { Link } from "react-router-dom";
 import "../static/css/achievements/achievements.css";
 import deleteFromList from "./../util/deleteFromList";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import getErrorModal from "./../util/getErrorModal";
 import jwt_decode from "jwt-decode";
+import { getAllAchievements, getOwnUser } from "../util/auxiliaryAPICalls";
 
 export default function AchievementList() {
     const imgnotfound = "https://cdn-icons-png.flaticon.com/512/5778/5778223.png";
     const jwt = tokenService.getLocalAccessToken();
     const [message, setMessage] = useState(null);
-    const [visible, setVisible] = useState(false);
+    const [isErrorVisible, setIsErrorVisible] = useState(false);
     const [alerts, setAlerts] = useState([]);
-    const [achievements, setAchievements] = useFetchState(
-        [],
-        `/api/v1/achievements`,
-        jwt
-    );
-    const userJWT = tokenService.getUser()
-    const [user,] = useFetchState(
-            [],
-            `/api/v1/users/${userJWT.id}`,
-            jwt,
-            setMessage,
-            setVisible);
 
+    const [achievements, setAchievements] = useState([])
+    const [user, setUser] = useState([])
+
+    useEffect(() => {
+        getAllAchievements()
+            .then((a) => setAchievements(a))
+            .catch((errMsg) =>  { setMessage(errMsg); setIsErrorVisible(true) })
+        getOwnUser()
+            .then((u) => setUser(u))
+            .catch((errMsg) =>  { setMessage(errMsg); setIsErrorVisible(true) })
+    }, [])
+    
     //TODO: finish this
     const accomplishedAchievement = (metric, treshold) => {
         switch (metric) {
@@ -88,9 +88,9 @@ export default function AchievementList() {
                                     a.id,
                                     [achievements, setAchievements],
                                     [alerts, setAlerts],
-                                    { modal },
+                                    { modal: errorModal },
                                     setMessage,
-                                    setVisible
+                                    setIsErrorVisible
                                 )
                             }
                         >
@@ -101,31 +101,34 @@ export default function AchievementList() {
             </tr>
         );
     });
-    const modal = getErrorModal(setVisible, visible, message);
+    const errorModal = getErrorModal(setIsErrorVisible, isErrorVisible, message);
     return (
-        <div className="achievements-page-container">
-            <h1 className="text-center" style={{ color: 'white', marginTop: '20px' }}>Achievements</h1>
-            <div>
-                <Table aria-label="achievements" className="mt-4">
-                    <thead>
-                        <tr>
-                            <th className="text-center">Name</th>
-                            <th className="text-center">Description</th>
-                            <th className="text-center">Image</th>
-                            <th className="text-center">Threshold</th>
-                            <th className="text-center">Metric</th>
-                            <td className="text-center">Accomplished</td>
-                            {isAdmin && <th className="text-center">Actions</th>}
-                        </tr>
-                    </thead>
-                    <tbody>{achievementList}</tbody>
-                </Table>
+        <>
+            {errorModal}
+            <div className="achievements-page-container">
+                <h1 className="text-center" style={{ color: 'white', marginTop: '20px' }}>Achievements</h1>
+                <div>
+                    <Table aria-label="achievements" className="mt-4">
+                        <thead>
+                            <tr>
+                                <th className="text-center">Name</th>
+                                <th className="text-center">Description</th>
+                                <th className="text-center">Image</th>
+                                <th className="text-center">Threshold</th>
+                                <th className="text-center">Metric</th>
+                                <td className="text-center">Accomplished</td>
+                                {isAdmin && <th className="text-center">Actions</th>}
+                            </tr>
+                        </thead>
+                        <tbody>{achievementList}</tbody>
+                    </Table>
+                </div>
+                {isAdmin && <Button outline color="success" >
+                    <Link
+                        to={`/achievements/new`} className="btn sm"
+                        style={{ textDecoration: "none"}}>Create achievement</Link>
+                </Button>}
             </div>
-            {isAdmin && <Button outline color="success" >
-                <Link
-                    to={`/achievements/new`} className="btn sm"
-                    style={{ textDecoration: "none" }}>Create achievement</Link>
-            </Button>}
-        </div>
+        </>
     );
 }

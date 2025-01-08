@@ -9,7 +9,6 @@ export default function WinnerNotification({ isVisible, handleExit }) {
     useEffect(() => {
         const audio = new Audio(lolAudio);
         if (isVisible) {
-            console.log("Hola")
             audio.play();
         } else {
             audio.pause();

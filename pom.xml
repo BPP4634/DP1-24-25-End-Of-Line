@@ -37,22 +37,17 @@
 
 	<developers>
 		<developer>
-			<id>MJBM</id>
-			<name>Manuel Jesus Benito Merchan</name>
-			<email>manbenmer1@alum.us.es</email>
-			<properties>
-				<picUrl>/pfps/MBMPFP.jpg</picUrl>
-			</properties>
-		</developer>
-		<developer>
 			<id>JJMC</id>
 			<name>Jose Javier Moran Corbacho</name>
 			<email>josmorcor3@alum.us.es</email>
 		</developer>
 		<developer>
 			<id>FFN</id>
-			<name>Francisco Fernandez Noguerol</name>
+			<name>Francisco Fernández Noguerol</name>
 			<email>frafernog@alum.us.es</email>
+			<properties>
+				<picUrl>/pfps/FFNPFP.jpg</picUrl>
+			</properties>
 		</developer>
 		<developer>
 			<id>BGA</id>
@@ -60,19 +55,6 @@
 			<email>beagutara@alum.us.es</email>
 			<properties>
 				<picUrl>/pfps/BGAPFP.jpg</picUrl>
-			</properties>
-		</developer>
-		<developer>
-			<id>MAZ</id>
-			<name>Manuel Alcaraz Zambrano</name>
-			<email>manalczam@alum.us.es</email>
-		</developer>
-		<developer>
-			<id>EGN</id>
-			<name>Esteban Gomez Navarro</name>
-			<email>estgomnav@alum.us.es</email>
-			<properties>
-				<picUrl>/pfps/EGNPFP.jpg</picUrl>
 			</properties>
 		</developer>
 	</developers>

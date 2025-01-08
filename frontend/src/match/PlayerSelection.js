@@ -39,7 +39,7 @@ export default function PlayerSelection({ match, playerSelectedState, autoWatchS
 
         const isSelected = playerSelected && playerSelected.id === player.id
 
-        return <h4 className='players-button' style={{cursor: autoWatch ? "default": "pointer", backgroundColor: isSelected ? "red" : "transparent"}} onClick={() => handlePlayerClick(player)}>{player.username}</h4>
+        return <h4 key={"Watch: " + player.id} className='players-button' style={{cursor: autoWatch ? "default": "pointer", backgroundColor: isSelected ? "red" : "transparent"}} onClick={() => handlePlayerClick(player)}>{player.username}</h4>
     })
 
     const errorModal = getErrorModal(setIsErrorVisible, isErrorVisible, message)
@@ -48,9 +48,9 @@ export default function PlayerSelection({ match, playerSelectedState, autoWatchS
         <>
             {errorModal}
             <div className='players-container'>
-                <h4 className='match-players-text'>Watch players</h4>
-                <SwitchButton idLabel='autoWatch' inputState={autoWatchState}/>
-                <div className="watch-players-container" style={{ gridTemplateColumns: "auto auto", filter: autoWatchState[0] ? "blur(10px)" : "none"}}>
+                <h4 key={"players-title"} className='match-players-text'>Watch players</h4>
+                <SwitchButton key={"switch-autowatch"} idLabel='autoWatch' inputState={autoWatchState}/>
+                <div key={"watch-players-container"} className="watch-players-container" style={{ gridTemplateColumns: "auto auto", filter: autoWatchState[0] ? "blur(10px)" : "none"}}>
                     {playersToWatch}
                 </div>
             </div>

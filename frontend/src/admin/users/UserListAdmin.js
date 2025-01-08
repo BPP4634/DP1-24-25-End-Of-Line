@@ -52,7 +52,7 @@ export default function UserListAdmin() {
               color="primary"
               aria-label={"edit-" + user.id}
               tag={Link}
-              to={"/users/" + user.id}
+              to={"/profile/" + user.id + "/edit"}
             >
               Edit
             </Button>

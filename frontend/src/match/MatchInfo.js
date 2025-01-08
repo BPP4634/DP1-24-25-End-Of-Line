@@ -3,11 +3,7 @@ import arrowImage from "../static/images/misc/down_arrow.svg"
 import useBlinkingEffect from "./MatchLogic/useBlinkingEffect.js"
 
 export default function MatchInfo({ match }) {
-
-    //TODO: dividir en 2 componentes
-
     
-
     const actualPlayers = match.players.length - match.losers.length;
 
     const blinkingEffect = useBlinkingEffect()
@@ -16,7 +12,7 @@ export default function MatchInfo({ match }) {
         const isPlayerTurn = index === match.turn;
         const hasPlayerLost = match.losers.some((loser) => loser.id === player.id)
         return (
-            <div className='match-order-player'>
+            <div key={"MatchOrder: " + player.id} className='match-order-player'>
                 <h5 className='match-order-player-text' style={{ textDecoration: hasPlayerLost ? "line-through" : "none" }}>
                     {index + 1}.- {player.username}
                 </h5>
@@ -28,8 +24,8 @@ export default function MatchInfo({ match }) {
     return (
         <>
             <div className='match-order-container'>
-                <h4 className='match-round-text'>Round {match.round}</h4>
-                <h4 className='match-players-text'>{actualPlayers} of {match.players.length} players left</h4>
+                <h4 key={"round"} className='match-round-text'>Round {match.round}</h4>
+                <h4 key={"players-left"} className='match-players-text'>{actualPlayers} of {match.players.length} players left</h4>
             </div>
             <div className="match-order-container">
                 <h4 className='match-order-title'>Match flow</h4>

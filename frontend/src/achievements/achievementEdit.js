@@ -1,16 +1,15 @@
-import { useState } from "react";
-import tokenService from "../services/token.service";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Form, Input, Label } from "reactstrap";
 import getErrorModal from "./../util/getErrorModal";
 import getIdFromUrl from "./../util/getIdFromUrl";
-import useFetchState from "./../util/useFetchState";
 import { useNavigate } from "react-router-dom";
-const jwt = tokenService.getLocalAccessToken();
+import { createAchievement, editAchievement, getAchievementInfo } from "../util/auxiliaryAPICalls";
 export default function AchievementEdit() {
   const id = getIdFromUrl(2);
+  const isCreating = id === "new";
   const emptyAchievement = {
-    id: id === "new" ? null : id,
+    id: null,
     name: "",
     description: "",
     badgeImage: "",
@@ -19,59 +18,39 @@ export default function AchievementEdit() {
     actualDescription: ""
   };
   const [message, setMessage] = useState(null);
-  const [visible, setVisible] = useState(false);
-  const [achievement, setAchievement] = useFetchState(
-    emptyAchievement,
-    `/api/v1/achievements/${id}`,
-    jwt,
-    setMessage,
-    setVisible,
-    id
-  );
-  const modal = getErrorModal(setVisible, visible, message);
-  const navigate = useNavigate();
+  const [isErrorVisible, setIsErrorVisible] = useState(false);
+  const [achievement, setAchievement] = useState(emptyAchievement);
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    getAchievementInfo(id)
+      .then((a) => setAchievement(a))
+      .catch((errMsg) => { setMessage(errMsg); setIsErrorVisible(true) })
+  }, [])
+  const errorModal = getErrorModal(setIsErrorVisible, isErrorVisible, message);
+
   function handleSubmit(event) {
     event.preventDefault();
-    fetch(
-      "/api/v1/achievements" + (achievement.id ? "/" + achievement.id : ""),
-      {
-        method: achievement.id ? "PUT" : "POST",
-        headers: {
-          Authorization: `Bearer ${jwt}`,
-          Accept: "application/json",
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(achievement),
-      }
-    )
-      .then((response) => response.text())
-      .then((data) => {
-        if (data === "")
-          navigate("/achievements");
-        else {
-          let json = JSON.parse(data);
-          if (json.message) {
-            setMessage(JSON.parse(data).message);
-            setVisible(true);
-          } else
-            navigate("/achievements");
-        }
-      })
-      .catch((message) => alert(message));
+    const action = !isCreating ? editAchievement(achievement.id, achievement) : createAchievement(achievement)
+    action
+    .then(() => navigate('/achievements'))
+    .catch((errMsg) => { setMessage(errMsg); setIsErrorVisible(true) });
   }
+
   function handleChange(event) {
     const target = event.target;
     const value = target.value;
     const name = target.name;
     setAchievement({ ...achievement, [name]: value });
   }
+
   return (
     <div className="auth-page-container">
       <h2 className="text-center">
-        {achievement.id ? "Edit Achievement" : "Add Achievement"}
+        {!isCreating ? "Edit Achievement" : "Add Achievement"}
       </h2>
       <div className="auth-form-container">
-        {modal}
+        {errorModal}
         <Form onSubmit={handleSubmit}>
           <div className="custom-form-input">
             <Label for="name" className="custom-form-input-label">

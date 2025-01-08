@@ -8,7 +8,8 @@ import "../static/css/match/lose.css"
 
 export default function LoserNotification({ isVisible, setIsVisible, handleExit, handleSpectate }) {
 
-    
+    const SPECTATE = 0
+    const EXIT = 1
 
     useEffect(() => {
         const criticSound = new Audio(critic);
@@ -23,11 +24,10 @@ export default function LoserNotification({ isVisible, setIsVisible, handleExit,
         }
     }, [isVisible]);
 
-    //TODO: cambiar el index por una constante para indicar si es la pantalla de salida o la de espectear
     function handleAnyClick(index){
         setIsVisible(false);
         switch(index){
-            case 0: handleSpectate(); break;
+            case SPECTATE: handleSpectate(); break;
             default: handleExit(); break;
         }
     }
@@ -38,8 +38,8 @@ export default function LoserNotification({ isVisible, setIsVisible, handleExit,
                 <div className="losing">
                     <img src={youDied} style={{ marginBottom: "100px", width: "17%" }} />
                     <div className="buttons">
-                        <img src={respawn} style={{ cursor: "pointer", width: "135%" }} onClick={() => handleAnyClick(0)}/>
-                        <img src={tittle} style={{ cursor: "pointer", width: "135%" }} onClick={() => handleAnyClick(1)} />
+                        <img src={respawn} style={{ cursor: "pointer", width: "135%" }} onClick={() => handleAnyClick(SPECTATE)}/>
+                        <img src={tittle} style={{ cursor: "pointer", width: "135%" }} onClick={() => handleAnyClick(EXIT)} />
                     </div>
                 </div>
             )}

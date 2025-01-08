@@ -46,7 +46,7 @@ export default function CreateMatch() {
 
     useEffect(() => {
         retrieveUserIsPlaying(navigate)
-    })
+    }, [])
 
     const errorModal = getErrorModal(setIsErrorVisible, isErrorVisible, message)
 

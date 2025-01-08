@@ -24,12 +24,14 @@ export default async function updateMatchState(matchState, matchId, jwt, current
                 .then((cards) => {
                     newMatch.loadBoard(cards);
                     if(isPlaying){
-                        return updateAllInfoFromPlayer(newMatch, ownPlayerId)
+                        return updateAllInfoFromPlayer(newMatch, ownPlayerId).then(() => {
+                            const playerPlaying = newMatch.playerPlaying;
+                            if (playerPlaying.id !== ownPlayerId){
+                                return updateAllInfoFromPlayer(newMatch, playerPlaying.id);
+                            }
+                        })
                     }
-                    const playerPlaying = newMatch.playerPlaying;
-                    if (playerPlaying.id !== ownPlayerId){
-                        return updateAllInfoFromPlayer(newMatch, playerPlaying.id);
-                    }
+                    
                 })
                 .then(() => {
                     setMatch(newMatch)

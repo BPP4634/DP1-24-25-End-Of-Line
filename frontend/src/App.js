@@ -10,7 +10,6 @@ import Login from "./auth/login";
 import Logout from "./auth/logout";
 import tokenService from "./services/token.service";
 import UserListAdmin from "./admin/users/UserListAdmin";
-import UserEditAdmin from "./admin/users/UserEditAdmin";
 import SwaggerDocs from "./public/swagger";
 import Dashboard from "./dashboard";
 import DeveloperList from "./developers";
@@ -19,13 +18,12 @@ import AchievementEdit from "./achievements/achievementEdit";
 import Lobby from "./lobby";
 import CreateMatch from "./dashboard/CreateMatch";
 import Match from "./match/index";
-import UserEdit from "./profile/userEdit";
 import Profile from "./profile/profile";
 import Social from "./social";
 import FriendList from "./social/FriendList";
 import GlobalStatistics from "./statistics/GlobalStatistics";
 import FriendRequestList from "./social/FriendRequestList";
-
+import UserEdit from "./profile/UserEdit";
 
 function ErrorFallback({ error, resetErrorBoundary }) {
     return (
@@ -58,7 +56,7 @@ function App() {
             adminRoutes = (
                 <>
                     <Route path="/users" exact={true} element={<PrivateRoute><UserListAdmin /></PrivateRoute>} />
-                    <Route path="/users/:username" exact={true} element={<PrivateRoute><UserEditAdmin /></PrivateRoute>} />
+                    <Route path="/users/new" exact={true} element={<PrivateRoute><UserEdit /></PrivateRoute>} />
                     <Route path="/achievements/" exact={true} element={<PrivateRoute><AchievementList /></PrivateRoute>} />
                     <Route path="/achievements/:achievementId" exact={true} element={<PrivateRoute><AchievementEdit /></PrivateRoute>} />
                 </>)

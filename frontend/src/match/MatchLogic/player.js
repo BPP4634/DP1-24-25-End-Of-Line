@@ -7,19 +7,13 @@ export class Player {
     start
     startTime
     hasReloadedHand
-    /**
-     * The list of points where the player has put a card.
-     */
+
     history
 
     hand
     placed
 
     constructor(id, start) {
-        if (!id) {
-            throw new Error(`id can't be empty`)
-        }
-
         this.id = id
         this.start = start
         this.energy = 3

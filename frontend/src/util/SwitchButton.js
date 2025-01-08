@@ -6,9 +6,10 @@ export default function SwitchButton({ idLabel, inputState }){
     }
 
     return (
-        <div className="container">
-            <div className="toggle-switch">
+        <div key={"toggle-container"} className="container">
+            <div key={"toggle-switch"} className="toggle-switch">
                 <input
+                    key={"checkbox"}
                     type="checkbox"
                     className="checkbox"
                     name={idLabel}
@@ -16,9 +17,9 @@ export default function SwitchButton({ idLabel, inputState }){
                     checked={inputState[0]}
                     onChange={handleInputClick}
                 />
-                <label className="label" htmlFor={idLabel}>
-                    <span className="inner" />
-                    <span className="switch" />
+                <label key={"label"} className="label" htmlFor={idLabel}>
+                    <span key={"inner"} className="inner" />
+                    <span key={"switch"} className="switch" />
                 </label>
             </div>
         </div>

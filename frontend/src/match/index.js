@@ -33,12 +33,6 @@ export default function MatchApp() {
     const navigate = useNavigate();
     const currentUser = tokenService.getUser();
 
-    /*
-    if (!isPlaying) {
-        spectateMatch(matchId,currentUser.id)
-    }
-    */
-
     //Estado para la partida y los mensajes del chat
     const [match, setMatch] = useState(null);
     const [chat, setChat] = useState([]);
@@ -92,6 +86,9 @@ export default function MatchApp() {
     
     useEffect(() => {
         retrieveUserIsPlaying(navigate, matchId, page, !isPlaying);
+        if (!isPlaying) {
+            spectateMatch(matchId,currentUser.id)
+        }
     }, []);
 
     useEffect(() => {
@@ -158,7 +155,7 @@ export default function MatchApp() {
     }
 
     const energyOptions = listOfEnergies.map((energy) => {
-        return <Button color="success" onClick={() => toggleEnergySelectedWithValue(energy)}>{beautifyEnergy(energy)}</Button>
+        return <Button key={energy} color="success" onClick={() => toggleEnergySelectedWithValue(energy)}>{beautifyEnergy(energy)}</Button>
     })
 
     const errorModal = getErrorModal(setIsErrorVisible, isErrorVisible, message)

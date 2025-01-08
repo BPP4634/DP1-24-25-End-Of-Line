@@ -16,9 +16,10 @@ async function createRequestNoDataBack(uri, method, body) {
             headers: {
                 "Content-Type": "application/json",
                 Authorization: `Bearer ${jwt}`,
-                Accept: "application/json"
+                Accept: "application/json",
+                "Content-Type": "application/json"
             },
-            body: body
+            body: JSON.stringify(body)
         }).then((r) => {
             if(r.ok){
                 return r
@@ -46,7 +47,7 @@ async function createRequestWithDataBack(uri, method, body){
 }
 
 export async function sendMovesToBackend(match, playerId, cards){
-    return await createRequestNoDataBack("/api/v1/cards/matches/" + match.id + "/users/" + playerId, "PATCH", JSON.stringify(cards))
+    return await createRequestNoDataBack("/api/v1/cards/matches/" + match.id + "/users/" + playerId, "PATCH", cards)
     .then(async () => {
         return await getMatchById(match.id).then((m) => {
             
@@ -121,6 +122,14 @@ export async function getMatchOfMine(){
     return await createRequestWithDataBack(`/api/v1/matches/users/${userJWT.id}?filter=started`, "GET").catch(() => { return Promise.reject("An error ocurred when fetching the match you are in!") })
 }
 
+export async function getMatchesPlayedOfMine(playerId){
+    return await createRequestWithDataBack(`/api/v1/matches/users/${playerId}?filter=played`, "GET")
+}
+
+export async function getMatchesCreatedOfMine(playerId){
+    return await createRequestWithDataBack(`/api/v1/matches/users/${playerId}?filter=created`, "GET")
+}
+
 export async function getMessagesOfMatch(matchId){
     return await createRequestWithDataBack(`/api/v1/comments/matches/${matchId}`, "GET").catch(() => { return Promise.reject("An error ocurred when trying to get all the messages of this match") })
 }
@@ -166,11 +175,11 @@ export async function denyFriendRequestOf(playerId){
 }
 
 export async function createComment(matchId, playerId, comment){
-    return await createRequestNoDataBack(`/api/v1/comments/matches/${matchId}/users/${playerId}`, "POST", JSON.stringify(comment)).catch(() => { return Promise.reject("An error ocurred when uploading your comment") })
+    return await createRequestNoDataBack(`/api/v1/comments/matches/${matchId}/users/${playerId}`, "POST", comment).catch(() => { return Promise.reject("An error ocurred when uploading your comment") })
 }
 
 export async function createMatch(newMatch){
-    return await createRequestWithDataBack("/api/v1/matches", "POST", JSON.stringify(newMatch)).catch(() => { return Promise.reject("An error ocurred when creating this match") })
+    return await createRequestWithDataBack("/api/v1/matches", "POST", newMatch).catch(() => { return Promise.reject("An error ocurred when creating this match") })
 }
 
 export async function createFriendRequest(body) {
@@ -184,5 +193,49 @@ export async function createFriendRequest(body) {
 }
 
 export async function spectateMatch(matchId, userId){
-    return await createRequestWithDataBack(`/${matchId}/spectate/${userId}`, "PATCH").catch(() => { return Promise.reject("An error ocurred when spectating this match") })
+    return await createRequestNoDataBack(`/${matchId}/spectate/${userId}`, "PATCH").catch(() => { return Promise.reject("An error ocurred when spectating this match") })
+}
+
+export async function editUser(userId, user){
+    return await createRequestNoDataBack("/api/v1/users/" + userId, "PUT", user).catch(() => { return Promise.reject("That modification wasn`t posible, we're sorry") })
+}
+
+export async function createUser(user){
+    return await createRequestNoDataBack("/api/v1/users", "POST", user).catch(() => { return Promise.reject("You shall not pa.. EJEM; You shall not create this user") })
+}
+
+export async function getUserById(userId){
+    return await createRequestWithDataBack(`/api/v1/users/${userId}`, "GET").catch(() => { return Promise.reject("Your info was not visible by you (what?)") })
+}
+
+export async function getOwnUser(){
+    return await getUserById(userJWT.id)
+}
+
+export async function getAllAuthorities(){
+    return await createRequestWithDataBack(`/api/v1/users/authorities`, "GET").catch(() => { return Promise.reject("Backend didn't help us when trying to fetch all types of authorities") })
+}
+
+export async function getAllAchievements(){
+    return await createRequestWithDataBack(`/api/v1/achievements`, "GET").catch(() => { return Promise.reject("Oopsies, We could't get the achievements for you") })
+}
+
+export async function getAchievementInfo(achievementId){
+    return await createRequestWithDataBack(`/api/v1/achievements/${achievementId}`, "GET").catch(() => { return Promise.reject("An error ocurred when trying to visualize an achievement") })
+}
+
+export async function editAchievement(achievementId, achievement){
+    return await createRequestNoDataBack("/api/v1/achievements/" + achievementId, "PUT", achievement).catch(() => { return Promise.reject("Something wrong happened when editing this achievement") })
+}
+
+export async function createAchievement(achievement){
+    return await createRequestNoDataBack("/api/v1/achievements", "POST", achievement).catch(() => { return Promise.reject("Something wrong happened when creating this achievement") })
+}
+
+export async function getStatistics(){
+    return await createRequestWithDataBack(`/api/v1/statistics`, "GET")
+}
+
+export async function getAllDevelopers(){
+    return await createRequestWithDataBack(`/api/v1/developers`, "GET")
 }

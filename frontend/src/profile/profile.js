@@ -1,41 +1,36 @@
-import tokenService from "../services/token.service";
 import "../static/css/profile/profile.css";
 import { Button } from "reactstrap";
 import { useNavigate } from 'react-router-dom';
 import '../App.css';
 import '../static/css/lobby/lobby.css'
 import '../static/css/profile/profile.css'
-import useFetchState from "../util/useFetchState";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import getErrorModal from "../util/getErrorModal.js";
 import { Table } from "reactstrap";
 import getIdFromUrl from "./../util/getIdFromUrl";
+import { getMatchesCreatedOfMine, getMatchesPlayedOfMine, getUserById } from "../util/auxiliaryAPICalls.js";
 
 export default function Profile() {
     const id = getIdFromUrl(2)
-    const jwt = tokenService.getLocalAccessToken();
     const [message, setMessage] = useState(null);
-    const [visible, setVisible] = useState(false);
+    const [isErrorVisible, setIsErrorVisible] = useState(false);
     const [details, setDetails] = useState(false);
     const [detailsCreated, setDetailsCreated] = useState(false);
-    const [matchesPlayed,] = useFetchState(
-        [],
-        `/api/v1/matches/users/${id}?filter=played`,
-        jwt,
-        setMessage,
-        setVisible);
-    const [matchesCreated,] = useFetchState(
-        [],
-        `/api/v1/matches/users/${id}?filter=created`,
-        jwt,
-        setMessage,
-        setVisible);
-    const [user,] = useFetchState(
-        [],
-        `/api/v1/users/${id}`,
-        jwt,
-        setMessage,
-        setVisible);
+    const [matchesPlayed, setMatchesPlayed] = useState([])
+    const [matchesCreated, setMatchesCreated] = useState([])
+    const [user, setUser] = useState([])
+
+    useEffect(() => {
+        getUserById(id)
+            .then((u) => setUser(u))
+            .catch((errMsg) => { setMessage(errMsg); setIsErrorVisible(true) })
+        getMatchesPlayedOfMine(id)
+            .then((mp) => setMatchesPlayed(mp))
+            .catch((errMsg) => { setMessage(errMsg); setIsErrorVisible(true) })
+        getMatchesCreatedOfMine(id)
+            .then((mc) => setMatchesCreated(mc))
+            .catch((errMsg) => { setMessage(errMsg); setIsErrorVisible(true) })
+    }, [])
     const [alerts,] = useState([]);
 
     const matchesPlayedList = matchesPlayed.map((match) => {
@@ -64,7 +59,7 @@ export default function Profile() {
         );
     });
 
-    const modal = getErrorModal(setVisible, visible, message);
+    const errorModal = getErrorModal(setIsErrorVisible, isErrorVisible, message);
 
     const showDetails = () => {
         setDetails(!details);
@@ -100,83 +95,87 @@ export default function Profile() {
         return res
     }
 
+    //TODO: arreglar scroll (se cortan las cosas)
+
     return (
-        <div className="profile-page-container">
-            <div className="vertically-centered">
-            <h1 className="text-center" style={{color: 'white'}}> Profile of {user.username} </h1>
-                <br/>
+        <>
+            {errorModal}
+            <div className="profile-page-container">
+                <div className="vertically-centered">
+                    <h1 className="text-center" style={{color: 'white', marginTop: "40px"}}> Profile of {user.username} </h1>
+                    <br/>
+                    <div className="table-dashboard">
+                    <h3 className='text-center' style={{ color: 'white', marginTop: '30px'}}>Matches Played: {matchesPlayedList.length}</h3>
+                    <h3 className='text-center'>
+                        {!details && <Button className="text-center"
+                            onClick={showDetails}> (Click to show details)
+                        </Button>}
+                        {details && <Button className="text-center" outline
+                            onClick={showDetails}> (Click to hide details)
+                        </Button>}
+                    </h3>
+                    {alerts.map((a) => a.alert)}
+                    <div>
+                        {details && < Table aria-label="clinics" className="mt-4">
+                            <thead>
+                                <tr>
+                                    <th className='text-center'>Match name</th>
+                                    <th className='text-center'>Creator</th>
+                                    <th className='text-center'>Game mode</th>
+                                    <th className='text-center'>State</th>
+                                    <th className='text-center'>Players</th>
+                                </tr>
+                            </thead>
+                            <tbody>{matchesPlayedList}</tbody>
+                        </Table>}
+                    </div>
+                </div>
                 <div className="table-dashboard">
-                <h3 className='text-center' style={{ color: 'white', marginTop: '30px'}}>Matches Played: {matchesPlayedList.length}</h3>
-                <h3 className='text-center'>
-                    {!details && <Button className="text-center"
-                        onClick={showDetails}> (Click to show details)
-                    </Button>}
-                    {details && <Button className="text-center" outline
-                        onClick={showDetails}> (Click to hide details)
-                    </Button>}
-                </h3>
-                {alerts.map((a) => a.alert)}
-                {modal}
-                <div>
-                    {details && < Table aria-label="clinics" className="mt-4">
-                        <thead>
-                            <tr>
-                                <th className='text-center'>Match name</th>
-                                <th className='text-center'>Creator</th>
-                                <th className='text-center'>Game mode</th>
-                                <th className='text-center'>State</th>
-                                <th className='text-center'>Players</th>
-                            </tr>
-                        </thead>
-                        <tbody>{matchesPlayedList}</tbody>
-                    </Table>}
+                    <h3 className="text-center" style={{ color: 'white' }}>Matches Created: {matchesCreatedList.length}</h3>
+                    <h3 className='text-center'>
+                        {!detailsCreated && <Button className="text-center"
+                            onClick={showDetailsCreated}> (Click to show details)
+                        </Button>}
+                        {detailsCreated && <Button className="text-center" outline
+                            onClick={showDetailsCreated}> (Click to hide details)
+                        </Button>}
+                    </h3>
+                    {alerts.map((a) => a.alert)}
+                    {errorModal}
+                    <div>
+                        {detailsCreated && <Table aria-label="clinics" className="mt-4">
+                            <thead>
+                                <tr>
+                                    <th className='text-center'>Match name</th>
+                                    <th className='text-center'>Creator</th>
+                                    <th className='text-center'>Game mode</th>
+                                    <th className='text-center'>State</th>
+                                    <th className='text-center'>Players</th>
+                                </tr>
+                            </thead>
+                            <tbody>{matchesCreatedList}</tbody>
+                        </Table>}
+                    <h3 className="text-center" style={{ color: 'white' }}>Matches spectated: {user.matchesSpectated}</h3>
+                    <h3 className="text-center" style={{ color: 'white' }}>Total energy used: {user.totalEnergyUsed}</h3>
+                    <h3 className="text-center" style={{ color: 'white' }}>Total cards placed: {user.totalCardsPlaced}</h3>
+                    <h3 className="text-center" style={{ color: 'white' }}>Total played time: {parseSeconds(user.totalPlayTime)}</h3>
+                    {user.recordGameTime<2562047788015215/(60*60) && <h3 className="text-center" style={{ color: 'white' }}>Fastest match: {parseSeconds(user.recordGameTime)}</h3>}
+                    </div>
+                    <div className="hero-div">
+                        <h3 style={{ color: 'white' }}>Matches won: {user.matchesWon}</h3>
+                        <h3 style={{ color: 'white' }}>Matches lost: {user.matchesLost}</h3>
+                    </div>
+                <br></br><br></br>
+                </div>
+                    <div className="button-profile-container">
+                        <Button color="success" className="button-bottom-right"
+                            style={{ textDecoration: "none" }}
+                            onClick={buttonClick}>
+                            Edit profile
+                        </Button>
+                    </div>
                 </div>
             </div>
-            <div className="table-dashboard">
-                <h3 className="text-center" style={{ color: 'white' }}>Matches Created: {matchesCreatedList.length}</h3>
-                <h3 className='text-center'>
-                    {!detailsCreated && <Button className="text-center"
-                        onClick={showDetailsCreated}> (Click to show details)
-                    </Button>}
-                    {detailsCreated && <Button className="text-center" outline
-                        onClick={showDetailsCreated}> (Click to hide details)
-                    </Button>}
-                </h3>
-                {alerts.map((a) => a.alert)}
-                {modal}
-                <div>
-                    {detailsCreated && <Table aria-label="clinics" className="mt-4">
-                        <thead>
-                            <tr>
-                                <th className='text-center'>Match name</th>
-                                <th className='text-center'>Creator</th>
-                                <th className='text-center'>Game mode</th>
-                                <th className='text-center'>State</th>
-                                <th className='text-center'>Players</th>
-                            </tr>
-                        </thead>
-                        <tbody>{matchesCreatedList}</tbody>
-                    </Table>}
-                <h3 className="text-center" style={{ color: 'white' }}>Matches spectated: {user.matchesSpectated}</h3>
-                <h3 className="text-center" style={{ color: 'white' }}>Total energy used: {user.totalEnergyUsed}</h3>
-                <h3 className="text-center" style={{ color: 'white' }}>Total cards placed: {user.totalCardsPlaced}</h3>
-                <h3 className="text-center" style={{ color: 'white' }}>Total played time: {parseSeconds(user.totalPlayTime)}</h3>
-                {user.recordGameTime<2562047788015215/(60*60) && <h3 className="text-center" style={{ color: 'white' }}>Fastest match: {parseSeconds(user.recordGameTime)}</h3>}
-                </div>
-                <div className="hero-div">
-                    <h3 style={{ color: 'white' }}>Matches won: {user.matchesWon}</h3>
-                    <h3 style={{ color: 'white' }}>Matches lost: {user.matchesLost}</h3>
-                </div>
-            <br></br><br></br>
-            </div>
-                <div className="button-profile-container">
-                    <Button color="success" className="button-bottom-right"
-                        style={{ textDecoration: "none" }}
-                        onClick={buttonClick}>
-                        Edit profile
-                    </Button>
-                </div>
-            </div>
-        </div>
+        </>
     )
 }

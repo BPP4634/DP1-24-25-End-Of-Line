@@ -12,9 +12,9 @@ export default function Board({ size, cards, legalMoves, onPlaceCard}) {
             const move = legalMoves.find(p => p[0].equals(pos))
             const s = move ? { backgroundColor: 'red' } : {}
 
-            return <div className="empty-place" style={s} onClick={() => { move && onPlaceCard(pos, move[1], move[2]) }}></div>
+            return <div key={"x:" + pos.x + ",y:" + pos.y} className="empty-place" style={s} onClick={() => { move && onPlaceCard(pos, move[1], move[2]) }}></div>
         } else {
-            return <img src={card.src} style={{ rotate: `${card.rotation}deg` }} className="card-placed-image" />
+            return <img key={card.id} src={card.src} style={{ rotate: `${card.rotation}deg` }} className="card-placed-image" />
         }
     })
 

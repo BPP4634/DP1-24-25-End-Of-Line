@@ -48,7 +48,7 @@ export default function PlayerPOV({ isModifiable, isVisible, player, selectedCar
     const playerHand = player.hand.map((card) => {
         return (
             <>
-                <img src={card.src} onClick={() => handleClickHand(card)} className="player-image" style={{ cursor: clickStyle, border: selectedCard == card ? "3px solid white" : "none", borderRadius: "10px"}}></img>
+                <img key={card.id} src={card.src} onClick={() => handleClickHand(card)} className="player-image" style={{ cursor: clickStyle, border: selectedCard == card ? "3px solid white" : "none", borderRadius: "10px"}}></img>
             </>
 
         );
