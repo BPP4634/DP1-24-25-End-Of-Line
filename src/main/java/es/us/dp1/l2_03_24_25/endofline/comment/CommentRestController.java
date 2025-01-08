@@ -15,7 +15,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import es.us.dp1.l2_03_24_25.endofline.comment.payload.CreateComment;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.AccessDeniedException;
-import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
 import es.us.dp1.l2_03_24_25.endofline.match.Match;
 import es.us.dp1.l2_03_24_25.endofline.match.MatchService;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
@@ -59,9 +58,7 @@ public class CommentRestController {
         Match match = matchService.findMatchById(matchId);
         matchService.checkUserCanBeInMatch(match, currentUser);
         Comment newComment;
-        if (match == null) {
-            throw new ResourceNotFoundException("Match " + matchId + " not found");
-        } else if (userId.equals(currentUser.getId()) && match.getId().equals(matchId)) {
+        if (userId.equals(currentUser.getId())) {
             newComment = commentService.addComment(comment, match, user);
         } else {
             throw new AccessDeniedException();

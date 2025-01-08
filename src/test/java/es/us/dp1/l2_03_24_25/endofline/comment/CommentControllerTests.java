@@ -2,6 +2,7 @@ package es.us.dp1.l2_03_24_25.endofline.comment;
 
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -16,9 +17,7 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.http.MediaType;
@@ -31,6 +30,7 @@ import org.springframework.web.context.WebApplicationContext;
 
 import org.springframework.context.annotation.FilterType;
 import es.us.dp1.l2_03_24_25.endofline.configuration.SecurityConfiguration;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.AccessDeniedException;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -67,7 +67,7 @@ public class CommentControllerTests {
 
     private Match m1;
     private Comment c1;
-    private User u1;
+    private User u1, u2;
     private Authorities auth;
     private CreateComment cc;
 
@@ -83,13 +83,17 @@ public class CommentControllerTests {
         auth.setId(1);
         auth.setAuthority("PLAYER");
 
-        
-
         u1 = new User();
         u1.setId(30);
         u1.setUsername("player1");
         u1.setAuthority(null);
         u1.setAuthority(auth);
+
+        u2 = new User();
+        u2.setId(31);
+        u2.setUsername("player2");
+        u2.setAuthority(null);
+        u2.setAuthority(auth);
 
         m1 = new Match();
         m1.setId(30);
@@ -141,6 +145,22 @@ public class CommentControllerTests {
                 .with(csrf()).contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(cc))).andExpect(status().isCreated())
                 .andExpect(content().string(objectMapper.writeValueAsString(new CommentDTO(c1))));
+
+    }
+
+    @Test
+    @WithMockUser(username = "player1", authorities = { "PLAYER" })
+    public void shouldNotAddComment() throws Exception {
+        when(us.findCurrentUser()).thenReturn(u1);
+        when(us.findUserById(u1.getId())).thenReturn(u1);
+        when(ms.findMatchById(m1.getId())).thenReturn(m1);
+        doNothing().when(ms).checkUserCanBeInMatch(m1, u1);
+        when(cs.addComment(any(), any(), any())).thenReturn(c1);
+
+        mockMvc.perform(post(BASE_URL + "/matches/" + m1.getId() + "/users/" + u2.getId())
+                .with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(cc))).andExpect(status().isForbidden())
+                .andExpect(result -> assertTrue(result.getResolvedException() instanceof AccessDeniedException));
 
     }
 }
