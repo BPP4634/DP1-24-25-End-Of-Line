@@ -155,7 +155,12 @@ export default function MatchApp() {
     }
 
     const energyOptions = listOfEnergies.map((energy) => {
-        return <Button key={energy} color="success" onClick={() => toggleEnergySelectedWithValue(energy)}>{beautifyEnergy(energy)}</Button>
+        if(match && energy === "REVERSE" && match.getLegalPositions(true).length === 0){ 
+            return <Button key={energy} color="danger" style={{cursor: "default"}}>{beautifyEnergy(energy)}</Button>
+        } else {
+            return <Button key={energy} color="success" onClick={() => toggleEnergySelectedWithValue(energy)}>{beautifyEnergy(energy)}</Button>
+        }
+        
     })
 
     const errorModal = getErrorModal(setIsErrorVisible, isErrorVisible, message)
