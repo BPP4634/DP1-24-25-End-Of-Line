@@ -154,7 +154,7 @@ export default function MatchList( { friends } ) {
             {page!==0 && <Button color="success" onClick={handlePreviousPage}>
             {"<<"}
             </Button>}
-            {data.content.length !== 0 && <font color="white">  Page {page + 1}  </font>}
+            {!(page === 0 && data.last) && <font color="white">  Page {page + 1}  </font>}
             {!data.last && <Button color="success" onClick={handleNextPage}>
             {">>"}
             </Button>}
