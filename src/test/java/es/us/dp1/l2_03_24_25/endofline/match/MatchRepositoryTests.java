@@ -1,6 +1,7 @@
 package es.us.dp1.l2_03_24_25.endofline.match;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
@@ -26,9 +27,9 @@ public class MatchRepositoryTests {
     @Autowired
     private MatchRepository matchRepository;
 
-    private User j1,j2,j5;
+    private User j1,j2,j5, jp;
     private Authorities aj1,aj2;
-    private Match m, mTerminada, mEmpezada, mCompleta, mEsperando;
+    private Match m, mTerminada, mEmpezada, mCompleta, mEsperando, mHidden;
     Pageable pageable;
 
     @BeforeEach
@@ -60,6 +61,13 @@ public class MatchRepositoryTests {
         j5.setAuthority(aj1);
         j5.setMatchesWon(0);
 
+        jp = new User();
+        jp.setId(31);
+        jp.setUsername("Penelope");
+        jp.setPassword("$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e");
+        jp.setAuthority(aj1);
+        jp.setMatchesWon(0);
+
         m = new Match();
         m.setId(1);
         m.setName("Partida empezada");
@@ -71,7 +79,8 @@ public class MatchRepositoryTests {
         mEmpezada=matchRepository.findById(1).get();
         mEsperando=matchRepository.findById(2).get();
         mCompleta=matchRepository.findById(3).get();
-        mTerminada=matchRepository.findById(4).get();
+        mTerminada=matchRepository.findById(11).get();
+        mHidden=matchRepository.findById(6).get();
 
         pageable=PageRequest.of(0, Integer.MAX_VALUE);
     }
@@ -110,7 +119,7 @@ public class MatchRepositoryTests {
     @Test
     void shouldFindByStatusEsperando() {
         Page<Match> statusEsperando = this.matchRepository.findByStatusEsperando(j1, pageable);
-        assertEquals(statusEsperando.getTotalElements(), 3L);
+        assertEquals(statusEsperando.getTotalElements(), 4L);
         assertTrue(this.matchRepository.findByStatusEsperando(j1, pageable).getContent().contains(mEsperando));
     }
 
@@ -124,7 +133,7 @@ public class MatchRepositoryTests {
     @Test
     void shouldFindActive() {
         Page<Match> active = this.matchRepository.findByEndDateIsNull(j1, pageable, 2);
-        assertEquals(active.getTotalElements(), 6L);
+        assertEquals(active.getTotalElements(), 7L);
         assertTrue(active.getContent().contains(mEmpezada));
         assertTrue(active.getContent().contains(mCompleta));
         assertTrue(active.getContent().contains(mEmpezada));
@@ -139,7 +148,7 @@ public class MatchRepositoryTests {
 
     @Test
     void shouldFindAllMatchesCreatedByUser() {
-        List<Match> allMatchesCreatedByUser = this.matchRepository.findByCreatorIdAndEndDateIsNotNull(10,pageable);
+        List<Match> allMatchesCreatedByUser = this.matchRepository.findByCreatorIdAndEndDateIsNotNull(30,pageable);
         assertEquals(allMatchesCreatedByUser.size(), 1);
         assertTrue(allMatchesCreatedByUser.contains(mTerminada));
     }
@@ -152,7 +161,7 @@ public class MatchRepositoryTests {
     }
 
     @ParameterizedTest
-    @ValueSource(ints = { 10, 11 })
+    @ValueSource(ints = { 30, 31 })
     void shouldFindAllMatchesPlayedByUser(int id) {
         List<Match> allMatchesPlayedByUser = this.matchRepository.findAllMatchesPlayedByUser(id,pageable);
         assertEquals(allMatchesPlayedByUser.size(), 1);
@@ -165,6 +174,60 @@ public class MatchRepositoryTests {
         List<Match> allMatchesPlayedByUser = this.matchRepository.findAllMatchesPlayedByUser(id,pageable);
         assertEquals(allMatchesPlayedByUser.size(), 0);
     }
-    
+
+    @Test
+    void shouldFindAllMatchesInPage() {
+        List<Match> allMatches = this.matchRepository.findAll(pageable).getContent();
+        assertEquals(allMatches.size(), 11);
+        assertTrue(allMatches.contains(mEmpezada));
+    }
+
+    @Test
+    void shouldFindAllMatchesByAuthority() {
+        List<Match> allMatchesByAuthority = this.matchRepository.findAllByAuthority(pageable, j1, 2).getContent();
+        assertEquals(allMatchesByAuthority.size(), 10);
+        assertTrue(allMatchesByAuthority.contains(mEmpezada));
+        assertFalse(allMatchesByAuthority.contains(mHidden));
+
+        allMatchesByAuthority = this.matchRepository.findAllByAuthority(pageable, jp, 2).getContent();
+        assertEquals(allMatchesByAuthority.size(), 11);
+        assertTrue(allMatchesByAuthority.contains(mHidden));
+
+        allMatchesByAuthority = this.matchRepository.findAllByAuthority(pageable, j1, 1).getContent();
+        assertEquals(allMatchesByAuthority.size(), 11);
+        assertTrue(allMatchesByAuthority.contains(mHidden));
+    }
+
+    @Test
+    void shouldFindInvitations() {
+        List<Match> allInvitations = this.matchRepository.findInvitations(jp, pageable).getContent();
+        assertEquals(allInvitations.size(), 1);
+        assertTrue(allInvitations.contains(mHidden));
+    }
+
+    @Test
+    @ValueSource(ints = {1,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20})
+    void shouldNotFindInvitations() {
+        List<Match> allInvitations = this.matchRepository.findInvitations(j1, pageable).getContent();
+        assertTrue(allInvitations.isEmpty());
+    }
+
+    @Test
+    void shouldFindAvgNumberOfPlayersInMatch() {
+        Double avgNumberOfPlayersInMatch = this.matchRepository.findAvgNumberOfPlayersInMatch();
+        assertTrue(avgNumberOfPlayersInMatch.equals(2.5));
+    }
+
+    @Test
+    void shouldFindAvgNumberOfPlayersInBattleRoyale() {
+        Double avgNumberOfPlayersInBattleRoyale = this.matchRepository.findAvgNumberOfPlayersInBattleRoyale();
+        assertTrue(avgNumberOfPlayersInBattleRoyale.equals(2.3333333333333335));
+    }
+
+    @Test
+    void shouldFindAvgNumberOfPlayersInCooperative() {
+        Double avgNumberOfPlayersInCooperative = this.matchRepository.findAvgNumberOfPlayersInCooperative();
+        assertTrue(avgNumberOfPlayersInCooperative.equals(3.0));
+    }    
 
 }
