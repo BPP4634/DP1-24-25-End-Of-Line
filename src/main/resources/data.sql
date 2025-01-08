@@ -30,12 +30,15 @@ INSERT INTO appusers(id,username,password,authority) VALUES (26,'Meowsky','$2a$1
 INSERT INTO appusers(id,username,password,authority) VALUES (27,'Forever_alone','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
 INSERT INTO appusers(id,username,password,authority) VALUES (28,'Random','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
 INSERT INTO appusers(id,username,password,authority) VALUES (29,'Odysseus','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
-INSERT INTO appusers(id,username,password,authority) VALUES (30,'Jon Snow','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
-INSERT INTO appusers(id,username,password,authority) VALUES (31,'Penelope','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2);
+INSERT INTO appusers(id,username,password,authority,total_play_time,record_game_time) VALUES (30,'Jon Snow','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2,247,247);
+INSERT INTO appusers(id,username,password,authority,total_play_time,record_game_time) VALUES (31,'Penelope','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2,247,247);
 INSERT INTO appusers(id,username,password,authority,total_play_time,record_game_time) VALUES (32,'the_ultimate_lifeform','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2,71,105);
-INSERT INTO appusers(id,username,password,authority,total_play_time,record_game_time) VALUES (33,'FastestHedgehogAlive','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2,71,105);
+INSERT INTO appusers(id,username,password,authority,total_play_time,record_game_time) VALUES (33,'FastestHedgehogAlive','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2,71,318);
 
-INSERT INTO appusers_friends(user_id,friends_id) VALUES (29,31), (31,29);
+INSERT INTO appusers_friends(user_id,friends_id) VALUES (29,31), (31,29),
+                                                        (28,4), (4,28),
+                                                        (28,8), (8,28),
+                                                        (28,10), (10,28);
 
 --TODO: inventar nombres
 INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (1,'Experiencia basica','Juega 10 partidas o mas',10.0,'https://cdn-icons-png.flaticon.com/512/5243/5243423.png','GAMES_PLAYED');
@@ -71,7 +74,7 @@ INSERT INTO matches(id,creator_id,max_players,end_date,start_date,name,mode,roun
     VALUES (3,21,6,null, null,'Partida completa esperando','COOPERATIVE',0,0);
 
 INSERT INTO matches(id,creator_id,max_players,end_date,start_date,name,mode,round,turn)
-    VALUES (4,10,3,'2024-11-08', '2024-11-07','Partida terminada','BATTLEROYALE',8,1);
+    VALUES (4,10,4,null,null,'Partida cooperativo esperando','COOPERATIVE',0,0);
 
 INSERT INTO matches(id,creator_id,max_players,end_date,start_date,name,mode,round,turn)
     VALUES (5,27,4,null,null,'Feel free to join!','BATTLEROYALE',0,0);
@@ -83,13 +86,16 @@ INSERT INTO matches(id,creator_id,max_players,end_date,start_date,name,mode,roun
     VALUES (7,30,8,null,null,'Battle of the bastards','COOPERATIVE',0,0);
 
 INSERT INTO matches(id,creator_id,max_players,end_date,start_date,name,mode,round,turn)
-    VALUES (8,32,8,'2025-01-07 17:00:22','2025-01-07 17:01:33','Escape from the city','BATTLEROYALE',3,0);
+    VALUES (8,32,8,'2025-01-07 17:01:33','2025-01-07 17:00:22','Escape from the city','BATTLEROYALE',3,0);
 
 INSERT INTO matches(id,creator_id,max_players,end_date,start_date,name,mode,round,turn)
-    VALUES (9,32,4,'2025-01-07 17:02:09','2025-01-07 17:02:44','Live and learn','BATTLEROYALE',2,1);
+    VALUES (9,32,4,'2025-01-07 17:02:44','2025-01-07 17:02:09','Live and learn','BATTLEROYALE',2,1);
 
 INSERT INTO matches(id,creator_id,max_players,end_date,start_date,name,mode,round,turn)
     VALUES (10,32,2,null,null,'1 VS 1','BATTLEROYALE',0,0);
+
+INSERT INTO matches(id,creator_id,max_players,end_date,start_date,name,mode,round,turn)
+    VALUES (11,30,4,'2025-01-07 20:06:48','2025-01-07 20:02:40','Crossover','COOPERATIVE',6,0);
 
 INSERT INTO matches_players(match_id,players_id) VALUES (1,4);
 INSERT INTO matches_players(match_id,players_id) VALUES (1,8);
@@ -118,6 +124,9 @@ INSERT INTO matches_players(match_id,players_id) VALUES (9,32);
 INSERT INTO matches_players(match_id,players_id) VALUES (9,33);
 INSERT INTO matches_players(match_id,players_id) VALUES (10,32);
 INSERT INTO matches_players(match_id,players_id) VALUES (10,33);
+INSERT INTO matches_players(match_id,players_id) VALUES (11,30);
+INSERT INTO matches_players(match_id,players_id) VALUES (11,33);
+INSERT INTO matches_players(match_id,players_id) VALUES (11,31);
 
 INSERT INTO matches_match_guests(match_id,match_guests_id) VALUES (6,31);
 
@@ -147,12 +156,15 @@ INSERT INTO raw_cards(id,valor,outputs) VALUES (9,null,ARRAY[0]);
 INSERT INTO matches_winners(match_id,winners_id) VALUES (4,10);
 INSERT INTO matches_winners(match_id,winners_id) VALUES (8,32);
 INSERT INTO matches_winners(match_id,winners_id) VALUES (9,32);
+INSERT INTO matches_winners(match_id,winners_id) VALUES (11,31);
 
 INSERT INTO matches_match_order(match_id,match_order_id) VALUES (1,8), (1,10), (1,4),
                                                                 (8,32), (8,33),
-                                                                (9,32), (9,33);
+                                                                (9,32), (9,33),
+                                                                (11,30), (11,31);
 
-INSERT INTO matches_losers(match_id,losers_id) VALUES (8,33), (9,33);
+INSERT INTO matches_losers(match_id,losers_id) VALUES (8,33), (9,33),
+                                                       (11, 33), (11,30);
 
 INSERT INTO cards(id,match_id,player_id,raw_card_id) VALUES (4,1,4,1), (5,1,4,2), (6,1,4,3), (7,1,4,5), (19,1,4,5),
                                                             (9,1,8,1), (10,1,8,2), (11,1,8,3), (12,1,8,5), (21,1,8,5),
@@ -162,17 +174,50 @@ INSERT INTO cards(id,match_id,player_id,raw_card_id) VALUES (4,1,4,1), (5,1,4,2)
                                                             (32,8,33,1), (34,8,33,6), (35,8,33,7), (36,8,33,6), (37,8,33,3),
 
                                                             (44,9,32,7), (47,9,32,7), (52,9,32,1),
-                                                            (43,9,33,3), (49,9,33,7), (51,9,33,1), (53,9,33,2);
+                                                            (43,9,33,3), (49,9,33,7), (51,9,33,1), (53,9,33,2),
+
+                                                            (64,11,30,2), (89,11,30,8), (99,11,30,3),
+                                                            (91,11,31,5), (92,11,31,4), (93,11,31,5), (96,11,31,3), (97,11,31,2),
+                                                            (59,11,33,5), (67,11,33,6), (83,11,33,2);
 
 INSERT INTO cards(id,match_id,player_id,raw_card_id,rotation,y,x,placed_date) VALUES (1,1,4,9,0,2,3,'2022-02-11 22:22:01'), (8,1,4,5,0,1,3,'2022-02-11 22:22:04'),
                                                                                      (2,1,8,9,1,3,4,'2022-02-11 22:22:02'), (13,1,8,8,1,3,5,'2022-02-11 22:22:05'),
                                                                                      (3,1,10,9,3,3,2,'2022-02-11 22:22:03'), (18,1,10,5,3,3,1,'2022-02-11 22:22:06'),
                                                                                      
-                                                                                     (23,8,32,9,0,3,2,'2025-01-07 17:00:22'), (25,8,32,7,0,0,2,'2025-01-07 17:01:26'), (26,8,32,3,1,0,3,'2025-01-07 17:01:31'), (27,8,32,5,0,0,2,'2025-01-07 17:00:48'), (28,8,32,5,0,1,2,'2025-01-07 17:01:23'), (54,8,32,2,2,1,3,'2025-01-07 17:01:33'),
-                                                                                     (24,8,33,9,0,3,4,'2025-01-07 17:00:22'), (30,8,33,2,0,1,4,'2025-01-07 17:01:10'), (31,8,33,4,0,0,4,'2025-01-07 17:01:12'), (33,8,33,8,0,2,4,'2025-01-07 17:01:05'),
 
-                                                                                     (40,9,32,9,0,3,2,'2025-01-07 17:02:09'), (42,9,32,7,0,0,2,'2025-01-07 17:02:38'), (45,9,32,8,0,2,2,'2025-01-07 17:02:16'), (46,9,32,8,0,1,2,'2025-01-07 17:02:36'),
-                                                                                     (41,9,33,9,0,3,4,'2025-01-07 17:02:09'), (48,9,33,2,3,2,3,'2025-01-07 17:02:44'), (50,9,33,1,0,2,4,'2025-01-07 17:02:31');
+                                                                                     (23,8,32,9,0,3,2,'2025-01-07 17:00:22'), (25,8,32,7,0,0,2,'2025-01-07 17:01:26'),
+                                                                                     (26,8,32,3,1,0,3,'2025-01-07 17:01:31'), (27,8,32,5,0,0,2,'2025-01-07 17:00:48'),
+                                                                                     (28,8,32,5,0,1,2,'2025-01-07 17:01:23'), (54,8,32,2,2,1,3,'2025-01-07 17:01:33'),
+
+                                                                                     (24,8,33,9,0,3,4,'2025-01-07 17:00:22'), (30,8,33,2,0,1,4,'2025-01-07 17:01:10'),
+                                                                                     (31,8,33,4,0,0,4,'2025-01-07 17:01:12'), (33,8,33,8,0,2,4,'2025-01-07 17:01:05'),
+
+
+                                                                                     (40,9,32,9,0,3,2,'2025-01-07 17:02:09'), (42,9,32,7,0,0,2,'2025-01-07 17:02:38'),
+                                                                                     (45,9,32,8,0,2,2,'2025-01-07 17:02:16'), (46,9,32,8,0,1,2,'2025-01-07 17:02:36'),
+                                                                                     (41,9,33,9,0,3,4,'2025-01-07 17:02:09'), (48,9,33,2,3,2,3,'2025-01-07 17:02:44'),
+                                                                                     (50,9,33,1,0,2,4,'2025-01-07 17:02:31'),
+
+
+                                                                                     (55,11,30,9,0,2,3,'2025-01-07 20:02:40'), (63,11,30,8,0,1,3,'2025-01-07 20:02:48'),
+                                                                                     (62,11,30,7,3,1,2,'2025-01-07 20:03:18'), (61,11,30,2,2,2,2,'2025-01-07 20:03:20'),
+                                                                                     (82,11,30,6,0,0,2,'2025-01-07 20:04:23'), (81,11,30,8,3,0,1,'2025-01-07 20:04:26'),
+                                                                                     (58,11,30,5,2,1,1,'2025-01-07 20:05:43'), (78,11,30,1,2,2,1,'2025-01-07 20:05:50'),
+                                                                                     (90,11,30,1,3,2,0,'2025-01-07 20:06:29'), (95,11,30,8,3,2,6,'2025-01-07 20:06:34'),
+                                                                                     (94,11,30,2,3,2,5,'2025-01-07 20:06:45'), (98,11,30,2,3,2,4,'2025-01-07 20:06:47'),
+
+                                                                                     (57,11,31,9,1,3,4,'2025-01-07 20:02:40'), (75,11,31,7,1,3,5,'2025-01-07 20:03:00'),
+                                                                                     (77,11,31,6,2,4,5,'2025-01-07 20:03:49'), (76,11,31,3,1,4,6,'2025-01-07 20:03:54'),
+                                                                                     (74,11,31,2,2,5,6,'2025-01-07 20:04:03'), (86,11,31,8,2,6,6,'2025-01-07 20:04:05'),
+                                                                                     (85,11,31,6,1,6,0,'2025-01-07 20:05:21'), (73,11,31,6,1,6,1,'2025-01-07 20:05:25'),
+                                                                                     (87,11,31,4,1,6,2,'2025-01-07 20:05:28'), (88,11,31,3,0,5,2,'2025-01-07 20:06:11'),
+                                                                                     (80,11,31,3,1,5,3,'2025-01-07 20:06:16'),
+
+                                                                                     (56,11,33,9,3,3,2,'2025-01-07 20:02:40'), (65,11,33,8,3,3,1,'2025-01-07 20:02:53'),
+                                                                                     (66,11,33,6,2,4,1,'2025-01-07 20:03:36'), (79,11,33,1,1,4,2,'2025-01-07 20:03:39'),
+                                                                                     (84,11,33,4,1,4,3,'2025-01-07 20:04:44'), (68,11,33,4,0,3,3,'2025-01-07 20:04:46');
+
+
 
 INSERT INTO states(id, energy, player_id, match_id, has_reloaded_hand) VALUES   (1, 1, 4, 1, false),
                                                                                 (3, 1, 10, 1, false);
@@ -181,4 +226,7 @@ INSERT INTO states(id, energy, player_id, match_id, has_reloaded_hand, start_tim
                                                                                             (4, 3, 32, 8, true, '2025-01-07 17:01:26'),
                                                                                             (5, 3, 33, 8, true, '2025-01-07 17:01:05'),
                                                                                             (6, 3, 32, 9, false, '2025-01-07 17:02:31'),
-                                                                                            (7, 3, 33, 9, false, '2025-01-07 17:02:39');
+                                                                                            (7, 3, 33, 9, false, '2025-01-07 17:02:39'),
+                                                                                            (8, 1, 30, 11, false, '2025-01-07 20:06:34'),
+                                                                                            (9, 3, 33, 11, false, '2025-01-07 20:04:26'),
+                                                                                            (10, 2, 31, 11, true, '2025-01-07 20:05:50');

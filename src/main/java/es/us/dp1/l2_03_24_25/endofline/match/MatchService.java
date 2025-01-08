@@ -20,13 +20,11 @@ import org.springframework.transaction.annotation.Transactional;
 import es.us.dp1.l2_03_24_25.endofline.card.Card;
 import es.us.dp1.l2_03_24_25.endofline.card.CardService;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.AccessDeniedException;
-import es.us.dp1.l2_03_24_25.endofline.exceptions.LessThanZeroMatch;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.MoreThanOneMatchException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.NotTheCreatorException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
 import es.us.dp1.l2_03_24_25.endofline.match.builder.MatchBuilderDirector;
 import es.us.dp1.l2_03_24_25.endofline.match.payload.CreateMatch;
-import es.us.dp1.l2_03_24_25.endofline.state.EnergyType;
 import es.us.dp1.l2_03_24_25.endofline.state.State;
 import es.us.dp1.l2_03_24_25.endofline.state.StateService;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
@@ -223,23 +221,19 @@ public class MatchService {
         Integer round = match.getRound();
         for (User player : players) {
             Boolean playerHasPlayed = checkPlayerHasPlayed(player, match);
-            Boolean playerHasPossiblePositions = true;
-            Boolean playerHasPossiblePositionsUsingReverse = true;
-            Boolean playerHasPossiblePositionsUsingJumpTeamMate = true;
+            Boolean playerHasPossiblePositions = false;
+            Boolean playerHasPossiblePositionsUsingReverse = false;
+            Boolean playerHasPossiblePositionsUsingJumpTeamMate = false;
             State state = stateService.getTurnOfPlayer(match, player);
-            playerHasPossiblePositions = checkPossiblePositions(match, player, allCardsPlaced, state);
+            playerHasPossiblePositions = checkPossiblePositions(match, player, allCardsPlaced, true);
             if (state.getEnergy() > 0 && (round >= 3
                     || playerHasPlayed && round == 2)) {
-                state.setEnergyType(EnergyType.REVERSE);
-                playerHasPossiblePositionsUsingReverse = checkPossiblePositions(match, player,
-                        allCardsPlaced, state);
-                state.setEnergyType(null);
+                playerHasPossiblePositionsUsingReverse = checkPossiblePositions(match, player, allCardsPlaced, false);
                 if (match.getMode().equals(MatchMode.COOPERATIVE)) {
-                    playerHasPossiblePositionsUsingJumpTeamMate = checkPossiblePositionsForCooperative(match, player,
-                            allCardsPlaced);
+                    playerHasPossiblePositionsUsingJumpTeamMate = checkPossiblePositionsForCooperative(match, player, allCardsPlaced);
                 }
             }
-            if ((!playerHasPossiblePositions && round <= 2)
+            if ((!playerHasPossiblePositions && round < 2)
                     || (!playerHasPossiblePositions && !playerHasPossiblePositionsUsingReverse)
                     || (!playerHasPossiblePositions && !playerHasPossiblePositionsUsingReverse
                             && !playerHasPossiblePositionsUsingJumpTeamMate
@@ -252,14 +246,9 @@ public class MatchService {
             Integer numOfCardsPlacedByPlayer = placedCards.size();
             Integer shouldPlayCards = match.getMaxNumberOfCardsToPlaceByRound();
             State state = stateService.getTurnOfPlayer(match, playerThatHasPlayedRightNow);
-            EnergyType energyType = state.getEnergyType();
-            if (energyType != null) {
-                if (energyType.equals(EnergyType.BRAKE)) {
-                    shouldPlayCards--;
-                } else if (energyType.equals(EnergyType.ACCELERATION)) {
-                    shouldPlayCards++;
-                }
-            }
+            shouldPlayCards=stateService.validateSelectedEnergy(state, shouldPlayCards);
+            state.setEnergyType(null);
+            stateService.saveState(state);
             if (numOfCardsPlacedByPlayer < shouldPlayCards) {
                 markLoserFromMatch(match, playerThatHasPlayedRightNow, false);
             }
@@ -273,13 +262,9 @@ public class MatchService {
         return playersThatAlreadyPlayed.contains(player);
     }
 
-    private Boolean checkPossiblePositions(Match match, User p, List<Card> allCardsPlaced, State state) {
+    public Boolean checkPossiblePositions(Match match, User p, List<Card> allCardsPlaced, Boolean ultimaCarta) {
         Boolean playerHasPossiblePositions = true;
-        Boolean ultima = true;
-        if (state.getEnergyType()!=null && state.getEnergyType().equals(EnergyType.REVERSE)) {
-            ultima = false;
-        }
-        Card lastPlacedCard = cardService.getLastCardPlaced(match, p, ultima);
+        Card lastPlacedCard = cardService.getLastCardPlaced(match, p, ultimaCarta);
         Integer rotationLPC = lastPlacedCard.getRotation();
         Set<Integer> realOutputs = lastPlacedCard.getRawCard().getOutputs().stream().map(e -> (e + rotationLPC) % 4)
                 .collect(Collectors.toSet());
@@ -291,7 +276,7 @@ public class MatchService {
         return playerHasPossiblePositions;
     }
 
-    private Boolean checkPossiblePositionsForCooperative(Match match, User p, List<Card> allCardsPlaced) {
+    public Boolean checkPossiblePositionsForCooperative(Match match, User p, List<Card> allCardsPlaced) {
         Boolean playerHasPossiblePositionsUsingJumpTeamMate = true;
         Card lastPlacedCard = cardService.getLastCardPlaced(match, p, true);
         List<Card> allCardsPlacedOfSameColor = allCardsPlaced.stream()
@@ -309,8 +294,8 @@ public class MatchService {
         return playerHasPossiblePositionsUsingJumpTeamMate;
     }
 
-    private void markLoserFromMatch(Match match, User loser, Boolean exited) {
-        if (match != null && match.getMatchOrder().contains(loser)) {
+    public void markLoserFromMatch(Match match, User loser, Boolean exited) {
+        if (match.getMatchOrder().contains(loser)) {
             List<User> losers = new ArrayList<>(match.getLosers());
             if (!losers.contains(loser)) {
                 losers.add(loser);
@@ -320,8 +305,6 @@ public class MatchService {
                 match.setLosers(losers);
                 matchRepository.save(match);
             }
-        } else {
-            throw new LessThanZeroMatch("No puedes perder una partida si no estas en ninguna.");
         }
     }
 

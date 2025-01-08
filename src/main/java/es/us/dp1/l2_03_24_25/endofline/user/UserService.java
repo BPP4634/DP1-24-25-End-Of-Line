@@ -139,11 +139,6 @@ public class UserService {
 	}
 
 	@Transactional(readOnly = true)
-	public Page<User> getAllNoFriendsOfMinePageable(User user, Pageable pageable) {
-		return userRepository.findAllNoFollowingUsers(user.getId(), pageable);
-	}
-
-	@Transactional(readOnly = true)
 	public Page<User> getAllFriendsOfMinePageable(User user, Pageable pageable) {
 		return userRepository.findAllFriends(user.getId(), pageable);
 	}
@@ -232,6 +227,9 @@ public class UserService {
 
 	@Transactional
 	public User userSpectateMatch(User user, Integer matchId) throws DataAccessException {
+		if (user.getMatchesSpectated()==null) {
+			user.setMatchesSpectated(new HashSet<>());
+		}
 		user.getMatchesSpectated().add(matchId);
 		userRepository.save(user);
 		return user;
