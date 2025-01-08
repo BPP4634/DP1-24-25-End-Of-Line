@@ -20,15 +20,12 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
-import org.springframework.http.MediaType;
 import org.springframework.security.config.annotation.web.WebSecurityConfigurer;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
-
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 import es.us.dp1.l2_03_24_25.endofline.card.Card;
 import es.us.dp1.l2_03_24_25.endofline.card.CardService;
@@ -52,9 +49,6 @@ public class StateControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
-
-    @Autowired
-	private ObjectMapper objectMapper;
 
     @MockBean
     private CardService cardService;
@@ -202,6 +196,35 @@ public class StateControllerTest {
             .with(csrf())
         ).andExpect(status().isForbidden());
    }
+
+   @Test
+   @WithMockUser(username = "bpp4634", authorities = "PLAYER")
+   public void shouldNotUseEnergyReverseNorJumpTeammate() throws Exception{
+
+    when(userService.findCurrentUser()).thenReturn(j6);
+    when(userService.findUserById(j6.getId())).thenReturn(j6);
+    when(matchService.findCurrentMatchOfPlayer(j6)).thenReturn(m2);
+    when(matchService.findMatchById(m2.getId())).thenReturn(m2);
+    when(stateService.getTurnOfPlayer(m2,j6)).thenReturn(s2);
+    when(cardService.createNewCard(m2,j6)).thenReturn(c1);
+
+    mockMvc.perform(
+        patch(BASE_URL + "/matches/" + m2.getId() + "/users/" + j6.getId() +"/energy/" + EnergyType.REVERSE)            
+        .with(csrf())
+    ).andExpect(status().isForbidden());
+
+    mockMvc.perform(
+        patch(BASE_URL + "/matches/" + m2.getId() + "/users/" + j6.getId() +"/energy/" + EnergyType.JUMP_TEAMMATE)            
+        .with(csrf())
+    ).andExpect(status().isForbidden());
+
+    m2.setMode(MatchMode.COOPERATIVE);
+
+    mockMvc.perform(
+        patch(BASE_URL + "/matches/" + m2.getId() + "/users/" + j6.getId() +"/energy/" + EnergyType.JUMP_TEAMMATE)            
+        .with(csrf())
+    ).andExpect(status().isForbidden());
+  }
 
     @Test
     @WithMockUser(username = "bpp4634", authorities = "PLAYER")

@@ -1,5 +1,7 @@
 package es.us.dp1.l2_03_24_25.endofline.state;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -9,12 +11,15 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import es.us.dp1.l2_03_24_25.endofline.card.Card;
 import es.us.dp1.l2_03_24_25.endofline.card.CardService;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.AccessDeniedException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.InvalidStateException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.NotEnoughEnergy;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.UnableToUseEnergyHere;
 import es.us.dp1.l2_03_24_25.endofline.match.Match;
+import es.us.dp1.l2_03_24_25.endofline.match.MatchMode;
 import es.us.dp1.l2_03_24_25.endofline.match.MatchService;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
 import es.us.dp1.l2_03_24_25.endofline.user.UserService;
@@ -72,6 +77,15 @@ public class StateRestController {
                     if (state.getEnergyType().equals(EnergyType.EXTRA_GAS)) {
                         cardService.createNewCard(match, user);
                         state.setEnergyType(null);
+                    } else if (!(state.getEnergyType().equals(EnergyType.ACCELERATION) ||
+                                state.getEnergyType().equals(EnergyType.BRAKE))) {
+                        List<Card> allCardsPlaced = cardService.getAllCards(match, true);
+                        if ((state.getEnergyType().equals(EnergyType.REVERSE) &&
+                            !matchService.checkPossiblePositions(match, user, allCardsPlaced, false))
+                            || (state.getEnergyType().equals(EnergyType.JUMP_TEAMMATE) && (!match.getMode().equals(MatchMode.COOPERATIVE) ||
+                            !matchService.checkPossiblePositionsForCooperative(match, user, allCardsPlaced)))) {
+                            throw new UnableToUseEnergyHere(user.getUsername());
+                        }
                     }
                     stateService.saveState(state);
                     StateDTO stateDTO = new StateDTO(state);
