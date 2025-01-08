@@ -32,7 +32,6 @@ import es.us.dp1.l2_03_24_25.endofline.exceptions.NotTheUserException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
 import es.us.dp1.l2_03_24_25.endofline.match.payload.CreateMatch;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
-import es.us.dp1.l2_03_24_25.endofline.user.UserDTO;
 import es.us.dp1.l2_03_24_25.endofline.user.UserService;
 import es.us.dp1.l2_03_24_25.endofline.util.AuxForPageable;
 import es.us.dp1.l2_03_24_25.endofline.util.RestPreconditions;
@@ -169,20 +168,19 @@ class MatchRestController {
 
     @PatchMapping(value = "/{matchId}/spectate/{userId}")
 	@ResponseStatus(HttpStatus.OK)
-	public ResponseEntity<UserDTO> spectateMatch(
-			@PathVariable("userId") Integer userId,
-			@PathVariable("matchId") Integer matchId) {
-		User user = userService.findUserById(userId);
+	public ResponseEntity<MatchDTO> spectateMatch(
+			@PathVariable("matchId") Integer matchId,
+			@PathVariable("userId") Integer userId) {
         Match match = matchService.findMatchById(matchId);
         User currentUser = userService.findCurrentUser();
         if (currentUser.getId().equals(userId) && (match.getPlayers().contains(currentUser) ||
         match.getPlayers().stream().allMatch(p -> p.getFriends().contains(currentUser)) || currentUser.getAuthority().getAuthority().equals("ADMIN"))) {
-			user = userService.userSpectateMatch(currentUser, matchId);
+			userService.userSpectateMatch(currentUser, matchId);
 		} else {
 			throw new AccessDeniedException();
 		}
-		UserDTO userUpdated = new UserDTO(user);
-		return new ResponseEntity<>(userUpdated, HttpStatus.OK);
+		MatchDTO matchUpdated = new MatchDTO(match);
+		return new ResponseEntity<>(matchUpdated, HttpStatus.OK);
 	}
 
 }
