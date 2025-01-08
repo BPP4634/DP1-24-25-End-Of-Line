@@ -68,18 +68,17 @@ export default function MatchList( { friends } ) {
 
     const roles = tokenService.getUser()?.roles;
     const isAdmin = roles?.includes("ADMIN");
+    const friendsList = friends.map(f => f.username);
 
     const matchesList = data.content.map(match => {
         const playersList = match.players.map(p => p.username);
-        const friendsList = friends.map(f => f.username);
         const matchGuestsList = match.matchGuests.map(g => g.username);
 
         const isJoinable = match.status === "ESPERANDO" && (matchGuestsList.length === 0 || matchGuestsList.includes(currentUser.username));
-        const isFinished = match.status === "TERMINADA";
+        const isWatchable = match.status === "EMPEZADO" && (playersList.includes(currentUser.username) || isAdmin  || 
+            (matchGuestsList.length !== 0 && matchGuestsList.includes(currentUser.username))|| (matchGuestsList.length === 0 && playersList.every((pUserName) => friendsList.includes(pUserName))));
 
-        const isWatchable = match.status === "EMPEZADO" && (playersList.every((p) => friendsList.includes(p)) || isAdmin);
-
-        return (
+            return (
             <tr key={match.id}>
                 <td className='text-center'>{match.name}</td>
                 <td className='text-center'>{match.creator.username}</td>
@@ -94,7 +93,7 @@ export default function MatchList( { friends } ) {
                             aria-label={"join-" + match.id}
                             color="primary"
                             onClick={() => handleClickJoin(match)}>Join</Button>}
-                        {!isJoinable && !isFinished && isWatchable && <Button
+                        {isWatchable && <Button
                             size="sm"
                             color="primary"
                             aria-label={"watch-" + match.id}
