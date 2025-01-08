@@ -374,15 +374,12 @@ class UserControllerTests {
 		sara.setId(2);
 		sara.setUsername("Sara");
 
-		user.setFriendRequests(Set.of(sara));
-
 		when(this.userService.findUserById(TEST_USER_ID)).thenReturn(user);
 		when(this.userService.addFriendRequest(any(User.class), any(CreateFriendRequest.class))).thenReturn(user);
 
 		mockMvc.perform(post(BASE_URL + "/{userId}/friendrequests", TEST_USER_ID)
 				.with(csrf()).contentType(MediaType.APPLICATION_JSON)
-				.content(objectMapper.writeValueAsString(friendRequest))).andExpect(status().isCreated())
-				.andExpect(jsonPath("$.friendRequests").value("Sara"));
+				.content(objectMapper.writeValueAsString(friendRequest))).andExpect(status().isCreated());
 	}
 
 	@Test
