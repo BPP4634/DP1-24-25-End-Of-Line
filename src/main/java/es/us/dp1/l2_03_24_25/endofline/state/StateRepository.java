@@ -9,7 +9,4 @@ public interface StateRepository extends CrudRepository<State, Integer> {
 
     @Query("SELECT s FROM State s WHERE :matchId = s.match.id AND :playerId = s.player.id")
     Optional<State> findByMatchIdAndPlayerId(Integer matchId, Integer playerId);
-
-
-    
 }

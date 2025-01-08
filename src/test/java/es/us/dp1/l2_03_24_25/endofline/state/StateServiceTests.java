@@ -10,9 +10,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.context.SpringBootTest;
 
+import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
 import es.us.dp1.l2_03_24_25.endofline.match.Match;
 import es.us.dp1.l2_03_24_25.endofline.match.MatchMode;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
+import jakarta.transaction.Transactional;
 
 @SpringBootTest
 @AutoConfigureTestDatabase
@@ -74,6 +76,12 @@ public class StateServiceTests {
     }
 
     @Test
+    void shouldThrowNotFoundException(){
+        Match notRealMatch = new Match(); notRealMatch.setId(999);
+        assertThrows(ResourceNotFoundException.class, () -> stateService.startTurnOfPlayer(notRealMatch, j5));
+    }
+
+    @Test
     void shouldSaveServiceOfPlayerInMatch() {
 		User j3 = new User();
 		j3.setId(6);
@@ -108,6 +116,15 @@ public class StateServiceTests {
         int playedCard = stateService.validateSelectedEnergy(s1, maxCards);
 
         assertEquals(3, playedCard);
+    }
+
+    @Test
+    void shouldValidateSelectedEnergy2() {
+        int maxCards = 2;
+		s1.setEnergyType(EnergyType.BRAKE);
+        int playedCard = stateService.validateSelectedEnergy(s1, maxCards);
+
+        assertEquals(1, playedCard);
     }
 
     @Test

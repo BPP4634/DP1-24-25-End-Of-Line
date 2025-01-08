@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import es.us.dp1.l2_03_24_25.endofline.card.CardRepository;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
 import es.us.dp1.l2_03_24_25.endofline.match.Match;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
 
@@ -36,9 +37,12 @@ public class StateService {
             State state = opState.get();
             state.setStartTime(LocalDateTime.now());
             stateRepository.save(state);
+        } else {
+            throw new ResourceNotFoundException("No such state");
         }
     }
 
+    @Transactional
     public void saveServiceOfPlayerInMatch(User player, Match matchToStart) {
         State s = new State(3, null, player, matchToStart, null);
         stateRepository.save(s);
@@ -50,6 +54,7 @@ public class StateService {
         return opState.isPresent() ? opState.get() : null;
     }
 
+    @Transactional
     public Integer validateSelectedEnergy(State state, Integer maxNumberOfCardsToPlace) {
         EnergyType energyType = state.getEnergyType();
         if (energyType != null) {
