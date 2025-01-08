@@ -227,6 +227,9 @@ public class UserService {
 
 	@Transactional
 	public User userSpectateMatch(User user, Integer matchId) throws DataAccessException {
+		if (user.getMatchesSpectated()==null) {
+			user.setMatchesSpectated(new HashSet<>());
+		}
 		user.getMatchesSpectated().add(matchId);
 		userRepository.save(user);
 		return user;

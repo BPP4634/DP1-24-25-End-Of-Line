@@ -74,9 +74,7 @@ class MatchRestController {
         User currentUser = userService.findCurrentUser();
         Match match = matchService.findMatchById(matchId);
         matchService.checkUserCanBeInMatch(match, currentUser);
-        if (match == null) {
-            throw new ResourceNotFoundException("Match " + matchId + " not found");
-        } else if (match.getStartDate() != null && match.getEndDate() == null) {
+        if (match.getStartDate() != null && match.getEndDate() == null) {
             matchService.checkTimeHasPassed(match);
         }
         MatchDTO m = new MatchDTO(match);
@@ -118,9 +116,7 @@ class MatchRestController {
     public ResponseEntity<LimitedMatchDTO> startMatch(@PathVariable("matchId") Integer matchId) {
         Match matchToStart = matchService.findMatchById(matchId);
         User actualPlayer = userService.findCurrentUser();
-        if (matchToStart == null) {
-            throw new LessThanZeroMatch("No puedes empezar una partida si no estás en ninguna partida");
-        } else if (!matchToStart.getCreator().equals(actualPlayer)) {
+        if (!matchToStart.getCreator().equals(actualPlayer)) {
             throw new NotTheCreatorException(matchToStart.getName(), actualPlayer.getUsername());
         } else if (matchToStart.players.size() <= 1) {
             throw new InvalidMatchStartException("2 players are required to start match");
@@ -164,16 +160,14 @@ class MatchRestController {
         Match match = matchService.findMatchById(matchId);
         User playerToRemove = userService.findUserById(userId);
         User actualPlayer = userService.findCurrentUser();
-        if (match == null) {
-            throw new LessThanZeroMatch("The match does not exists");
-        } else if (!match.getPlayers().contains(playerToRemove)) {
+        if (!match.getPlayers().contains(playerToRemove)) {
             throw new LessThanZeroMatch("The players is not in the match");
         }
         matchService.removePlayerFromMatch(match, playerToRemove, actualPlayer);
         return new ResponseEntity<>(new MessageResponse("Player deleted from match!"), HttpStatus.OK);
     }
 
-    @PatchMapping(value = "{matchId}/spectate/{userId}")
+    @PatchMapping(value = "/{matchId}/spectate/{userId}")
 	@ResponseStatus(HttpStatus.OK)
 	public ResponseEntity<UserDTO> spectateMatch(
 			@PathVariable("userId") Integer userId,
@@ -181,9 +175,8 @@ class MatchRestController {
 		User user = userService.findUserById(userId);
         Match match = matchService.findMatchById(matchId);
         User currentUser = userService.findCurrentUser();
-        if (match == null) {
-            throw new LessThanZeroMatch("The match does not exists");
-        } else if (currentUser.getId().equals(userId) && (match.getPlayers().stream().allMatch(p -> p.getFriends().contains(currentUser)))) {
+        if (currentUser.getId().equals(userId) && (match.getPlayers().contains(currentUser) ||
+        match.getPlayers().stream().allMatch(p -> p.getFriends().contains(currentUser)) || currentUser.getAuthority().getAuthority().equals("ADMIN"))) {
 			user = userService.userSpectateMatch(currentUser, matchId);
 		} else {
 			throw new AccessDeniedException();

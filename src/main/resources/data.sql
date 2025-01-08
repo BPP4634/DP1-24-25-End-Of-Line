@@ -35,7 +35,10 @@ INSERT INTO appusers(id,username,password,authority,total_play_time,record_game_
 INSERT INTO appusers(id,username,password,authority,total_play_time,record_game_time) VALUES (32,'the_ultimate_lifeform','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2,71,105);
 INSERT INTO appusers(id,username,password,authority,total_play_time,record_game_time) VALUES (33,'FastestHedgehogAlive','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2,71,318);
 
-INSERT INTO appusers_friends(user_id,friends_id) VALUES (29,31), (31,29);
+INSERT INTO appusers_friends(user_id,friends_id) VALUES (29,31), (31,29),
+                                                        (28,4), (4,28),
+                                                        (28,8), (8,28),
+                                                        (28,10), (10,28);
 
 --TODO: inventar nombres
 INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (1,'Experiencia basica','Juega 10 partidas o mas',10.0,'https://cdn-icons-png.flaticon.com/512/5243/5243423.png','GAMES_PLAYED');
@@ -71,7 +74,7 @@ INSERT INTO matches(id,creator_id,max_players,end_date,start_date,name,mode,roun
     VALUES (3,21,6,null, null,'Partida completa esperando','COOPERATIVE',0,0);
 
 INSERT INTO matches(id,creator_id,max_players,end_date,start_date,name,mode,round,turn)
-    VALUES (4,10,3,'2024-11-08', '2024-11-07','Partida terminada','BATTLEROYALE',8,1);
+    VALUES (4,10,4,null,null,'Partida cooperativo esperando','COOPERATIVE',0,0);
 
 INSERT INTO matches(id,creator_id,max_players,end_date,start_date,name,mode,round,turn)
     VALUES (5,27,4,null,null,'Feel free to join!','BATTLEROYALE',0,0);

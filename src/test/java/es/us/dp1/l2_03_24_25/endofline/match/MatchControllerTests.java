@@ -222,6 +222,13 @@ public class MatchControllerTests {
         .contentType(MediaType.APPLICATION_JSON)).andExpect(status().isForbidden());
     }
 
+    @Test
+    @WithMockUser(value = "player7")
+	void shouldNotStartIncompleteCooperativeMatch() throws Exception {
+        mockMvc.perform(patch(BASE_URL + "/{matchId}/start", 4).with(csrf())
+        .contentType(MediaType.APPLICATION_JSON)).andExpect(status().isForbidden());
+    }
+
 
     @Test
 	void shouldDeleteOwnPlayerFromMatch() throws Exception {
@@ -246,8 +253,46 @@ public class MatchControllerTests {
     }
 
     @Test
+    @WithMockUser(value = "LuckyNacho")
     void shouldNotDeleteOtherNotFoundPlayerFromMatch() throws Exception {
-		mockMvc.perform(delete(BASE_URL + "/{matchId}/users/{playerId}",m1.getId(),j6.getId()).with(csrf())).andExpect(status().isNotFound());
+		mockMvc.perform(delete(BASE_URL + "/{matchId}/users/{playerId}",3,30).with(csrf())).andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(value = "admin1", authorities = "ADMIN")
+	void shouldSpectateMatchBeingAdmin() throws Exception {
+        mockMvc.perform(patch(BASE_URL + "/{matchId}/spectate/{userId}", 1, 1).with(csrf())
+            .contentType(MediaType.APPLICATION_JSON)).andExpect(status().isOk())
+			.andExpect(jsonPath("$.matchesSpectated").value(1));
+    }
+
+    @Test
+    @WithMockUser(value = "player7", authorities = "PLAYER")
+	void shouldSpectateMatchBeingPlayer() throws Exception {
+        mockMvc.perform(patch(BASE_URL + "/{matchId}/spectate/{userId}", 1, 10).with(csrf())
+            .contentType(MediaType.APPLICATION_JSON)).andExpect(status().isOk())
+			.andExpect(jsonPath("$.matchesSpectated").value(1));
+    }
+
+    @Test
+    @WithMockUser(value = "Random", authorities = "PLAYER")
+	void shouldSpectateMatchBeingFriend() throws Exception {
+        mockMvc.perform(patch(BASE_URL + "/{matchId}/spectate/{userId}", 1, 28).with(csrf())
+            .contentType(MediaType.APPLICATION_JSON)).andExpect(status().isOk())
+			.andExpect(jsonPath("$.matchesSpectated").value(1));
+    }
+
+    @Test
+    @WithMockUser(value = "Meowsky")
+	void shouldNotSpectateMatch() throws Exception {
+        mockMvc.perform(patch(BASE_URL + "/{matchId}/spectate/{userId}", 200, 20).with(csrf())
+            .contentType(MediaType.APPLICATION_JSON)).andExpect(status().isNotFound());
+
+        mockMvc.perform(patch(BASE_URL + "/{matchId}/spectate/{userId}", 1, 20).with(csrf())
+            .contentType(MediaType.APPLICATION_JSON)).andExpect(status().isForbidden());
+
+        mockMvc.perform(patch(BASE_URL + "/{matchId}/spectate/{userId}", 1, 26).with(csrf())
+        .contentType(MediaType.APPLICATION_JSON)).andExpect(status().isForbidden());
     }
 
 }
