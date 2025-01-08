@@ -36,7 +36,6 @@ import es.us.dp1.l2_03_24_25.endofline.state.State;
 import es.us.dp1.l2_03_24_25.endofline.state.StateService;
 import es.us.dp1.l2_03_24_25.endofline.user.Authorities;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
-import es.us.dp1.l2_03_24_25.endofline.user.UserService;
 
 @SpringBootTest
 @AutoConfigureTestDatabase
@@ -46,16 +45,13 @@ public class MatchServiceTests {
     private MatchService matchService;
 
     @Autowired
-    private UserService userService;
-
-    @Autowired
     private StateService stateService;
 
     @Autowired
     private CardRepository cardRepository;
 
-    private User j1, j2, j3, j5, j6, j7, j30;
-    private Authorities aj1,aj2;
+    private User j1, j2, j3, j5, j6, j7, j30, jad;
+    private Authorities aj1,aj2,ajad;
     private Match m1, m2, mTerminada, mEmpezada, mCompleta, mEsperando, mHidden;
     private Pageable pageable;
 
@@ -79,6 +75,15 @@ public class MatchServiceTests {
         j2.setUsername("Foskito");
         j2.setPassword("bombardeenVillanuevaDelPardillo");
         j2.setAuthority(aj2);
+
+        ajad = new Authorities();
+        ajad.setId(1);
+        ajad.setAuthority("ADMIN");
+        jad = new User();
+        jad.setId(1);
+        jad.setUsername("admin1");
+        jad.setPassword("Owo");
+        jad.setAuthority(ajad);
 
         j3 = new User();
         j3.setId(35);
@@ -431,12 +436,23 @@ public class MatchServiceTests {
     @Test
 	@Transactional
 	void shouldCheckUserCanBeInMatch() {
-        User jp = mHidden.getMatchGuests().get(0);
+        //Forman parte de la partida
+        matchService.checkUserCanBeInMatch(mEmpezada,mEmpezada.getPlayers().get(0));
         matchService.checkUserCanBeInMatch(mHidden,mHidden.getPlayers().get(0));
+        //Es admin
+        matchService.checkUserCanBeInMatch(mEmpezada,jad);
+        matchService.checkUserCanBeInMatch(mHidden,jad);
+        //Le invitaron
+        User jp = mHidden.getMatchGuests().get(0);
         matchService.checkUserCanBeInMatch(mHidden,jp);
-        //matchService.checkUserCanBeInMatch(mHidden,userService.findUserById(1));
-        matchService.checkUserCanBeInMatch(mEmpezada,userService.findUserById(28));
+        //Es amigo de todos
+        User friend = mEmpezada.getPlayers().get(0).getFriends().stream().findFirst().get();
+        matchService.checkUserCanBeInMatch(mEmpezada,friend);
+        //No puede entrar porque no le invitaron
         assertThrows(AccessDeniedException.class, () -> matchService.checkUserCanBeInMatch(mHidden,j1));
+        //No puede entrar porque no es amigo de todos
+        assertThrows(AccessDeniedException.class, () -> matchService.checkUserCanBeInMatch(mEmpezada,jp));
+
 	}
 
     @Test
@@ -451,30 +467,5 @@ public class MatchServiceTests {
         matchService.updateNewTurn(mEmpezada);
         assertTrue(mEmpezada.getEndDate()!=null);
     }
-
-    /*
-    @Test
-	@Transactional
-	void shouldUpdateNewTurn() {
-        mCompleta=matchService.startMatch(mCompleta);
-        List<User> matchOrderBefore = mCompleta.getMatchOrder();
-        RawCard rc = new RawCard();
-        rc.setId(1); rc.setValue(1); rc.setOutputs(List.of(1));
-        for(int i=0;i<matchOrderBefore.size();i++) {
-            User p = matchOrderBefore.get(i);
-            Card c = cardRepository.findAllCardsPlacedOfPlayer(mCompleta.getId(), p.getId()).get(0);
-            c.setRawCard(rc);
-            cardRepository.save(c);
-            mCompleta=matchService.updateNewTurn(mCompleta);
-            if (mCompleta.getRound().equals(1)) {
-                assertEquals(mCompleta.getTurn(),i+1);
-            } else {
-                assertEquals(mCompleta.getTurn(),0);
-            }
-        }
-        assertFalse(matchOrderBefore.equals(mCompleta.getMatchOrder()));
-        assertEquals(mCompleta.getRound(), 2);
-        return;
-	}*/
 
 }
