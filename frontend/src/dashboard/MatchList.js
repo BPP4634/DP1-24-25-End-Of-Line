@@ -129,7 +129,7 @@ export default function MatchList( { friends } ) {
             <div className="table-dashboard">
                 <h1 className='text-center' style={{color: 'white'}}>Matches</h1>
                 {alerts.map((a) => a.alert)}
-                <Table aria-label="matches" className="match-list-table">
+                {data.content.length !== 0 ? <Table aria-label="matches" className="match-list-table">
                     <thead>
                         <tr>
                             <th className='text-center'>Match name</th>
@@ -142,13 +142,19 @@ export default function MatchList( { friends } ) {
                         </tr>
                     </thead>
                     <tbody>{matchesList}</tbody>
-                </Table>
+                </Table> : 
+                <>
+                    <h4 className="text-center" style={{color: 'white', marginTop: "30px"}}>HELLO WORLD!!!!</h4>
+                    <br/>
+                    <h4 className="text-center" style={{color: 'white', marginTop: "30px"}}>Just kidding: No matches were found here</h4>
+                </>
+            }
             </div>
             <div>
             {page!==0 && <Button color="success" onClick={handlePreviousPage}>
             {"<<"}
             </Button>}
-            <font color="white">  Page {page + 1}  </font>
+            {data.content.length !== 0 && <font color="white">  Page {page + 1}  </font>}
             {!data.last && <Button color="success" onClick={handleNextPage}>
             {">>"}
             </Button>}
