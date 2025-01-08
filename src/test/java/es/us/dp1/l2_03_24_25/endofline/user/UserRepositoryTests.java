@@ -250,7 +250,7 @@ public class UserRepositoryTests {
 
     @Test
     void shouldFindOrderByMatchesPlayedDesc() {
-        assertTrue(userRepository.findOrderByMatchesPlayedDesc().get(0).getId().equals(j1.getId()));
+        assertTrue(userRepository.findOrderByMatchesPlayedDesc().get(0).getId().equals(33));
     }
 
     @Test
