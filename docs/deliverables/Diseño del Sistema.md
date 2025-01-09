@@ -24,10 +24,11 @@
     - $\color{red}{\textsf{Board – Zona de visualización de cartas colocadas e interactuable}}$
     - $\color{blue}{\textsf{Clock – Pequeño componente para mostrar el tiempo transcurrido en la partida y el tiempo restante del turno del jugador al que le toca mover}}$
     - $\color{yellow}{\textsf{Chat – Proporciona un chat para la comunicación entre los jugadores de la partida}}$
-    - $\color{green}{\textsf{PlayerSelection – Muestra la opción para visualizar a otro jugador que no sea el que esté jugando en el momento}}$
+    - $\color{lightgreen}{\textsf{PlayerSelection – Permite visualizar a otros jugadores que no sea el jugador al que le toca en el momento}}$
       - $\color{darkgreen}{\textsf{SwitchButton – Proporciona un botón de tipo Switch para cambiar entre el modo de visualización automático o manual}}$
     - $\color{purple}{\textsf{Hint – Muestra una pequeña ayuda cuando el jugador se encuentra atascado y solo puede usar "Reverse" para salvarse}}$
     - $\color{black}{\textsf{MatchInfo – Proporciona todos los datos relevantes para la partida, como el turno, la ronda, el orden y los perdedores}}$
+  - WinnerScreen y LoserScreen - Componentes para la visualización de una pantalla de victoria o derrota respectivamente
 
 ## Documentación de las APIs
 Se considerará parte del documento de diseño del sistema la documentación generada para las APIs, que debe incluir como mínimo, una descripción general de las distintas APIs/tags  proporcionadas. Una descripción de los distintos endpoints y operaciones soportadas. Y la especificación de las políticas de seguridad especificadas para cada endpoint y operación. Por ejemplo: “la operación POST sobre el endpoint /api/v1/game, debe realizarse por parte de un usuario autenticado como Player”.
