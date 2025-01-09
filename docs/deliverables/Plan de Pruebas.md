@@ -48,15 +48,47 @@ https://html-preview.github.io/?url=https://raw.githubusercontent.com/gii-is-DP1
 | Historia de Usuario | Prueba | Descripción | Estado |Tipo |
 |---------------------|--------|-------------|--------|--------|
 | HU-(ISSUE#33): Crear partida | [UTB-1:shouldCreateMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Verifica que la partida ha sido creada. | Implementada | Unitaria en backend |
+| HU-(ISSUE#33): Crear partida | [UTB-1:shouldNotCreateMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | No se crea partida si el usuario no está logueado. | Implementada | Unitaria en backend |
+| HU-(ISSUE#33): Crear partida | [UTB-1:shouldNotCreateMatchIfAlreadyInAMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | No se crea partida si el usuario ya está en una partida. | Implementada | Unitaria en backend |
 | HU-(ISSUE#33): Crear partida | [UTB-2:shouldSaveMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Verifica que la partida creada ha sido guardada en la base de datos. | Implementada | Unitaria en backend |
+| HU-(ISSUE#33): Crear partida | [UTB-9:shouldInitializeMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Verifica que una partida se crea correctamente. | Implementada | Unitaria en backend |
+| HU-(ISSUE#33): Crear partida | [UTB-9:shouldNotInitializeMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Verifica que una partida en cooperativo no puede crearse con mínimo 3 jugadores como máximo de jugadores. | Implementada | Unitaria en backend |
 | HU-(ISSUE#35): Eliminar partida | [UTB-3:shouldDeleteMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Verifica que la partida ha sido eliminada. | Implementada | Unitaria en backend |
 | HU-(ISSUE#35): Eliminar partida | [UTB-4:shouldDeleteMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Verifica que la partida ha sido eliminada. | Implementada | Unitaria en backend |
+| HU-(ISSUE#270): Añadir a otro jugador | [UTB-5:shouldAddNewPlayer](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Asegura que un jugador ha sido añadido a una partida. | Implementada | Unitaria en backend |
+| HU-(ISSUE#270): Añadir a otro jugador | [UTB-5:shouldAddNewPlayer](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Asegura que un jugador ha sido añadido a una partida. | Implementada | Unitaria en backend |
+| HU-(ISSUE#270): Añadir a otro jugador | [UTB-5:shouldNotAddNewPlayerNotAllowed](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Asegura que un jugador no pueda obligar a otro jugador a entrar en una partida. | Implementada | Unitaria en backend |
+| HU-(ISSUE#270): Añadir a otro jugador | [UTB-5:shouldNotAddNewPlayerNotFound](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Asegura que un jugador no pueda añadir a un jugador inexistente. | Implementada | Unitaria en backend |
+| HU-(ISSUE#270): Añadir a otro jugador | [UTB-5:shouldNotAddNewPlayer](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Asegura que un jugador no puede añadirse a una partida si ya está en una. | Implementada | Unitaria en backend |
 | HU-(ISSUE#36): Expulsar a otro jugador | [UTB-5:deletePlayerFromMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Asegura que un jugador ha sido expulsado de una partida. | Implementada | Unitaria en backend |
+| HU-(ISSUE#36): Expulsar a otro jugador | [UTB-5:shouldRemovePlayerFromMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Asegura que un jugador ya no esta en una partida. | Implementada | Unitaria en backend |
+| HU-(ISSUE#36): Expulsar a otro jugador | [UTB-5:shouldRemovePlayerFromStartedMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Asegura que un jugador pierde si sale de una partida empezada. | Implementada | Unitaria en backend |
 | HU-(ISSUE#36): Expulsar a otro jugador | [UTB-6:shouldNotDeleteOtherPlayerFromNotFoundMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Asegura que un jugador no ha sido expulsado de una partida que no existe. | Implementada | Unitaria en backend |
 | HU-(ISSUE#36): Expulsar a otro jugador | [UTB-7:shouldNotDeleteOtherNotFoundPlayerFromMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Asegura que un jugador no ha sido expulsado de una partida en la que ese jugador no forma parte. | Implementada | Unitaria en backend |
-| HU-(ISSUE#36): Expulsar a otro jugador | [UTB-8:shouldDeletePlayerFromMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Asegura que un jugador ha sido expulsado de una partida. | Implementada | Unitaria en backend |
+| HU-(ISSUE#36): Expulsar a otro jugador | [UTB-5:shouldNotRemovePlayerFromMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Asegura que un jugador no es expulsado de una partida por alguien que no sea el creador. | Implementada | Unitaria en backend |
 | HU-(ISSUE#38): Visualizar partidas activas en el momento | [UTB-9:shouldFindWaiting](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Verifica que una partida se encuentra esperando a jugadores. | Implementada | Unitaria en backend |
+| HU-(ISSUE#38): Visualizar partidas activas en el momento | [UTB-9:shouldFindWatchable](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Verifica que una partida se encuentra visualizable para los espectadores. | Implementada | Unitaria en backend |
+| HU-(ISSUE#38): Visualizar partidas activas en el momento | [UTB-9:shouldFindAllByFilter](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Verifica que se encuentran las partidas del filtro especificado. | Implementada | Unitaria en backend |
+| HU-(ISSUE#38): Visualizar partidas activas en el momento | [UTB-9:shouldFindMatchById](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Verifica que una partida se encuentra a partir de su id. | Implementada | Unitaria en backend |
+| HU-(ISSUE#38): Visualizar partidas activas en el momento | [UTB-9:shouldFindMatchById](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Verifica que una partida se encuentra a partir de su id. | Implementada | Unitaria en backend |
+| HU-(ISSUE#38): Visualizar partidas activas en el momento | [UTB-9:shouldReturnNotFoundMatchById](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Verifica que no se encuentra ninguna partida si el id especificado no se corresponde con el id de ninguna. | Implementada | Unitaria en backend |
+| HU-(ISSUE#38): Visualizar partidas activas en el momento | [UTB-9:shouldNotFindMatchById](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Verifica que no se encuentra ninguna partida si el id especificado no se corresponde con el id de ninguna. | Implementada | Unitaria en backend |
+| HU-(ISSUE#38): Visualizar partidas activas en el momento | [UTB-9:shouldFindMatchesOfUser](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Verifica que se encuentran las partidas del jugador especificado. | Implementada | Unitaria en backend |
+| HU-(ISSUE#38): Visualizar partidas activas en el momento | [UTB-9:shouldFindCurrentMatchOfPlayer](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Verifica que se encuentra la partida en la que está el jugador actualmente. | Implementada | Unitaria en backend |
+| HU-(ISSUE#38): Visualizar partidas activas en el momento | [UTB-9:shouldNotCurrentMatchOfPlayer](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Verifica que, si el jugador no está jugando, no se encuentra ninguna partida. | Implementada | Unitaria en backend |
+| HU-(ISSUE#38): Visualizar partidas activas en el momento | [UTB-9:shouldFindMatchesOfUser](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Verifica que se encuentran las partidas del jugador especificado. | Implementada | Unitaria en backend |
+| HU-(ISSUE#38): Visualizar partidas activas en el momento | [UTB-9:shouldSpectateMatchBeingAdmin](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Verifica que puedes ser espectador de una partida siendo admin. | Implementada | Unitaria en backend |
+| HU-(ISSUE#38): Visualizar partidas activas en el momento | [UTB-9:shouldSpectateMatchBeingPlayer](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Verifica que puedes ser espectador de una partida de la cual formas parte. | Implementada | Unitaria en backend |
+| HU-(ISSUE#38): Visualizar partidas activas en el momento | [UTB-9:shouldSpectateMatchBeingFriend](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Verifica que puedes ser espectador de una partida de la cual eres amigo de todos los jugadores. | Implementada | Unitaria en backend |
+| HU-(ISSUE#38): Visualizar partidas activas en el momento | [UTB-9:shouldNotSpectateMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Verifica que no puedes ser espectador de una partida si no tienes permiso para ello. | Implementada | Unitaria en backend |
+| HU-(ISSUE#38): Visualizar partidas activas en el momento | [UTB-9:shouldCheckUserCanBeInMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Verifica que se comprueba correctamente si un usuario puede estar visualizando una partida. | Implementada | Unitaria en backend |
+| HU-(ISSUE#38): Visualizar partidas activas en el momento | [UTB-9:shouldUpdateNewTurn](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Verifica que ocurre correctamente el cambio de turno. | Implementada | Unitaria en backend |
 | HU-(ISSUE#39): Salir de la partida | [UTB-10:shouldDeleteOwnPlayerFromMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Asegura que el jugador ha salido de la partida. | Implementada | Unitaria en backend |
+| HU-(ISSUE#34): Iniciar una partida | [UTB-9:shouldStartMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Verifica que una partida se inicia correctamente. | Implementada | Unitaria en backend |
+| HU-(ISSUE#34): Iniciar una partida | [UTB-9:shouldStartMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/IsolatedCardServiceTests.java) | Verifica que una partida se inicia correctamente. | Implementada | Unitaria en backend |
+| HU-(ISSUE#34): Iniciar una partida | [UTB-9:shouldNotStartMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Verifica que una partida no puede iniciarse si no existe ni si no eres el creador de esta. | Implementada | Unitaria en backend |
+| HU-(ISSUE#34): Iniciar una partida | [UTB-9:shouldNotStartIncompleteMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Verifica que una partida no puede iniciarse con mínimo 2 jugadores. | Implementada | Unitaria en backend |
+| HU-(ISSUE#34): Iniciar una partida | [UTB-9:shouldNotStartIncompleteCooperativeMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Verifica que una partida en cooperativo no puede iniciarse con mínimo 3 jugadores. | Implementada | Unitaria en backend |
 | HU-(ISSUE#42): Usar cartas | [UTB-11:shouldGetLastCardPlaced](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/IsolatedCardServiceTests.java) | Verifica que se obtiene la última carta colocada. | Implementada | Unitaria en backend |
 | HU-(ISSUE#42): Usar cartas | [UTB-12:shouldPenultimateCardPlaced](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/IsolatedCardServiceTests.java) | Verifica que se obtiene la penúltima carta colocada. | Implementada | Unitaria en backend |
 | HU-(ISSUE#42): Usar cartas | [UTB-13:shouldGetAllPlacedCardsOfMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/IsolatedCardServiceTests.java) | Verifica que se obtienen todas las cartas colocadas en una determinada partida. | Implementada | Unitaria en backend |
@@ -90,11 +122,22 @@ https://html-preview.github.io/?url=https://raw.githubusercontent.com/gii-is-DP1
 | HU-(ISSUE#42): Usar cartas | [UTB-41:shouldSaveServiceOfPlayerInMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/state/StateServiceTests.java) | Verifica que guarda el turno de un jugador| Implementada | Unitaria en backend |
 | HU-(ISSUE#42): Usar cartas | [UTB-42:shouldGetTurnOfPlayer](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/state/StateServiceTests.java) | Verifica que existe el turno de un jugador en una partida| Implementada | Unitaria en backend |
 | HU-(ISSUE#42): Usar cartas | [UTB-43:shouldNotGetTurnOfPlayer](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/state/StateServiceTests.java) | Verifica que NO existe el turno de un jugador en una partida| Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-11:shouldFinishMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Verifica que se termina la partida. | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-11:shouldFinishMatchWithNoWinners](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Verifica que se termina la partida sin ganadores en caso de empate. | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-11:shouldFinishMatchInCooperative](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Verifica que si se termina la partida en cooperativo gana todo el equipo. | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-11:markLoserFromMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Verifica que cuando un jugador pierde se le anota correctamente como perdedor. | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-11:markLoserFromMatchExited](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Verifica que cuando un jugador se sale de una partida iniciada se le anota correctamente como perdedor. | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-11:shouldCheckGameOver](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Verifica que se comprueba correctamente si los jugadores han perdido o no. | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-11:shouldCheckFinishMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Verifica que se comprueba correctamente si una partida podría terminar o no. | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-11:shouldCheckPossiblePositions](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Verifica que se comprueba correctamente si un jugador está encerrado no. | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-11:shouldCheckPossiblePositionsForCooperative](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Verifica que se comprueba correctamente si un jugador está encerrado no en el modo cooperativo. | Implementada | Unitaria en backend |
 | HU-(ISSUE#43): Usar energías | [UTB-44:shouldValidateSelectedEnergy](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/state/StateServiceTests.java) | Verifica que se puede seleccionar la energía| Implementada | Unitaria en backend |
 | HU-(ISSUE#43): Usar energías | [UTB-45:shouldNotValidateSelectedEnergy](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/state/StateServiceTests.java) | Verifica que NO se puede seleccionar la energía| Implementada | Unitaria en backend |
 | HU-(ISSUE#43): Usar energías | [UTB-46:shouldFindStateOfPlayerInMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/state/StateServiceTests.java) | Verifica que se puede encontrar el estado de un jugador en una partida| Implementada | Unitaria en backend |
-| HU-(ISSUE#42): Usar cartas | [UTB-47:shouldNotFindStateOfPlayerInMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/state/StateServiceTests.java) | Verifica que NO se puede encontrar el estado de un jugador en una partida| Implementada | Unitaria en backend |
-| HU-(ISSUE#42): Usar cartas | [UTB-48:shouldUseEnergy](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/state/StateServiceTests.java) | Verifica que se puede usar una energía| Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar energías | [UTB-47:shouldNotFindStateOfPlayerInMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/state/StateServiceTests.java) | Verifica que NO se puede encontrar el estado de un jugador en una partida| Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar energías | [UTB-48:shouldUseEnergy](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/state/StateServiceTests.java) | Verifica que se puede usar una energía| Implementada | Unitaria en backend |
+| HU-(ISSUE#40): Ver tiempo restante del turno | [UTB-48:checkTimeHasPassed](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java.java) | Verifica que si un jugador se pasa del tiempo de turno pierde| Implementada | Unitaria en backend |
+| HU-(ISSUE#40): Ver tiempo restante del turno | [UTB-48:checkTimeHasBarelyPassed](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java.java) | Verifica que si un jugador no se pasa del tiempo de turno no pierde| Implementada | Unitaria en backend |
 
 
 #### 5.2.1 Matriz de trazabilidad del módulo social
@@ -121,17 +164,49 @@ https://html-preview.github.io/?url=https://raw.githubusercontent.com/gii-is-DP1
 
 ### 5.3 Matriz de Trazabilidad entre Pruebas e Historias de Usuario
 
-| Prueba             | HU-(IISUE#33) | HU-(ISSUE#34) | HU-(ISSUE#35) | HU-(ISSUE#36) | HU-(ISSUE#37) | HU-(ISSUE#38) | HU-(ISSUE#39) | HU-(ISSUE#42) | HU-(ISSUE#43) | HU-(ISSUE#44) |
+| Prueba             | HU-(IISUE#33) | HU-(ISSUE#34) | HU-(ISSUE#35) | HU-(ISSUE#36) | HU-(ISSUE#37) | HU-(ISSUE#38) | HU-(ISSUE#39) | HU-(ISSUE#42) | HU-(ISSUE#43) | HU-(ISSUE#44) | HU-(ISSUE#270) | HU-(ISSUE#40)
 |--------------------|-------|-------|-------|-------|-------|------|------|------|------|------|
 | UTB-1:shouldCreateMatch                                          | X|  |  |  |  |  |  |  |  |  |
+| UTB-1:shouldNotCreateMatch                                       | X|  |  |  |  |  |  |  |  |  |
+| UTB-1:shouldNotCreateMatchIfAlreadyInAMatch                      | X|  |  |  |  |  |  |  |  |  |
+| UTB-9:shouldInitializeMatch                                      | X|  |  |  |  |  |  |  |  |  |
+| UTB-9:shouldNotInitializeMatch                                   | X|  |  |  |  |  |  |  |  |  |
 | UTB-2:shouldSaveMatch                                            | X|  |  |  |  |  |  |  |  |  |
 | UTB-3:shouldDeleteMatch                                          |  |  | X|  |  |  |  |  |  |  |
 | UTB-4:shouldDeleteMatch                                          |  |  | X|  |  |  |  |  |  |  |
 | UTB-5:deletePlayerFromMatch                                      |  |  |  | X|  |  |  |  |  |  |
+| UTB-5:shouldRemovePlayerFromMatch                                |  |  |  | X|  |  |  |  |  |  |
+| UTB-5:shouldRemovePlayerFromStartedMatch                         |  |  |  | X|  |  |  |  |  |  |
 | UTB-6:shouldNotDeleteOtherPlayerFromNotFoundMatch                |  |  |  | X|  |  |  |  |  |  |
 | UTB-7:shouldNotDeleteOtherNotFoundPlayerFromMatch                |  |  |  | X|  |  |  |  |  |  |
-| UTB-8:shouldDeletePlayerFromMatch                                |  |  |  | X|  |  |  |  |  |  |
+| UTB-5:shouldNotRemovePlayerFromMatch                             |  |  |  | X|  |  |  |  |  |  |
 | UTB-9:shouldFindWaiting                                          |  |  |  |  |  | X|  |  |  |  |
+| UTB-9:shouldFindWatchable                                        |  |  |  |  |  | X|  |  |  |  |
+| UTB-9:shouldFindAllByFilter                                      |  |  |  |  |  | X|  |  |  |  |
+| UTB-9:shouldFindMatchById                                        |  |  |  |  |  | X|  |  |  |  |
+| UTB-9:shouldFindMatchById                                        |  |  |  |  |  | X|  |  |  |  |
+| UTB-9:shouldReturnNotFoundMatchById                              |  |  |  |  |  | X|  |  |  |  |
+| UTB-9:shouldNotFindMatchById                                     |  |  |  |  |  | X|  |  |  |  |
+| UTB-9:shouldFindMatchesOfUser                                    |  |  |  |  |  | X|  |  |  |  |
+| UTB-9:shouldFindMatchesOfUser                                    |  |  |  |  |  | X|  |  |  |  |
+| UTB-9:shouldFindCurrentMatchOfPlayer                             |  |  |  |  |  | X|  |  |  |  |
+| UTB-9:shouldNotCurrentMatchOfPlayer                              |  |  |  |  |  | X|  |  |  |  |
+| UTB-9:shouldSpectateMatchBeingAdmin                              |  |  |  |  |  | X|  |  |  |  |
+| UTB-9:shouldSpectateMatchBeingPlayer                             |  |  |  |  |  | X|  |  |  |  |
+| UTB-9:shouldSpectateMatchBeingFriend                             |  |  |  |  |  | X|  |  |  |  |
+| UTB-9:shouldNotSpectateMatch                                     |  |  |  |  |  | X|  |  |  |  |
+| UTB-9:shouldCheckUserCanBeInMatch                                |  |  |  |  |  | X|  |  |  |  |
+| UTB-9:shouldUpdateNewTurn                                        |  |  |  |  |  | X|  |  |  |  |
+| UTB-9:shouldAddNewPlayer                                         |  |  |  |  |  |  |  |  |  |  | X|
+| UTB-9:shouldAddNewPlayer                                         |  |  |  |  |  |  |  |  |  |  | X|
+| UTB-9:shouldNotAddNewPlayerNotAllowed                            |  |  |  |  |  |  |  |  |  |  | X|
+| UTB-9:shouldNotAddNewPlayerNotFound                              |  |  |  |  |  |  |  |  |  |  | X|
+| UTB-9:shouldNotAddNewPlayer                                      |  |  |  |  |  |  |  |  |  |  | X|
+| UTB-9:shouldStartMatch                                           |  |  | X|  |  |  |  |  |  |  |  |
+| UTB-9:shouldStartMatch                                           |  |  | X|  |  |  |  |  |  |  |  |
+| UTB-9:shouldNotStartMatch                                        |  |  | X|  |  |  |  |  |  |  |  |
+| UTB-9:shouldNotStartIncompleteMatch                              |  |  | X|  |  |  |  |  |  |  |  |
+| UTB-9:shouldNotStartIncompleteCooperativeMatch                   |  |  | X|  |  |  |  |  |  |  |  |
 | UTB-10:shouldDeleteOwnPlayerFromMatch                            |  |  |  |  |  |  | X|  |  |  |
 | UTB-11:shouldGetLastCardPlaced                                   |  |  |  |  |  |  |  | X|  |  |                   
 | UTB-12:shouldPenultimateCardPlaced                               |  |  |  |  |  |  |  | X|  |  |
@@ -166,11 +241,23 @@ https://html-preview.github.io/?url=https://raw.githubusercontent.com/gii-is-DP1
 | UTB-41:shouldSaveServiceOfPlayerInMatch                          |  |  |  |  |  |  |  |  | X|  |
 | UTB-42:shouldGetTurnOfPlayer                                     |  |  |  |  |  |  |  |  | X|  |
 | UTB-43:shouldNotGetTurnOfPlayer                                  |  |  |  |  |  |  |  |  | X|  |
+| UTB-43:shouldFinishMatch                                         |  |  |  |  |  |  |  | X|  |  |
+| UTB-43:shouldFinishMatchWithNoWinners                            |  |  |  |  |  |  |  | X|  |  |
+| UTB-43:shouldFinishMatchInCooperative                            |  |  |  |  |  |  |  | X|  |  |
+| UTB-43:markLoserFromMatch                                        |  |  |  |  |  |  |  | X|  |  |
+| UTB-43:markLoserFromMatchExited                                  |  |  |  |  |  |  |  | X|  |  |
+| UTB-28:shouldCheckGameOver                                       |  |  |  |  |  |  |  | X|  |  |
+| UTB-28:shouldCheckFinishMatch                                    |  |  |  |  |  |  |  | X|  |  |
+| UTB-28:shouldCheckPossiblePositions                              |  |  |  |  |  |  |  | X|  |  |
+| UTB-28:shouldCheckPossiblePositionsForCooperative                |  |  |  |  |  |  |  | X|  |  |
+
 | UTB-44:shouldValidateSelectedEnergy                              |  |  |  |  |  |  |  |  | X|  |
 | UTB-45:shouldNotValidateSelectedEnergy                           |  |  |  |  |  |  |  |  | X|  |
 | UTB-46:shouldFindStateOfPlayerInMatch                            |  |  |  |  |  |  |  |  | X|  |
 | UTB-47:shouldNotFindStateOfPlayerInMatch                         |  |  |  |  |  |  |  |  | X|  |
 | UTB-48:shouldUseEnergy                                           |  |  |  |  |  |  |  |  | X|  |
+| UTB-9:checkTimeHasPassed                                         |  |  |  |  |  |  |  |  |  |  |  | X|
+| UTB-9:checkTimeHasBarelyPassed                                   |  |  |  |  |  |  |  |  |  |  |  | X|
 
 #### 5.3.1. Matriz de Trazabilidad entre Pruebas e Historias de Usuario del módulo social
 
