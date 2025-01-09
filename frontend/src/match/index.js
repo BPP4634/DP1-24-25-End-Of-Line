@@ -76,7 +76,7 @@ export default function MatchApp() {
     useEnhancedInterval(() => { 
         if(!isErrorVisible){
             updateMatchState([match, setMatch], matchId, jwt, currentUser.id, isPlaying)
-            .catch((errMsg) => { console.log("Capturado bien: " + errMsg);setMessage(errMsg); setIsErrorVisible(true) }) 
+            .catch((errMsg) => { setMessage(errMsg); setIsErrorVisible(true) }) 
 
             getMessagesOfMatch(matchId).then((c) => { setChat(c) })
             .catch((errMsg) => { setMessage(errMsg); setIsErrorVisible(true) }) 
@@ -87,7 +87,7 @@ export default function MatchApp() {
     useEffect(() => {
         retrieveUserIsPlaying(navigate, matchId, page, !isPlaying);
         if (!isPlaying) {
-            spectateMatch(matchId,currentUser.id)
+            spectateMatch(matchId,currentUser.id).catch((errMsg) => { navigate('/dashboard/active')})
         }
     }, []);
 
@@ -116,6 +116,7 @@ export default function MatchApp() {
     if (match && isPlaying && !isLoserScreenVisible && match.losers.find((p) => p.id == match.idOfActualPlayer)) {
         setIsLoserScreenVisible(true);
     } else if(match && isPlaying && !isWinnerScreenVisible && match.winners.find((p) => p.id == match.idOfActualPlayer)){
+        setIsLoserScreenVisible(false);
         setIsWinnerScreenVisible(true);
     }
 
@@ -155,10 +156,14 @@ export default function MatchApp() {
     }
 
     const energyOptions = listOfEnergies.map((energy) => {
-        if(match && energy === "REVERSE" && match.getLegalPositions(true).length === 0){ 
-            return <Button key={energy} color="danger" style={{cursor: "default"}}>{beautifyEnergy(energy)}</Button>
+        if(isPlaying){
+            if(match && ((energy === "REVERSE" && match.getLegalPositions(true).length === 0) || energy !== "REVERSE" && match.getLegalPositions(false) === 0)){ 
+                return <Button key={energy} color="danger" style={{cursor: "default"}}>{beautifyEnergy(energy)}</Button>
+            } else {
+                return <Button key={energy} color="success" onClick={() => toggleEnergySelectedWithValue(energy)}>{beautifyEnergy(energy)}</Button>
+            }
         } else {
-            return <Button key={energy} color="success" onClick={() => toggleEnergySelectedWithValue(energy)}>{beautifyEnergy(energy)}</Button>
+            return <></>
         }
         
     })

@@ -54,19 +54,20 @@ export class Match {
             
             const card = Card.initCard(c)            
 
-            const player = this.players.find(p => p.id === c.player.id)
-            if(!this.board[this.getIndex(new Point(c.x, c.y))])
+            let player = this.players.find(p => p.id === c.player.id)
+
+            const pos = new Point(c.x, c.y);
+            if(!this.board[this.getIndex(pos)]){
                 if (!player) {
                     // Es una carta de inicio (inicializar usuario)
-                    const player = new Player(c.player.id, new Point(c.x, c.y))
+                    player = new Player(c.player.id, pos)
                     player.username = c.player.username
                     player.color = c.color
                     this.players.push(player)
-                    this.setCard(new Point(c.x, c.y), card)
-                } else {
-                    // Es otra carta (hacer movimiento)
-                    this.makeMove(player.id, new Point(c.x, c.y), card, false)
-                }
+
+                } 
+                this.makeMove(player.id, pos, card, false)
+            }
         })
     }
 
@@ -75,16 +76,15 @@ export class Match {
     async makeMove(playerId, pos, card, isNewMove) {
         this.setCard(pos, isNewMove ? card.rotate(card.rotation / 90) : card)
         
-        const truePlacedDate = new Date()
-        //Se le suma una hora ya que JS devuelve 1 hora menos de la debida, por el huso horario
-        truePlacedDate.setHours(truePlacedDate.getHours()+1)
-        
-        card.placedDate = truePlacedDate.toJSON();
-
         const player = this.getPlayerById(playerId)
         player.history.push(pos)
 
         if(isNewMove){
+            //Se le suma una hora ya que JS devuelve 1 hora menos de la debida, por el huso horario
+            const truePlacedDate = new Date()
+            truePlacedDate.setHours(truePlacedDate.getHours()+1)
+            card.placedDate = truePlacedDate.toJSON();
+
             player.placed.push({ card, pos })
             
             if(player.energyUsing === "REVERSE"){
@@ -186,6 +186,7 @@ export class Match {
             !Match.areListOfPlayersEquals(newMatchData.matchOrder, this.matchOrder) ||
             !Match.areListOfPlayersEquals(newMatchData.losers, this.losers)) {  changed = true }
         if(changed){
+            this.playerPlaying.startDate = null;
             this.turn = newMatchData.turn;
             this.winners = newMatchData.winners;
             this.round = newMatchData.round;
@@ -203,6 +204,10 @@ export class Match {
                         return updateStateOfPlayer(this, this.idOfActualPlayer)
                     }
                 })
+        } else {
+            if(this.idOfActualPlayer !== this.playerPlaying.id){
+                return updateAllInfoFromPlayer(this, this.playerPlaying.id)
+            }
         }
 
         return Promise.resolve()

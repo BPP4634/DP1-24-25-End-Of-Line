@@ -1,4 +1,3 @@
-import useIntervalFetchState from "../../util/useIntervalFetchState";
 import { Match } from "./match"
 import { updateAllInfoFromPlayer, getAllCardsPlaced, getMatchById } from "../../util/auxiliaryAPICalls"
 
