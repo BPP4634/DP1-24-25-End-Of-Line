@@ -3,6 +3,7 @@ import '../static/css/match/clock.css';
 import { sendMovesToBackend } from '../util/auxiliaryAPICalls';
 import { useState } from 'react';
 import getErrorModal from '../util/getErrorModal';
+import { parseSeconds } from './MatchLogic/utils';
 
 export default function Clock({ player, match }) {
 
@@ -13,10 +14,11 @@ export default function Clock({ player, match }) {
     const [message, setMessage] = useState(null)
     
     const startTimePlayerPlaying = match.playerPlaying.startTime
-    let time = startTimePlayerPlaying ? Math.ceil(TIMEOUT - ((new Date() - new Date(startTimePlayerPlaying)))/ 1000) : 60;
+    let timeRemaining = startTimePlayerPlaying ? Math.ceil(TIMEOUT - ((new Date() - new Date(startTimePlayerPlaying)))/ 1000) : 60;
+    const elapsedTime = parseSeconds(Math.ceil((new Date() - new Date(match.startDate)) / 1000))
 
-    if(time < 0){
-        time = 0
+    if(timeRemaining < 0){
+        timeRemaining = 0
         if(!sent && player && player.id === match.playerPlaying.id && startTimePlayerPlaying && match.winners.length === 0){
             const cardsFormatted = player.placed.map(({ card, pos }) => card.exportPlacedCard(pos))
             sendMovesToBackend(match, player.id, cardsFormatted).catch((errMsg) => { setMessage(errMsg); setIsErrorVisible(true)});
@@ -30,7 +32,8 @@ export default function Clock({ player, match }) {
     <>  
         {errorModal}
         <div className='clock'>
-            {time}
+            <h5 className='text-clock'>Elapsed time: {elapsedTime}</h5>
+            <h5 className='text-clock'>Turn time remaining: {timeRemaining} seconds</h5>
         </div>
     </>)
 }

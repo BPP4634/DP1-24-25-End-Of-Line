@@ -186,7 +186,7 @@ export class Match {
             !Match.areListOfPlayersEquals(newMatchData.matchOrder, this.matchOrder) ||
             !Match.areListOfPlayersEquals(newMatchData.losers, this.losers)) {  changed = true }
         if(changed){
-            this.playerPlaying.startDate = null;
+            this.playerPlaying.startTime = null;
             this.turn = newMatchData.turn;
             this.winners = newMatchData.winners;
             this.round = newMatchData.round;

@@ -1,5 +1,6 @@
 package es.us.dp1.l2_03_24_25.endofline.match;
 
+import java.util.Date;
 import java.util.List;
 
 import es.us.dp1.l2_03_24_25.endofline.user.LimitedUserDTO;
@@ -33,6 +34,8 @@ public class LimitedMatchDTO {
 
     List<LimitedUserDTO> matchGuests;
 
+    Date startDate;
+
     public LimitedMatchDTO(Match m) {
         this.id = m.getId();
         this.name = m.getName();
@@ -42,5 +45,6 @@ public class LimitedMatchDTO {
         this.creator = m.getCreator() != null ? new LimitedUserDTO(m.getCreator()) : null;
         this.players = m.getPlayers().stream().map(u -> new LimitedUserDTO(u)).toList();
         this.matchGuests = m.getMatchGuests().stream().map(u -> new LimitedUserDTO(u)).toList();
+        this.startDate = m.getStartDate();
     }
 }

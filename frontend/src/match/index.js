@@ -81,7 +81,6 @@ export default function MatchApp() {
             getMessagesOfMatch(matchId).then((c) => { setChat(c) })
             .catch((errMsg) => { setMessage(errMsg); setIsErrorVisible(true) }) 
         }
-        
     }, 1000)
     
     useEffect(() => {
