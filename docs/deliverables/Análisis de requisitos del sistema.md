@@ -142,6 +142,48 @@ A continuación se definen  todas las historias de usuario a implementar:
 | ![Visualizar estadísticas]() |  
 | Como jugador tendré acceso a una sección para visualizar estadísticas del juego, con datos como número de partidas ganadas y jugadas (tanto mías como globales), rankings de jugadores, etc. |
 
+### HU-(ISSUE#x): Visualización de contringantes ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/x))
+| Como jugador podré ver a todos mis contringantes |  
+|-----|  
+| ![Visualizar oponentes]() |  
+| Como jugador quiero tener en todo momento las manos y energías de todos los jugadores, además de poder ver automáticamente al jugador al cual le toque jugar.|
+
+### HU-(ISSUE#x): Entrar como espectador ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/x))
+| Como jugador, podré ver partidas en las que yo no sea jugador |  
+|-----|  
+| ![Visualizar partidas]() |  
+| Como jugador quiero poder unirme como espectador a aquellas partidas a las que he sido invitado, aquellas partidas públicas en las que todos los jugadores sean mis amigos, o aquellas partidas en las que he perdido pero siguen en curso. |
+
+### HU-(ISSUE#x): Chatear en la partida ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/x))
+| Como jugador podré hablar con mis oponentes |  
+|-----|  
+| ![Chatear online]() |  
+| Como jugador quiero poder hablar con todas las personas de una partida, bien sean aliadas o contringantes. |
+
+### HU-(ISSUE#x): Visualización de victoria ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/x))
+| Como jugador podré ver cuando he ganado |  
+|-----|  
+| ![Victoria]() |  
+| Como jugador quiero saber de manera interactiva cuando he ganado. |
+
+### HU-(ISSUE#x): Visualización de derrota ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/x))
+| Como jugador podré ver cuando he perdido |  
+|-----|  
+| ![Derrota]() |  
+| Como jugador quiero saber de manera interactiva cuando he perdido. |
+
+### HU-(ISSUE#x): Filtración de partidas ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/x))
+| Como jugador podré ver que tipo de partidas hay |  
+|-----|  
+| ![Filtros]() |  
+| Como jugador quiero saber, mediante una serie de filtros predefinidos, las partidas que existen. |
+
+### HU-(ISSUE#x): Saltar compañero ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/x))
+| Como jugador podré saltar a mi compañero en una partida cooperativo |  
+|-----|  
+| ![Saltar compi]() |  
+| Como jugador quiero poder saltar a mi compañero, en cooperativo, si tengo la energía suficiente, y si aún no he usado ningún tipo de energía. |
+
 ## Diagrama conceptual del sistema
 
 ![](https://i.imgur.com/c2FWr92h.jpg)
