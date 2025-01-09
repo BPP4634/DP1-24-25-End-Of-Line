@@ -19,15 +19,15 @@
 
 ![Descomposición en componentes de la interfaz de la partida](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/blob/main/docs/diagrams/MatchPOV.jpg)
 
-  - App – Componente principal de la aplicación
-    - $\color{white}{\textsf{PlayerPOV – Vista general de los jugadores, con su energía y cartas en mano e interactuable}}$
-    - $\color{red}{\textsf{Board – Zona de visualización de cartas colocadas e interactuable}}$
-    - $\color{blue}{\textsf{Clock – Pequeño componente para mostrar el tiempo transcurrido en la partida y el tiempo restante del turno del jugador al que le toca mover}}$
-    - $\color{yellow}{\textsf{Chat – Proporciona un chat para la comunicación entre los jugadores de la partida}}$
-    - $\color{lightgreen}{\textsf{PlayerSelection – Permite visualizar a otros jugadores que no sea el jugador al que le toca en el momento}}$
-      - $\color{darkgreen}{\textsf{SwitchButton – Proporciona un botón de tipo Switch para cambiar entre el modo de visualización automático o manual}}$
-    - $\color{purple}{\textsf{Hint – Muestra una pequeña ayuda cuando el jugador se encuentra atascado y solo puede usar "Reverse" para salvarse}}$
-    - $\color{black}{\textsf{MatchInfo – Proporciona todos los datos relevantes para la partida, como el turno, la ronda, el orden y los perdedores}}$
+  - App – Componente principal de la aplicación, la cual proporciona todas las llamadas necesarias, tanto de obtención de datos como de subida de datos, aunque sean sus hijos los que las usen, siendo estas llamadas, para obtener una partida según el id de la partida, obtener un estado según el id del jugador, obtener todas las cartas colocadas dado un id de partida, obtener todas las cartas de una mano dado un id de un jugador, enviar las cartas colocadas en un turno y salir de la partida, todas incluidas en la clase auxiliaryAPICalls
+    - (Blanco) PlayerPOV – Vista general de los jugadores, con su energía y cartas en mano e interactuable, gestionando todos los datos correspondientes a las llamadas: **/api/v1/cards/matches/{matchId}/users/{userId}?placed=false**, **/api/v1/states/matches/{matchId}/users/{userId}** y **/api/v1/states/matches/{matchId}/users/{userId}/energy/{energyType}**
+    - (Rojo) Board – Zona de visualización de cartas colocadas e interactuable, gestionando tanto la visualización de cartas ya colocadas: **/api/v1/cards/matches/{matchId}/users/{userId}?placed=true**, como la colocación y envío de cartas nuevas **/api/v1/cards/matches/{matchId}/users/{userId}**
+    - (Azul) Clock – Pequeño componente para mostrar el tiempo transcurrido en la partida y el tiempo restante del turno del jugador al que le toca mover, tiempos obtenidos a través de las llamadas: **/api/v1/states/matches/{matchId}/users/{userId}**, para el tiempo restante de un turno y **/api/v1/matches/{matchId}** para el tiempo total transcurrido
+    - (Amarillo) Chat – Proporciona un chat para la comunicación entre los jugadores de la partida, a través de la llamada **/api/v1/comments/matches/{matchId}**, y permitiendo subir comentarios a través de **/api/v1/comments/matches/{matchId}/users/{userId}**
+    - (Verde) PlayerSelection – Permite visualizar a otros jugadores que no sea el jugador al que le toca en el momento, refrescando mediante las mismas rutas que PlayerPOV, en caso necesario
+      - (Verde oscuro) SwitchButton – Proporciona un botón de tipo Switch para cambiar entre el modo de visualización automático o manual
+    - (Morado) Hint – Muestra una pequeña ayuda cuando el jugador se encuentra atascado y solo puede usar "Reverse" para salvarse
+    - (Negro) MatchInfo – Proporciona todos los datos relevantes para la partida, como el turno, la ronda, el orden y los perdedores, datos obtenidos gracias a la ruta **/api/v1/matches/{matchId}**
   - WinnerScreen y LoserScreen - Componentes para la visualización de una pantalla de victoria o derrota respectivamente
 
 ## Documentación de las APIs
