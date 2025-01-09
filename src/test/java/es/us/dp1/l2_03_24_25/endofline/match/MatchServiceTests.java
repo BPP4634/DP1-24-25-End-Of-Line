@@ -27,6 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 import es.us.dp1.l2_03_24_25.endofline.card.Card;
 import es.us.dp1.l2_03_24_25.endofline.card.CardRepository;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.AccessDeniedException;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.InvalidMatchException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.MoreThanOneMatchException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.NotTheCreatorException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
@@ -276,6 +277,21 @@ public class MatchServiceTests {
         this.matchService.initializeMatch(m2C, j6);
 		assertNotEquals(0, m2.getId().longValue());
 		assertNotNull(m2.getId());
+
+	}
+
+    @Test
+	@Transactional
+	void shouldNotInitializeMatch() {
+		this.matchService.saveMatch(m2);
+
+        CreateMatch m2C = new CreateMatch();
+        m2C.setMaxPlayers(2);m2C.setMode(MatchMode.COOPERATIVE);
+        m2C.setName("Hola");
+        m2C.setMatchGuests(List.of());
+		InvalidMatchException exception = assertThrows(InvalidMatchException.class,
+                    () -> this.matchService.initializeMatch(m2C, j6));
+        assertEquals("Max players must be greater than 2 for cooperative matches", exception.getMessage());
 
 	}
     

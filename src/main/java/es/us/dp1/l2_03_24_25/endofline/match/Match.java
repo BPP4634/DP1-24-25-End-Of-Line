@@ -9,6 +9,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -38,6 +39,7 @@ public class Match extends NamedEntity {
     Integer maxPlayers;
 
     @ManyToMany(fetch = FetchType.EAGER)
+    @Size(max = 4)
     List<User> winners;
 
     @NotNull

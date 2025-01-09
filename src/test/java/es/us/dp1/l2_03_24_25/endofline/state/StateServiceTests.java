@@ -14,7 +14,6 @@ import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
 import es.us.dp1.l2_03_24_25.endofline.match.Match;
 import es.us.dp1.l2_03_24_25.endofline.match.MatchMode;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
-import jakarta.transaction.Transactional;
 
 @SpringBootTest
 @AutoConfigureTestDatabase

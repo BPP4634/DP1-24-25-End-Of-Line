@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import es.us.dp1.l2_03_24_25.endofline.auth.payload.response.MessageResponse;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.AccessDeniedException;
-import es.us.dp1.l2_03_24_25.endofline.exceptions.InvalidMatchStartException;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.InvalidMatchException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.LessThanZeroMatch;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.MoreThanOneMatchException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.NotLoggedInException;
@@ -118,9 +118,9 @@ class MatchRestController {
         if (!matchToStart.getCreator().equals(actualPlayer)) {
             throw new NotTheCreatorException(matchToStart.getName(), actualPlayer.getUsername());
         } else if (matchToStart.players.size() <= 1) {
-            throw new InvalidMatchStartException("2 players are required to start match");
+            throw new InvalidMatchException("2 players are required to start match");
         } else if (matchToStart.getMode().equals(MatchMode.COOPERATIVE) && matchToStart.getPlayers().size() <= 2) {
-            throw new InvalidMatchStartException("Cooperative match requires more than 2 players to start");
+            throw new InvalidMatchException("Cooperative match requires more than 2 players to start");
         }
         Match matchStarted = matchService.startMatch(matchToStart);
         LimitedMatchDTO matchDTO = new LimitedMatchDTO(matchStarted);
