@@ -47,7 +47,7 @@ class UserServiceTests {
     @Test
     void shouldFindAllUsers() {
         List<User> users = (List<User>) this.userService.findAll();
-        assertEquals(31, users.size());
+        assertEquals(32, users.size());
     }
 
     @Test
@@ -65,7 +65,7 @@ class UserServiceTests {
     @Test
     void shouldFindUsersByAuthority() {
         List<User> players = (List<User>) this.userService.findAllByAuthority("PLAYER");
-        assertEquals(30, players.size());
+        assertEquals(31, players.size());
 
         List<User> admins = (List<User>) this.userService.findAllByAuthority("ADMIN");
         assertEquals(1, admins.size());

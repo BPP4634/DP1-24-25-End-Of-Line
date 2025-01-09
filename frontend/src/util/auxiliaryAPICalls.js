@@ -183,7 +183,7 @@ export async function createMatch(newMatch){
 }
 
 export async function createFriendRequest(body) {
-    return await createRequestNoDataBack(`/api/v1/users/${userJWT.id}/friendrequests)`, "POST", body).then((response) => {
+    return await createRequestNoDataBack(`/api/v1/users/${userJWT.id}/friendrequests`, "POST", body).then((response) => {
         if (response.status === 404) {
             return Promise.reject("Username not found")
         } else if(!response.ok){

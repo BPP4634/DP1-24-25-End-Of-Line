@@ -77,7 +77,7 @@ public class UserRepositoryTests {
         aj2.setId(77);
         aj2.setAuthority("ELLANOTEQUIERE");
         j4 = new User();
-        j4.setId(34);
+        j4.setId(35);
         j4.setUsername("Foskito");
         j4.setPassword("bombardeenVillanuevaDelPardillo");
         j4.setAuthority(aj2);

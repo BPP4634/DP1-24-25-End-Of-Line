@@ -174,7 +174,9 @@ class MatchRestController {
         Match match = matchService.findMatchById(matchId);
         User currentUser = userService.findCurrentUser();
         if (currentUser.getId().equals(userId) && (match.getPlayers().contains(currentUser) ||
-        match.getPlayers().stream().allMatch(p -> p.getFriends().contains(currentUser)) || currentUser.getAuthority().getAuthority().equals("ADMIN"))) {
+        match.getPlayers().stream().allMatch(p -> p.getFriends().contains(currentUser)) ||
+        !match.getMatchGuests().isEmpty() && match.getMatchGuests().contains(currentUser) ||
+        currentUser.getAuthority().getAuthority().equals("ADMIN"))) {
 			userService.userSpectateMatch(currentUser, matchId);
 		} else {
 			throw new AccessDeniedException();
