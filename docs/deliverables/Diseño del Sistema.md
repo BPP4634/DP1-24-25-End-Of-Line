@@ -281,24 +281,117 @@ Nos hemos decantado por la a. Confiando en la poca probabilidad de errores en el
 
 ## Refactorizaciones aplicadas
 
-Si ha hecho refactorizaciones en su código, puede documentarlas usando el siguiente formato:
-
-### Refactorización X: 
-En esta refactorización añadimos un mapa de parámtros a la partida para ayudar a personalizar la información precalculada de la que partimos en cada fase del juego.
+### Refactorización 1: 
+En esta refactorización eliminamos toda lógica compleja de llamadas a la API, para simplificarlo en la clase auxiliaryAPICalls, de esta manera, se tiene un control absoluto de los mensajes de error
 #### Estado inicial del código
-```Java 
-class Animal
-{
-}
+```
+const response = await fetch("/api/v1/states/matches/" + matchId + "/users/" + currentUser.id + "/energy/" + energyType, {
+    method: "PATCH",
+    headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${jwt}`,
+        Accept: "application/json"
+    },
+})
+
+if (response.status !== 200) {
+    window.alert("Something wrong happened when patching energy");
+} 
 ``` 
-_Puedes añadir información sobre el lenguaje concreto en el que está escrito el código para habilitar el coloreado de sintaxis tal y como se especifica en [este tutorial](https://docs.github.com/es/get-started/writing-on-github/working-with-advanced-formatting/creating-and-highlighting-code-blocks)_
+
 
 #### Estado del código refactorizado
 
 ```
-código fuente en java, jsx o javascript
+makeEnergyMessage(match, "JUMP_TEAMMATE").catch((errMsg) => { setMessage(errMsg); setIsErrorVisible(true)});
 ```
 #### Problema que nos hizo realizar la refactorización
-_Ej: Era difícil añadir información para implementar la lógica de negocio en cada una de las fases del juego (en nuestro caso varía bastante)_
+_Todas las clases que hacían llamadas eran muy largas y el código era muy complejo de arreglar_
 #### Ventajas que presenta la nueva versión del código respecto de la versión original
-_Ej: Ahora podemos añadir arbitrariamente los datos que nos hagan falta al contexto de la partida para que sea más sencillo llevar a cabo los turnos y jugadas_
+_Ahora podemos establecer mensajes personalizados, y ver exactamente qué llamada se ejecuta cuando, además de haber reducido mucho las líneas de código_
+
+### Refactorización 2: 
+En esta refactorización hemos unificado toda la gestión de errores por parte del frontend, de tal manera que, aquellas funciones que devuelvan error, se gestionarán de manera simple
+#### Estado inicial del código
+```
+setMessage(null);
+await fetch("/api/v1/matches/" + matchToJoin.id + "/users/" + actualUser.id + "?filter=join", {
+    headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${jwt}`,
+        Accept: "application/json"
+    },
+    method: "POST"
+}).then(function (response) {
+    if (response.status === 200) {
+        const matchJSON = response.json();
+        matchJSON.then((matchJoined) => {
+            navigate("/lobby/" + matchJoined.id, { 
+                state: {
+                    match: matchJoined
+                }
+            })
+        })
+        return matchJSON;
+    } else {
+        //TODO: hay que hacer que los errores se muestren por pantalla
+        return Promise.reject("Invalid join to match")
+    }
+}).catch((error) => {
+    setMessage(error);
+});
+``` 
+
+
+#### Estado del código refactorizado
+
+```
+setMessage(null);
+const matchJSON = joinMatch(matchToJoin.id, actualUser.id)
+matchJSON.then((matchJoined) => {
+    navigate("/lobby/" + matchJoined.id, { 
+        state: {
+            match: matchJoined
+        }
+    })
+}).catch((errMsg) => { setMessage(errMsg); setIsErrorVisible(true)});
+```
+#### Problema que nos hizo realizar la refactorización
+_Al igual que antes, el código mezclaba la lógica de la propia clase, junto con la lógica de erores, lo que emborronaba el código innecesariamente_
+#### Ventajas que presenta la nueva versión del código respecto de la versión original
+_Ahora podemos hacer cambios mucho más rápidos y la lógica del código no se mezcla con la dificultad de la gestión de peticiones_
+
+### Refactorización 3: 
+En esta refactorización hemos unificado todas las uris del proyecto, ya que no mantenían un estilo unificado
+#### Estado inicial del código
+```
+@DeleteMapping(value = "/exit")
+public void deletePlayerInMatch() {
+    User playerToExit = userService.findCurrentUser();
+    Optional<Match> match = matchService.findCurrentMatchOfPlayer(playerToExit);
+    matchService.removePlayerFromMatch(match, playerToExit, playerToExit);
+}
+``` 
+
+
+#### Estado del código refactorizado
+
+```
+@DeleteMapping(value = "/{matchId}/users/{userId}")
+public ResponseEntity<MessageResponse> deletePlayerFromMatch(@PathVariable("matchId") Integer matchId,
+        @PathVariable("userId") Integer userId) {
+    Match match = matchService.findMatchById(matchId);
+    User playerToRemove = userService.findUserById(userId);
+    User actualPlayer = userService.findCurrentUser();
+    if (!match.getPlayers().contains(playerToRemove)) {
+        throw new LessThanZeroMatch("The players is not in the match");
+    }
+    matchService.removePlayerFromMatch(match, playerToRemove, actualPlayer);
+    return new ResponseEntity<>(new MessageResponse("Player deleted from match!"), HttpStatus.OK);
+}
+```
+#### Problema que nos hizo realizar la refactorización
+_No sabíamos crear nuevas rutas, ya que teníamos dudas qué parámetros incluir_
+#### Ventajas que presenta la nueva versión del código respecto de la versión original
+_Ahora las rutas son mucho más intuitivas y todas hacen referencia a entidades, además de incluir querys_
+
