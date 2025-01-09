@@ -9,7 +9,7 @@ _En esta sección debes describir de manera general cual es la funcionalidad del
 [Enlace al vídeo de explicación de las reglas del juego / partida jugada por el grupo](http://youtube.com)
 
 ## Diagrama(s) UML:
-
+![](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/blob/main/docs/diagrams/DP1_UML_Actualizado.png)
 
 ### Diagrama de Dominio/Diseño
 ![](https://i.imgur.com/j3xYDw2h.jpg)
