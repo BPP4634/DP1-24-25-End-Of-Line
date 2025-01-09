@@ -1,7 +1,6 @@
 package es.us.dp1.l2_03_24_25.endofline.comment;
 
 import es.us.dp1.l2_03_24_25.endofline.match.LimitedMatchDTO;
-import es.us.dp1.l2_03_24_25.endofline.match.MatchDTO;
 import es.us.dp1.l2_03_24_25.endofline.user.LimitedUserDTO;
 import jakarta.persistence.Id;
 import jakarta.validation.constraints.NotBlank;

@@ -107,7 +107,7 @@ export async function makeEnergyMessage(match, energyType) {
     actualPlayer.energy -= 1
     actualPlayer.energyUsing = energyType
 
-    return await createRequestNoDataBack("/api/v1/states/matches/" + match.id + "/users/" + match.idOfActualPlayer + "/energy/" + energyType, "PATCH").catch(() => { return Promise.reject("An error ocurred when telling the server you want to use energy (Probably it is having a bad day or so)") })
+    return await createRequestNoDataBack("/api/v1/states/matches/" + match.id + "/users/" + match.idOfActualPlayer + "/energy/" + energyType, "PATCH").catch(() => { return Promise.reject("An error occurred when telling the server you want to use energy (Probably it is having a bad day or so)") })
 }
 
 export async function getMatchById(matchId){
@@ -119,19 +119,19 @@ export async function getAllMatches(statusFilter, page, pageSize) {
 }
 
 export async function getMatchOfMine(){
-    return await createRequestWithDataBack(`/api/v1/matches/users/${userJWT.id}?filter=started`, "GET").catch(() => { return Promise.reject("An error ocurred when fetching the match you are in!") })
+    return await createRequestWithDataBack(`/api/v1/matches/users/${userJWT.id}?filter=started`, "GET").catch(() => { return Promise.reject("An error occurred when fetching the match you are in!") })
 }
 
 export async function getMatchesPlayedOfMine(playerId){
-    return await createRequestWithDataBack(`/api/v1/matches/users/${playerId}?filter=played`, "GET")
+    return await createRequestWithDataBack(`/api/v1/matches/users/${playerId}?filter=played`, "GET").catch(() => { return Promise.reject("We couldn't get the list of matches you have played") })
 }
 
 export async function getMatchesCreatedOfMine(playerId){
-    return await createRequestWithDataBack(`/api/v1/matches/users/${playerId}?filter=created`, "GET")
+    return await createRequestWithDataBack(`/api/v1/matches/users/${playerId}?filter=created`, "GET").catch(() => { return Promise.reject("We couldn't get the list of matches you have created") })
 }
 
 export async function getMessagesOfMatch(matchId){
-    return await createRequestWithDataBack(`/api/v1/comments/matches/${matchId}`, "GET").catch(() => { return Promise.reject("An error ocurred when trying to get all the messages of this match") })
+    return await createRequestWithDataBack(`/api/v1/comments/matches/${matchId}`, "GET").catch(() => { return Promise.reject("An error occurred when trying to get all the messages of this match") })
 }
 
 export async function startMatch(matchId){
@@ -151,15 +151,15 @@ export async function getAllUsers(page, pageSize){
 }
 
 export async function getAllFriendsOnlineOfMinePageable(){
-    return await createRequestWithDataBack(`/api/v1/users/${userJWT.id}/friends?online=true`, "GET").catch(() => { return Promise.reject("An error ocurred when trying to fetch your online friends list") })
+    return await createRequestWithDataBack(`/api/v1/users/${userJWT.id}/friends?online=true`, "GET").catch(() => { return Promise.reject("An error occurred when trying to fetch your online friends list") })
 }
 
 export async function getAllFriendsOfMinePageable(page, pageSize){
-    return await createRequestWithDataBack(`/api/v1/users/${userJWT.id}/friends?page=${page}&size=${pageSize}`, "GET").catch(() => { return Promise.reject("An error ocurred when trying to fetch your friends list") })
+    return await createRequestWithDataBack(`/api/v1/users/${userJWT.id}/friends?page=${page}&size=${pageSize}`, "GET").catch(() => { return Promise.reject("An error occurred when trying to fetch your friends list") })
 }
 
 export async function deleteFriend(playerId){
-    return await createRequestNoDataBack(`/api/v1/users/${userJWT.id}/friends/${playerId}`, "DELETE").catch(() => { return Promise.reject("An error ocurred when trying to delete a friend of yours") })
+    return await createRequestNoDataBack(`/api/v1/users/${userJWT.id}/friends/${playerId}`, "DELETE").catch(() => { return Promise.reject("An error occurred when trying to delete a friend of yours") })
 }
 
 export async function getAllFriendRequestsOfMinePageable(page, pageSize){
@@ -175,11 +175,11 @@ export async function denyFriendRequestOf(playerId){
 }
 
 export async function createComment(matchId, playerId, comment){
-    return await createRequestNoDataBack(`/api/v1/comments/matches/${matchId}/users/${playerId}`, "POST", comment).catch(() => { return Promise.reject("An error ocurred when uploading your comment") })
+    return await createRequestNoDataBack(`/api/v1/comments/matches/${matchId}/users/${playerId}`, "POST", comment).catch(() => { return Promise.reject("An error occurred when uploading your comment") })
 }
 
 export async function createMatch(newMatch){
-    return await createRequestWithDataBack("/api/v1/matches", "POST", newMatch).catch(() => { return Promise.reject("An error ocurred when creating this match") })
+    return await createRequestWithDataBack("/api/v1/matches", "POST", newMatch).catch(() => { return Promise.reject("An error occurred when creating this match") })
 }
 
 export async function createFriendRequest(body) {
@@ -193,7 +193,7 @@ export async function createFriendRequest(body) {
 }
 
 export async function spectateMatch(matchId, userId){
-    return await createRequestNoDataBack(`/${matchId}/spectate/${userId}`, "PATCH").catch(() => { return Promise.reject("An error ocurred when spectating this match") })
+    return await createRequestNoDataBack(`/${matchId}/spectate/${userId}`, "PATCH").catch(() => { return Promise.reject("An error occurred when spectating this match") })
 }
 
 export async function editUser(userId, user){
@@ -221,7 +221,7 @@ export async function getAllAchievements(){
 }
 
 export async function getAchievementInfo(achievementId){
-    return await createRequestWithDataBack(`/api/v1/achievements/${achievementId}`, "GET").catch(() => { return Promise.reject("An error ocurred when trying to visualize an achievement") })
+    return await createRequestWithDataBack(`/api/v1/achievements/${achievementId}`, "GET").catch(() => { return Promise.reject("An error occurred when trying to visualize an achievement") })
 }
 
 export async function editAchievement(achievementId, achievement){
@@ -233,9 +233,9 @@ export async function createAchievement(achievement){
 }
 
 export async function getStatistics(){
-    return await createRequestWithDataBack(`/api/v1/statistics`, "GET")
+    return await createRequestWithDataBack(`/api/v1/statistics`, "GET").catch(() => { return Promise.reject("An error occurred while trying to show statistics") })
 }
 
 export async function getAllDevelopers(){
-    return await createRequestWithDataBack(`/api/v1/developers`, "GET")
+    return await createRequestWithDataBack(`/api/v1/developers`, "GET").catch(() => { return Promise.reject("An error occurred while trying to retrieve the list of developers") })
 }

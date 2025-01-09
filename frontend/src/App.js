@@ -23,7 +23,7 @@ import Social from "./social";
 import FriendList from "./social/FriendList";
 import GlobalStatistics from "./statistics/GlobalStatistics";
 import FriendRequestList from "./social/FriendRequestList";
-import UserEdit from "./profile/UserEdit";
+import UserEdit from "./profile/userEdit";
 
 function ErrorFallback({ error, resetErrorBoundary }) {
     return (
