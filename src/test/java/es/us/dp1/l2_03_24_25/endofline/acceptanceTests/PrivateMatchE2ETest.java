@@ -164,11 +164,11 @@ public class PrivateMatchE2ETest {
     }
 
     @Test
-    @WithMockUser(username = "player7", authorities = { "PLAYER" })
+    @WithMockUser(username = "player1", authorities = { "PLAYER" })
     public void shouldNotWatchMatch() throws Exception {
 
         Match match = matchRepository.findById(100).get();
-        u3 = userRepository.findByUsername("player7").get();
+        u3 = userRepository.findByUsername("player1").get();
 
         // El usuario player7 intenta acceder a una partida privada
         mockMvc.perform(patch(BASE_URL + "/matches/" + match.getId() + "/spectate/" + u3.getId()).with(csrf())
