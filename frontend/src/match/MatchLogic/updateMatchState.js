@@ -1,4 +1,3 @@
-import useIntervalFetchState from "../../util/useIntervalFetchState";
 import { Match } from "./match"
 import { updateAllInfoFromPlayer, getAllCardsPlaced, getMatchById } from "../../util/auxiliaryAPICalls"
 
@@ -38,7 +37,11 @@ export default async function updateMatchState(matchState, matchId, jwt, current
                 })
             
         } else if(m) {
-            return match.updateMatch(m)
+            return match.updateMatch(m).then(() => {
+                if(currentUserId != match.playerPlaying.id){
+                    return updateAllInfoFromPlayer(match, match.playerPlaying.id)
+                }
+            })
         } 
     })
 }

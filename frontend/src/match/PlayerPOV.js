@@ -66,7 +66,7 @@ export default function PlayerPOV({ isModifiable, isVisible, player, selectedCar
         <>
             {errorModal}
             {player.id === match.playerPlaying.id && player.id !== match.idOfActualPlayer && <h4 className="player-text" style={{visibility: isVisible ? "visible" : "hidden", marginTop: "10px"}}>Now playing:</h4>}
-            {isModifiable && player.energyUsing && <h4 className="player-text" style={{visibility: isVisible ? "visible" : "hidden", marginTop: "10px"}}>Now using: {beautifyEnergy(player.energyUsing)}</h4>}
+            {player.energyUsing && <h4 className="player-text" style={{visibility: isVisible ? "visible" : "hidden", marginTop: "10px"}}>Now using: {beautifyEnergy(player.energyUsing)}</h4>}
             <div className="main-container-player" style={{visibility: isVisible ? "visible" : "hidden", filter: (!isModifiable && player.id === match.idOfActualPlayer) || !isAllowedInThisTurn? "opacity(20%)" : "none"}}>
                 <div className="player-items">
                     <h3 className="username-text">
