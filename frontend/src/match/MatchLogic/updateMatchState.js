@@ -37,11 +37,7 @@ export default async function updateMatchState(matchState, matchId, jwt, current
                 })
             
         } else if(m) {
-            return match.updateMatch(m).then(() => {
-                if(currentUserId != match.playerPlaying.id){
-                    return updateAllInfoFromPlayer(match, match.playerPlaying.id)
-                }
-            })
+            return match.updateMatch(m)
         } 
     })
 }

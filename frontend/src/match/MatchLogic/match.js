@@ -204,6 +204,10 @@ export class Match {
                         return updateStateOfPlayer(this, this.idOfActualPlayer)
                     }
                 })
+        } else {
+            if(this.idOfActualPlayer !== this.playerPlaying.id){
+                return updateAllInfoFromPlayer(this, this.playerPlaying.id)
+            }
         }
 
         return Promise.resolve()
