@@ -1,10 +1,6 @@
 # Documento de diseño del sistema
 
-_Esta es una plantilla que sirve como guía para realizar este entregable. Por favor, mantén las mismas secciones y los contenidos que se indican para poder hacer su revisión más ágil._ 
-
 ## Introducción
-
-_En esta sección debes describir de manera general cual es la funcionalidad del proyecto a rasgos generales. ¿Qué valor puede aportar? ¿Qué objetivos pretendemos alcanzar con su implementación? ¿Cuántos jugadores pueden intervenir en una partida como máximo y como mínimo? ¿Cómo se desarrolla normalmente una partida?¿Cuánto suelen durar?¿Cuando termina la partida?¿Cuantos puntos gana cada jugador o cual es el criterio para elegir al vencedor?_
 
 [Enlace al vídeo de explicación de las reglas del juego / partida jugada por el grupo](http://youtube.com)
 
@@ -21,20 +17,17 @@ _En esta sección debes describir de manera general cual es la funcionalidad del
 
 ## Descomposición del mockups del tablero de juego en componentes
 
-En esta sección procesaremos el mockup del tablero de juego (o los mockups si el tablero cambia en las distintas fases del juego). Etiquetaremos las zonas de cada una de las pantallas para identificar componentes a implementar. Para cada mockup se especificará el árbol de jerarquía de componentes, así como, para cada componente el estado que necesita mantener, las llamadas a la API que debe realizar y los parámetros de configuración global que consideramos que necesita usar cada componente concreto. 
-Por ejemplo, para la pantalla de visualización de métricas del usuario en un hipotético módulo de juego social:
-
-![Descomposición en componentes de la interfaz de estadísticas](https://github.com/gii-is-DP1/react-petclinic/assets/756431/12b36c37-39ed-422e-b8d9-56c94753cbdc)
+![Descomposición en componentes de la interfaz de la partida](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/blob/main/docs/diagrams/MatchPOV.jpg)
 
   - App – Componente principal de la aplicación
-    - $\color{orange}{\textsf{NavBar – Barra de navegación lateral}}$
-      - $\color{darkred}{\textsf{[ NavButton ]. Muestra un botón de navegación con un icono asociado.}}$
-    - $\color{darkblue}{\textsf{UserNotificationArea – Área de notificaciones e identificación del usuario actual}}$
-    - $\color{blue}{\textsf{MetricsBar – En este componente se muestran las métricas principales del juego. Se mostrarán 4 métricas: partidas jugadas, puntos logrados, tiempo total, y cartas jugadas.}}$
-      - $\color{darkgreen}{\textsf{[ MetricWell ] – Proporciona el valor y el incremento semanal de una métrica concreta. }}$
-    - $\color{purple}{\textsf{GamesEvolutionChart – Muestra la tendencia de evolución en ellos últimos 4 meses en cuanto a partida jugadas, ganadas, perdidas y abandonadas.}}$
-    - $\color{yellow}{\textsf{PopularCardsChart – Muestra la proporción de las N (parámetro de configuración) cartas más jugadas en el juego por el jugador.}}$
-    - $\color{red}{\textsf{FrequentCoPlayersTable – Muestra los jugadores  con los que más se  ha jugado (de M en M donde M es un parámetro definido por la configuración del componente). Concretamente, se mostrarán la el nombre, la fecha de la última partida, la localización del jugador el porcentaje de partidas jugadas por ambos en las que el usuario ha ganado y si el jugador es amigo o no del usuario.}}$
+    - $\color{white}{\textsf{PlayerPOV – Vista general de los jugadores, con su energía y cartas en mano e interactuable}}$
+    - $\color{red}{\textsf{Board – Zona de visualización de cartas colocadas e interactuable}}$
+    - $\color{blue}{\textsf{Clock – Pequeño componente para mostrar el tiempo transcurrido en la partida y el tiempo restante del turno del jugador al que le toca mover}}$
+    - $\color{yellow}{\textsf{Chat – Proporciona un chat para la comunicación entre los jugadores de la partida}}$
+    - $\color{green}{\textsf{PlayerSelection – Muestra la opción para visualizar a otro jugador que no sea el que esté jugando en el momento}}$
+      - $\color{darkgreen}{\textsf{SwitchButton – Proporciona un botón de tipo Switch para cambiar entre el modo de visualización automático o manual}}$
+    - $\color{purple}{\textsf{Hint – Muestra una pequeña ayuda cuando el jugador se encuentra atascado y solo puede usar "Reverse" para salvarse}}$
+    - $\color{black}{\textsf{MatchInfo – Proporciona todos los datos relevantes para la partida, como el turno, la ronda, el orden y los perdedores}}$
 
 ## Documentación de las APIs
 Se considerará parte del documento de diseño del sistema la documentación generada para las APIs, que debe incluir como mínimo, una descripción general de las distintas APIs/tags  proporcionadas. Una descripción de los distintos endpoints y operaciones soportadas. Y la especificación de las políticas de seguridad especificadas para cada endpoint y operación. Por ejemplo: “la operación POST sobre el endpoint /api/v1/game, debe realizarse por parte de un usuario autenticado como Player”.
