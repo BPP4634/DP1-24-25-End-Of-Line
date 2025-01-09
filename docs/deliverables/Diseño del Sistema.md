@@ -445,6 +445,61 @@ Como grupo queremos un código autorefrescable, que gestione los errores y que n
 
 Nos hemos decantado por la opción b, ya que ofrece una mejor manera de trabajar, mucho más controlada y sobre todo, rápida, comparada con la opción a.
 
+# Decisión 13: Colocación de cartas fuera de plazo.
+Necesitábamos saber si, una vez se acabe el tiempo, las cartas colocadas que no se han llegado a enviar, debían de persistir en el tablero o no, ya que esta persona ya ha perdido.
+
+**Alternativa 13.a:** Sí persistir
+
+*Ventajas:* 
+
+• Se aplica la norma de _Carta en la mesa pesa_ tal y como ocurre en la vida real
+
+*Inconvenientes:*
+
+• Produce una complicación del código ya que el backend, además de gestionar el temporizador del turno, debe establecer un temporizador para poder recibir estas cartas fuera de plazo
+
+**Alternativa 13.b:** No persistir
+
+*Ventajas:* 
+
+• El cambio de turnos es mucho más fluido ya que el backend no tiene que esperar a una llamada del frontend
+
+*Inconvenientes:*
+
+• A ciertos jugadores les puede parecer injusto
+
+Nos hemos decantado por la opción a, ya que ofrece una versión más realista, y aunque complica el código en cierta manera, mejora la calidad del juego en cierta manera.
+
+# Decisión 14: Utilización de energías guiada.
+Teníamos que decidirnos la manera en la que íbamos a gestionar las energías inválidas y/o automáticas. Ya que, por ejemplo, la energía de saltar al compañero, la podíamos hacer de manera automática o manual, o la energía de marcha atrás, la cual solo se podría usar en caso de que la penúltima carta tuviera salidas válidas o que si el jugador la seleccionaba, perdiera automáticamente.
+
+**Alternativa 14.a:** No ayudar al jugador
+
+*Ventajas:* 
+
+• Versión más realista
+
+• Mayor simpleza del código en el frontend
+
+*Inconvenientes:*
+
+• Se pueden producir derrotas inesperadas
+
+**Alternativa 14.b:** Guiar al jugador
+
+*Ventajas:* 
+
+• El jugador nunca podrá perder instantáneamente por usar incorrectamente una energía
+
+• Interacción mucho más sencilla para jugadores novatos
+
+*Inconvenientes:*
+
+• A ciertos jugadores les puede parecer injusto
+
+• No se asemeja a la realidad
+
+Nos hemos decantado por la opción b, ya que mejora la experiencia de juego para aquellas personas "casuals", y da un mayor juego a la hora de la partida.
 
 ## Refactorizaciones aplicadas
 
