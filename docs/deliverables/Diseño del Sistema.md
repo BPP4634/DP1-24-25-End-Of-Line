@@ -391,7 +391,7 @@ public ResponseEntity<MessageResponse> deletePlayerFromMatch(@PathVariable("matc
 }
 ```
 #### Problema que nos hizo realizar la refactorización
-_No sabíamos crear nuevas rutas, ya que teníamos dudas qué parámetros incluir_
+_No sabíamos crear nuevas rutas, ya que teníamos dudas sobre qué parámetros incluir_
 #### Ventajas que presenta la nueva versión del código respecto de la versión original
 _Ahora las rutas son mucho más intuitivas y todas hacen referencia a entidades, además de incluir querys_
 
