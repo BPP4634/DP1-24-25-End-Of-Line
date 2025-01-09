@@ -41,13 +41,14 @@ import es.us.dp1.l2_03_24_25.endofline.exceptions.AccessDeniedException;
 import es.us.dp1.l2_03_24_25.endofline.user.payload.CreateFriendRequest;
 import es.us.dp1.l2_03_24_25.endofline.user.payload.EditUserRequest;
 import es.us.dp1.l2_03_24_25.endofline.util.RestPreconditions;
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
 @RequestMapping("/api/v1/users")
 @SecurityRequirement(name = "bearerAuth")
-@Tag(name = "Users")
+@Tag(name = "Users", description = "User management API")
 class UserRestController {
 
 	private final UserService userService;
@@ -60,6 +61,10 @@ class UserRestController {
 		this.authService = authService;
 	}
 
+	@Operation(
+		summary = "Retrieve a page of users",
+		description = "Get a page of users with an optional filter by authority. "+
+		"This operation must be performed by a user authenticated as a Admin.")
 	@GetMapping
 	public ResponseEntity<Page<User>> findAll(@RequestParam(required = false) String auth,
 			Pageable pageable) {
@@ -75,6 +80,10 @@ class UserRestController {
 		return new ResponseEntity<>(res, HttpStatus.OK);
 	}
 
+	@Operation(
+		summary = "Retrieve a page of user's friends by its userId",
+		description = "Get a page of the user's friends with the option to filter "+
+		"by those who are online. A user can only query their own friends.")
 	@GetMapping(value = "{userId}/friends")
 	public ResponseEntity<Page<LimitedUserDTO>> findAllFriends(
 			@PathVariable("userId") Integer userId,
@@ -95,6 +104,10 @@ class UserRestController {
 		return new ResponseEntity<>(res, HttpStatus.OK);
 	}
 
+	@Operation(
+		summary = "Retrieve a page of user's friend requets by its userId",
+		description = "Get a page of the user's friend requets. "+
+		"A user can only query their own friend requests.")
 	@GetMapping(value = "{userId}/friendrequests")
 	public ResponseEntity<Page<LimitedUserDTO>> findAllFriendRequests(
 			@PathVariable("userId") Integer userId,
@@ -111,13 +124,20 @@ class UserRestController {
 		Page<LimitedUserDTO> res = new PageImpl<>(userDTOs, pageable, users.getTotalElements());
 		return new ResponseEntity<>(res, HttpStatus.OK);
 	}
-
+	
+	@Operation(
+		summary = "Retrieve a list of authorities",
+		description = "Get a list of authorities. "+
+		"This operation can be performed by every user.")
 	@GetMapping("authorities")
 	public ResponseEntity<List<Authorities>> findAllAuths() {
 		List<Authorities> res = (List<Authorities>) authService.findAll();
 		return new ResponseEntity<>(res, HttpStatus.OK);
 	}
 
+	@Operation(
+		summary = "Retrive a user by id",
+		description = "Get a user by specifying its id")
 	@GetMapping(value = "{id}")
 	public ResponseEntity<UserDTO> findById(@PathVariable("id") Integer id) {
 		User user = userService.findUserById(id);
@@ -131,6 +151,10 @@ class UserRestController {
 		return new ResponseEntity<>(res, HttpStatus.OK);
 	}
 
+	@Operation(
+		summary = "Create a user",
+		description = "Create a new user. This operation must "+
+		"be performed by a user authenticated as a Admin")
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	public ResponseEntity<User> create(@RequestBody @Valid User user) {
@@ -144,6 +168,10 @@ class UserRestController {
 		return new ResponseEntity<>(savedUser, HttpStatus.CREATED);
 	}
 
+	@Operation(
+		summary = "Create a friend request",
+		description = "Add the requested user to the friend requests list of a user. "+
+		"A user can only add themselves to the friend requests list of another user.")
 	@PostMapping(value = "{userId}/friendrequests")
 	@ResponseStatus(HttpStatus.CREATED)
 	public ResponseEntity<UserDTO> createFriendRequest(@RequestBody @Valid CreateFriendRequest userToFollow,
@@ -159,6 +187,10 @@ class UserRestController {
 		return new ResponseEntity<>(savedUser, HttpStatus.CREATED);
 	}
 
+	@Operation(
+		summary = "Update a user",
+		description = "Update a user by specifying its userId and whose data is passed in the body of EditUserRequest object. "+
+		"A user can only update their own data, except if this operation is performed by a user authenticated as a Admin.")
 	@PutMapping(value = "{userId}")
 	@ResponseStatus(HttpStatus.OK)
 	public ResponseEntity<UserDTO> update(
@@ -178,6 +210,10 @@ class UserRestController {
 		return new ResponseEntity<>(updatedUser, HttpStatus.OK);
 	}
 
+	@Operation(
+		summary = "Accept friend request",
+		description = "Add the requested user to the friend list of a user. "+
+		"A user can only add themselves to the friend list of another user.")
 	@PutMapping(value = "{userId}/friendrequests/{userToFollowId}")
 	@ResponseStatus(HttpStatus.OK)
 	public ResponseEntity<UserDTO> acceptFriendRequest(
@@ -195,6 +231,10 @@ class UserRestController {
 		return new ResponseEntity<>(userUpdated, HttpStatus.OK);
 	}
 
+	@Operation(
+		summary = "Deny friend request",
+		description = "Delete user from the friend requests list of a requested user. "+
+		"A user can only delete their friend requested users.")
 	@DeleteMapping(value = "{userId}/friendrequests/{userToDenyFollowId}")
 	@ResponseStatus(HttpStatus.OK)
 	public ResponseEntity<MessageResponse> denyFriendRequest(
@@ -211,6 +251,10 @@ class UserRestController {
 		return new ResponseEntity<>(new MessageResponse("Friend request denied!"), HttpStatus.OK);
 	}
 
+	@Operation(
+		summary = "Delete friend user",
+		description = "Delete user from the friend list of a requested user. "+
+		"A user can only delete their friend users.")
 	@DeleteMapping(value = "{userId}/friends/{friendId}")
 	@ResponseStatus(HttpStatus.OK)
 	public ResponseEntity<MessageResponse> deleteFriend(
@@ -227,6 +271,10 @@ class UserRestController {
 		return new ResponseEntity<>(new MessageResponse("Friend deleted!"), HttpStatus.OK);
 	}
 
+	@Operation(
+		summary = "Delete a user",
+		description = "Delete a user by specifying its id. This operation must "+
+		"be performed by a user authenticated as a Admin.")
 	@DeleteMapping(value = "{userId}")
 	@ResponseStatus(HttpStatus.OK)
 	public ResponseEntity<MessageResponse> delete(@PathVariable("userId") int id) {
