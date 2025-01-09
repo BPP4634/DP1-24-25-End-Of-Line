@@ -132,7 +132,7 @@ INSERT INTO matches_players(match_id,players_id) VALUES (11,30);
 INSERT INTO matches_players(match_id,players_id) VALUES (11,33);
 INSERT INTO matches_players(match_id,players_id) VALUES (11,31);
 
-INSERT INTO matches_match_guests(match_id,match_guests_id) VALUES (6,31);
+INSERT INTO matches_match_guests(match_id,match_guests_id) VALUES (6,31), (6,28);
 
 /* 0 equivale a Norte, 1 equivale a Este, 2 equivale a Sur y 3 equivale a Oeste */
 
