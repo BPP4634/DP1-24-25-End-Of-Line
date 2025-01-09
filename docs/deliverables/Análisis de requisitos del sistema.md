@@ -142,8 +142,8 @@ A continuación se definen  todas las historias de usuario a implementar:
 | ![Visualizar estadísticas]() |  
 | Como jugador tendré acceso a una sección para visualizar estadísticas del juego, con datos como número de partidas ganadas y jugadas (tanto mías como globales), rankings de jugadores, etc. |
 
-### HU-(ISSUE#x): Visualización de contringantes ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/x))
-| Como jugador podré ver a todos mis contringantes |  
+### HU-(ISSUE#x): Visualización de contrincantes ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/x))
+| Como jugador podré ver a todos mis contrincantes |  
 |-----|  
 | ![Visualizar oponentes]() |  
 | Como jugador quiero tener en todo momento las manos y energías de todos los jugadores, además de poder ver automáticamente al jugador al cual le toque jugar.|
@@ -158,7 +158,7 @@ A continuación se definen  todas las historias de usuario a implementar:
 | Como jugador podré hablar con mis oponentes |  
 |-----|  
 | ![Chatear online]() |  
-| Como jugador quiero poder hablar con todas las personas de una partida, bien sean aliadas o contringantes. |
+| Como jugador quiero poder hablar con todas las personas de una partida, bien sean aliadas o contrincantes. |
 
 ### HU-(ISSUE#x): Visualización de victoria ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/x))
 | Como jugador podré ver cuando he ganado |  
