@@ -12,7 +12,7 @@ export default function DeveloperList() {
 
     useEffect(() => {
         getAllDevelopers()
-            .then((d) => { setDevelopers(d); console.log(d[0])})
+            .then((d) => { setDevelopers(d)})
             .catch((errMsg) => { setMessage(errMsg); setIsErrorVisible(true) })
     }, [])
 

@@ -18,6 +18,7 @@ export default async function updateMatchState(matchState, matchId, jwt, current
             newMatch.round = m.round;
             newMatch.matchOrder = m.matchOrder;
             newMatch.losers = m.losers;
+            newMatch.startDate = m.startDate;
     
             return getAllCardsPlaced(newMatch)
                 .then((cards) => {

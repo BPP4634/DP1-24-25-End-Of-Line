@@ -9,6 +9,7 @@ import getErrorModal from "../util/getErrorModal.js";
 import { Table } from "reactstrap";
 import getIdFromUrl from "./../util/getIdFromUrl";
 import { getMatchesCreatedOfMine, getMatchesPlayedOfMine, getUserById } from "../util/auxiliaryAPICalls.js";
+import { parseSeconds } from "../match/MatchLogic/utils.js";
 
 export default function Profile() {
     const id = getIdFromUrl(2)
@@ -73,26 +74,6 @@ export default function Profile() {
 
     const buttonClick = () => {
         navigate(`/profile/${id}/edit`);
-    }
-
-    function parseSeconds(elem) {
-        let res = "Loading..."
-        if (elem!=null) {
-            res=""
-            if (elem>60*60) {
-                res+=Math.floor(elem/(60*60))+" hours"
-                res+=elem%(60*60)>0?`, ${elem%(60*60)%60} minutes`:""
-                res+=elem%60>0?` and ${elem%(60)} seconds`:""
-            }
-            else if (elem>60) {
-                res+=Math.floor(elem/60)+" minutes"
-                res+=elem%60>0?` and ${elem%(60)+" seconds"}`:""
-            }
-            else {
-                res+=elem+" seconds"
-            }
-        }
-        return res
     }
 
     //TODO: arreglar scroll (se cortan las cosas)

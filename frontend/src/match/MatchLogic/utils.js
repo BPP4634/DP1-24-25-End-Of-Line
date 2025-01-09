@@ -8,3 +8,23 @@ export const beautifyEnergy = (energy) => {
     return energyFormatted
 } 
 
+export function parseSeconds(elem) {
+    let res = "Loading..."
+    if (elem!=null) {
+        res=""
+        if (elem>60*60) {
+            res+=Math.floor(elem/(60*60))+" hours"
+            res+=elem%(60*60)>0?`, ${elem%(60*60)%60} minutes`:""
+            res+=elem%60>0?` and ${elem%(60)} seconds`:""
+        }
+        else if (elem>60) {
+            res+=Math.floor(elem/60)+" minutes"
+            res+=elem%60>0?` and ${elem%(60)+" seconds"}`:""
+        }
+        else {
+            res+=elem+" seconds"
+        }
+    }
+    return res
+}
+
