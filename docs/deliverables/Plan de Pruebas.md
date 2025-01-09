@@ -165,97 +165,96 @@ https://html-preview.github.io/?url=https://raw.githubusercontent.com/gii-is-DP1
 ### 5.3 Matriz de Trazabilidad entre Pruebas e Historias de Usuario
 
 | Prueba             | HU-(IISUE#33) | HU-(ISSUE#34) | HU-(ISSUE#35) | HU-(ISSUE#36) | HU-(ISSUE#37) | HU-(ISSUE#38) | HU-(ISSUE#39) | HU-(ISSUE#42) | HU-(ISSUE#43) | HU-(ISSUE#44) | HU-(ISSUE#270) | HU-(ISSUE#40)
-|--------------------|-------|-------|-------|-------|-------|------|------|------|------|------|
-| UTB-1:shouldCreateMatch                                          | X|  |  |  |  |  |  |  |  |  |
-| UTB-1:shouldNotCreateMatch                                       | X|  |  |  |  |  |  |  |  |  |
-| UTB-1:shouldNotCreateMatchIfAlreadyInAMatch                      | X|  |  |  |  |  |  |  |  |  |
-| UTB-9:shouldInitializeMatch                                      | X|  |  |  |  |  |  |  |  |  |
-| UTB-9:shouldNotInitializeMatch                                   | X|  |  |  |  |  |  |  |  |  |
-| UTB-2:shouldSaveMatch                                            | X|  |  |  |  |  |  |  |  |  |
-| UTB-3:shouldDeleteMatch                                          |  |  | X|  |  |  |  |  |  |  |
-| UTB-4:shouldDeleteMatch                                          |  |  | X|  |  |  |  |  |  |  |
-| UTB-5:deletePlayerFromMatch                                      |  |  |  | X|  |  |  |  |  |  |
-| UTB-5:shouldRemovePlayerFromMatch                                |  |  |  | X|  |  |  |  |  |  |
-| UTB-5:shouldRemovePlayerFromStartedMatch                         |  |  |  | X|  |  |  |  |  |  |
-| UTB-6:shouldNotDeleteOtherPlayerFromNotFoundMatch                |  |  |  | X|  |  |  |  |  |  |
-| UTB-7:shouldNotDeleteOtherNotFoundPlayerFromMatch                |  |  |  | X|  |  |  |  |  |  |
-| UTB-5:shouldNotRemovePlayerFromMatch                             |  |  |  | X|  |  |  |  |  |  |
-| UTB-9:shouldFindWaiting                                          |  |  |  |  |  | X|  |  |  |  |
-| UTB-9:shouldFindWatchable                                        |  |  |  |  |  | X|  |  |  |  |
-| UTB-9:shouldFindAllByFilter                                      |  |  |  |  |  | X|  |  |  |  |
-| UTB-9:shouldFindMatchById                                        |  |  |  |  |  | X|  |  |  |  |
-| UTB-9:shouldFindMatchById                                        |  |  |  |  |  | X|  |  |  |  |
-| UTB-9:shouldReturnNotFoundMatchById                              |  |  |  |  |  | X|  |  |  |  |
-| UTB-9:shouldNotFindMatchById                                     |  |  |  |  |  | X|  |  |  |  |
-| UTB-9:shouldFindMatchesOfUser                                    |  |  |  |  |  | X|  |  |  |  |
-| UTB-9:shouldFindMatchesOfUser                                    |  |  |  |  |  | X|  |  |  |  |
-| UTB-9:shouldFindCurrentMatchOfPlayer                             |  |  |  |  |  | X|  |  |  |  |
-| UTB-9:shouldNotCurrentMatchOfPlayer                              |  |  |  |  |  | X|  |  |  |  |
-| UTB-9:shouldSpectateMatchBeingAdmin                              |  |  |  |  |  | X|  |  |  |  |
-| UTB-9:shouldSpectateMatchBeingPlayer                             |  |  |  |  |  | X|  |  |  |  |
-| UTB-9:shouldSpectateMatchBeingFriend                             |  |  |  |  |  | X|  |  |  |  |
-| UTB-9:shouldNotSpectateMatch                                     |  |  |  |  |  | X|  |  |  |  |
-| UTB-9:shouldCheckUserCanBeInMatch                                |  |  |  |  |  | X|  |  |  |  |
-| UTB-9:shouldUpdateNewTurn                                        |  |  |  |  |  | X|  |  |  |  |
-| UTB-9:shouldAddNewPlayer                                         |  |  |  |  |  |  |  |  |  |  | X|
-| UTB-9:shouldAddNewPlayer                                         |  |  |  |  |  |  |  |  |  |  | X|
-| UTB-9:shouldNotAddNewPlayerNotAllowed                            |  |  |  |  |  |  |  |  |  |  | X|
-| UTB-9:shouldNotAddNewPlayerNotFound                              |  |  |  |  |  |  |  |  |  |  | X|
-| UTB-9:shouldNotAddNewPlayer                                      |  |  |  |  |  |  |  |  |  |  | X|
-| UTB-9:shouldStartMatch                                           |  |  | X|  |  |  |  |  |  |  |  |
-| UTB-9:shouldStartMatch                                           |  |  | X|  |  |  |  |  |  |  |  |
-| UTB-9:shouldNotStartMatch                                        |  |  | X|  |  |  |  |  |  |  |  |
-| UTB-9:shouldNotStartIncompleteMatch                              |  |  | X|  |  |  |  |  |  |  |  |
-| UTB-9:shouldNotStartIncompleteCooperativeMatch                   |  |  | X|  |  |  |  |  |  |  |  |
-| UTB-10:shouldDeleteOwnPlayerFromMatch                            |  |  |  |  |  |  | X|  |  |  |
-| UTB-11:shouldGetLastCardPlaced                                   |  |  |  |  |  |  |  | X|  |  |                   
-| UTB-12:shouldPenultimateCardPlaced                               |  |  |  |  |  |  |  | X|  |  |
-| UTB-13:shouldGetAllPlacedCardsOfMatch                            |  |  |  |  |  |  |  | X|  |  |
-| UTB-14:shouldGetAllNotPlacedCardsOfMatch                         |  |  |  |  |  |  |  | X|  |  |
-| UTB-15:shouldGetAllPlacedCardsOfPlayer                           |  |  |  |  |  |  |  | X|  |  |
-| UTB-16:shouldGetAllNotPlacedCardsOfPlayer                        |  |  |  |  |  |  |  | X|  |  |
-| UTB-17:shouldNotValidateTurnBecauseYouPlacedMoreCardsThanAllowed |  |  |  |  |  |  |  | X|  |  |
-| UTB-18:shouldNotValidateTurnBecauseYouDoNotOwnTheseCards         |  |  |  |  |  |  |  | X|  |  |
-| UTB-19:shouldNotValidateTurn                                     |  |  |  |  |  |  |  | X|  |  |
-| UTB-20:shouldNotValidateTurnBecauseYouHaveNotPlacedEnoughCards   |  |  |  |  |  |  |  | X|  |  |
-| UTB-21:shouldNotValidateTurnBecauseCardsDoNotExist               |  |  |  |  |  |  |  | X|  |  |
-| UTB-22:shouldValidateTurn                                        |  |  |  |  |  |  |  | X|  |  |
-| UTB-23:shouldChargeHand                                          |  |  |  |  |  |  |  | X|  |  |
-| UTB-24:shouldCreateInitialHandCard                               |  |  |  |  |  |  |  | X|  |  |
-| UTB-25:shouldCreateNewCard                                       |  |  |  |  |  |  |  | X|  |  |
-| UTB-26:shouldGetImpossiblePositions                              |  |  |  |  |  |  |  | X|  |  |
-| UTB-27:shouldGetImpossiblePositionsCooperative                   |  |  |  |  |  |  |  | X|  |  |
-| UTB-28:shouldCreateInitialCards                                  |  |  |  |  |  |  |  | X|  |  |
-| UTB-29:shouldFindAll                                             |  |  |  |  |  |  |  |  |  | X|
-| UTB-30:shouldFindAll                                             |  |  |  |  |  |  |  |  |  | X|
-| UTB-31:shouldFindStarted                                         |  |  |  |  |  |  |  |  |  | X|
-| UTB-32:searchAllCardsInHandOfMatch                               |  |  |  |  |  |  |  |  |  | X|
-| UTB-33:serachAllCardsPlacedOfMatch                               |  |  |  |  |  |  |  |  |  | X|
-| UTB-34:searchAllCardsInHandOfPlayerInMatch                       |  |  |  |  |  |  |  |  |  | X|
-| UTB-35:searchAllCardsPlacedOfPlayerInMatch                       |  |  |  |  |  |  |  |  |  | X|
-| UTB-36:makeValidTurn                                             |  |  |  |  |  |  |  |  |  | X|
-| UTB-37:makeInvalidTurnNoPrivileges                               |  |  |  |  |  |  |  |  |  | X|
-| UTB-38:makeInvalidTurnBadTurn                                    |  |  |  |  |  |  |  |  |  | X|
-| UTB-39:shouldSaveState                                           |  |  |  |  |  |  |  |  | X|  |
-| UTB-40:shouldStartTurnOfPlayer                                   |  |  |  |  |  |  |  |  | X|  |
-| UTB-41:shouldSaveServiceOfPlayerInMatch                          |  |  |  |  |  |  |  |  | X|  |
-| UTB-42:shouldGetTurnOfPlayer                                     |  |  |  |  |  |  |  |  | X|  |
-| UTB-43:shouldNotGetTurnOfPlayer                                  |  |  |  |  |  |  |  |  | X|  |
-| UTB-43:shouldFinishMatch                                         |  |  |  |  |  |  |  | X|  |  |
-| UTB-43:shouldFinishMatchWithNoWinners                            |  |  |  |  |  |  |  | X|  |  |
-| UTB-43:shouldFinishMatchInCooperative                            |  |  |  |  |  |  |  | X|  |  |
-| UTB-43:markLoserFromMatch                                        |  |  |  |  |  |  |  | X|  |  |
-| UTB-43:markLoserFromMatchExited                                  |  |  |  |  |  |  |  | X|  |  |
-| UTB-28:shouldCheckGameOver                                       |  |  |  |  |  |  |  | X|  |  |
-| UTB-28:shouldCheckFinishMatch                                    |  |  |  |  |  |  |  | X|  |  |
-| UTB-28:shouldCheckPossiblePositions                              |  |  |  |  |  |  |  | X|  |  |
-| UTB-28:shouldCheckPossiblePositionsForCooperative                |  |  |  |  |  |  |  | X|  |  |
-
-| UTB-44:shouldValidateSelectedEnergy                              |  |  |  |  |  |  |  |  | X|  |
-| UTB-45:shouldNotValidateSelectedEnergy                           |  |  |  |  |  |  |  |  | X|  |
-| UTB-46:shouldFindStateOfPlayerInMatch                            |  |  |  |  |  |  |  |  | X|  |
-| UTB-47:shouldNotFindStateOfPlayerInMatch                         |  |  |  |  |  |  |  |  | X|  |
-| UTB-48:shouldUseEnergy                                           |  |  |  |  |  |  |  |  | X|  |
+|--------------------|-------|-------|-------|-------|-------|------|------|------|------|------|------|------|
+| UTB-1:shouldCreateMatch                                          | X|  |  |  |  |  |  |  |  |  |  |  |
+| UTB-1:shouldNotCreateMatch                                       | X|  |  |  |  |  |  |  |  |  |  |  |
+| UTB-1:shouldNotCreateMatchIfAlreadyInAMatch                      | X|  |  |  |  |  |  |  |  |  |  |  |
+| UTB-9:shouldInitializeMatch                                      | X|  |  |  |  |  |  |  |  |  |  |  |
+| UTB-9:shouldNotInitializeMatch                                   | X|  |  |  |  |  |  |  |  |  |  |  |
+| UTB-2:shouldSaveMatch                                            | X|  |  |  |  |  |  |  |  |  |  |  |
+| UTB-3:shouldDeleteMatch                                          |  |  | X|  |  |  |  |  |  |  |  |  |
+| UTB-4:shouldDeleteMatch                                          |  |  | X|  |  |  |  |  |  |  |  |  |
+| UTB-5:deletePlayerFromMatch                                      |  |  |  | X|  |  |  |  |  |  |  |  |
+| UTB-5:shouldRemovePlayerFromMatch                                |  |  |  | X|  |  |  |  |  |  |  |  |
+| UTB-5:shouldRemovePlayerFromStartedMatch                         |  |  |  | X|  |  |  |  |  |  |  |  |
+| UTB-6:shouldNotDeleteOtherPlayerFromNotFoundMatch                |  |  |  | X|  |  |  |  |  |  |  |  |
+| UTB-7:shouldNotDeleteOtherNotFoundPlayerFromMatch                |  |  |  | X|  |  |  |  |  |  |  |  |
+| UTB-5:shouldNotRemovePlayerFromMatch                             |  |  |  | X|  |  |  |  |  |  |  |  |
+| UTB-9:shouldFindWaiting                                          |  |  |  |  |  | X|  |  |  |  |  |  |
+| UTB-9:shouldFindWatchable                                        |  |  |  |  |  | X|  |  |  |  |  |  |
+| UTB-9:shouldFindAllByFilter                                      |  |  |  |  |  | X|  |  |  |  |  |  |
+| UTB-9:shouldFindMatchById                                        |  |  |  |  |  | X|  |  |  |  |  |  |
+| UTB-9:shouldFindMatchById                                        |  |  |  |  |  | X|  |  |  |  |  |  |
+| UTB-9:shouldReturnNotFoundMatchById                              |  |  |  |  |  | X|  |  |  |  |  |  |
+| UTB-9:shouldNotFindMatchById                                     |  |  |  |  |  | X|  |  |  |  |  |  |
+| UTB-9:shouldFindMatchesOfUser                                    |  |  |  |  |  | X|  |  |  |  |  |  |
+| UTB-9:shouldFindMatchesOfUser                                    |  |  |  |  |  | X|  |  |  |  |  |  |
+| UTB-9:shouldFindCurrentMatchOfPlayer                             |  |  |  |  |  | X|  |  |  |  |  |  |
+| UTB-9:shouldNotCurrentMatchOfPlayer                              |  |  |  |  |  | X|  |  |  |  |  |  |
+| UTB-9:shouldSpectateMatchBeingAdmin                              |  |  |  |  |  | X|  |  |  |  |  |  |
+| UTB-9:shouldSpectateMatchBeingPlayer                             |  |  |  |  |  | X|  |  |  |  |  |  |
+| UTB-9:shouldSpectateMatchBeingFriend                             |  |  |  |  |  | X|  |  |  |  |  |  |
+| UTB-9:shouldNotSpectateMatch                                     |  |  |  |  |  | X|  |  |  |  |  |  |
+| UTB-9:shouldCheckUserCanBeInMatch                                |  |  |  |  |  | X|  |  |  |  |  |  |
+| UTB-9:shouldUpdateNewTurn                                        |  |  |  |  |  | X|  |  |  |  |  |  |
+| UTB-9:shouldAddNewPlayer                                         |  |  |  |  |  |  |  |  |  |  | X|  |
+| UTB-9:shouldAddNewPlayer                                         |  |  |  |  |  |  |  |  |  |  | X|  |
+| UTB-9:shouldNotAddNewPlayerNotAllowed                            |  |  |  |  |  |  |  |  |  |  | X|  |
+| UTB-9:shouldNotAddNewPlayerNotFound                              |  |  |  |  |  |  |  |  |  |  | X|  |
+| UTB-9:shouldNotAddNewPlayer                                      |  |  |  |  |  |  |  |  |  |  | X|  |
+| UTB-9:shouldStartMatch                                           |  |  | X|  |  |  |  |  |  |  |  |  |
+| UTB-9:shouldStartMatch                                           |  |  | X|  |  |  |  |  |  |  |  |  |
+| UTB-9:shouldNotStartMatch                                        |  |  | X|  |  |  |  |  |  |  |  |  |
+| UTB-9:shouldNotStartIncompleteMatch                              |  |  | X|  |  |  |  |  |  |  |  |  |
+| UTB-9:shouldNotStartIncompleteCooperativeMatch                   |  |  | X|  |  |  |  |  |  |  |  |  |
+| UTB-10:shouldDeleteOwnPlayerFromMatch                            |  |  |  |  |  |  | X|  |  |  |  |  |
+| UTB-11:shouldGetLastCardPlaced                                   |  |  |  |  |  |  |  | X|  |  |  |  |             
+| UTB-12:shouldPenultimateCardPlaced                               |  |  |  |  |  |  |  | X|  |  |  |  |
+| UTB-13:shouldGetAllPlacedCardsOfMatch                            |  |  |  |  |  |  |  | X|  |  |  |  |
+| UTB-14:shouldGetAllNotPlacedCardsOfMatch                         |  |  |  |  |  |  |  | X|  |  |  |  |
+| UTB-15:shouldGetAllPlacedCardsOfPlayer                           |  |  |  |  |  |  |  | X|  |  |  |  |
+| UTB-16:shouldGetAllNotPlacedCardsOfPlayer                        |  |  |  |  |  |  |  | X|  |  |  |  |
+| UTB-17:shouldNotValidateTurnBecauseYouPlacedMoreCardsThanAllowed |  |  |  |  |  |  |  | X|  |  |  |  |
+| UTB-18:shouldNotValidateTurnBecauseYouDoNotOwnTheseCards         |  |  |  |  |  |  |  | X|  |  |  |  |
+| UTB-19:shouldNotValidateTurn                                     |  |  |  |  |  |  |  | X|  |  |  |  |
+| UTB-20:shouldNotValidateTurnBecauseYouHaveNotPlacedEnoughCards   |  |  |  |  |  |  |  | X|  |  |  |  |
+| UTB-21:shouldNotValidateTurnBecauseCardsDoNotExist               |  |  |  |  |  |  |  | X|  |  |  |  |
+| UTB-22:shouldValidateTurn                                        |  |  |  |  |  |  |  | X|  |  |  |  |
+| UTB-23:shouldChargeHand                                          |  |  |  |  |  |  |  | X|  |  |  |  |
+| UTB-24:shouldCreateInitialHandCard                               |  |  |  |  |  |  |  | X|  |  |  |  |
+| UTB-25:shouldCreateNewCard                                       |  |  |  |  |  |  |  | X|  |  |  |  |
+| UTB-26:shouldGetImpossiblePositions                              |  |  |  |  |  |  |  | X|  |  |  |  |
+| UTB-27:shouldGetImpossiblePositionsCooperative                   |  |  |  |  |  |  |  | X|  |  |  |  |
+| UTB-28:shouldCreateInitialCards                                  |  |  |  |  |  |  |  | X|  |  |  |  |
+| UTB-29:shouldFindAll                                             |  |  |  |  |  |  |  |  |  | X|  |  |
+| UTB-30:shouldFindAll                                             |  |  |  |  |  |  |  |  |  | X|  |  |
+| UTB-31:shouldFindStarted                                         |  |  |  |  |  |  |  |  |  | X|  |  |
+| UTB-32:searchAllCardsInHandOfMatch                               |  |  |  |  |  |  |  |  |  | X|  |  |
+| UTB-33:serachAllCardsPlacedOfMatch                               |  |  |  |  |  |  |  |  |  | X|  |  |
+| UTB-34:searchAllCardsInHandOfPlayerInMatch                       |  |  |  |  |  |  |  |  |  | X|  |  |
+| UTB-35:searchAllCardsPlacedOfPlayerInMatch                       |  |  |  |  |  |  |  |  |  | X|  |  |
+| UTB-36:makeValidTurn                                             |  |  |  |  |  |  |  |  |  | X|  |  |
+| UTB-37:makeInvalidTurnNoPrivileges                               |  |  |  |  |  |  |  |  |  | X|  |  |
+| UTB-38:makeInvalidTurnBadTurn                                    |  |  |  |  |  |  |  |  |  | X|  |  |
+| UTB-39:shouldSaveState                                           |  |  |  |  |  |  |  |  | X|  |  |  |
+| UTB-40:shouldStartTurnOfPlayer                                   |  |  |  |  |  |  |  |  | X|  |  |  |
+| UTB-41:shouldSaveServiceOfPlayerInMatch                          |  |  |  |  |  |  |  |  | X|  |  |  |
+| UTB-42:shouldGetTurnOfPlayer                                     |  |  |  |  |  |  |  |  | X|  |  |  |
+| UTB-43:shouldNotGetTurnOfPlayer                                  |  |  |  |  |  |  |  |  | X|  |  |  |
+| UTB-43:shouldFinishMatch                                         |  |  |  |  |  |  |  | X|  |  |  |  |
+| UTB-43:shouldFinishMatchWithNoWinners                            |  |  |  |  |  |  |  | X|  |  |  |  |
+| UTB-43:shouldFinishMatchInCooperative                            |  |  |  |  |  |  |  | X|  |  |  |  |
+| UTB-43:markLoserFromMatch                                        |  |  |  |  |  |  |  | X|  |  |  |  |
+| UTB-43:markLoserFromMatchExited                                  |  |  |  |  |  |  |  | X|  |  |  |  |
+| UTB-28:shouldCheckGameOver                                       |  |  |  |  |  |  |  | X|  |  |  |  |
+| UTB-28:shouldCheckFinishMatch                                    |  |  |  |  |  |  |  | X|  |  |  |  |
+| UTB-28:shouldCheckPossiblePositions                              |  |  |  |  |  |  |  | X|  |  |  |  |
+| UTB-28:shouldCheckPossiblePositionsForCooperative                |  |  |  |  |  |  |  | X|  |  |  |  |
+| UTB-44:shouldValidateSelectedEnergy                              |  |  |  |  |  |  |  |  | X|  |  |  |
+| UTB-45:shouldNotValidateSelectedEnergy                           |  |  |  |  |  |  |  |  | X|  |  |  |
+| UTB-46:shouldFindStateOfPlayerInMatch                            |  |  |  |  |  |  |  |  | X|  |  |  |
+| UTB-47:shouldNotFindStateOfPlayerInMatch                         |  |  |  |  |  |  |  |  | X|  |  |  |
+| UTB-48:shouldUseEnergy                                           |  |  |  |  |  |  |  |  | X|  |  |  |
 | UTB-9:checkTimeHasPassed                                         |  |  |  |  |  |  |  |  |  |  |  | X|
 | UTB-9:checkTimeHasBarelyPassed                                   |  |  |  |  |  |  |  |  |  |  |  | X|
 
