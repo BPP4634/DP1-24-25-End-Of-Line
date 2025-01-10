@@ -246,7 +246,7 @@ public class CardControllerTests {
             .content(objectMapper.writeValueAsString(List.of(new CardRequestDTO(newCard1), new CardRequestDTO(newCard2))))
         ).andExpect(status().isOk());
 
-        verify(ms, times(1)).findMatchById(m.getId());
+        verify(ms, times(1)).updateNewTurn(m);
     
     }
 
