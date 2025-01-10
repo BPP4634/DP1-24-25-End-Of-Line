@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import es.us.dp1.l2_03_24_25.endofline.card.CardRepository;
 import es.us.dp1.l2_03_24_25.endofline.match.Match;
 import es.us.dp1.l2_03_24_25.endofline.match.MatchRepository;
+import es.us.dp1.l2_03_24_25.endofline.statistic.builder.GlobalStatisticsBuilderDirector;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
 import es.us.dp1.l2_03_24_25.endofline.user.UserDTO;
 import es.us.dp1.l2_03_24_25.endofline.user.UserRepository;
@@ -20,52 +21,51 @@ public class GlobalStatisticsService {
     MatchRepository matchRepository;
     UserRepository userRepository;
     CardRepository cardRepository;
+    GlobalStatisticsBuilderDirector builder;
 
     @Autowired
-    public GlobalStatisticsService(MatchRepository matchRepository, UserRepository userRepository, CardRepository cardRepository){
-        this.matchRepository=matchRepository;
-        this.userRepository=userRepository;
-        this.cardRepository=cardRepository;
+    public GlobalStatisticsService(MatchRepository matchRepository, UserRepository userRepository,
+            GlobalStatisticsBuilderDirector builder, CardRepository cardRepository) {
+        this.matchRepository = matchRepository;
+        this.userRepository = userRepository;
+        this.cardRepository = cardRepository;
+        this.builder = builder;
     }
 
-    @Transactional(readOnly = true)    
-    public GlobalStatistics getGlobalStatistics(){
-        GlobalStatistics result = new GlobalStatistics();
+    @Transactional(readOnly = true)
+    public GlobalStatistics getGlobalStatistics() {
         Integer totalMatches = ((List<Match>) matchRepository.findAll()).size();
         Integer totalPlayers = ((List<User>) userRepository.findAll()).size();
-        result.setTotalPlayers(totalPlayers);
-        
-        result.setTotalMatchesPlayed(totalMatches);
-        result.setMaxMatchesPlayedByPlayer(userRepository.findMaxMatchesPlayedByPlayer());
-        result.setPlayersThatPlayedMoreMatches(userRepository.findPlayersThatPlayedMoreMatches());
-        result.setMaxMatchesWonByPlayer(userRepository.findMaxMatchesWonByPlayer());
-        result.setPlayersThatWonMoreMatches(userRepository.findPlayersThatWonMoreMatches());
-
-        result.setAvgNumberOfPlayersInMatch(matchRepository.findAvgNumberOfPlayersInMatch());
-        result.setAvgNumberOfPlayersInBattleRoyale(matchRepository.findAvgNumberOfPlayersInBattleRoyale());
-        result.setAvgNumberOfPlayersInCooperative(matchRepository.findAvgNumberOfPlayersInCooperative());
-
         Integer totalCards = cardRepository.findAllCardsPlaced().size();
-        result.setTotalCardsPlacedInGame(totalCards);
-        result.setMaxCardsPlacedByPlayer(userRepository.findMaxCardsPlacedByPlayer());
-        result.setPlayersThatPlacedMoreCards(userRepository.findPlayersThatPlacedMoreCards());
 
-        result.setTotalPlayTimeByPlayer(userRepository.findTotalPlayTimeByPlayers());
-        result.setMaxPlayTimeByPlayer(userRepository.findMaxPlayTimeByPlayers());
-        result.setPlayersThatPlayedMoreTime(userRepository.findPlayersThatPlayedMoreTime());
+        return builder.getBuilder().withTotalPlayers(totalPlayers)
+                .withTotalMatchesPlayed(totalMatches)
+                .withMaxMatchesPlayedByPlayer(userRepository.findMaxMatchesPlayedByPlayer())
+                .withPlayersThatPlayedMoreMatches(userRepository.findPlayersThatPlayedMoreMatches())
+                .withMaxMatchesWonByPlayer(userRepository.findMaxMatchesWonByPlayer())
+                .withPlayersThatWonMoreMatches(userRepository.findPlayersThatWonMoreMatches())
 
-        result.setMinTimeByPlayerInOneMatch(userRepository.findMinTimeByPlayerInOneMatch());
-        result.setPlayersThatPlayedFaster(userRepository.findPlayersThatPlayedFaster());
+                .withAvgNumberOfPlayersInMatch(matchRepository.findAvgNumberOfPlayersInMatch())
+                .withAvgNumberOfPlayersInBattleRoyale(matchRepository.findAvgNumberOfPlayersInBattleRoyale())
+                .withAvgNumberOfPlayersInCooperative(matchRepository.findAvgNumberOfPlayersInCooperative())
 
-        result.setRankingOfMorePlayedGames(parserUserList(userRepository.findOrderByMatchesPlayedDesc()));
-        result.setRankingOfMoreWonGames(parserUserList(userRepository.findOrderByMatchesWonDesc()));
+                .withTotalCardsPlacedInGame(totalCards)
+                .withMaxCardsPlacedByPlayer(userRepository.findMaxCardsPlacedByPlayer())
+                .withPlayersThatPlacedMoreCards(userRepository.findPlayersThatPlacedMoreCards())
 
-        return result;
+                .withTotalPlayTimeByPlayer(userRepository.findTotalPlayTimeByPlayers())
+                .withMaxPlayTimeByPlayer(userRepository.findMaxPlayTimeByPlayers())
+                .withPlayersThatPlayedMoreTime(userRepository.findPlayersThatPlayedMoreTime())
+
+                .withMinTimeByPlayerInOneMatch(userRepository.findMinTimeByPlayerInOneMatch())
+                .withPlayersThatPlayedFaster(userRepository.findPlayersThatPlayedFaster())
+
+                .withRankingOfMorePlayedGames(parserUserList(userRepository.findOrderByMatchesPlayedDesc()))
+                .withRankingOfMoreWonGames(parserUserList(userRepository.findOrderByMatchesWonDesc())).build();
     }
 
     private List<UserDTO> parserUserList(List<User> userList) {
         return userList.stream().map(u -> new UserDTO(u)).collect(Collectors.toList());
     }
-
 
 }
