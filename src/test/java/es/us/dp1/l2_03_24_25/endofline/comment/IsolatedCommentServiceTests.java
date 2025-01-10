@@ -50,9 +50,9 @@ public class IsolatedCommentServiceTests {
     }
 
     @Test
-    public void shouldGetAllMessagesOfMatch() {
+    public void shouldGetAllCommentsOfMatch() {
         when(cr.findByMatchId(m1.getId())).thenReturn(new ArrayList<>(List.of(c1, c2, c3)));
-        List<Comment> comments = cs.getAllMessagesOfMatch(m1);
+        List<Comment> comments = cs.getAllCommentsOfMatch(m1);
         assertTrue(comments.containsAll(List.of(c1, c2, c3)));
     }
 

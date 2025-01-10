@@ -39,11 +39,11 @@ public class CommentRestController {
     private UserService userService;
 
     @GetMapping(value = "/matches/{matchId}")
-    public ResponseEntity<List<CommentDTO>> getAllMessagesOfMatch(@PathVariable("matchId") Integer matchId) {
+    public ResponseEntity<List<CommentDTO>> getAllCommentsOfMatch(@PathVariable("matchId") Integer matchId) {
         Match match = matchService.findMatchById(matchId);
         User user = userService.findCurrentUser();
         matchService.checkUserCanBeInMatch(match, user);
-        List<Comment> comments = commentService.getAllMessagesOfMatch(match);
+        List<Comment> comments = commentService.getAllCommentsOfMatch(match);
         List<CommentDTO> commentDTOs = comments.stream().map(CommentDTO::new).toList();
         return new ResponseEntity<>(commentDTOs, HttpStatus.OK);
     }

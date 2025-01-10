@@ -279,7 +279,7 @@ public class IsolatedCardServiceTests {
         }
 
         @Test
-        public void shouldCrateInitialHandCard() {
+        public void shouldCreateInitialHandCard() {
                 when(rr.findById(any())).thenReturn(Optional.of(r1));
                 when(cbd.getBuilder()).thenReturn(cb);
                 when(cb.withMatch(m1)).thenReturn(cb);

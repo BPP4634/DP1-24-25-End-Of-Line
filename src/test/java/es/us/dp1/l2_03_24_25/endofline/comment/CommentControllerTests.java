@@ -121,11 +121,11 @@ public class CommentControllerTests {
 
     @Test
     @WithMockUser(username = "player1", authorities = { "PLAYER" })
-    public void shouldGetAllMessagesOfMatch() throws Exception {
+    public void shouldGetAllCommentsOfMatch() throws Exception {
         when(ms.findMatchById(m1.getId())).thenReturn(m1);
         when(us.findCurrentUser()).thenReturn(u1);
         doNothing().when(ms).checkUserCanBeInMatch(m1, u1);
-        when(cs.getAllMessagesOfMatch(m1)).thenReturn(new ArrayList<>(List.of(c1)));
+        when(cs.getAllCommentsOfMatch(m1)).thenReturn(new ArrayList<>(List.of(c1)));
 
         mockMvc.perform(get(BASE_URL + "/matches/" + m1.getId()).with(csrf()))
                 .andExpect(status().isOk())
