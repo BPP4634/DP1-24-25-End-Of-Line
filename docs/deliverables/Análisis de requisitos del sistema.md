@@ -190,22 +190,22 @@ A continuación se definen  todas las historias de usuario a implementar:
 | ![Jugar partida](https://i.imgur.com/Ln5ME7Ih.jpeg) |  
 | Como jugador quiero ver la partida en la que estoy jugando de forma interactiva y todos sus datos. |
 
-### HU-(ISSUE#x): Administrar partida ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/x))
+### HU-(ISSUE#285): Administrar partida ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/285))
 | Como administrador quiero poder gestionar a todos los usuarios |  
 |-----|  
-| ![Administrar partida]() |  
+| ![Administrar partida](https://i.imgur.com/MQimyokh.jpeg) |  
 | Como administrador quiero poder añadir, editar y borrar perfiles de mi sistema. |
 
-### HU-(ISSUE#x): Iniciar sesión ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/x))
+### HU-(ISSUE#286): Iniciar sesión ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/286))
 | Como jugador quiero poder iniciar sesión |  
 |-----|  
-| ![Iniciar sesión]() |  
+| ![Iniciar sesión](https://i.imgur.com/mcJsEbrh.jpeg) |  
 | Como jugador quiero que todos mis datos estén recogidos en una cuenta, y para acceder, tenga que entrar con un usuario y su contraseña. |
 
-### HU-(ISSUE#x): Cerrar sesión ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/x))
+### HU-(ISSUE#287): Cerrar sesión ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/287))
 | Como jugador quiero poder cerrar sesión |  
 |-----|  
-| ![Cerrar sesión]() |  
+| ![Cerrar sesión](https://i.imgur.com/K6n8WVq.jpeg) |  
 | Como jugador quiero que mi sesión de usuario se cierre cuando le dé al botón de cerrar sesión, para mantener la seguridad de mi cuenta. |
 
 ## Diagrama conceptual del sistema
