@@ -21,7 +21,7 @@ public class CommentService {
     }
 
     @Transactional(readOnly = true)
-    public List<Comment> getAllMessagesOfMatch(Match match) {
+    public List<Comment> getAllCommentsOfMatch(Match match) {
         return commentRepository.findByMatchId(match.getId());
     }
 

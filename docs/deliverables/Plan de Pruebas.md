@@ -89,24 +89,32 @@ https://html-preview.github.io/?url=https://raw.githubusercontent.com/gii-is-DP1
 | HU-(ISSUE#34): Iniciar una partida | [UTB-9:shouldNotStartMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Verifica que una partida no puede iniciarse si no existe ni si no eres el creador de esta. | Implementada | Unitaria en backend |
 | HU-(ISSUE#34): Iniciar una partida | [UTB-9:shouldNotStartIncompleteMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Verifica que una partida no puede iniciarse con mínimo 2 jugadores. | Implementada | Unitaria en backend |
 | HU-(ISSUE#34): Iniciar una partida | [UTB-9:shouldNotStartIncompleteCooperativeMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Verifica que una partida en cooperativo no puede iniciarse con mínimo 3 jugadores. | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-11:shouldFindAllCardsPlacedOfMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/CardRepositoryTests.java) | Verifica que se obtienen todas las cartas de una partida determinada. | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-11:shouldFindAllCardsNotPlacedOfMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/CardRepositoryTests.java) | Asegura que se obtienen todas las cartas no colocadas de una partida determinada. | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-11:shouldFindAllCardsPlacedOfPlayer](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/CardRepositoryTests.java) | Verifica que se obtienen todas las cartas colocadas de un jugador y partida determinados. | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-11:shouldFindAllCardsNotPlacedOfPlayer](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/CardRepositoryTests.java) | Verifica que se obtienen todas las cartas no colocadas de un jugador y partida determinados. | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-11:shouldFindNumberOfCardsNotPlacedOfPlayer](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/CardRepositoryTests.java) | Asegura que se obtiene el número de cartas no colocadas de un jugador y partida determinados. | Implementada | Unitaria en backend |
 | HU-(ISSUE#42): Usar cartas | [UTB-11:shouldGetLastCardPlaced](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/IsolatedCardServiceTests.java) | Verifica que se obtiene la última carta colocada. | Implementada | Unitaria en backend |
 | HU-(ISSUE#42): Usar cartas | [UTB-12:shouldPenultimateCardPlaced](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/IsolatedCardServiceTests.java) | Verifica que se obtiene la penúltima carta colocada. | Implementada | Unitaria en backend |
 | HU-(ISSUE#42): Usar cartas | [UTB-13:shouldGetAllPlacedCardsOfMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/IsolatedCardServiceTests.java) | Verifica que se obtienen todas las cartas colocadas en una determinada partida. | Implementada | Unitaria en backend |
 | HU-(ISSUE#42): Usar cartas | [UTB-14:shouldGetAllNotPlacedCardsOfMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/IsolatedCardServiceTests.java) | Verifica que se obtienen todas las cartas no colocadas en una determinada partida. | Implementada | Unitaria en backend |
 | HU-(ISSUE#42): Usar cartas | [UTB-15:shouldGetAllPlacedCardsOfPlayer](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/IsolatedCardServiceTests.java) | Verifica que se obtienen todas las cartas colocadas en una partida determinada y por un jugador determinado. | Implementada | Unitaria en backend |
 | HU-(ISSUE#42): Usar cartas | [UTB-16:shouldGetAllNotPlacedCardsOfPlayer](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/IsolatedCardServiceTests.java) | Verifica que se obtienen todas las cartas no colocadas en una partida determinada y por un jugador determinado. | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-22:shouldValidateTurn](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/IsolatedCardServiceTests.java) | Asegura que un turno es válido. | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-23:shouldChargeHand](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/IsolatedCardServiceTests.java) | Valida que una mano ha sido cargada correctamente por nuevas cartas. | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-24:shouldCreateInitialHandCard](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/IsolatedCardServiceTests.java) | Valida que a cada jugador se le ha creado una nueva carta inicial al principio de la partida. | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-25:shouldCreateNewCard](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/IsolatedCardServiceTests.java) | Valida que se ha creado una nueva carta. | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-28:shouldCreateInitialCards](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/IsolatedCardServiceTests.java) | Asegura que se crean las cartas iniciales colocadas ya en el tablero al principio de una partida. | Implementada | Unitaria en backend |
+| HU-(ISSUE#xx): Cambiar mano inicial de cartas | [UTB-28:shouldChangeFirstCards](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/IsolatedCardServiceTests.java) | Asegura que se han cambiado las cartas de la mano inicial. | Implementada | Unitaria en backend |
+| HU-(ISSUE#xx): Cambiar mano inicial de cartas | [UTB-28:shouldNotChangeFirstCardsTwice](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/IsolatedCardServiceTests.java) | Valida que no es posible cambiar las cartas de la mano inicial más de una vez. | Implementada | Unitaria en backend |
+| HU-(ISSUE#xx): Cambiar mano inicial de cartas | [UTB-28:shouldNotChangeFirstCards](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/IsolatedCardServiceTests.java) | Valida que solo se puede cambiar las cartas de la mano inicial en la primera ronda de la partida. | Implementada | Unitaria en backend |
 | HU-(ISSUE#42): Usar cartas | [UTB-17:shouldNotValidateTurnBecauseYouPlacedMoreCardsThanAllowed](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/IsolatedCardServiceTests.java) | Asegura que un turno no es válido si el jugador ha colocado más cratas de las que están permitidas en un determinado número de ronda de la partida. | Implementada | Unitaria en backend |
 | HU-(ISSUE#42): Usar cartas | [UTB-18:shouldNotValidateTurnBecauseYouDoNotOwnTheseCards](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/IsolatedCardServiceTests.java) | Asegura que un turno no es válido si el jugador ha colocado cartas que no le pertenecen. | Implementada | Unitaria en backend |
 | HU-(ISSUE#42): Usar cartas | [UTB-19:shouldNotValidateTurn](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/IsolatedCardServiceTests.java) | Asegura que un turno no es válido si el jugador ha colocado cartas que no son correctas para validar una jugada. | Implementada | Unitaria en backend |
 | HU-(ISSUE#42): Usar cartas | [UTB-20:shouldNotValidateTurnBecauseYouHaveNotPlacedEnoughCards](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/IsolatedCardServiceTests.java) | Asegura que un turno no es válido si el jugador ha colocado menos cartas que las que corresponden. | Implementada | Unitaria en backend |
 | HU-(ISSUE#42): Usar cartas | [UTB-21:shouldNotValidateTurnBecauseCardsDoNotExist](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/IsolatedCardServiceTests.java) | Asegura que un turno no es válido si el jugador ha colocado cartas que estaban previamente en su mano. | Implementada | Unitaria en backend |
-| HU-(ISSUE#42): Usar cartas | [UTB-22:shouldValidateTurn](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/IsolatedCardServiceTests.java) | Asegura que un turno es válido. | Implementada | Unitaria en backend |
-| HU-(ISSUE#42): Usar cartas | [UTB-23:shouldChargeHand](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/IsolatedCardServiceTests.java) | Valida que una mano ha sido cargada correctamente por nuevas cartas. | Implementada | Unitaria en backend |
-| HU-(ISSUE#42): Usar cartas | [UTB-24:shouldCreateInitialHandCard](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/IsolatedCardServiceTests.java) | Valida que a cada jugador se le ha creado una nueva carta inicial al principio de la partida. | Implementada | Unitaria en backend |
-| HU-(ISSUE#42): Usar cartas | [UTB-25:shouldCreateNewCard](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/IsolatedCardServiceTests.java) | Valida que se ha creado una nueva carta. | Implementada | Unitaria en backend |
 | HU-(ISSUE#42): Usar cartas | [UTB-26:shouldGetImpossiblePositions](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/IsolatedCardServiceTests.java) | Valida que se obtienen las posiciones imposibles en las que una carta no puede ser colocada. | Implementada | Unitaria en backend |
 | HU-(ISSUE#42): Usar cartas | [UTB-27:shouldGetImpossiblePositionsCooperative](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/IsolatedCardServiceTests.java) | Valida que se obtienen las posiciones imposibles en las que una carta no puede ser colocada en una partida en modo Cooperativo. | Implementada | Unitaria en backend |
-| HU-(ISSUE#42): Usar cartas | [UTB-28:shouldCreateInitialCards](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/IsolatedCardServiceTests.java) | Asegura que se crean las cartas iniciales colocadas ya en el tablero al principio de una partida. | Implementada | Unitaria en backend |
 | HU-(ISSUE#44): Controlar partidas | [UTB-29:shouldFindAll](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Verifica que se muestran todas las partidas. | Implementada | Unitaria en backend |
 | HU-(ISSUE#44): Controlar partidas | [UTB-30:shouldFindAll](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Verifica que se muestran todas las partidas. | Implementada | Unitaria en backend |
 | HU-(ISSUE#44): Controlar partidas | [UTB-31:shouldFindStarted](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Verifica que se muestran todas las partidas empezadas. | Implementada | Unitaria en backend |
@@ -114,15 +122,23 @@ https://html-preview.github.io/?url=https://raw.githubusercontent.com/gii-is-DP1
 | HU-(ISSUE#42): Usar cartas | [UTB-33:searchAllCardsPlacedOfMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/CardControllerTests.java) | Valida que se devuelven todas las cartas colocadas de una partida. | Implementada | Unitaria en backend |
 | HU-(ISSUE#42): Usar cartas | [UTB-34:searchAllCardsInHandOfPlayerInMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/CardControllerTests.java) | Valida que se devuelven todas las cartas no colocadas de un jugador en una partida. | Implementada | Unitaria en backend |
 | HU-(ISSUE#42): Usar cartas | [UTB-35:searchAllCardsPlacedOfPlayerInMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/CardControllerTests.java) | Valida que se devuelven todas las cartas no colocadas de un jugador en una partida. | Implementada | Unitaria en backend |
+| HU-(ISSUE#xx): Cambiar mano inicial de cartas | [UTB-35:shouldChangeFirstCards](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/CardControllerTests.java) | Valida que las cartas de la mano inicial se han cambiado. | Implementada | Unitaria en backend |
 | HU-(ISSUE#42): Usar cartas | [UTB-36:makeValidTurn](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/CardControllerTests.java) | Valida que se puedan enviar cartas válidas para su colocación | Implementada | Unitaria en backend |
 | HU-(ISSUE#42): Usar cartas | [UTB-37:makeInvalidTurnNoPrivileges](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/CardControllerTests.java) | Valida que no se pueden colocar cartas en un turno si intentas hacerte pasar por otro jugador | Implementada | Unitaria en backend |
 | HU-(ISSUE#42): Usar cartas | [UTB-38:makeInvalidTurnBadTurn](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/CardControllerTests.java) | Valida que no se pueden colocar cartas en un turno si no eres el jugador al cual le toca | Implementada | Unitaria en backend |
+| HU-(ISSUE#276): Chatear en la partida | [UTB-38:shouldGetAllCommentsOfMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/comment/IsolatedCommentServiceTests.java) | Verifica que se obtienen todos los comentarios de una partida determinada | Implementada | Unitaria en backend |
+| HU-(ISSUE#276): Chatear en la partida | [UTB-38:shouldAddComment](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/comment/IsolatedCommentServiceTests.java) | Valida se ha guardado un nuevo comentario, asociado a un usuario y partida determinados | Implementada | Unitaria en backend |
+| HU-(ISSUE#276): Chatear en la partida | [UTB-38:shouldGetAllCommentsOfMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/comment/CommentControllerTests.java) | Verifica que se obtienen todos los comentarios de una partida determinada | Implementada | Unitaria en backend |
+| HU-(ISSUE#276): Chatear en la partida | [UTB-38:shouldAddComment](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/comment/CommentControllerTests.java) | Valida se ha añadido un nuevo comentario, asociado a un usuario y partida determinados | Implementada | Unitaria en backend |
+| HU-(ISSUE#276): Chatear en la partida | [UTB-38:shouldNotAddComment](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/comment/CommentControllerTests.java) | Asegura que un usuario no puede añadir un comentario en nombre de otro usuario. | Implementada | Unitaria en backend |
 | HU-(ISSUE#42): Usar cartas | [UTB-39:shouldSaveState](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/state/StateServiceTests.java) | Verifica que los estados de un jugador se guardan | Implementada | Unitaria en backend |
 | HU-(ISSUE#42): Usar cartas | [UTB-40:shouldStartTurnOfPlayer](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/state/StateServiceTests.java) | Verifica que el turno de un jugador empieza | Implementada | Unitaria en backend |
 | HU-(ISSUE#42): Usar cartas | [UTB-40:shouldNotStartTurnOfPlayer](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/state/StateServiceTests.java) | Verifica que el turno de un jugador no empieza si no está en esa partida | Implementada | Unitaria en backend |
 | HU-(ISSUE#42): Usar cartas | [UTB-41:shouldSaveServiceOfPlayerInMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/state/StateServiceTests.java) | Verifica que guarda el turno de un jugador| Implementada | Unitaria en backend |
 | HU-(ISSUE#42): Usar cartas | [UTB-42:shouldGetTurnOfPlayer](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/state/StateServiceTests.java) | Verifica que existe el turno de un jugador en una partida| Implementada | Unitaria en backend |
 | HU-(ISSUE#42): Usar cartas | [UTB-43:shouldNotGetTurnOfPlayer](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/state/StateServiceTests.java) | Verifica que NO existe el turno de un jugador en una partida| Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-11:shouldOrderPlayersForRoundNumberGreaterThanOne](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/IsolatedUserServiceTests.java) | Asegura que se ordena la lista de jugadores para la primera ronda de juego. | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar cartas | [UTB-11:shouldOrderPlayersForInitialRound](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/IsolatedUserServiceTests.java) | Asegura que se ordena la lista de jugadores para rondas posteriores a la primera. | Implementada | Unitaria en backend |
 | HU-(ISSUE#42): Usar cartas | [UTB-11:shouldFinishMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Verifica que se termina la partida. | Implementada | Unitaria en backend |
 | HU-(ISSUE#42): Usar cartas | [UTB-11:shouldFinishMatchWithNoWinners](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Verifica que se termina la partida sin ganadores en caso de empate. | Implementada | Unitaria en backend |
 | HU-(ISSUE#42): Usar cartas | [UTB-11:shouldFinishMatchInCooperative](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Verifica que si se termina la partida en cooperativo gana todo el equipo. | Implementada | Unitaria en backend |
@@ -149,23 +165,37 @@ https://html-preview.github.io/?url=https://raw.githubusercontent.com/gii-is-DP1
 
 | Historia de Usuario | Prueba | Descripción | Estado |Tipo |
 |---------------------|--------|-------------|--------|--------|
-| HU-(ISSUE#204): Enviar solicitud de amistad | [UTB-1:shouldFindAllNoFollowingUsers](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/IsolatedUserServiceTests.java) | Verifica que se encuentran todos los usuarios a los que un jugador determinado no sigue. | Implementada | Unitaria en backend |
 | HU-(ISSUE#204): Enviar solicitud de amistad | [UTB-2:shouldAddFriendRequest](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/IsolatedUserServiceTests.java) | Verifica que se ha enviado una solicitud de amistad. | Implementada | Unitaria en backend |
-| HU-(ISSUE#204): Enviar solicitud de amistad | [UTB-3:shouldFindAllNoFollowingUsers](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserControllerTests.java) | Verifica que se encuentran todos los usuarios a los que un jugador determinado no sigue. | Implementada | Unitaria en backend |
-| HU-(ISSUE#204): Enviar solicitud de amistad | [UTB-4:shouldAddFriendRequest](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserControllerTests.java) | Verifica que se ha enviado una solicitud de amistad. | Implementada | Unitaria en backend |
-| HU-(ISSUE#205): Gestionar invitaciones de amistad | [UTB-5:shouldFindAllFriendRequests](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/IsolatedUserServiceTests.java) | Verifica que se muestran todas las invitaciones de amistad. | Implementada | Unitaria en backend |
-| HU-(ISSUE#205): Gestionar invitaciones de amistad | [UTB-6:shouldAddFriendRequest](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/IsolatedUserServiceTests.java) | Verifica que se ha aceptado una invitación de amistad. | Implementada | Unitaria en backend |
-| HU-(ISSUE#205): Gestionar invitaciones de amistad | [UTB-7:shouldDeleteFriendRequest](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/IsolatedUserServiceTests.java) | Verifica que se ha rechazado una invitación de amistad. | Implementada | Unitaria en backend |
+| HU-(ISSUE#204): Enviar solicitud de amistad | [UTB-4:shouldNotAddFriendRequest](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/IsolatedUserServiceTests.java) | Verifica que no se puede enviar una solitud de amistad a un usuario con que ya eres amigo. | Implementada | Unitaria en backend |
+| HU-(ISSUE#204): Enviar solicitud de amistad | [UTB-4:shouldNotSendFriendRequestToSelf](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/IsolatedUserServiceTests.java) | Verifica que no se puede enviar una solitud de amistad a uno mismo. | Implementada | Unitaria en backend |
+| HU-(ISSUE#204): Enviar solicitud de amistad | [UTB-4:shouldCreateFriendRequest](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserControllerTests.java) | Verifica que se ha enviado una solicitud de amistad. | Implementada | Unitaria en backend |
+| HU-(ISSUE#204): Enviar solicitud de amistad | [UTB-4:shouldNotCreateFriendRequest](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserControllerTests.java) | Verifica que un usuario no puede enviar invitaciones de amistad por otro. | Implementada | Unitaria en backend |
+| HU-(ISSUE#205): Gestionar invitaciones de amistad | [UTB-5:shouldFindAllFriendRequests](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserRepositoryTests.java) | Verifica que se obtienen todas las invitaciones de amistad. | Implementada | Unitaria en backend |
+| HU-(ISSUE#205): Gestionar invitaciones de amistad | [UTB-5:shouldFindAllFriendRequests](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/IsolatedUserServiceTests.java) | Verifica que se obtienen todas las invitaciones de amistad. | Implementada | Unitaria en backend |
+| HU-(ISSUE#205): Gestionar invitaciones de amistad | [UTB-5:shouldAcceptFriendRequest](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/IsolatedUserServiceTests.java) | Verifica que se ha aceptado una invitación de amistad. | Implementada | Unitaria en backend |
+| HU-(ISSUE#205): Gestionar invitaciones de amistad | [UTB-5:shouldNotAcceptFriendRequest](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/IsolatedUserServiceTests.java) | Verifica que no se ha aceptado una invitación de amistad que no existía previamente. | Implementada | Unitaria en backend |
 | HU-(ISSUE#205): Gestionar invitaciones de amistad | [UTB-8:shouldDeleteFriendRequestByEachSideIfTwoUsersBecomeFriends](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/IsolatedUserServiceTests.java) | Verifica que se ha eliminado una invitación de amistad si dos jugadores se hacen  amigos. | Implementada | Unitaria en backend |
-| HU-(ISSUE#205): Gestionar invitaciones de amistad | [UTB-9:shouldFindAllFriendRequests](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserControllerTests.java) | Verifica que se muestran todas las invitaciones de amistad. | Implementada | Unitaria en backend |
+| HU-(ISSUE#205): Gestionar invitaciones de amistad | [UTB-7:shouldDeleteFriendRequest](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/IsolatedUserServiceTests.java) | Verifica que se ha rechazado una invitación de amistad. | Implementada | Unitaria en backend |
+| HU-(ISSUE#205): Gestionar invitaciones de amistad | [UTB-7:shouldNotDeleteFriendRequest](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/IsolatedUserServiceTests.java) | Verifica que no se ha rechazado una invitación de amistad que no existía previamente. | Implementada | Unitaria en backend |
+| HU-(ISSUE#205): Gestionar invitaciones de amistad | [UTB-9:shouldFindAllFriendRequests](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserControllerTests.java) | Verifica que se obtienen todas las invitaciones de amistad. | Implementada | Unitaria en backend |
+| HU-(ISSUE#205): Gestionar invitaciones de amistad | [UTB-9:shouldNotReturnAllFriendRequests](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserControllerTests.java) | Verifica qun jugador no puede obtener las invitaciones de amistad de otro jugador | Implementada | Unitaria en backend |
 | HU-(ISSUE#205): Gestionar invitaciones de amistad | [UTB-10:shouldAcceptFriendRequest](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserControllerTests.java) | Verifica que se ha aceptado una invitación de amistad. | Implementada | Unitaria en backend |
-| HU-(ISSUE#205): Gestionar invitaciones de amistad | [UTB-11:shouldDeleteFriendRequest](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserControllerTests.java) | Verifica que se ha rechazado una invitación de amistad. | Implementada | Unitaria en backend |
-| HU-(ISSUE#201): Gestionar amistades | [UTB-12:shouldFindAllFriends](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/IsolatedUserServiceTests.java) | Verifica que se muestran todos los amigos de un jugador. | Implementada | Unitaria en backend |
+| HU-(ISSUE#205): Gestionar invitaciones de amistad | [UTB-10:shouldNotAcceptFriendRequest](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserControllerTests.java) | Verifica que un usuario no puede aceptar invitaciones de amistad por otro. | Implementada | Unitaria en backend |
+| HU-(ISSUE#205): Gestionar invitaciones de amistad | [UTB-11:shouldDenyFriendRequest](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserControllerTests.java) | Verifica que se ha rechazado una invitación de amistad. | Implementada | Unitaria en backend |
+| HU-(ISSUE#205): Gestionar invitaciones de amistad | [UTB-11:shouldNotDenyFriendRequest](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserControllerTests.java) | Verifica que un usuario no puede rechazar invitaciones de amistad por otro. | Implementada | Unitaria en backend |
+| HU-(ISSUE#201): Gestionar amistades | [UTB-12:shouldFindAllFriends](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserRepositoryTests.java) | Verifica que se obtienen todos los amigos de un jugador. | Implementada | Unitaria en backend |
+| HU-(ISSUE#201): Gestionar amistades | [UTB-12:shouldFindAllFriends](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/IsolatedUserServiceTests.java) | Verifica que se obtienen todos los amigos de un jugador. | Implementada | Unitaria en backend |
 | HU-(ISSUE#201): Gestionar amistades | [UTB-13:shouldDeleteFriend](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/IsolatedUserServiceTests.java) | Verifica que se ha dejado de ser amigo de un jugador. | Implementada | Unitaria en backend |
-| HU-(ISSUE#201): Gestionar amistades | [UTB-14:shouldFindAllFriends](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserControllerTests.java) | Verifica que se muestran todos los amigos de un jugador. | Implementada | Unitaria en backend |
+| HU-(ISSUE#201): Gestionar amistades | [UTB-13:shouldNotDeleteFriend](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/IsolatedUserServiceTests.java) | Verifica que no se puede dejar de ser amigo de un jugador si no eran amigos antes. | Implementada | Unitaria en backend |
+| HU-(ISSUE#201): Gestionar amistades | [UTB-14:shouldFindAllFriendsOfMinePageable](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserControllerTests.java) | Verifica que se obtienen todos los amigos de un jugador. | Implementada | Unitaria en backend |
+| HU-(ISSUE#201): Gestionar amistades | [UTB-14:shouldNotReturnAllFriends](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserControllerTests.java) | Verifica qun jugador no puede obtener los amigos de otro jugador. | Implementada | Unitaria en backend |
 | HU-(ISSUE#201): Gestionar amistades | [UTB-15:shouldDeleteFriend](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserControllerTests.java) | Verifica que se ha dejado de ser amigo de un jugador. | Implementada | Unitaria en backend |
+| HU-(ISSUE#201): Gestionar amistades | [UTB-15:shouldNotDeleteFriend](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserControllerTests.java) | Verifica que un usuario no puede borrar amistades por otro usuario. | Implementada | Unitaria en backend |
+| HU-(ISSUE#200): Amigos actuales en la página de inicio | [UTB-16:shouldFindAllFriendsOnline](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserRepositoryTests.java) | Verifica que se obtienen todos los amigos en estado online de un usuario. | Implementada | Unitaria en backend |
+| HU-(ISSUE#200): Amigos actuales en la página de inicio | [UTB-16:shouldFindAllFriendsOnline](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/IsolatedUserServiceTests.java) | Verifica que se obtienen todos los amigos en estado online de un usuario. | Implementada | Unitaria en backend |
 | HU-(ISSUE#200): Amigos actuales en la página de inicio | [UTB-16:shouldChangeUserToOnline](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/IsolatedUserServiceTests.java) | Verifica que un jugador ha cambiado su estado a online. | Implementada | Unitaria en backend |
 | HU-(ISSUE#200): Amigos actuales en la página de inicio | [UTB-17:shouldChangeUserToOffline](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/IsolatedUserServiceTests.java) | Verifica que un jugador ha cambiado su estado a offline. | Implementada | Unitaria en backend |
+| HU-(ISSUE#200): Amigos actuales en la página de inicio | [UTB-16:shouldFindAllFriendsOnlineOfMine](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserControllerTests.java) | Verifica que se obtienen todos los amigos en estado online de un usuario. | Implementada | Unitaria en backend |
 
 #### 5.2.1 Matriz de trazabilidad del módulo estadístico
 | Historia de Usuario | Prueba | Descripción | Estado |Tipo |
@@ -177,16 +207,28 @@ https://html-preview.github.io/?url=https://raw.githubusercontent.com/gii-is-DP1
 | HU-(ISSUE#55): Logros | [UTB-1:shouldUpdateAchievement](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/statistics/AchievementControllerTests.java) | Verifica que se actualiza un logro. | Implementada | Unitaria en backend |
 | HU-(ISSUE#55): Logros | [UTB-1:shouldReturnNotfoundUpdateAchievement](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/statistics/AchievementControllerTests.java) | Verifica que no se puede actualizar un logro que no existe. | Implementada | Unitaria en backend |
 | HU-(ISSUE#55): Logros | [UTB-1:shouldDeleteAchievement](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/statistics/AchievementControllerTests.java) | Verifica que se puede borrar un logro. | Implementada | Unitaria en backend |
-| HU-(ISSUE#55): Logros | [UTB-1:shouldGetAchievements](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/statistics/AchievementServiceTests.java.java) | Verifica que se encuentran todos los logros. | Implementada | Unitaria en backend |
-| HU-(ISSUE#55): Logros | [UTB-1:shouldGetAchievementById](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/statistics/AchievementServiceTests.java.java) | Verifica que se puede encontrar un logro especificando su id. | Implementada | Unitaria en backend |
-| HU-(ISSUE#55): Logros | [UTB-1:shouldNotGetById](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/statistics/AchievementServiceTests.java.java) | Verifica que se obtiene null si se trata de buscar un id que no está asociado a ningún logro. | Implementada | Unitaria en backend |
-| HU-(ISSUE#55): Logros | [UTB-1:shouldGetAchievementByName](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/statistics/AchievementServiceTests.java.java) | Verifica que se puede encontrar un logro especificando su nombre. | Implementada | Unitaria en backend |
-| HU-(ISSUE#55): Logros | [UTB-1:shouldNotGetByName](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/statistics/AchievementServiceTests.java.java) | Verifica que se obtiene null si se trata de buscar un nombre que no está asociado a ningún logro. | Implementada | Unitaria en backend |
-| HU-(ISSUE#55): Logros | [UTB-1:shouldSaveAchievement](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/statistics/AchievementServiceTests.java.java) | Verifica que se puede guardar un logro. | Implementada | Unitaria en backend |
-| HU-(ISSUE#55): Logros | [UTB-1:shouldDeleteAchievement](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/statistics/AchievementServiceTests.java.java) | Verifica que se puede borrar un logro. | Implementada | Unitaria en backend |
+| HU-(ISSUE#55): Logros | [UTB-1:shouldGetAchievements](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/statistics/AchievementServiceTests.java) | Verifica que se encuentran todos los logros. | Implementada | Unitaria en backend |
+| HU-(ISSUE#55): Logros | [UTB-1:shouldGetAchievementById](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/statistics/AchievementServiceTests.java) | Verifica que se puede encontrar un logro especificando su id. | Implementada | Unitaria en backend |
+| HU-(ISSUE#55): Logros | [UTB-1:shouldNotGetById](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/statistics/AchievementServiceTests.java) | Verifica que se obtiene null si se trata de buscar un id que no está asociado a ningún logro. | Implementada | Unitaria en backend |
+| HU-(ISSUE#55): Logros | [UTB-1:shouldGetAchievementByName](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/statistics/AchievementServiceTests.java) | Verifica que se puede encontrar un logro especificando su nombre. | Implementada | Unitaria en backend |
+| HU-(ISSUE#55): Logros | [UTB-1:shouldNotGetByName](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/statistics/AchievementServiceTests.java) | Verifica que se obtiene null si se trata de buscar un nombre que no está asociado a ningún logro. | Implementada | Unitaria en backend |
+| HU-(ISSUE#55): Logros | [UTB-1:shouldSaveAchievement](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/statistics/AchievementServiceTests.java) | Verifica que se puede guardar un logro. | Implementada | Unitaria en backend |
+| HU-(ISSUE#55): Logros | [UTB-1:shouldDeleteAchievement](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/statistics/AchievementServiceTests.java) | Verifica que se puede borrar un logro. | Implementada | Unitaria en backend |
 | HU-(ISSUE#269): Módulo estadístico | [UTB-1:shouldGetGlobalStatistics](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/statistics/GlobalStatisticsRestControllerTests.java) | Verifica que se pueden obtener las estadísticas globales. | Implementada | Unitaria en backend |
-| HU-(ISSUE#269): Módulo estadístico | [UTB-1:shouldFindGlobalStatistics](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/statistics/AchievementServiceTests.java.java) | Verifica que se pueden encontrar las estadísticas globales. | Implementada | Unitaria en backend |
-
+| HU-(ISSUE#269): Módulo estadístico | [UTB-1:shouldFindGlobalStatistics](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/statistics/AchievementServiceTests.java) | Verifica que se pueden encontrar las estadísticas globales. | Implementada | Unitaria en backend |
+| HU-(ISSUE#269): Módulo estadístico | [UTB-1:shouldFindMaxMatchesPlayedByPlayer](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserRepositoryTests.java) | Asegura que se obtiene el número máximo de partidas jugadas por un determinado jugador. | Implementada | Unitaria en backend |
+| HU-(ISSUE#269): Módulo estadístico | [UTB-1:shouldFindPlayersThatPlayedMoreMatches](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserRepositoryTests.java) | Asegura que se obtienen los jugadores que han jugado más partidas. | Implementada | Unitaria en backend |
+| HU-(ISSUE#269): Módulo estadístico | [UTB-1:shouldFindMaxMatchesWonByPlayer](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/statistics/user/UserRepositoryTests.java) | Verifica que se obtiene el número máximo de partidas ganadas por un determinado jugador. | Implementada | Unitaria en backend |
+| HU-(ISSUE#269): Módulo estadístico | [UTB-1:shouldFindPlayersThatWonMoreMatches](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserRepositoryTests.java) | Verifica que se obtienen los jugadores que han ganado más partidas. | Implementada | Unitaria en backend |
+| HU-(ISSUE#269): Módulo estadístico | [UTB-1:shouldFindMaxCardsPlacedByPlayer](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserRepositoryTests.java) | Asegura que se obtiene el número máximo de cartas colocadas por un determinado jugador. | Implementada | Unitaria en backend |
+| HU-(ISSUE#269): Módulo estadístico | [UTB-1:shouldFindPlayersThatPlacedMoreCards](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserRepositoryTests.java) | Asegura que se obtienen los jugadores que han colocado más cartas. | Implementada | Unitaria en backend |
+| HU-(ISSUE#269): Módulo estadístico | [UTB-1:shouldFindTotalPlayTimeByPlayers](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserRepositoryTests.java) | Verifica que se obtiene el tiempo total de juego de todos los jugadores. | Implementada | Unitaria en backend |
+| HU-(ISSUE#269): Módulo estadístico | [UTB-1:shouldFindMaxPlayTimeByPlayers](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserRepositoryTests.java) | Verifica que se obtiene el tiempo máximo jugado de entre todos los jugadores. | Implementada | Unitaria en backend |
+| HU-(ISSUE#269): Módulo estadístico | [UTB-1:shouldFindPlayersThatPlayedMoreTime](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserRepositoryTests.java) | Asegura que se obtienen los jugadores que han jugado más tiempo. | Implementada | Unitaria en backend |
+| HU-(ISSUE#269): Módulo estadístico | [UTB-1:shouldFindMinTimeByPlayerInOneMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserRepositoryTests.java) | Verifica que se puede obtiene el mínimo tiempo de juego de entre todos los jugadores y partidas. | Implementada | Unitaria en backend |
+| HU-(ISSUE#269): Módulo estadístico | [UTB-1:shouldFindPlayersThatPlayedFaster](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserRepositoryTests.java) | Verifica que se obtienen los jugadores cuyo tiempo de juego ha sido el mínimo. | Implementada | Unitaria en backend |
+| HU-(ISSUE#269): Módulo estadístico | [UTB-1:shouldFindOrderByMatchesPlayedDesc](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserRepositoryTests.java) | Asegura que se obtienen los jugadores en orden descendente según el número de partidas jugadas. | Implementada | Unitaria en backend |
+| HU-(ISSUE#269): Módulo estadístico | [UTB-1:shouldFindOrderByMatchesWonDesc](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserRepositoryTests.java) | Verifica que se obtienen los jugadores en orden descendente según el número de partidas ganadas. | Implementada | Unitaria en backend |
 
 
 ### 5.3 Matriz de Trazabilidad entre Pruebas e Historias de Usuario
@@ -235,6 +277,11 @@ https://html-preview.github.io/?url=https://raw.githubusercontent.com/gii-is-DP1
 | UTB-9:shouldNotStartIncompleteMatch                              |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | UTB-9:shouldNotStartIncompleteCooperativeMatch                   |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | UTB-10:shouldDeleteOwnPlayerFromMatch                            |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| UTB-11:shouldFindAllCardsPlacedOfMatch                           |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |
+| UTB-11:shouldFindAllCardsNotPlacedOfMatch                        |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |
+| UTB-11:shouldFindAllCardsPlacedOfPlayer                          |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |
+| UTB-11:shouldFindAllCardsNotPlacedOfPlayer                       |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |
+| UTB-11:shouldFindNumberOfCardsNotPlacedOfPlayer                  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |
 | UTB-11:shouldGetLastCardPlaced                                   |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |
 | UTB-12:shouldPenultimateCardPlaced                               |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |
 | UTB-13:shouldGetAllPlacedCardsOfMatch                            |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |
@@ -251,7 +298,10 @@ https://html-preview.github.io/?url=https://raw.githubusercontent.com/gii-is-DP1
 | UTB-25:shouldCreateNewCard                                       |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |
 | UTB-26:shouldGetImpossiblePositions                              |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |
 | UTB-27:shouldGetImpossiblePositionsCooperative                   |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |
-| UTB-28:shouldCreateInitialCards                                  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |
+| UTB-28:shouldCreateInitialCards                                  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| UTB-28:shouldChangeFirstCards                                    |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| UTB-28:shouldNotChangeFirstCardsTwice                            |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| UTB-28:shouldNotChangeFirstCards                                 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | UTB-29:shouldFindAll                                             |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |
 | UTB-30:shouldFindAll                                             |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |
 | UTB-31:shouldFindStarted                                         |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |
@@ -259,15 +309,23 @@ https://html-preview.github.io/?url=https://raw.githubusercontent.com/gii-is-DP1
 | UTB-33:serachAllCardsPlacedOfMatch                               |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |
 | UTB-34:searchAllCardsInHandOfPlayerInMatch                       |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |
 | UTB-35:searchAllCardsPlacedOfPlayerInMatch                       |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |
+| UTB-35:shouldChangeFirstCards                                    |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | UTB-36:makeValidTurn                                             |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |
 | UTB-37:makeInvalidTurnNoPrivileges                               |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |
 | UTB-38:makeInvalidTurnBadTurn                                    |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |
+| UTB-39:shouldGetAllCommentsOfMatch                               |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |
+| UTB-39:shouldAddComment                                          |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |
+| UTB-39:shouldGetAllCommentsOfMatch                               |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |
+| UTB-39:shouldAddComment                                          |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |
+| UTB-39:shouldNotAddComment                                       |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |
 | UTB-39:shouldSaveState                                           |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |
 | UTB-40:shouldStartTurnOfPlayer                                   |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |
 | UTB-40:shouldNotStartTurnOfPlayer                                |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |
 | UTB-41:shouldSaveServiceOfPlayerInMatch                          |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |
 | UTB-42:shouldGetTurnOfPlayer                                     |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |
 | UTB-43:shouldNotGetTurnOfPlayer                                  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |
+| UTB-43:shouldOrderPlayersForRoundNumberGreaterThanOne            |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |
+| UTB-43:shouldOrderPlayersForInitialRound                         |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |
 | UTB-43:shouldFinishMatch                                         |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |
 | UTB-43:shouldFinishMatchWithNoWinners                            |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |
 | UTB-43:shouldFinishMatchInCooperative                            |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |
@@ -293,23 +351,37 @@ https://html-preview.github.io/?url=https://raw.githubusercontent.com/gii-is-DP1
 
 | Prueba             | HU-(IISUE#204) | HU-(ISSUE#205) | HU-(ISSUE#201) | HU-(ISSUE#200) |
 |--------------------|-------|-------|-------|-------|
-| UTB-1:shouldFindAllNoFollowingUsers                               |X| | | |
 | UTB-2:shouldAddFriendRequest                                      |X| | | |
-| UTB-3:shouldFindAllNoFollowingUsers                               |X| | | |
-| UTB-4:shouldAddFriendRequest                                      |X| | | |
+| UTB-2:shouldNotAddFriendRequest                                   |X| | | |
+| UTB-2:shouldNotSendFriendRequestToSelf                            |X| | | |
+| UTB-4:shouldCreateFriendRequest                                   |X| | | |
+| UTB-4:shouldNotCreateFriendRequest                                |X| | | |
 | UTB-5:shouldFindAllFriendRequests                                 | |X| | |
-| UTB-6:shouldAddFriendRequest                                      | |X| | |
-| UTB-7:shouldDeleteFriendRequest                                   | |X| | |
-| UTB-8:shouldDeleteFriendRequestByEachSideIfTwoUsersBecomeFriends  | |X| | |
-| UTB-9:shouldFindAllFriendRequests                                 | |X| | |
+| UTB-5:shouldFindAllFriendRequests                                 | |X| | |
 | UTB-10:shouldAcceptFriendRequest                                  | |X| | |
-| UTB-11:shouldDeleteFriendRequest                                  | |X| | |
+| UTB-10:shouldNotAcceptFriendRequest                               | |X| | |
+| UTB-8:shouldDeleteFriendRequestByEachSideIfTwoUsersBecomeFriends  | |X| | |
+| UTB-7:shouldDeleteFriendRequest                                   | |X| | |
+| UTB-7:shouldNotDeleteFriendRequest                                | |X| | |
+| UTB-9:shouldFindAllFriendRequests                                 | |X| | |
+| UTB-9:shouldNotReturnAllFriendRequests                            | |X| | |
+| UTB-10:shouldAcceptFriendRequest                                  | |X| | |
+| UTB-10:shouldNotAcceptFriendRequest                               | |X| | |
+| UTB-11:shouldDenyFriendRequest                                    | |X| | |
+| UTB-11:shouldNotDenyFriendRequest                                 | |X| | |
+| UTB-12:shouldFindAllFriends                                       | | |X| |
 | UTB-12:shouldFindAllFriends                                       | | |X| |
 | UTB-13:shouldDeleteFriend                                         | | |X| |
-| UTB-14:shouldFindAllFriends                                       | | |X| |
+| UTB-13:shouldNotDeleteFriend                                      | | |X| |
+| UTB-14:shouldFindAllFriendsOfMinePageable                         | | |X| |
+| UTB-14:shouldNotReturnAllFriends                                  | | |X| |
 | UTB-15:shouldDeleteFriend                                         | | |X| |
+| UTB-15:shouldNotDeleteFriend                                      | | |X| |
+| UTB-12:shouldFindAllFriendsOnline                                 | | | |X|
+| UTB-12:shouldFindAllFriendsOnline                                 | | | |X|
 | UTB-16:shouldChangeUserToOnline                                   | | | |X|
 | UTB-17:shouldChangeUserToOffline                                  | | | |X|
+| UTB-12:shouldFindAllFriendsOnlineOfMine                           | | | |X|
 
 #### 5.3.1. Matriz de Trazabilidad entre Pruebas e Historias de Usuario del módulo estadístico
 
@@ -331,6 +403,19 @@ https://html-preview.github.io/?url=https://raw.githubusercontent.com/gii-is-DP1
 | UTB-1:shouldDeleteAchievement                                     |X| |
 | UTB-1:shouldGetGlobalStatistics                                   | |X|
 | UTB-1:shouldFindGlobalStatistics                                  | |X|
+| UTB-1:shouldFindMaxMatchesPlayedByPlayer                          | |X|
+| UTB-1:shouldFindPlayersThatPlayedMoreMatches                      | |X|
+| UTB-1:shouldFindMaxMatchesWonByPlayer                             | |X|
+| UTB-1:shouldFindPlayersThatWonMoreMatches                         | |X|
+| UTB-1:shouldFindMaxCardsPlacedByPlayer                            | |X|
+| UTB-1:shouldFindPlayersThatPlacedMoreCards                        | |X|
+| UTB-1:shouldFindTotalPlayTimeByPlayers                            | |X|
+| UTB-1:shouldFindMaxPlayTimeByPlayers                              | |X|
+| UTB-1:shouldFindPlayersThatPlayedMoreTime                         | |X|
+| UTB-1:shouldFindMinTimeByPlayerInOneMatch                         | |X|
+| UTB-1:shouldFindPlayersThatPlayedFaster                           | |X|
+| UTB-1:shouldFindOrderByMatchesPlayedDesc                          | |X|
+| UTB-1:shouldFindOrderByMatchesWonDesc                             | |X|
 
 
 
