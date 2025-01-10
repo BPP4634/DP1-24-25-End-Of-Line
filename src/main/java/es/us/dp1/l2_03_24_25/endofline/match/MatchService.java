@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 import es.us.dp1.l2_03_24_25.endofline.card.Card;
 import es.us.dp1.l2_03_24_25.endofline.card.CardService;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.AccessDeniedException;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.InvalidMatchException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.MoreThanOneMatchException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.NotTheCreatorException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
@@ -103,6 +104,9 @@ public class MatchService {
     @Transactional
     public Match initializeMatch(CreateMatch match, User creator) {
         List<User> guests = match.getMatchGuests().stream().map(g -> userService.findUserByUsername(g)).toList();
+        if(match.getMode().equals(MatchMode.COOPERATIVE) && match.getMaxPlayers() == 2) {
+            throw new InvalidMatchException("Max players must be greater than 2 for cooperative matches");
+        }
         Match result = builder.getBuilder()
                 .withName(match.getName())
                 .withCreator(creator)

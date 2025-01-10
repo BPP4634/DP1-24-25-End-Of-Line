@@ -14,7 +14,6 @@ import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
 import es.us.dp1.l2_03_24_25.endofline.match.Match;
 import es.us.dp1.l2_03_24_25.endofline.match.MatchMode;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
-import jakarta.transaction.Transactional;
 
 @SpringBootTest
 @AutoConfigureTestDatabase
@@ -76,7 +75,7 @@ public class StateServiceTests {
     }
 
     @Test
-    void shouldThrowNotFoundException(){
+    void shouldNotStartTurnOfPlayer(){
         Match notRealMatch = new Match(); notRealMatch.setId(999);
         assertThrows(ResourceNotFoundException.class, () -> stateService.startTurnOfPlayer(notRealMatch, j5));
     }
@@ -114,12 +113,11 @@ public class StateServiceTests {
         int maxCards = 2;
 		s1.setEnergyType(EnergyType.ACCELERATION);
         int playedCard = stateService.validateSelectedEnergy(s1, maxCards);
-
         assertEquals(3, playedCard);
     }
 
     @Test
-    void shouldValidateSelectedEnergy2() {
+    void shouldValidateSelectedEnergyIfBrake() {
         int maxCards = 2;
 		s1.setEnergyType(EnergyType.BRAKE);
         int playedCard = stateService.validateSelectedEnergy(s1, maxCards);

@@ -6,6 +6,7 @@ import java.util.List;
 import es.us.dp1.l2_03_24_25.endofline.user.LimitedUserDTO;
 import jakarta.persistence.Id;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -29,6 +30,7 @@ public class MatchDTO {
     @NotNull
     Integer maxPlayers;
 
+    @Size(max = 4)
     List<LimitedUserDTO> winners;
 
     LimitedUserDTO creator;

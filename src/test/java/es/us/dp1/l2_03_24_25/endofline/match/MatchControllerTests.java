@@ -262,24 +262,21 @@ public class MatchControllerTests {
     @WithMockUser(value = "admin1", authorities = "ADMIN")
 	void shouldSpectateMatchBeingAdmin() throws Exception {
         mockMvc.perform(patch(BASE_URL + "/{matchId}/spectate/{userId}", 1, 1).with(csrf())
-            .contentType(MediaType.APPLICATION_JSON)).andExpect(status().isOk())
-			.andExpect(jsonPath("$.matchesSpectated").value(1));
+            .contentType(MediaType.APPLICATION_JSON)).andExpect(status().isOk());
     }
 
     @Test
     @WithMockUser(value = "player7", authorities = "PLAYER")
 	void shouldSpectateMatchBeingPlayer() throws Exception {
         mockMvc.perform(patch(BASE_URL + "/{matchId}/spectate/{userId}", 1, 10).with(csrf())
-            .contentType(MediaType.APPLICATION_JSON)).andExpect(status().isOk())
-			.andExpect(jsonPath("$.matchesSpectated").value(1));
+            .contentType(MediaType.APPLICATION_JSON)).andExpect(status().isOk());
     }
 
     @Test
     @WithMockUser(value = "Random", authorities = "PLAYER")
 	void shouldSpectateMatchBeingFriend() throws Exception {
         mockMvc.perform(patch(BASE_URL + "/{matchId}/spectate/{userId}", 1, 28).with(csrf())
-            .contentType(MediaType.APPLICATION_JSON)).andExpect(status().isOk())
-			.andExpect(jsonPath("$.matchesSpectated").value(1));
+            .contentType(MediaType.APPLICATION_JSON)).andExpect(status().isOk());
     }
 
     @Test

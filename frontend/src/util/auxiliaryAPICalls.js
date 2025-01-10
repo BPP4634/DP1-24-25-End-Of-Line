@@ -183,7 +183,7 @@ export async function createMatch(newMatch){
 }
 
 export async function createFriendRequest(body) {
-    return await createRequestNoDataBack(`/api/v1/users/${userJWT.id}/friendrequests)`, "POST", body).then((response) => {
+    return await createRequestNoDataBack(`/api/v1/users/${userJWT.id}/friendrequests`, "POST", body).catch((response) => {
         if (response.status === 404) {
             return Promise.reject("Username not found")
         } else if(!response.ok){
@@ -193,7 +193,7 @@ export async function createFriendRequest(body) {
 }
 
 export async function spectateMatch(matchId, userId){
-    return await createRequestNoDataBack(`/${matchId}/spectate/${userId}`, "PATCH").catch(() => { return Promise.reject("An error occurred when spectating this match") })
+    return await createRequestNoDataBack(`/api/v1/matches/${matchId}/spectate/${userId}`, "PATCH").catch(() => { return Promise.reject("An error ocurred when spectating this match") })
 }
 
 export async function editUser(userId, user){

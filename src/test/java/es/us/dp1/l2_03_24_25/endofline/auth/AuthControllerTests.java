@@ -1,10 +1,12 @@
 package es.us.dp1.l2_03_24_25.endofline.auth;
 
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -34,6 +36,8 @@ import es.us.dp1.l2_03_24_25.endofline.auth.payload.request.LoginRequest;
 import es.us.dp1.l2_03_24_25.endofline.auth.payload.request.SignupRequest;
 import es.us.dp1.l2_03_24_25.endofline.configuration.jwt.JwtUtils;
 import es.us.dp1.l2_03_24_25.endofline.configuration.services.UserDetailsImpl;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.AccessDeniedException;
+import es.us.dp1.l2_03_24_25.endofline.user.User;
 import es.us.dp1.l2_03_24_25.endofline.user.UserService;
 
 /**
@@ -73,6 +77,7 @@ class AuthControllerTests {
 	private SignupRequest signupRequest;
 	private UserDetailsImpl userDetails;
 	private String token;
+	private User u1, u2;
 
 	@BeforeEach
 	void setup() {
@@ -94,6 +99,14 @@ class AuthControllerTests {
 				List.of(new SimpleGrantedAuthority("OWNER")));
 
 		token = "JWT TOKEN";
+
+		u1 = new User();
+		u1.setId(100);
+		u1.setUsername("player100");
+
+		u2 = new User();
+		u2.setId(101);
+		u2.setUsername("player101");
 	}
 
 	@Test
@@ -145,6 +158,26 @@ class AuthControllerTests {
 		mockMvc.perform(post(BASE_URL + "/signup").with(csrf()).contentType(MediaType.APPLICATION_JSON)
 				.content(objectMapper.writeValueAsString(signupRequest))).andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.message").value("Error: Username is already taken!"));
+	}
+
+	@Test
+	void shouldLogOutUser() throws Exception {
+		when(this.userService.findCurrentUser()).thenReturn(u1);
+		when(this.userService.findUserById(u1.getId())).thenReturn(u1);
+
+		mockMvc.perform(put(BASE_URL + "/logout/{userId}", u1.getId())
+				.with(csrf())).andExpect(status().isOk())
+				.andExpect(jsonPath("$.message").value("User logged out successfully"));
+	}
+
+	@Test
+	void shouldNotLogOutUserOtherThanYours() throws Exception {
+		when(this.userService.findCurrentUser()).thenReturn(u2);
+		when(this.userService.findUserById(u1.getId())).thenReturn(u1);
+
+		mockMvc.perform(put(BASE_URL + "/logout/{userId}", u1.getId())
+				.with(csrf())).andExpect(status().isForbidden())
+				.andExpect(result -> assertTrue(result.getResolvedException() instanceof AccessDeniedException));
 	}
 
 }

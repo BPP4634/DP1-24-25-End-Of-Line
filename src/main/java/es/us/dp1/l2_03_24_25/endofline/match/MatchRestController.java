@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import es.us.dp1.l2_03_24_25.endofline.auth.payload.response.MessageResponse;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.AccessDeniedException;
-import es.us.dp1.l2_03_24_25.endofline.exceptions.InvalidMatchStartException;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.InvalidMatchException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.LessThanZeroMatch;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.MoreThanOneMatchException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.NotLoggedInException;
@@ -32,7 +32,6 @@ import es.us.dp1.l2_03_24_25.endofline.exceptions.NotTheUserException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
 import es.us.dp1.l2_03_24_25.endofline.match.payload.CreateMatch;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
-import es.us.dp1.l2_03_24_25.endofline.user.UserDTO;
 import es.us.dp1.l2_03_24_25.endofline.user.UserService;
 import es.us.dp1.l2_03_24_25.endofline.util.AuxForPageable;
 import es.us.dp1.l2_03_24_25.endofline.util.RestPreconditions;
@@ -119,9 +118,9 @@ class MatchRestController {
         if (!matchToStart.getCreator().equals(actualPlayer)) {
             throw new NotTheCreatorException(matchToStart.getName(), actualPlayer.getUsername());
         } else if (matchToStart.players.size() <= 1) {
-            throw new InvalidMatchStartException("2 players are required to start match");
+            throw new InvalidMatchException("2 players are required to start match");
         } else if (matchToStart.getMode().equals(MatchMode.COOPERATIVE) && matchToStart.getPlayers().size() <= 2) {
-            throw new InvalidMatchStartException("Cooperative match requires more than 2 players to start");
+            throw new InvalidMatchException("Cooperative match requires more than 2 players to start");
         }
         Match matchStarted = matchService.startMatch(matchToStart);
         LimitedMatchDTO matchDTO = new LimitedMatchDTO(matchStarted);
@@ -169,20 +168,21 @@ class MatchRestController {
 
     @PatchMapping(value = "/{matchId}/spectate/{userId}")
 	@ResponseStatus(HttpStatus.OK)
-	public ResponseEntity<UserDTO> spectateMatch(
-			@PathVariable("userId") Integer userId,
-			@PathVariable("matchId") Integer matchId) {
-		User user = userService.findUserById(userId);
+	public ResponseEntity<MatchDTO> spectateMatch(
+			@PathVariable("matchId") Integer matchId,
+			@PathVariable("userId") Integer userId) {
         Match match = matchService.findMatchById(matchId);
         User currentUser = userService.findCurrentUser();
         if (currentUser.getId().equals(userId) && (match.getPlayers().contains(currentUser) ||
-        match.getPlayers().stream().allMatch(p -> p.getFriends().contains(currentUser)) || currentUser.getAuthority().getAuthority().equals("ADMIN"))) {
-			user = userService.userSpectateMatch(currentUser, matchId);
+        match.getPlayers().stream().allMatch(p -> p.getFriends().contains(currentUser)) ||
+        !match.getMatchGuests().isEmpty() && match.getMatchGuests().contains(currentUser) ||
+        currentUser.getAuthority().getAuthority().equals("ADMIN"))) {
+			userService.userSpectateMatch(currentUser, matchId);
 		} else {
 			throw new AccessDeniedException();
 		}
-		UserDTO userUpdated = new UserDTO(user);
-		return new ResponseEntity<>(userUpdated, HttpStatus.OK);
+		MatchDTO matchUpdated = new MatchDTO(match);
+		return new ResponseEntity<>(matchUpdated, HttpStatus.OK);
 	}
 
 }

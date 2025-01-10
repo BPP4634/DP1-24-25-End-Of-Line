@@ -7,13 +7,13 @@ import lombok.Getter;
 
 @ResponseStatus(value = HttpStatus.FORBIDDEN)
 @Getter
-public class InvalidMatchStartException  extends AccessDeniedException{
+public class InvalidMatchException  extends AccessDeniedException{
 
-    public InvalidMatchStartException() {
+    public InvalidMatchException() {
 		super("Two players are required to start match");
 	}
 
-	public InvalidMatchStartException(String message) {
+	public InvalidMatchException(String message) {
 		super(message);
 	}
     

@@ -92,7 +92,7 @@ A continuación se definen  todas las historias de usuario a implementar:
 | Como jugador quiero poder utilizar la energía libremente cuando sea posible. |  
 |-----|  
 | ![](https://i.imgur.com/tUBuJ6S.jpeg) |  
-| Durante el turno de un jugador, este podrá pulsar su carta de energía. Al hacerlo, si su energía es mayor que 0, se desplegará un menú con los cuatro power-ups del juego (acelerón, frenazo, marcha atrás y gas extra). Al seleccionarlo, hará uso de dicho power-up y bajará en 1 el número de energía que tuviese. |
+| Durante el turno de un jugador, este podrá pulsar su carta de energía. Al hacerlo, si su energía es mayor que 0, se desplegará un menú con los cuatro power-ups del juego (acelerón, frenazo, marcha atrás y gas extra). Al seleccionarlo, hará uso de dicho power-up y bajará en 1 el número de energía que tuviese. En el modo cooperativo existe también un quinto power-up (salto del compañero). |
 
 ### HU-(ISSUE#44): Controlar partidas ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/44))
 | Como administrador quiero ver el listado de partidas en curso para poder controlar el juego. |  
@@ -103,32 +103,92 @@ A continuación se definen  todas las historias de usuario a implementar:
 ### HU-(ISSUE#204): Enviar solicitud de amistad ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/204))
 | Como jugador quiero enviar una solicitud de amistad a otro jugador para hacernos amigos. |  
 |-----|  
-| ![Mandar invitación de amistad drawio (3)](https://github.com/user-attachments/assets/b00b5e94-c87b-4f6a-bf78-7d5420ef421f) |  
+| ![Mandar invitación de amistad drawio (3)](https://i.imgur.com/LO9C203.jpeg) |  
 | Como jugador tendré acceso a una sección donde poder mandar solicitudes de amistad a otros jugadores. Una vez que esa solicitud haya sido enviada, aparecerá como solicitud enviada. |
 
 ### HU-(ISSUE#205): Gestionar invitaciones de amistad ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/205))
 | Como jugador podré gestionar las invitaciones de amistad para aceptar o denegar estas solicitudes. |  
 |-----|  
-| ![Aceptar solicitud de amistad drawio](https://github.com/user-attachments/assets/033e56f0-6ddb-4db6-ba70-cbe63f33518a) |  
+| ![Aceptar solicitud de amistad drawio](https://i.imgur.com/bJAaNtl.jpeg) |  
 | Como jugador tendré acceso a un apartado donde ver las invitaciones que otros usuarios me han enviado para crear una relación de amistad. Estas solicitudes podrán ser aceptadas para que ambos jugadores se conviertan en amigos o denegadas. |
 
 ### HU-(ISSUE#201): Gestionar amistades ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/201))
 | Como jugador quiero gestionar mis amistades para controlar con que usuarios mantengo una relación de amistad. |  
 |-----|  
-| ![Gestionar amistades drawio](https://github.com/user-attachments/assets/3016afcd-16e1-47b9-b1f8-65a65deb1b58) |  
+| ![Gestionar amistades drawio](https://i.imgur.com/gvfZYl3.jpeg) |  
 | Como jugador tendré acceso a un apartado donde poder gestionar las amistades con otros usuarios. En esta sección podré ver con qué usuarios mantengo una amistad y también tendré la opción de dejar de ser amigo de un usuario determinado. |
 
 ### HU-(ISSUE#200): Amigos actuales en la página de inicio ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/200))
 | Como jugador quiero ver mis amigos que están online para saber si están conectados. |  
 |-----|  
-| ![Ver amigos online drawio](https://github.com/user-attachments/assets/8efb6f70-5627-40a3-9a45-752746f7e2c6) |  
+| ![Ver amigos online drawio](https://i.imgur.com/R2CS7M2.jpeg) |  
 | Como jugador podré ver qué usuarios, con los que tenga una relación de amistad, están conectados en ese momento. Esto se mostrará en la página de inicio del juego, junto al listado de partidas. |
 
 ### HU-(ISSUE#203): Edición del perfil personal ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/203))
 | Como jugador podré editar mi perfil de usuario para cambiar mis datos personales. |  
 |-----|  
-| ![Edición del perfil personal drawio (1)](https://github.com/user-attachments/assets/62bbc065-e89d-4e3d-b82e-8f6759eb6c85) |  
+| ![Edición del perfil personal drawio (1)](https://i.imgur.com/CycutsJ.jpeg) |  
 | Como jugador tendré acceso a una sección para editar mis datos personales como mi nombre de usuario y contraseña. |
+
+### HU-(ISSUE#55): Logros ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/55))
+| Como jugador podré obtener logros. |  
+|-----|  
+| ![Visualizar logros](https://i.imgur.com/JaNuQjGh.jpeg) |  
+| Como jugador tendré acceso a una sección para visualizar los logros que he obtenido al jugar. |
+
+### HU-(ISSUE#269): Módulo estadístico ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/269))
+| Como jugador podré visualizar estadísticas. |  
+|-----|  
+| ![Visualizar estadísticas](https://i.imgur.com/anbZe8Mh.jpeg) |  
+| Como jugador tendré acceso a una sección para visualizar estadísticas del juego, con datos como número de partidas ganadas y jugadas (tanto mías como globales), rankings de jugadores, etc. |
+
+### HU-(ISSUE#274): Visualización de contrincantes ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/274))
+| Como jugador podré ver a todos mis contrincantes |  
+|-----|  
+| ![Visualizar oponentes](https://i.imgur.com/XieZsvth.jpeg) |  
+| Como jugador quiero tener en todo momento las manos y energías de todos los jugadores, además de poder ver automáticamente al jugador al cual le toque jugar.|
+
+### HU-(ISSUE#275): Entrar como espectador ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/275))
+| Como jugador, podré ver partidas en las que yo no sea jugador |  
+|-----|  
+| ![Visualizar partidas](https://i.imgur.com/psmoyrih.jpeg) |  
+| Como jugador quiero poder unirme como espectador a aquellas partidas a las que he sido invitado, aquellas partidas públicas en las que todos los jugadores sean mis amigos, o aquellas partidas en las que he perdido pero siguen en curso. |
+
+### HU-(ISSUE#276): Chatear en la partida ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/276))
+| Como jugador podré hablar con mis oponentes |  
+|-----|  
+| ![Chatear online](https://i.imgur.com/dCQhcOyh.jpeg) |  
+| Como jugador quiero poder hablar con todas las personas de una partida, bien sean aliadas o contrincantes. |
+
+### HU-(ISSUE#279): Visualización de victoria ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/279))
+| Como jugador podré ver cuando he ganado |  
+|-----|  
+| ![Victoria](https://i.imgur.com/zauLfBjh.jpeg) |  
+| Como jugador quiero saber de manera interactiva cuando he ganado. |
+
+### HU-(ISSUE#277): Visualización de derrota ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/277))
+| Como jugador podré ver cuando he perdido |  
+|-----|  
+| ![Derrota](https://i.imgur.com/ah210Jkh.jpeg) |  
+| Como jugador quiero saber de manera interactiva cuando he perdido. |
+
+### HU-(ISSUE#278): Filtración de partidas ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/278))
+| Como jugador podré ver que tipo de partidas hay |  
+|-----|  
+| ![Filtros](https://i.imgur.com/L8w75wYh.jpeg) |  
+| Como jugador quiero saber, mediante una serie de filtros predefinidos, las partidas que existen. |
+
+### HU-(ISSUE#279): Entrar en partida ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/279))
+| Como jugador quiero entrar una partida |  
+|-----|  
+| ![Join](https://i.imgur.com/1ONIl6Fh.jpeg) |  
+| Como jugador poder unirme a las partidas visualizadas que aún no hayan empezado. |
+
+### HU-(ISSUE#281): Visualizar partida actual ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/281))
+| Como jugador quiero ver mi partida actual |  
+|-----|  
+| ![Jugar partida](https://i.imgur.com/Ln5ME7Ih.jpeg) |  
+| Como jugador quiero ver la partida en la que estoy jugando de forma interactiva y todos sus datos. |
 
 ## Diagrama conceptual del sistema
 

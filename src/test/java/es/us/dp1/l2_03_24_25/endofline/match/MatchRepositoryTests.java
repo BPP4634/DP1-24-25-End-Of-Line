@@ -48,7 +48,7 @@ public class MatchRepositoryTests {
         aj2.setId(77);
         aj2.setAuthority("ELLANOTEQUIERE");
         j2 = new User();
-        j2.setId(34);
+        j2.setId(35);
         j2.setUsername("Foskito");
         j2.setPassword("bombardeenVillanuevaDelPardillo");
         j2.setAuthority(aj2);
