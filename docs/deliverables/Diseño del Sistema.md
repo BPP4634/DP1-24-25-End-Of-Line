@@ -35,8 +35,58 @@ Se considerará parte del documento de diseño del sistema la documentación gen
 
 Si lo desea puede aplicar la aproximación descrita en https://vmaks.github.io/2020/02/09/how-to-export-swagger-specification-as-html-or-word-document/ para generar una versión en formato Word de la especificación de la API generada por OpenAPI, colgarla en el propio repositorio y enlazarla en esta sección del documento.  En caso contrario debe asegurarse de que la interfaz de la documentación open-api de su aplicación está accesible, funciona correctamente, y está especificada conforme a las directrices descritas arriba.
 
-### Patrones de diseño y arquitectónicos aplicados
-En esta sección especificaremos que cambios hemos ido implementando en nuestro código a lo largo de su elaboración.
+## Patrones de diseño y arquitectónicos aplicados
+En esta sección se especifica el conjunto de patrones de diseño y arquitectónicos aplicados durante el proyecto.
+
+### Patrón: Builder
+*Tipo*: de Diseño
+
+*Contexto de Aplicación*
+
+El patrón de diseño Builder ha sido aplicado con el fin de simplificar y aislar la construcción de objetos complejos. De este modo, en el desarrollo de este proyecto se ha utilizado este patrón en 2 ocasiones. En primer lugar, se ha aplicado para la construcción del objeto Match, en concreto, a la hora de solicitar la creación de una nueva partida por parte del usuario. Los elementos asociados a la aplicación de este patrón se encuentran en este [paquete](../../src/main/java/es/us/dp1/l2_03_24_25/endofline/match/builder/). En segundo lugar, se ha empleado además este patrón para la construcción del objeto Card, tanto a la hora de comenzar una partida, ya que en función del número de jugadores se deben construir un número determinado de cartas con unos datos predefinidos, como en el momento de crear nuevas cartas para cargar la mano durante la partida. Asimismo, los elementos asociados a la aplicación de este patrón se encuentran en este [paquete](../../src/main/java/es/us/dp1/l2_03_24_25/endofline/card/builder/)
+
+*Clases o paquetes creados*
+
+Para el caso de la construcción del objeto Match, se ha creado el paquete [builder](../../src/main/java/es/us/dp1/l2_03_24_25/endofline/match/builder/) y las clases [MatchBuilder](../../src/main/java/es/us/dp1/l2_03_24_25/endofline/match/builder/MatchBuilder.java), [MatchBuilderDirector](../../src/main/java/es/us/dp1/l2_03_24_25/endofline/match/builder/MatchBuilderDirector.java) y [AbstractMatchBuilder](../../src/main/java/es/us/dp1/l2_03_24_25/endofline/match/builder/AbstractMatchBuilder.java), junto con la interfaz [InterfaceMatchBuilder](../../src/main/java/es/us/dp1/l2_03_24_25/endofline/match/builder/InterfaceMatchBuilder.java).
+
+Para el caso de la construcción del objeto Card, se ha creado el paquete [builder](../../src/main/java/es/us/dp1/l2_03_24_25/endofline/card/builder/) y las clases [CardBuilder](../../src/main/java/es/us/dp1/l2_03_24_25/endofline/card/builder/CardBuilder.java), [CardBuilderDirector](../../src/main/java/es/us/dp1/l2_03_24_25/endofline/card/builder/CardBuilderDirector.java) y [AbstractCardBuilder](../../src/main/java/es/us/dp1/l2_03_24_25/endofline/card/builder/CardBuilder.java), junto con la interfaz [InterfaceCardBuilder](../../src/main/java/es/us/dp1/l2_03_24_25/endofline/card/builder/InterfaceCardBuilder.java).
+
+*Ventajas alcanzadas al aplicar el patrón*
+
+Con la aplicación de este patrón diseño se logra aislar la construcción del objeto, permite evitar una secuencia de setters y reutilizar el mismo código de construcción para distintas representaciones del objeto,
+
+### Patrón: Eager/Lazy Loading
+*Tipo*: de Diseño
+
+*Contexto de Aplicación*
+
+El patrón de diseño Eager/Lazy Loading ha sido aplicado para mejorar los tiempos de carga de datos. Todas las relaciones están anotadas con el tipo de carga de datos y aquellas que no se ajustan al tipo por defecto son:
+- Las relaciones de las entidades Card y State con Match, ya que están configuradas con carga perezosa para evitar extaer todos los datos al instante de la clase Match.
+- Las relaciones de la entidad Match con User en lo referido a la lista de players y winners, a fin de que, a la hora de obtener la información de una partida, se notifique si ha ocurrido algún cambio en los jugadores o ganadores de dicha partida.
+La aplicación de este patrón se ve reflejada en los paquetes de [user](../../src/main/java/es/us/dp1/l2_03_24_25/endofline/user/), [card](../../src/main/java/es/us/dp1/l2_03_24_25/endofline/card/), [state](../../src/main/java/es/us/dp1/l2_03_24_25/endofline/state/) y [match](../../src/main/java/es/us/dp1/l2_03_24_25/endofline/match/).
+
+*Clases o paquetes creados*
+
+No ha sido necesario crear ningún paquete o clase para la aplicación de este patrón.
+
+*Ventajas alcanzadas al aplicar el patrón*
+
+La aplicación de este patrón ha permitidoo acelerar los tiempos de carga de datos de la aplicación al reducir la cantidad de información que se debe enviar al instante.
+
+### Patrón: Pagination
+*Tipo*: de Diseño
+
+*Contexto de Aplicación*
+
+El patrón de diseño de paginación ha sido aplicado en las consultas referidas al listado de usuarios y partidas. Por un lado, en caso de los usuarios, se puede obtener el listado de todos los usuarios con paginación, el listado con paginación de usuarios que han enviado una invitación de amistad a otro usuario y el listado de amigos de un usuario con paginación. La aplicación de este patrón se puede consultar en el paquete asociado a la entidad User, este es [user](../../src/main/java/es/us/dp1/l2_03_24_25/endofline/user/), a la misma vez que también se puede consultar en los paquetes situados en el frotend, [social](../../frontend/src/social/) y [admin](../../frontend/src/admin/). Por un otro, en caso de las partidas se puede obtener el listado de partidas con paginación y ordenadas. Asimimso, la aplicación de este patrón se puede consultar en el paquete asociado a la entidad Match, este es [match](../../src/main/java/es/us/dp1/l2_03_24_25/endofline/match/), a la misma vez que también se puede consultar en el paquete situado en el frotend, [dashboard](../../frontend/src/dashboard/). 
+
+*Clases o paquetes creados*
+
+Para la aplicación de este patrón se ha creado dentro del paquete [util](../../src/main/java/es/us/dp1/l2_03_24_25/endofline/util/), la clase [AuxForPageable](../../src/main/java/es/us/dp1/l2_03_24_25/endofline/util/AuxForPageable.java).
+
+*Ventajas alcanzadas al aplicar el patrón*
+
+Con la aplicación de este patrón se aceleran los tiempos de carga de datos, ya que la información queda dividida en páginas y no se muestra todo el contenido de una sola vez.
 
 # Patrón 1: Eliminación clase Player
 Patrón Arquitectónico
@@ -617,3 +667,131 @@ _No sabíamos crear nuevas rutas, ya que teníamos dudas sobre qué parámetros 
 #### Ventajas que presenta la nueva versión del código respecto de la versión original
 _Ahora las rutas son mucho más intuitivas y todas hacen referencia a entidades, además de incluir querys_
 
+### Refactorización 4:
+
+En esta refactorización hemos simplicado la creación de los objetos Card, en concreto, la creación de las cartas de inicio que deben estar colocadas al comenzar una partida.
+
+#### Estado inicial del código
+
+A continuación se muestra el esta inicial del método initialCards en la clase CardService:
+
+```
+@Transactional
+    public void initialCards(Match match, List<User> players) {
+        Integer numPlayers = players.size();
+        RawCard initial = rawCardRepository.findById(9).get();
+        LocalDateTime actualDateTime = LocalDateTime.now();
+        switch (numPlayers) {
+            //TODO: case 1 no existe, solo está para pruebas
+            case 1:
+                cardRepository.save(new Card(match, players.get(0), 3, 3, 0, initial, actualDateTime));
+                break;
+            case 2:
+                cardRepository.save(new Card(match, players.get(0), 3, 2, 0, initial, actualDateTime));
+                cardRepository.save(new Card(match, players.get(1), 3, 4, 0, initial, actualDateTime));
+                break;
+            case 3:
+                cardRepository.save(new Card(match, players.get(0), 3, 2, 3, initial, actualDateTime));
+                cardRepository.save(new Card(match, players.get(1), 3, 4, 1, initial, actualDateTime));
+                cardRepository.save(new Card(match, players.get(2), 2, 3, 0, initial, actualDateTime));
+                break;
+            case 4:
+                cardRepository.save(new Card(match, players.get(0), 4, 3, 3, initial, actualDateTime));
+                cardRepository.save(new Card(match, players.get(1), 4, 5, 1, initial, actualDateTime));
+                cardRepository.save(new Card(match, players.get(2), 3, 4, 0, initial, actualDateTime));
+                cardRepository.save(new Card(match, players.get(3), 5, 4, 2, initial, actualDateTime));
+                break;
+            case 5:
+                cardRepository.save(new Card(match, players.get(0), 3, 3, 0, initial, actualDateTime));
+                cardRepository.save(new Card(match, players.get(1), 3, 5, 0, initial, actualDateTime));
+                cardRepository.save(new Card(match, players.get(2), 5, 3, 2, initial, actualDateTime));
+                cardRepository.save(new Card(match, players.get(3), 5, 5, 2, initial, actualDateTime));
+                cardRepository.save(new Card(match, players.get(4), 4, 6, 1, initial, actualDateTime));
+                break;
+            case 6:
+                cardRepository.save(new Card(match, players.get(0), 5, 3, 3, initial, actualDateTime));
+                cardRepository.save(new Card(match, players.get(1), 4, 4, 0, initial, actualDateTime));
+                cardRepository.save(new Card(match, players.get(2), 4, 6, 0, initial, actualDateTime));
+                cardRepository.save(new Card(match, players.get(3), 6, 4, 2, initial, actualDateTime));
+                cardRepository.save(new Card(match, players.get(4), 6, 6, 2, initial, actualDateTime));
+                cardRepository.save(new Card(match, players.get(5), 5, 7, 1, initial, actualDateTime));
+                break;
+            case 7:
+                cardRepository.save(new Card(match, players.get(0), 5, 4, 3, initial, actualDateTime));
+                cardRepository.save(new Card(match, players.get(1), 3, 4, 0, initial, actualDateTime));
+                cardRepository.save(new Card(match, players.get(2), 3, 6, 0, initial, actualDateTime));
+                cardRepository.save(new Card(match, players.get(3), 4, 7, 1, initial, actualDateTime));
+                cardRepository.save(new Card(match, players.get(4), 6, 7, 1, initial, actualDateTime));
+                cardRepository.save(new Card(match, players.get(5), 7, 6, 2, initial, actualDateTime));
+                cardRepository.save(new Card(match, players.get(6), 7, 4, 2, initial, actualDateTime));
+                break;
+            case 8:
+                cardRepository.save(new Card(match, players.get(0), 7, 4, 3, initial, actualDateTime));
+                cardRepository.save(new Card(match, players.get(1), 5, 4, 3, initial, actualDateTime));
+                cardRepository.save(new Card(match, players.get(2), 4, 5, 0, initial, actualDateTime));
+                cardRepository.save(new Card(match, players.get(3), 4, 7, 0, initial, actualDateTime));
+                cardRepository.save(new Card(match, players.get(4), 5, 8, 1, initial, actualDateTime));
+                cardRepository.save(new Card(match, players.get(5), 7, 8, 1, initial, actualDateTime));
+                cardRepository.save(new Card(match, players.get(6), 8, 7, 2, initial, actualDateTime));
+                cardRepository.save(new Card(match, players.get(7), 8, 5, 2, initial, actualDateTime));
+                break;
+        }
+    }
+```
+
+#### Estado del código refactorizado
+
+A continuación se muestra el resultado de la refactorización en la clase CardService:
+
+```
+@Transactional
+    public void initialCards(Match match, List<User> players) {
+        Integer numPlayers = players.size();
+        RawCard initial = rawCardRepository.findById(9).get();
+        cardRepository
+                .saveAll(builder.getBuilder().withMatch(match).withRawCard(initial).buildBoard(numPlayers, players));
+    }
+```
+
+Y aquí se muestra como la creación de las cartas iniciales fue delegada de esta manera en CardBuilder:
+
+```
+@Override
+    public List<Card> buildBoard(Integer numPlayers, List<User> players) {
+        List<Card> cartasIniciales = new ArrayList<>();
+        List<List<Integer>> allPositions = INITIAL_POSITIONS.get(numPlayers);
+        for (int i = 0; i < numPlayers; i++) {
+            Card card = new Card();
+            card.setMatch(match);
+            card.setPlayer(players.get(i));
+            card.setPlacedDate(LocalDateTime.now());
+            card.setRawCard(rawCard);
+            placeCard(card, allPositions, i);
+            cartasIniciales.add(card);
+        }
+        return cartasIniciales;
+    }
+    
+    private final List<List<List<Integer>>> INITIAL_POSITIONS = List.of(
+        List.of(),
+        List.of(List.of(3,3,0)),
+        List.of(List.of(3,2,0), List.of(3,4,0)),
+        List.of(List.of(2,3,0), List.of(3,2,3), List.of(3,4,1)),
+        List.of(List.of(3,4,0), List.of(4,3,3), List.of(4,5,1), List.of(5,4,2)),
+        List.of(List.of(3,3,0), List.of(3,5,0), List.of(5,3,2), List.of(5,5,2), List.of(4,6,1)),
+        List.of(List.of(4,4,0), List.of(4,6,0), List.of(5,7,1), List.of(6,4,2), List.of(6,6,2), List.of(5,3,3)),
+        List.of(List.of(5,4,3), List.of(3,4,0), List.of(3,6,0), List.of(4,7,1), List.of(6,7,1), List.of(7,6,2), List.of(7,4,2)),
+        List.of(List.of(5,4,3), List.of(4,5,0), List.of(4,7,0), List.of(5,8,1), List.of(7,8,1), List.of(8,7,2), List.of(8,5,2), List.of(7,4,3))
+    );
+
+    private void placeCard(Card card, List<List<Integer>> allPositions, Integer i) {
+        List<Integer> position = allPositions.get(i);
+        card.setY(position.get(0));
+        card.setX(position.get(1));
+        card.setRotation(position.get(2));
+    }
+```
+#### Problema que nos hizo realizar la refactorización
+_La longitud del código anterior hacía que fuese muy poco eficiente y repetitivo_
+#### Ventajas que presenta la nueva versión del código respecto de la versión original
+_Ahora el código es mucho más sencillo y fácil de mantener a la vez que se ha logrado extraer de la clase CardService la construcción de las cartas de inicio_
