@@ -1,6 +1,6 @@
 import { useState } from "react";
 import getErrorModal from "../util/getErrorModal.js";
-import { Table, Button, Modal, ModalBody, ModalFooter } from "reactstrap";
+import { Table, Button } from "reactstrap";
 import '../static/css/social/social.css'
 import { useNavigate } from 'react-router-dom';
 import useEnhancedInterval from '../util/useEnhancedInterval.js'
@@ -9,8 +9,6 @@ import { deleteFriend, getAllFriendsOfMinePageable } from "../util/auxiliaryAPIC
 export default function FriendList() {
     const [message, setMessage] = useState(null);
     const [isErrorVisible, setIsErrorVisible] = useState(false);
-    const [isExitModalOpen, setIsExitModalOpen] = useState(false);
-    const toggleExitModal = () => setIsExitModalOpen(!isExitModalOpen);
 
     const [page, setPage] = useState(0);
     const [pageSize,] = useState(6);
@@ -58,18 +56,9 @@ export default function FriendList() {
                             size="sm"
                             color="danger"
                             aria-label={"follow request-" + friend.id}
-                            onClick={toggleExitModal}>Unfollow</Button>
+                            onClick={() => handleClickUnfollow(friend)}>Unfollow</Button>
                     </td>
                 </tr>
-                <Modal isOpen={isExitModalOpen} toggle={toggleExitModal}>
-                    <ModalBody>
-                        {`Do you really want to unfollow ${friend.username}?`}
-                    </ModalBody>
-                    <ModalFooter>
-                        <Button color="danger" onClick={() => handleClickUnfollow(friend)}>Yes</Button>
-                        <Button color="secondary" onClick={toggleExitModal}>No</Button>
-                    </ModalFooter>
-                </Modal>
             </>
         );
     });
