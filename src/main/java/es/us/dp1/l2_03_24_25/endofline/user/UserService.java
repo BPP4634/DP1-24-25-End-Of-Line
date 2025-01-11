@@ -163,10 +163,11 @@ public class UserService {
 				requestedUser.getFriendRequests().add(user);
 				userRepository.save(requestedUser);
 			} else {
-				throw new BadRequestException("Friend already exists");
+				throw new BadRequestException("Friendship already exists between " + user.getUsername()
+						+ " and " + userToFollow.getUsername());
 			}
 		} else {
-			throw new BadRequestException("You cannot be friends with yourself");
+			throw new BadRequestException(user.getUsername() + " cannot be friends with yourself");
 		}
 		return user;
 	}
@@ -183,7 +184,8 @@ public class UserService {
 			userRepository.save(user);
 			userRepository.save(requestedUser);
 		} else {
-			throw new BadRequestException("Friend request is previously required to accept it");
+			throw new BadRequestException("A Friend request from " + requestedUser.getUsername()
+					+ " is required for " + user.getUsername() + " to accept it");
 		}
 		return user;
 	}
@@ -194,7 +196,8 @@ public class UserService {
 			user.getFriendRequests().remove(requestedUser);
 			userRepository.save(user);
 		} else {
-			throw new BadRequestException("Friend request is previously required to delete it");
+			throw new BadRequestException("A friend request from " + requestedUser.getUsername()
+					+ " is required for " + user.getUsername() + " to delete it");
 		}
 		return user;
 	}
@@ -207,7 +210,8 @@ public class UserService {
 			userRepository.save(user);
 			userRepository.save(friend);
 		} else {
-			throw new BadRequestException("Friendship is required to delete it");
+			throw new BadRequestException("Friendship with " + friend.getUsername()
+					+ " is required for " + user.getUsername() + " to delete it");
 		}
 
 		return user;
@@ -227,7 +231,7 @@ public class UserService {
 
 	@Transactional
 	public User userSpectateMatch(User user, Integer matchId) throws DataAccessException {
-		if (user.getMatchesSpectated()==null) {
+		if (user.getMatchesSpectated() == null) {
 			user.setMatchesSpectated(new HashSet<>());
 		}
 		user.getMatchesSpectated().add(matchId);
