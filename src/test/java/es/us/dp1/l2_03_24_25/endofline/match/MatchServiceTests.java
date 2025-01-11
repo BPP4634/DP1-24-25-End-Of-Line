@@ -248,7 +248,7 @@ public class MatchServiceTests {
 	}
 
     @Test
-    @WithMockUser(username = "Penelope", authorities = "PLAYER")
+    @WithMockUser(username = "Random", authorities = "PLAYER")
     void shouldFindAllByFilter() {
         assertTrue(this.matchService.findAllByFilter("active",pageable).stream().map(m -> m.getId()).toList().contains(mEmpezada.getId()));
         assertTrue(this.matchService.findAllByFilter("joinable",pageable).stream().map(m -> m.getId()).toList().contains(mEsperando.getId()));

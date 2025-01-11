@@ -58,8 +58,8 @@ class MatchRestController {
         Sort sortForMatches = Sort.by(
                 Order.asc("endDate"),
                 Order.asc("joinable"),
-                Order.asc("joinability"),
                 Order.desc("startDate"),
+                Order.asc("joinability"),
                 Order.asc("id"));
         pageable = AuxForPageable.obtainPage(pageable.getPageNumber(), pageable.getPageSize(), sortForMatches);
         Page<Match> matches = matchService.findAllByFilter(filter, pageable);
