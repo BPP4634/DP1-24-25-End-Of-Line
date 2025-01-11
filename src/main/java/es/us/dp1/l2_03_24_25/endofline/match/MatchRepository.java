@@ -39,7 +39,7 @@ public interface MatchRepository extends CrudRepository<Match, Integer> {
     @Query("SELECT m FROM Match m WHERE size(m.players) < m.maxPlayers AND m.startDate IS NULL AND m.endDate IS NULL AND (size(m.matchGuests) = 0 OR :user MEMBER OF m.matchGuests)")
     Page<Match> findByStatusEsperando(User user, Pageable pageable);
 
-    @Query("SELECT m FROM Match m WHERE m.startDate IS NOT NULL AND m.endDate IS NULL AND (:user MEMBER OF m.matchGuests OR :authorityId=1 OR (SELECT COUNT(p) FROM m.players p WHERE :user MEMBER OF p.friends)=size(m.players) OR :user MEMBER OF m.players)")
+    @Query("SELECT m FROM Match m WHERE m.startDate IS NOT NULL AND m.endDate IS NULL AND (:user MEMBER OF m.matchGuests OR :authorityId=1 OR (size(m.matchGuests) = 0 AND (SELECT COUNT(p) FROM m.players p WHERE :user MEMBER OF p.friends)=size(m.players)) OR :user MEMBER OF m.players)")
     Page<Match> findWatchable(User user, Pageable pageable, Integer authorityId);
 
     @Query("SELECT m FROM Match m WHERE :user MEMBER OF m.matchGuests")
