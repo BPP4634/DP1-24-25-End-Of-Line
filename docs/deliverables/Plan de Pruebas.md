@@ -159,7 +159,55 @@ https://html-preview.github.io/?url=https://raw.githubusercontent.com/gii-is-DP1
 | HU-(ISSUE#42): Usar energías | [UTB-48:shouldNotUseEnergyNotEnoughEnergy](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/state/StateControllerTest.java) | Verifica que no se puede usar energía si no quedan puntos de energía | Implementada | Unitaria en backend |
 | HU-(ISSUE#40): Ver tiempo restante del turno | [UTB-48:checkTimeHasPassed](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java.java) | Verifica que si un jugador se pasa del tiempo de turno pierde| Implementada | Unitaria en backend |
 | HU-(ISSUE#40): Ver tiempo restante del turno | [UTB-48:checkTimeHasBarelyPassed](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java.java) | Verifica que si un jugador no se pasa del tiempo de turno no pierde| Implementada | Unitaria en backend |
-
+| HU-(ISSUE#203): Edición del perfil personal | [UTB-49:shouldUpdateOwnUser](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserControllerTests.java) | Verifica que un usuario ha podido actualizar su propia información personal | Implementada | Unitaria en backend |
+| HU-(ISSUE#203): Edición del perfil personal | [UTB-49:shouldNotUpdateUser](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserControllerTests.java) | Verifica que un usuario no puede actualizar la información de otro usuario | Implementada | Unitaria en backend |
+| HU-(ISSUE#285): Administrar usuarios | [UTB-49:shouldFindAll](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserRepositoryTests.java) | Verifica que se obtienen todos los usuarios | Implementada | Unitaria en backend |
+| HU-(ISSUE#285): Administrar usuarios | [UTB-49:shouldFindUserByUsername](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserRepositoryTests.java) | Verifica que se obtiene un usuario por su nombre de usuario | Implementada | Unitaria en backend |
+| HU-(ISSUE#285): Administrar usuarios | [UTB-49:shouldNotFindUserByUsername](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserRepositoryTests.java) | Verifica que no se obtiene un usuario por su nombre de usuario | Implementada | Unitaria en backend |
+| HU-(ISSUE#285): Administrar usuarios | [UTB-49:shouldFindUserById](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserRepositoryTests.java) | Verifica que se obtiene un usuario por su identificador  | Implementada | Unitaria en backend |
+| HU-(ISSUE#285): Administrar usuarios | [UTB-49:shouldNotFindUserById](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserRepositoryTests.java) | Verifica que no se obtiene un usuario por su identificador  | Implementada | Unitaria en backend |
+| HU-(ISSUE#285): Administrar usuarios | [UTB-49:shouldFindAllByAuthority](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserRepositoryTests.java) | Verifica que se obtienen usuarios por su autoridadad  | Implementada | Unitaria en backend |
+| HU-(ISSUE#285): Administrar usuarios | [UTB-49:shouldNotFindAllByAuthority](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserRepositoryTests.java) | Verifica que no se obtienen usuarios por su autoridadad   | Implementada | Unitaria en backend |
+| HU-(ISSUE#285): Administrar usuarios | [UTB-49:shouldFindCurrentUser](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserServiceTests.java) | Asegura que se obtiene el usuario actualmente identificado | Implementada | Unitaria en backend |
+| HU-(ISSUE#285): Administrar usuarios | [UTB-49:shouldNotFindCorrectCurrentUser](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserServiceTests.java) | Asegura que no se encuentra el usuario actualmente identificado | Implementada | Unitaria en backend |
+| HU-(ISSUE#285): Administrar usuarios | [UTB-49:shouldNotFindAuthenticated](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserServiceTests.java) | Asegura que no se obtiene el usuario actualmente identificado | Implementada | Unitaria en backend |
+| HU-(ISSUE#285): Administrar usuarios | [UTB-49:shouldFindAllUsers](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserServiceTests.java) | Verifica que obtienen todos los usuarios | Implementada | Unitaria en backend |
+| HU-(ISSUE#285): Administrar usuarios | [UTB-49:shouldFindAllUsersByPage](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserServiceTests.java) | Verifica que obtienen todos los usuarios con paginación | Implementada | Unitaria en backend |
+| HU-(ISSUE#285): Administrar usuarios | [UTB-49:shouldFindUsersByUsername](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserServiceTests.java) | Verifica que obtiene un usuario por su nombre de usuario | Implementada | Unitaria en backend |
+| HU-(ISSUE#285): Administrar usuarios | [UTB-49:shouldFindSingleUser](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserServiceTests.java) | Verifica que obtiene un usuario por su identificador | Implementada | Unitaria en backend |
+| HU-(ISSUE#285): Administrar usuarios | [UTB-49:shouldNotFindSingleUserWithBadID](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserServiceTests.java) | Verifica que no se obtiene un usuario dado un identificador incorrecto | Unitaria en backend |
+| HU-(ISSUE#285): Administrar usuarios | [UTB-49:shouldExistUser](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserServiceTests.java) | Verifica que un usuario determinado existe dado su nombre de usuario | Implementada | Unitaria en backend |
+| HU-(ISSUE#285): Administrar usuarios | [UTB-49:shouldNotExistUser](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserServiceTests.java) | Verifica que un usuario determinado no existe dado su nombre de usuario | Implementada | Unitaria en backend |
+| HU-(ISSUE#285): Administrar usuarios | [UTB-49:shouldUpdateUser](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserServiceTests.java) | Verifica que un usuario determinado puede actualizar su información correctamente | Implementada | Unitaria en backend |
+| HU-(ISSUE#285): Administrar usuarios | [UTB-49:shouldInsertUser](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserServiceTests.java) | Verifica que se puede crear un nuevo usuario correctamente | Implementada | Unitaria en backend |
+| HU-(ISSUE#285): Administrar usuarios | [UTB-49:shouldDeleteUser](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserServiceTests.java) | Verifica que se puede borrar un usuario correctamente | Implementada | Unitaria en backend |
+| HU-(ISSUE#285): Administrar usuarios | [UTB-49:shouldCreateAdminUser](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/auth/AuthServiceTests.java) | Verifica que se crea un usuario administrador | Implementada | Unitaria en backend |
+| HU-(ISSUE#285): Administrar usuarios | [UTB-49:shouldCreatePlayerUser](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/auth/AuthServiceTests.java) | Verifica que se crea un usuario jugador | Implementada | Unitaria en backend |
+| HU-(ISSUE#285): Administrar usuarios | [UTB-49:shouldFindAll](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserControllerTests.java) | Verifica que un usuario administrador puede obtener todos los usuarios del sistema | Implementada | Unitaria en backend |
+| HU-(ISSUE#285): Administrar usuarios | [UTB-49:shouldFindAllWithAuthority](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserControllerTests.java) | Verifica que un usuario administrador puede obtener todos los usuarios del sistema por autoridad | Implementada | Unitaria en backend |
+| HU-(ISSUE#285): Administrar usuarios | [UTB-49:shouldNotFindAllWithAuthority](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserControllerTests.java) | Verifica que un usuario no  administrador puede obtener todos los usuarios del sistema por autoridad | Implementada | Unitaria en backend |
+| HU-(ISSUE#285): Administrar usuarios | [UTB-49:shouldFindAllAuths](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserControllerTests.java) | Asegura que se pueden obtener una lista de todas las autoridades del sistema | Implementada | Unitaria en backend |
+| HU-(ISSUE#285): Administrar usuarios | [UTB-49:shouldReturnUser](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserControllerTests.java) | Asegura que un usuario administrador puede obtener la información de cualquier usuario | Implementada | Unitaria en backend |
+| HU-(ISSUE#285): Administrar usuarios | [UTB-49:shouldReturnOwnUser](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserControllerTests.java) | Asegura que un usuario puede obtener la propia información de su usuario | Implementada | Unitaria en backend |
+| HU-(ISSUE#285): Administrar usuarios | [UTB-49:shouldNotReturnUser](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserControllerTests.java) | Asegura que un usuario jugador no puede obtener la información de otro usuario | Implementada | Unitaria en backend |
+| HU-(ISSUE#285): Administrar usuarios | [UTB-49:shouldCreateUser](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserControllerTests.java) | Asegura que un usuario administrador puede crear un nuevo usuario | Implementada | Unitaria en backend |
+| HU-(ISSUE#285): Administrar usuarios | [UTB-49:shouldNotCreateUser](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserControllerTests.java) | Asegura que un usuario jugador no puede crear un nuevo usuario | Implementada | Unitaria en backend |
+| HU-(ISSUE#285): Administrar usuarios | [UTB-49:shouldUpdateUser](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserControllerTests.java) | Asegura que un usuario administrador puede actualizar la información de cualquier usuario | Implementada | Unitaria en backend |
+| HU-(ISSUE#285): Administrar usuarios | [UTB-49:shouldReturnNotFoundUpdateUser](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserControllerTests.java) | Asegura que no se puede actualizar la información de un usuario que no existe en el sistema | Implementada | Unitaria en backend |
+| HU-(ISSUE#285): Administrar usuarios | [UTB-49:shouldDeleteOtherUser](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserControllerTests.java) | Verifica que un usuario administrador puede borrar a otro usuario | Implementada | Unitaria en backend |
+| HU-(ISSUE#285): Administrar usuarios | [UTB-49:shouldNotDeleteOtherUser](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserControllerTests.java) | Verifica que un usuario no administrador no puede borrar a otro usuario | Implementada | Unitaria en backend |
+| HU-(ISSUE#285): Administrar usuarios | [UTB-49:shouldNotDeleteLoggedUser](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserControllerTests.java) | Verifica que un usuario administrador no puede borrarse a sí mismo | Implementada | Unitaria en backend |
+| HU-(ISSUE#285): Administrar usuarios | [UTB-49:shouldReturnNotFoundDeleteUser](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserControllerTests.java) | Verifica que un usuario administrador no puede borrarse a un usuario que no existe en el sistema | Implementada | Unitaria en backend |
+| HU-(ISSUE#286): Iniciar sesión | [UTB-49:shouldFindByName](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/AuthoritiesRepositoryTests.java) | Verifica que el sistema encuentra por nombre una autoridad determinada | Implementada | Unitaria en backend |
+| HU-(ISSUE#286): Iniciar sesión | [UTB-49:shouldNotFindByName](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/AuthoritiesRepositoryTests.java) | Verifica que el sistema no encuentra por nombre una autoridad determinada | Implementada | Unitaria en backend |
+| HU-(ISSUE#286): Iniciar sesión | [UTB-49:shouldFindAllAuthorities](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/AuthoritiesServiceTests.java) | Verifica que se obtienen todas las autoridades | Implementada | Unitaria en backend |
+| HU-(ISSUE#286): Iniciar sesión | [UTB-49:shouldFindAuthoritiesByAuthority](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/AuthoritiesServiceTests.java) | Asegura que se encuentra una autoridad por su nombre | Implementada | Unitaria en backend |
+| HU-(ISSUE#286): Iniciar sesión | [UTB-49:shouldNotFindAuthoritiesByIncorrectAuthority](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/AuthoritiesServiceTests.java) | Asegura que no se encuentra una autoridad por su nombre | Implementada | Unitaria en backend |
+| HU-(ISSUE#286): Iniciar sesión | [UTB-49:shouldAuthenticateUser](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/auth/AuthControllerTests.java) | Verifica que un usuario ha podido iniciar sesión | Implementada | Unitaria en backend |
+| HU-(ISSUE#286): Iniciar sesión | [UTB-49:shouldValidateToken](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/auth/AuthControllerTests.java) | Asegura que el token del usuario es válido | Implementada | Unitaria en backend |
+| HU-(ISSUE#286): Iniciar sesión | [UTB-49:shouldNotValidateToken](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/auth/AuthControllerTests.java) | Verifica que el token del usuario no es válido | Implementada | Unitaria en backend |
+| HU-(ISSUE#287): Cerrar sesión | [UTB-49:shouldLogOutUser](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/auth/AuthControllerTests.java) | Asegura que un usuario ha podido cerrar sesión exitosamente | Implementada | Unitaria en backend |
+| HU-(ISSUE#287): Cerrar sesión | [UTB-49:shouldNotLogOutUserOtherThanYours](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/auth/AuthControllerTests.java) | Asegura que un usuario no puede cerrar la sesión de otro usuario | Implementada | Unitaria en backend |
 
 #### 5.2.1 Matriz de trazabilidad del módulo social
 
@@ -191,11 +239,11 @@ https://html-preview.github.io/?url=https://raw.githubusercontent.com/gii-is-DP1
 | HU-(ISSUE#201): Gestionar amistades | [UTB-14:shouldNotReturnAllFriends](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserControllerTests.java) | Verifica qun jugador no puede obtener los amigos de otro jugador. | Implementada | Unitaria en backend |
 | HU-(ISSUE#201): Gestionar amistades | [UTB-15:shouldDeleteFriend](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserControllerTests.java) | Verifica que se ha dejado de ser amigo de un jugador. | Implementada | Unitaria en backend |
 | HU-(ISSUE#201): Gestionar amistades | [UTB-15:shouldNotDeleteFriend](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserControllerTests.java) | Verifica que un usuario no puede borrar amistades por otro usuario. | Implementada | Unitaria en backend |
-| HU-(ISSUE#200): Amigos actuales en la página de inicio | [UTB-16:shouldFindAllFriendsOnline](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserRepositoryTests.java) | Verifica que se obtienen todos los amigos en estado online de un usuario. | Implementada | Unitaria en backend |
-| HU-(ISSUE#200): Amigos actuales en la página de inicio | [UTB-16:shouldFindAllFriendsOnline](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/IsolatedUserServiceTests.java) | Verifica que se obtienen todos los amigos en estado online de un usuario. | Implementada | Unitaria en backend |
-| HU-(ISSUE#200): Amigos actuales en la página de inicio | [UTB-16:shouldChangeUserToOnline](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/IsolatedUserServiceTests.java) | Verifica que un jugador ha cambiado su estado a online. | Implementada | Unitaria en backend |
-| HU-(ISSUE#200): Amigos actuales en la página de inicio | [UTB-17:shouldChangeUserToOffline](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/IsolatedUserServiceTests.java) | Verifica que un jugador ha cambiado su estado a offline. | Implementada | Unitaria en backend |
-| HU-(ISSUE#200): Amigos actuales en la página de inicio | [UTB-16:shouldFindAllFriendsOnlineOfMine](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserControllerTests.java) | Verifica que se obtienen todos los amigos en estado online de un usuario. | Implementada | Unitaria en backend |
+| HU-(ISSUE#200): Amigos actuales en línea en la página de inicio | [UTB-16:shouldFindAllFriendsOnline](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserRepositoryTests.java) | Verifica que se obtienen todos los amigos en estado online de un usuario. | Implementada | Unitaria en backend |
+| HU-(ISSUE#200): Amigos actuales en línea en la página de inicio | [UTB-16:shouldFindAllFriendsOnline](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/IsolatedUserServiceTests.java) | Verifica que se obtienen todos los amigos en estado online de un usuario. | Implementada | Unitaria en backend |
+| HU-(ISSUE#200): Amigos actuales en línea en la página de inicio | [UTB-16:shouldChangeUserToOnline](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/IsolatedUserServiceTests.java) | Verifica que un jugador ha cambiado su estado a online. | Implementada | Unitaria en backend |
+| HU-(ISSUE#200): Amigos actuales en línea en la página de inicio | [UTB-17:shouldChangeUserToOffline](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/IsolatedUserServiceTests.java) | Verifica que un jugador ha cambiado su estado a offline. | Implementada | Unitaria en backend |
+| HU-(ISSUE#200): Amigos actuales en línea en la página de inicio | [UTB-16:shouldFindAllFriendsOnlineOfMine](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserControllerTests.java) | Verifica que se obtienen todos los amigos en estado online de un usuario. | Implementada | Unitaria en backend |
 
 #### 5.2.1 Matriz de trazabilidad del módulo estadístico
 | Historia de Usuario | Prueba | Descripción | Estado |Tipo |
@@ -233,119 +281,168 @@ https://html-preview.github.io/?url=https://raw.githubusercontent.com/gii-is-DP1
 
 ### 5.3 Matriz de Trazabilidad entre Pruebas e Historias de Usuario
 270
-| Prueba             | HU-(ISSUE#33) | HU-(ISSUE#34) | HU-(ISSUE#35) | HU-(ISSUE#36) | HU-(ISSUE#37) | HU-(ISSUE#38) | HU-(ISSUE#39) | HU-(ISSUE#40) | HU-(ISSUE#41) | HU-(ISSUE#42) | HU-(ISSUE#43) | HU-(ISSUE#44)  | HU-(ISSUE#203) |   HU-(ISSUE#274) |  HU-(ISSUE#275) |  HU-(ISSUE#276) |  HU-(ISSUE#277) |  HU-(ISSUE#278) |  HU-(ISSUE#279) |  HU-(ISSUE#280) |  HU-(ISSUE#281)
-|--------------------|-------|-------|-------|-------|-------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|
-| UTB-1:shouldCreateMatch                                          | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| UTB-1:shouldNotCreateMatch                                       | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| UTB-1:shouldNotCreateMatchIfAlreadyInAMatch                      | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| UTB-9:shouldInitializeMatch                                      | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| UTB-9:shouldNotInitializeMatch                                   | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| UTB-2:shouldSaveMatch                                            | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| UTB-3:shouldDeleteMatch                                          |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| UTB-4:shouldDeleteMatch                                          |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| UTB-5:deletePlayerFromMatch                                      |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| UTB-5:shouldRemovePlayerFromMatch                                |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| UTB-5:shouldRemovePlayerFromStartedMatch                         |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| UTB-6:shouldNotDeleteOtherPlayerFromNotFoundMatch                |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| UTB-7:shouldNotDeleteOtherNotFoundPlayerFromMatch                |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| UTB-5:shouldNotRemovePlayerFromMatch                             |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| UTB-9:shouldFindWaiting                                          |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| UTB-9:shouldFindWatchable                                        |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| UTB-9:shouldFindAllByFilter                                      |  |  |  |  | X| X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| UTB-9:shouldFindMatchById                                        |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|
-| UTB-9:shouldFindMatchById                                        |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|
-| UTB-9:shouldReturnNotFoundMatchById                              |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|
-| UTB-9:shouldNotFindMatchById                                     |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|
-| UTB-9:shouldFindMatchesOfUser                                    |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| UTB-9:shouldFindMatchesOfUser                                    |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|
-| UTB-9:shouldFindCurrentMatchOfPlayer                             |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| UTB-9:shouldNotCurrentMatchOfPlayer                              |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| UTB-9:shouldSpectateMatchBeingAdmin                              |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| UTB-9:shouldSpectateMatchBeingPlayer                             |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| UTB-9:shouldSpectateMatchBeingFriend                             |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| UTB-9:shouldNotSpectateMatch                                     |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| UTB-9:shouldCheckUserCanBeInMatch                                |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| UTB-9:shouldUpdateNewTurn                                        |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| UTB-9:shouldAddNewPlayer                                         |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |
-| UTB-9:shouldAddNewPlayer                                         |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |
-| UTB-9:shouldNotAddNewPlayerNotAllowed                            |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |
-| UTB-9:shouldNotAddNewPlayerNotFound                              |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |
-| UTB-9:shouldNotAddNewPlayer                                      |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |
-| UTB-9:shouldStartMatch                                           |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| UTB-9:shouldStartMatch                                           |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| UTB-9:shouldNotStartMatch                                        |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| UTB-9:shouldNotStartIncompleteMatch                              |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| UTB-9:shouldNotStartIncompleteCooperativeMatch                   |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| UTB-10:shouldDeleteOwnPlayerFromMatch                            |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| UTB-11:shouldFindAllCardsPlacedOfMatch                           |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |
-| UTB-11:shouldFindAllCardsNotPlacedOfMatch                        |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |
-| UTB-11:shouldFindAllCardsPlacedOfPlayer                          |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |
-| UTB-11:shouldFindAllCardsNotPlacedOfPlayer                       |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |
-| UTB-11:shouldFindNumberOfCardsNotPlacedOfPlayer                  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |
-| UTB-11:shouldGetLastCardPlaced                                   |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |
-| UTB-12:shouldPenultimateCardPlaced                               |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |
-| UTB-13:shouldGetAllPlacedCardsOfMatch                            |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |
-| UTB-14:shouldGetAllNotPlacedCardsOfMatch                         |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |
-| UTB-15:shouldGetAllPlacedCardsOfPlayer                           |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |
-| UTB-16:shouldGetAllNotPlacedCardsOfPlayer                        |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |
-| UTB-17:shouldNotValidateTurnBecauseYouPlacedMoreCardsThanAllowed |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |
-| UTB-18:shouldNotValidateTurnBecauseYouDoNotOwnTheseCards         |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |
-| UTB-19:shouldNotValidateTurn                                     |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |
-| UTB-20:shouldNotValidateTurnBecauseYouHaveNotPlacedEnoughCards   |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |
-| UTB-22:shouldValidateTurn                                        |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |
-| UTB-23:shouldChargeHand                                          |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |
-| UTB-24:shouldCreateInitialHandCard                               |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |
-| UTB-25:shouldCreateNewCard                                       |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |
-| UTB-26:shouldGetImpossiblePositions                              |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |
-| UTB-27:shouldGetImpossiblePositionsCooperative                   |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |
-| UTB-28:shouldCreateInitialCards                                  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| UTB-28:shouldChangeFirstCards                                    |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| UTB-28:shouldNotChangeFirstCardsTwice                            |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| UTB-28:shouldNotChangeFirstCards                                 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| UTB-29:shouldFindAll                                             |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |
-| UTB-30:shouldFindAll                                             |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |
-| UTB-31:shouldFindStarted                                         |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |
-| UTB-32:searchAllCardsInHandOfMatch                               |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |
-| UTB-33:serachAllCardsPlacedOfMatch                               |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |
-| UTB-34:searchAllCardsInHandOfPlayerInMatch                       |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |
-| UTB-35:searchAllCardsPlacedOfPlayerInMatch                       |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |
-| UTB-35:shouldChangeFirstCards                                    |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| UTB-36:makeValidTurn                                             |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |
-| UTB-37:makeInvalidTurnNoPrivileges                               |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |
-| UTB-38:makeInvalidTurnBadTurn                                    |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |
-| UTB-39:shouldGetAllCommentsOfMatch                               |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |
-| UTB-39:shouldAddComment                                          |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |
-| UTB-39:shouldGetAllCommentsOfMatch                               |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |
-| UTB-39:shouldAddComment                                          |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |
-| UTB-39:shouldNotAddComment                                       |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |
-| UTB-39:shouldSaveState                                           |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |
-| UTB-40:shouldStartTurnOfPlayer                                   |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |
-| UTB-40:shouldNotStartTurnOfPlayer                                |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |
-| UTB-41:shouldSaveServiceOfPlayerInMatch                          |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |
-| UTB-42:shouldGetTurnOfPlayer                                     |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |
-| UTB-43:shouldNotGetTurnOfPlayer                                  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |
-| UTB-43:shouldOrderPlayersForRoundNumberGreaterThanOne            |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |
-| UTB-43:shouldOrderPlayersForInitialRound                         |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |
-| UTB-43:shouldFinishMatch                                         |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |
-| UTB-43:shouldFinishMatchWithNoWinners                            |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |
-| UTB-43:shouldFinishMatchInCooperative                            |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |
-| UTB-43:markLoserFromMatch                                        |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |
-| UTB-43:markLoserFromMatchExited                                  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |
-| UTB-28:shouldCheckGameOver                                       |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |
-| UTB-28:shouldCheckFinishMatch                                    |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |
-| UTB-28:shouldCheckPossiblePositions                              |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |
-| UTB-28:shouldCheckPossiblePositionsForCooperative                |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |
-| UTB-44:shouldValidateSelectedEnergy                              |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |
-| UTB-44:shouldValidateSelectedEnergyIfBrake                       |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |
-| UTB-45:shouldNotValidateSelectedEnergy                           |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |
-| UTB-46:shouldFindStateOfPlayerInMatch                            |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |
-| UTB-47:shouldNotFindStateOfPlayerInMatch                         |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |
-| UTB-48:shouldUseEnergy                                           |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |
-| UTB-48:shouldNotUseEnergyAccessDenied                            |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |
-| UTB-48:shouldNotUseEnergyReverseNorJumpTeammate                  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |
-| UTB-48:shouldNotUseEnergyNotEnoughEnergy                         |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |
-| UTB-9:checkTimeHasPassed                                         |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |
-| UTB-9:checkTimeHasBarelyPassed                                   |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |
+| Prueba             | HU-(ISSUE#33) | HU-(ISSUE#34) | HU-(ISSUE#35) | HU-(ISSUE#36) | HU-(ISSUE#37) | HU-(ISSUE#38) | HU-(ISSUE#39) | HU-(ISSUE#40) | HU-(ISSUE#41) | HU-(ISSUE#42) | HU-(ISSUE#43) | HU-(ISSUE#44)  | HU-(ISSUE#203) |   HU-(ISSUE#274) |  HU-(ISSUE#275) |  HU-(ISSUE#276) |  HU-(ISSUE#277) |  HU-(ISSUE#278) |  HU-(ISSUE#279) |  HU-(ISSUE#280) |  HU-(ISSUE#281) | HU-(ISSUE#285) | HU-(ISSUE#286) | HU-(ISSUE#287) |
+|--------------------|-------|-------|-------|-------|-------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|
+| UTB-1:shouldCreateMatch                                          | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-1:shouldNotCreateMatch                                       | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-1:shouldNotCreateMatchIfAlreadyInAMatch                      | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-9:shouldInitializeMatch                                      | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-9:shouldNotInitializeMatch                                   | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-2:shouldSaveMatch                                            | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-3:shouldDeleteMatch                                          |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-4:shouldDeleteMatch                                          |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-5:deletePlayerFromMatch                                      |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-5:shouldRemovePlayerFromMatch                                |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-5:shouldRemovePlayerFromStartedMatch                         |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-6:shouldNotDeleteOtherPlayerFromNotFoundMatch                |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-7:shouldNotDeleteOtherNotFoundPlayerFromMatch                |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-5:shouldNotRemovePlayerFromMatch                             |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-9:shouldFindWaiting                                          |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-9:shouldFindWatchable                                        |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-9:shouldFindAllByFilter                                      |  |  |  |  | X| X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-9:shouldFindMatchById                                        |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  | 
+| UTB-9:shouldFindMatchById                                        |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  | 
+| UTB-9:shouldReturnNotFoundMatchById                              |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  | 
+| UTB-9:shouldNotFindMatchById                                     |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  | 
+| UTB-9:shouldFindMatchesOfUser                                    |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-9:shouldFindMatchesOfUser                                    |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  | 
+| UTB-9:shouldFindCurrentMatchOfPlayer                             |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-9:shouldNotCurrentMatchOfPlayer                              |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-9:shouldSpectateMatchBeingAdmin                              |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-9:shouldSpectateMatchBeingPlayer                             |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-9:shouldSpectateMatchBeingFriend                             |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-9:shouldNotSpectateMatch                                     |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-9:shouldCheckUserCanBeInMatch                                |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-9:shouldUpdateNewTurn                                        |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-9:shouldAddNewPlayer                                         |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  | 
+| UTB-9:shouldAddNewPlayer                                         |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  | 
+| UTB-9:shouldNotAddNewPlayerNotAllowed                            |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  | 
+| UTB-9:shouldNotAddNewPlayerNotFound                              |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  | 
+| UTB-9:shouldNotAddNewPlayer                                      |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  | 
+| UTB-9:shouldStartMatch                                           |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-9:shouldStartMatch                                           |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-9:shouldNotStartMatch                                        |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-9:shouldNotStartIncompleteMatch                              |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-9:shouldNotStartIncompleteCooperativeMatch                   |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-10:shouldDeleteOwnPlayerFromMatch                            |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-11:shouldFindAllCardsPlacedOfMatch                           |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-11:shouldFindAllCardsNotPlacedOfMatch                        |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-11:shouldFindAllCardsPlacedOfPlayer                          |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-11:shouldFindAllCardsNotPlacedOfPlayer                       |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-11:shouldFindNumberOfCardsNotPlacedOfPlayer                  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-11:shouldGetLastCardPlaced                                   |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-12:shouldPenultimateCardPlaced                               |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-13:shouldGetAllPlacedCardsOfMatch                            |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-14:shouldGetAllNotPlacedCardsOfMatch                         |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-15:shouldGetAllPlacedCardsOfPlayer                           |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-16:shouldGetAllNotPlacedCardsOfPlayer                        |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-17:shouldNotValidateTurnBecauseYouPlacedMoreCardsThanAllowed |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-18:shouldNotValidateTurnBecauseYouDoNotOwnTheseCards         |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-19:shouldNotValidateTurn                                     |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-20:shouldNotValidateTurnBecauseYouHaveNotPlacedEnoughCards   |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-22:shouldValidateTurn                                        |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-23:shouldChargeHand                                          |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-24:shouldCreateInitialHandCard                               |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-25:shouldCreateNewCard                                       |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-26:shouldGetImpossiblePositions                              |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-27:shouldGetImpossiblePositionsCooperative                   |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-28:shouldCreateInitialCards                                  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-28:shouldChangeFirstCards                                    |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-28:shouldNotChangeFirstCardsTwice                            |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-28:shouldNotChangeFirstCards                                 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-29:shouldFindAll                                             |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-30:shouldFindAll                                             |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-31:shouldFindStarted                                         |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-32:searchAllCardsInHandOfMatch                               |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-33:serachAllCardsPlacedOfMatch                               |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-34:searchAllCardsInHandOfPlayerInMatch                       |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-35:searchAllCardsPlacedOfPlayerInMatch                       |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-35:shouldChangeFirstCards                                    |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-36:makeValidTurn                                             |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-37:makeInvalidTurnNoPrivileges                               |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-38:makeInvalidTurnBadTurn                                    |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-39:shouldGetAllCommentsOfMatch                               |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  | 
+| UTB-39:shouldAddComment                                          |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  | 
+| UTB-39:shouldGetAllCommentsOfMatch                               |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  | 
+| UTB-39:shouldAddComment                                          |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  | 
+| UTB-39:shouldNotAddComment                                       |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  | 
+| UTB-39:shouldSaveState                                           |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-40:shouldStartTurnOfPlayer                                   |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-40:shouldNotStartTurnOfPlayer                                |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-41:shouldSaveServiceOfPlayerInMatch                          |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-42:shouldGetTurnOfPlayer                                     |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-43:shouldNotGetTurnOfPlayer                                  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-43:shouldOrderPlayersForRoundNumberGreaterThanOne            |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-43:shouldOrderPlayersForInitialRound                         |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-43:shouldFinishMatch                                         |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-43:shouldFinishMatchWithNoWinners                            |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-43:shouldFinishMatchInCooperative                            |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-43:markLoserFromMatch                                        |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-43:markLoserFromMatchExited                                  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-28:shouldCheckGameOver                                       |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-28:shouldCheckFinishMatch                                    |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-28:shouldCheckPossiblePositions                              |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-28:shouldCheckPossiblePositionsForCooperative                |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-44:shouldValidateSelectedEnergy                              |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-44:shouldValidateSelectedEnergyIfBrake                       |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-45:shouldNotValidateSelectedEnergy                           |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-46:shouldFindStateOfPlayerInMatch                            |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-47:shouldNotFindStateOfPlayerInMatch                         |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-48:shouldUseEnergy                                           |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-48:shouldNotUseEnergyAccessDenied                            |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-48:shouldNotUseEnergyReverseNorJumpTeammate                  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-48:shouldNotUseEnergyNotEnoughEnergy                         |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-9:checkTimeHasPassed                                         |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-9:checkTimeHasBarelyPassed                                   |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-49:shouldUpdateOwnUser                                       |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  | X|  |  |
+| UTB-49:shouldNotUpdateUser                                       |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  | X|  |  |
+| UTB-49:shouldFindAll                                             |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |
+| UTB-49:shouldFindUserByUsername                                  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |
+| UTB-49:shouldNotFindUserByUsername                               |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |
+| UTB-49:shouldFindUserById                                        |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |
+| UTB-49:shouldNotFindUserById                                     |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |
+| UTB-49:shouldFindAllByAuthority                                  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |
+| UTB-49:shouldNotFindAllByAuthority                               |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |
+| UTB-49:shouldFindCurrentUser                                     |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |
+| UTB-49:shouldNotFindCorrectCurrentUser                           |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |
+| UTB-49:shouldNotFindAuthenticated                                |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |
+| UTB-49:shouldFindAllUsers                                        |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |
+| UTB-49:shouldFindAllUsersByPage                                  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |
+| UTB-49:shouldFindUsersByUsername                                 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |
+| UTB-49:shouldFindSingleUser                                      |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |
+| UTB-49:shouldNotFindSingleUserWithBadID                          |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |
+| UTB-49:shouldExistUser                                           |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |
+| UTB-49:shouldNotExistUser                                        |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |
+| UTB-49:shouldUpdateUser                                          |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |
+| UTB-49:shouldInsertUser                                          |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |
+| UTB-49:shouldDeleteUser                                          |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |
+| UTB-49:shouldCreateAdminUser                                     |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |
+| UTB-49:shouldCreatePlayerUser                                    |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |
+| UTB-49:shouldFindAll                                             |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |
+| UTB-49:shouldFindAllWithAuthority                                |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |
+| UTB-49:shouldNotFindAllWithAuthority                             |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |
+| UTB-49:shouldFindAllAuths                                        |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |
+| UTB-49:shouldReturnUser                                          |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |
+| UTB-49:shouldReturnOwnUser                                       |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |
+| UTB-49:shouldNotReturnUser                                       |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |
+| UTB-49:shouldCreateUser                                          |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |
+| UTB-49:shouldNotCreateUser                                       |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |
+| UTB-49:shouldUpdateUser                                          |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |
+| UTB-49:shouldReturnNotFoundUpdateUser                            |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |
+| UTB-49:shouldDeleteOtherUser                                     |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |
+| UTB-49:shouldNotDeleteOtherUser                                  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |
+| UTB-49:shouldNotDeleteLoggedUser                                 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |
+| UTB-49:shouldReturnNotFoundDeleteUser                            |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |
+| UTB-49:shouldFindByName                                          |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  | 
+| UTB-49:shouldNotFindByName                                       |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  | 
+| UTB-49:shouldFindAllAuthorities                                  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  | 
+| UTB-49:shouldFindAuthoritiesByAuthority                          |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  | 
+| UTB-49:shouldNotFindAuthoritiesByIncorrectAuthority              |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  | 
+| UTB-49:shouldAuthenticateUser                                    |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  | 
+| UTB-49:shouldValidateToken                                       |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  | 
+| UTB-49:shouldNotValidateToken                                    |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  | 
+| UTB-49:shouldLogOutUser                                          |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X| 
+| UTB-49:shouldNotLogOutUserOtherThanYours                         |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X| 
 
 #### 5.3.1. Matriz de Trazabilidad entre Pruebas e Historias de Usuario del módulo social
 
