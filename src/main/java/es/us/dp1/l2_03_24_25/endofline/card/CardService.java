@@ -110,7 +110,7 @@ public class CardService {
         List<Card> allCardsPlaced = getAllCards(match, true);
         State state = stateService.getTurnOfPlayer(match, player);
         Boolean ultima = true;
-        if (state.getEnergyType()!=null && state.getEnergyType().equals(EnergyType.REVERSE)) {
+        if (state.getEnergyType() != null && state.getEnergyType().equals(EnergyType.REVERSE)) {
             ultima = false;
             state.setEnergyType(null);
         }
@@ -146,7 +146,8 @@ public class CardService {
                             state.setEnergyType(null);
                         }
                     } else {
-                        throw new InvalidCardException("The card could not be placed");
+                        throw new InvalidCardException(
+                                player.getUsername() + "'s card could not be placed in " + match.getName() + " match");
                     }
                 }
                 Integer rot = lastPlacedCard.getRotation();
@@ -155,13 +156,16 @@ public class CardService {
                         !getImpossiblePositions(allCardsPlaced, lastPlacedCard, boardSize, 1)
                                 .containsAll(lastPlacedCard.getRawCard().getOutputs().stream()
                                         .map(o -> (rot + o) % 4).collect(Collectors.toSet()))) {
-                    throw new InvalidCardException("You have not placed enough cards");
+                    throw new InvalidCardException(
+                            player.getUsername() + "has not placed enough cards in " + match.getName() + " match");
                 }
             } else {
-                throw new InvalidCardException("There are more cards placed than allowed");
+                throw new InvalidCardException(
+                        player.getUsername() + " placed more cards than allowed in " + match.getName() + " match");
             }
         } else {
-            throw new AccessDeniedException("You do not own these cards");
+            throw new AccessDeniedException(
+                    player.getUsername() + "does not own these cards in " + match.getName() + " match");
         }
         return isValidTurn;
     }
@@ -262,7 +266,7 @@ public class CardService {
                 1);
         Set<Integer> impossiblePositions = getImpossiblePositions(allCardsPlaced, lastPlacedCard, boardSize, 2);
         possiblePositions.removeAll(impossiblePositions);
-        Set<Integer> res = new HashSet<>(List.of(0,1,2,3));
+        Set<Integer> res = new HashSet<>(List.of(0, 1, 2, 3));
         res.removeAll(possiblePositions);
         return impossiblePositions;
     }
@@ -285,7 +289,8 @@ public class CardService {
             stateService.saveState(state);
             chargeHand(match, player);
         } else {
-            throw new InvalidStateException("You can only change your first cards once in the first round");
+            throw new InvalidStateException(player.getUsername()
+                    + " can only change your first cards once in the first round of " + match.getName() + " match");
         }
 
     }

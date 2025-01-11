@@ -18,6 +18,7 @@ package es.us.dp1.l2_03_24_25.endofline.user;
 import java.util.List;
 
 import jakarta.validation.Valid;
+import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -27,6 +28,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -48,6 +50,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RestController
 @RequestMapping("/api/v1/users")
 @SecurityRequirement(name = "bearerAuth")
+@Slf4j
 @Tag(name = "Users", description = "User management API")
 class UserRestController {
 
@@ -75,7 +78,7 @@ class UserRestController {
 		} else if (currentUser.hasAuthority(ADMIN)) {
 			res = userService.findAllByPage(pageable);
 		} else {
-			throw new AccessDeniedException();
+			throw new AccessDeniedException(currentUser.getUsername() + " cannot retrive users information");
 		}
 		return new ResponseEntity<>(res, HttpStatus.OK);
 	}
@@ -90,14 +93,15 @@ class UserRestController {
 			@RequestParam(name = "online", required = false) String online,
 			Pageable pageable) {
 		User currentUser = userService.findCurrentUser();
+		User user = userService.findUserById(userId);
 		if (!currentUser.getId().equals(userId)) {
-			throw new AccessDeniedException();
+			throw new AccessDeniedException(currentUser.getUsername() + " cannot retrive friends of " + user.getUsername());
 		}
 		Page<User> users;
 		if (online == null) {
-			users = userService.getAllFriendsOfMinePageable(currentUser, pageable);
+			users = userService.getAllFriendsOfMinePageable(user, pageable);
 		} else {
-			users = userService.getAllFriendsOnlineOfMine(currentUser, pageable);
+			users = userService.getAllFriendsOnlineOfMine(user, pageable);
 		}
 		List<LimitedUserDTO> userDTOs = users.stream().map(LimitedUserDTO::new).toList();
 		Page<LimitedUserDTO> res = new PageImpl<>(userDTOs, pageable, users.getTotalElements());
@@ -118,7 +122,7 @@ class UserRestController {
 		if (currentUser.getId().equals(userId)) {
 			users = userService.findAllFriendRequests(user, pageable);
 		} else {
-			throw new AccessDeniedException();
+			throw new AccessDeniedException(currentUser.getUsername() + " cannot retrieve friend requets of " + user.getUsername());
 		}
 		List<LimitedUserDTO> userDTOs = users.stream().map(LimitedUserDTO::new).toList();
 		Page<LimitedUserDTO> res = new PageImpl<>(userDTOs, pageable, users.getTotalElements());
@@ -137,7 +141,7 @@ class UserRestController {
 
 	@Operation(
 		summary = "Retrive a user by id",
-		description = "Get a user by specifying its id")
+		description = "Get a user by specifying their id")
 	@GetMapping(value = "{id}")
 	public ResponseEntity<UserDTO> findById(@PathVariable("id") Integer id) {
 		User user = userService.findUserById(id);
@@ -146,7 +150,7 @@ class UserRestController {
 		if (currentUser.getId().equals(id) || currentUser.hasAuthority(ADMIN)) {
 			res = new UserDTO(user);
 		} else {
-			throw new AccessDeniedException();
+			throw new AccessDeniedException(currentUser.getUsername() + " cannot retrieve user information of " + user.getUsername());
 		}
 		return new ResponseEntity<>(res, HttpStatus.OK);
 	}
@@ -163,7 +167,7 @@ class UserRestController {
 		if (currentUser.hasAuthority(ADMIN)) {
 			savedUser = userService.saveUser(user);
 		} else {
-			throw new AccessDeniedException();
+			throw new AccessDeniedException(currentUser.getUsername() + "cannot create user");
 		}
 		return new ResponseEntity<>(savedUser, HttpStatus.CREATED);
 	}
@@ -181,9 +185,10 @@ class UserRestController {
 		if (currentUser.getId().equals(userId)) {
 			user = userService.addFriendRequest(user, userToFollow);
 		} else {
-			throw new AccessDeniedException();
+			throw new AccessDeniedException(currentUser.getUsername() + " cannot send friend request for " + user.getUsername());
 		}
 		UserDTO savedUser = new UserDTO(user);
+		log.info(currentUser.getUsername() + " sent a friend request to " + userToFollow.getUsername());
 		return new ResponseEntity<>(savedUser, HttpStatus.CREATED);
 	}
 
@@ -205,8 +210,9 @@ class UserRestController {
 		if (currentUser.getId().equals(userId) || currentUser.hasAuthority(ADMIN)) {
 			updatedUser = new UserDTO(this.userService.updateUser(user, userId));
 		} else {
-			throw new AccessDeniedException();
+			throw new AccessDeniedException(currentUser.getUsername() + " cannot update user information of " + user.getUsername());
 		}
+		log.info(currentUser.getUsername() + " updated user information of " + userRequest.getUsername());
 		return new ResponseEntity<>(updatedUser, HttpStatus.OK);
 	}
 
@@ -214,7 +220,7 @@ class UserRestController {
 		summary = "Accept friend request",
 		description = "Add the requested user to the friend list of a user. "+
 		"A user can only add themselves to the friend list of another user.")
-	@PutMapping(value = "{userId}/friendrequests/{userToFollowId}")
+	@PatchMapping(value = "{userId}/friendrequests/{userToFollowId}")
 	@ResponseStatus(HttpStatus.OK)
 	public ResponseEntity<UserDTO> acceptFriendRequest(
 			@PathVariable("userId") Integer userId,
@@ -225,9 +231,10 @@ class UserRestController {
 		if (currentUser.getId().equals(userId)) {
 			user = userService.acceptFriendRequest(user, userToFollow);
 		} else {
-			throw new AccessDeniedException();
+			throw new AccessDeniedException(currentUser.getUsername() + " cannot accept friend request of " + user.getUsername());
 		}
 		UserDTO userUpdated = new UserDTO(user);
+		log.info(currentUser.getUsername() + " accepted friend request from " +  userToFollow.getUsername());
 		return new ResponseEntity<>(userUpdated, HttpStatus.OK);
 	}
 
@@ -246,8 +253,9 @@ class UserRestController {
 		if (currentUser.getId().equals(userId)) {
 			user = userService.deleteFriendRequest(user, userToFollow);
 		} else {
-			throw new AccessDeniedException();
+			throw new AccessDeniedException(currentUser.getUsername() + " cannot delete friend request of " + user.getUsername());
 		}
+		log.info(currentUser.getUsername() + " denied friend request from " +  userToFollow.getUsername());
 		return new ResponseEntity<>(new MessageResponse("Friend request denied!"), HttpStatus.OK);
 	}
 
@@ -266,14 +274,15 @@ class UserRestController {
 		if (currentUser.getId().equals(userId)) {
 			user = userService.deleteFriend(user, friend);
 		} else {
-			throw new AccessDeniedException();
+			throw new AccessDeniedException(currentUser.getUsername() + " cannot delete friends of " + user.getUsername());
 		}
+		log.info(currentUser.getUsername() + " unfollowed " +  friend.getUsername());
 		return new ResponseEntity<>(new MessageResponse("Friend deleted!"), HttpStatus.OK);
 	}
 
 	@Operation(
 		summary = "Delete a user",
-		description = "Delete a user by specifying its id. This operation must "+
+		description = "Delete a user by specifying their id. This operation must "+
 		"be performed by a user authenticated as a Admin.")
 	@DeleteMapping(value = "{userId}")
 	@ResponseStatus(HttpStatus.OK)
@@ -285,9 +294,9 @@ class UserRestController {
 				userService.deleteUser(id);
 				return new ResponseEntity<>(new MessageResponse("User deleted!"), HttpStatus.OK);
 			} else
-				throw new AccessDeniedException("You can't delete yourself!");
+				throw new AccessDeniedException(currentUser.getUsername() + " cannot delete yourself!");
 		} else {
-			throw new AccessDeniedException();
+			throw new AccessDeniedException(currentUser.getUsername() + " cannot delete users");
 		}
 	}
 

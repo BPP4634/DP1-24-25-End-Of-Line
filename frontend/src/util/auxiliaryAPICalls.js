@@ -167,7 +167,7 @@ export async function getAllFriendRequestsOfMinePageable(page, pageSize){
 }
 
 export async function acceptFriendRequestOf(playerId){
-    return await createRequestNoDataBack(`/api/v1/users/${userJWT.id}/friendrequests/${playerId}`, "PUT").catch(() => { return Promise.reject("Seems like we're having trouble accepting this friend request") })
+    return await createRequestNoDataBack(`/api/v1/users/${userJWT.id}/friendrequests/${playerId}`, "PATCH").catch(() => { return Promise.reject("Seems like we're having trouble accepting this friend request") })
 }
 
 export async function denyFriendRequestOf(playerId){

@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import jakarta.validation.Valid;
+import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -29,6 +30,7 @@ import es.us.dp1.l2_03_24_25.endofline.configuration.services.UserDetailsImpl;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.AccessDeniedException;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
 import es.us.dp1.l2_03_24_25.endofline.user.UserService;
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
@@ -36,6 +38,7 @@ import org.springframework.security.authentication.BadCredentialsException;
 
 @RestController
 @RequestMapping("/api/v1/auth")
+@Slf4j
 @Tag(name = "Authentication", description = "The Authentication API based on JWT")
 public class AuthController {
 
@@ -53,6 +56,10 @@ public class AuthController {
 		this.authService = authService;
 	}
 
+	@Operation(
+		summary = "Authenticate user",
+		description = "Sign in user. This operation can be performed by a no authenticated user"
+	)
 	@PostMapping("/signin")
 	public ResponseEntity<?> authenticateUser(@Valid @RequestBody LoginRequest loginRequest) {
 		try {
@@ -68,7 +75,7 @@ public class AuthController {
 
 			User user = userService.findUserByUsername(userDetails.getUsername());
 			userService.changeUserToOnline(user);
-
+			log.info(user.getUsername() + " signed in");
 			return ResponseEntity.ok()
 					.body(new JwtResponse(jwt, userDetails.getId(), userDetails.getUsername(), roles));
 		} catch (BadCredentialsException exception) {
@@ -76,21 +83,34 @@ public class AuthController {
 		}
 	}
 
+	@Operation(
+		summary = "Validate token",
+		description = "Validate token to sign in user. This operation can be performed by a no authenticated user"
+	)
 	@GetMapping("/validate")
 	public ResponseEntity<Boolean> validateToken(@RequestParam String token) {
 		Boolean isValid = jwtUtils.validateJwtToken(token);
 		return ResponseEntity.ok(isValid);
 	}
 
+	@Operation(
+		summary = "Register user",
+		description = "Create a new user. This operation can be performed by a no authenticated user"
+	)
 	@PostMapping("/signup")
 	public ResponseEntity<MessageResponse> registerUser(@Valid @RequestBody SignupRequest signUpRequest) {
 		if (userService.existsUser(signUpRequest.getUsername()).equals(true)) {
 			return ResponseEntity.badRequest().body(new MessageResponse("Error: Username is already taken!"));
 		}
 		authService.createUser(signUpRequest);
+		log.info(signUpRequest.getUsername() + " was registered");
 		return ResponseEntity.ok(new MessageResponse("User registered successfully!"));
 	}
 
+	@Operation(
+		summary = "Log out user",
+		description = "Update user to offline status by specifying their userId. A user can only log out themselves"
+	)
 	@PutMapping("/logout/{userId}")
 	@SecurityRequirement(name = "bearerAuth")
 	public ResponseEntity<MessageResponse> logOutUser(
@@ -100,8 +120,9 @@ public class AuthController {
 		if (currentUser.getId().equals(user.getId())) {
 			userService.changeUserToOffline(user);
 		} else {
-			throw new AccessDeniedException();
+			throw new AccessDeniedException(currentUser.getUsername() + " cannot log out " + user.getUsername());
 		}
+		log.info(user.getUsername() + " logged out");
 		return ResponseEntity.ok(new MessageResponse("User logged out successfully"));
 	}
 

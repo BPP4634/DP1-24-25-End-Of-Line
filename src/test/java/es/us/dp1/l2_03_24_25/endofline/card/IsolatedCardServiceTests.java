@@ -345,7 +345,9 @@ public class IsolatedCardServiceTests {
 
                 InvalidStateException exception = assertThrows(InvalidStateException.class,
                                 () -> cs.changeFirstCards(m2, u1));
-                assertEquals("You can only change your first cards once in the first round", exception.getMessage());
+                assertEquals(u1.getUsername()
+                                + " can only change your first cards once in the first round of " + m2.getName()
+                                + " match", exception.getMessage());
         }
 
         @Test
@@ -356,7 +358,9 @@ public class IsolatedCardServiceTests {
 
                 InvalidStateException exception = assertThrows(InvalidStateException.class,
                                 () -> cs.changeFirstCards(m1, u1));
-                assertEquals("You can only change your first cards once in the first round", exception.getMessage());
+                assertEquals(u1.getUsername()
+                                + " can only change your first cards once in the first round of " + m2.getName()
+                                + " match", exception.getMessage());
         }
 
         @Test
@@ -364,7 +368,8 @@ public class IsolatedCardServiceTests {
                 prepareInvalidTurnTest(u1);
                 InvalidCardException exception = assertThrows(InvalidCardException.class,
                                 () -> cs.validateTurn(List.of(c1, c2, c3), m1, u1));
-                assertEquals("There are more cards placed than allowed", exception.getMessage());
+                assertEquals(u1.getUsername() + " placed more cards than allowed in " + m1.getName() + " match",
+                                exception.getMessage());
         }
 
         @Test
@@ -372,7 +377,8 @@ public class IsolatedCardServiceTests {
                 prepareInvalidTurnTest(u2);
                 AccessDeniedException exception = assertThrows(AccessDeniedException.class,
                                 () -> cs.validateTurn(List.of(c1, c2, c3), m1, u2));
-                assertEquals("You do not own these cards", exception.getMessage());
+                assertEquals(u2.getUsername() + "does not own these cards in " + m1.getName() + " match",
+                                exception.getMessage());
         }
 
         private void prepareInvalidTurnTest(User user) {
@@ -395,7 +401,8 @@ public class IsolatedCardServiceTests {
                 createMatchWithCards(allPlacedCards, cardsToPlace, match, user);
                 InvalidCardException exception = assertThrows(InvalidCardException.class,
                                 () -> cs.validateTurn(cardsToPlace, match, user));
-                assertEquals("The card could not be placed", exception.getMessage());
+                assertEquals(user.getUsername() + "'s card could not be placed in " + match.getName() + " match",
+                                exception.getMessage());
         }
 
         @ParameterizedTest
@@ -410,7 +417,8 @@ public class IsolatedCardServiceTests {
                 createMatchWithCards(allPlacedCards, cardsToPlace, match, user);
                 InvalidCardException exception = assertThrows(InvalidCardException.class,
                                 () -> cs.validateTurn(cardsToPlace, match, user));
-                assertEquals("You have not placed enough cards", exception.getMessage());
+                assertEquals(user.getUsername() + "has not placed enough cards in " + match.getName() + " match",
+                                exception.getMessage());
         }
 
         @ParameterizedTest

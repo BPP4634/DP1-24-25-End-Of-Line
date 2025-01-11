@@ -19,6 +19,7 @@ import es.us.dp1.l2_03_24_25.endofline.match.Match;
 import es.us.dp1.l2_03_24_25.endofline.match.MatchService;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
 import es.us.dp1.l2_03_24_25.endofline.user.UserService;
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -26,7 +27,7 @@ import jakarta.validation.Valid;
 @RestController
 @RequestMapping("/api/v1/comments")
 @SecurityRequirement(name = "bearerAuth")
-@Tag(name = "Comments")
+@Tag(name = "Comments", description = "Comment management API")
 public class CommentRestController {
 
     @Autowired
@@ -38,6 +39,12 @@ public class CommentRestController {
     @Autowired
     private UserService userService;
 
+    @Operation(
+        summary = "Retrieve a list of comments by matchId",
+        description = "Get a list of comments by specifying their matchId. "+
+        "This operation must be performed by a match player, an admin user, "+ 
+        "spectators (if the match is public) or guests (if the match is private)."
+    )
     @GetMapping(value = "/matches/{matchId}")
     public ResponseEntity<List<CommentDTO>> getAllCommentsOfMatch(@PathVariable("matchId") Integer matchId) {
         Match match = matchService.findMatchById(matchId);
@@ -48,6 +55,12 @@ public class CommentRestController {
         return new ResponseEntity<>(commentDTOs, HttpStatus.OK);
     }
 
+    @Operation(
+        summary = "Create a comment",
+        description = "Add a new comment to the comments list of a match, "+
+        "by specifying their matchId and userId. This operation must be performed by a match player, "+
+        "an admin user, spectators (if the match is public) or guests (if the match is private)."
+    )
     @PostMapping(value = "/matches/{matchId}/users/{userId}")
     @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<CommentDTO> addComment(@RequestBody @Valid CreateComment comment,
@@ -61,7 +74,9 @@ public class CommentRestController {
         if (userId.equals(currentUser.getId())) {
             newComment = commentService.addComment(comment, match, user);
         } else {
-            throw new AccessDeniedException();
+            throw new AccessDeniedException(
+                    currentUser.getUsername() + " cannot post a new comment for "+user.getUsername() + ", in "
+                        + match.getName() + " match");
         }
 
         CommentDTO commentDTO = new CommentDTO(newComment);

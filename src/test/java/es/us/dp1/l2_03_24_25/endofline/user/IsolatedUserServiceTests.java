@@ -110,7 +110,7 @@ public class IsolatedUserServiceTests {
         List<User> orderedPlayers = us.orderPlayers(m1, List.of(u1, u2, u3));
         assertEquals(orderedPlayers, List.of(u3, u2, u1));
     }
-    
+
     @Test
     public void shouldFindAllFriends() {
         when(ur.findAllFriends(u1.getId(), pageable)).thenReturn(new PageImpl<>(List.of(u2, u3)));
@@ -145,7 +145,8 @@ public class IsolatedUserServiceTests {
         when(ur.findByUsername(cfr.getUsername())).thenReturn(Optional.of(u1));
         BadRequestException exception = assertThrows(BadRequestException.class,
                 () -> us.addFriendRequest(u3, cfr));
-        assertEquals("Friend already exists", exception.getMessage());
+        assertEquals("Friendship already exists between " + u3.getUsername()
+                + " and " + cfr.getUsername(), exception.getMessage());
     }
 
     @Test
@@ -153,7 +154,7 @@ public class IsolatedUserServiceTests {
         when(ur.findByUsername(cfr.getUsername())).thenReturn(Optional.of(u1));
         BadRequestException exception = assertThrows(BadRequestException.class,
                 () -> us.addFriendRequest(u1, cfr));
-        assertEquals("You cannot be friends with yourself", exception.getMessage());
+        assertEquals(u1.getUsername() + " cannot be friends with yourself", exception.getMessage());
     }
 
     @Test
@@ -171,7 +172,8 @@ public class IsolatedUserServiceTests {
     public void shouldNotAcceptFriendRequest() {
         BadRequestException exception = assertThrows(BadRequestException.class,
                 () -> us.acceptFriendRequest(u3, u1));
-        assertEquals("Friend request is previously required to accept it", exception.getMessage());
+        assertEquals("A Friend request from " + u3.getUsername()
+                + " is required for " + u1.getUsername() + " to accept it", exception.getMessage());
     }
 
     @Test
@@ -193,8 +195,9 @@ public class IsolatedUserServiceTests {
     @Test
     public void shouldNotDeleteFriendRequest() {
         BadRequestException exception = assertThrows(BadRequestException.class,
-                () ->  us.deleteFriendRequest(u1, u4));
-        assertEquals("Friend request is previously required to delete it", exception.getMessage());
+                () -> us.deleteFriendRequest(u1, u4));
+        assertEquals("A friend request from " + u1.getUsername()
+                + " is required for " + u4.getUsername() + " to delete it", exception.getMessage());
     }
 
     @Test
@@ -209,8 +212,9 @@ public class IsolatedUserServiceTests {
     @Test
     public void shouldNotDeleteFriend() {
         BadRequestException exception = assertThrows(BadRequestException.class,
-                () ->  us.deleteFriend(u1, u4));
-        assertEquals("Friendship is required to delete it", exception.getMessage());
+                () -> us.deleteFriend(u1, u4));
+        assertEquals("Friendship with " + u1.getUsername()
+                + " is required for " + u4.getUsername() + " to delete it", exception.getMessage());
     }
 
     @Test
