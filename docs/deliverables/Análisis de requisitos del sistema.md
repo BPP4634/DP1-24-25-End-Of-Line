@@ -118,8 +118,8 @@ A continuación se definen  todas las historias de usuario a implementar:
 | ![Gestionar amistades drawio](https://i.imgur.com/gvfZYl3.jpeg) |  
 | Como jugador tendré acceso a un apartado donde poder gestionar las amistades con otros usuarios. En esta sección podré ver con qué usuarios mantengo una amistad y también tendré la opción de dejar de ser amigo de un usuario determinado. |
 
-### HU-(ISSUE#200): Amigos actuales en la página de inicio ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/200))
-| Como jugador quiero ver mis amigos que están online para saber si están conectados. |  
+### HU-(ISSUE#200): Amigos actuales en línea en la página de inicio ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/200))
+| Como jugador quiero ver mis amigos que están en línea para saber si están conectados. |  
 |-----|  
 | ![Ver amigos online drawio](https://i.imgur.com/R2CS7M2.jpeg) |  
 | Como jugador podré ver qué usuarios, con los que tenga una relación de amistad, están conectados en ese momento. Esto se mostrará en la página de inicio del juego, junto al listado de partidas. |
@@ -190,7 +190,13 @@ A continuación se definen  todas las historias de usuario a implementar:
 | ![Jugar partida](https://i.imgur.com/Ln5ME7Ih.jpeg) |  
 | Como jugador quiero ver la partida en la que estoy jugando de forma interactiva y todos sus datos. |
 
-### HU-(ISSUE#285): Administrar partida ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/285))
+### HU-(ISSUE#291): Cambiar cartas de la mano inicial ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/291)
+| Como jugador quiero cambiar las cartas de mi mano inicial para intentar conseguir mejores cartas |  
+|-----|  
+| ![Cambiar cartas de la mano inical](https://imgur.com/cni2BBd.jpeg) |  
+| Como jugador quiero tener la opción de poder cambiar 1 vez durante la primera ronda de la partida mi mano inicial de cartas. De esta forma, aparecerá un mensaje de notificación al jugador para que sepa que puede realizar esta acción, la cual se ejecutará una vez se clique sobre el mazo. |
+
+### HU-(ISSUE#285): Administrar usuarios ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/285))
 | Como administrador quiero poder gestionar a todos los usuarios |  
 |-----|  
 | ![Administrar partida](https://i.imgur.com/MQimyokh.jpeg) |  
