@@ -5,19 +5,19 @@
 [Enlace al vídeo de explicación de las reglas del juego / partida jugada por el grupo](http://youtube.com)
 
 ## Diagrama(s) UML:
-![](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/blob/main/docs/diagrams/DP1_UML_Actualizado.png)
+![](https://i.imgur.com/0PWHblu.png)
 
 ### Diagrama de Dominio/Diseño
-![](https://i.imgur.com/j3xYDw2h.jpg)
+![](https://i.imgur.com/IxxJ7mb.png)
 
 ### Diagrama de Capas (incluyendo Controladores, Servicios y Repositorios)
 
-![](https://i.imgur.com/pv8XIerh.jpg)
+![](https://i.imgur.com/dVWB1jo.png)
 
 
 ## Descomposición del mockups del tablero de juego en componentes
 
-![Descomposición en componentes de la interfaz de la partida](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/blob/main/docs/diagrams/MatchPOV.jpg)
+![Descomposición en componentes de la interfaz de la partida](https://i.imgur.com/Kj8OQ8Kh.png)
 
   - App – Componente principal de la aplicación, la cual proporciona todas las llamadas necesarias, tanto de obtención de datos como de subida de datos, aunque sean sus hijos los que las usen, siendo estas llamadas, para obtener una partida según el id de la partida, obtener un estado según el id del jugador, obtener todas las cartas colocadas dado un id de partida, obtener todas las cartas de una mano dado un id de un jugador, enviar las cartas colocadas en un turno y salir de la partida, todas incluidas en la clase auxiliaryAPICalls
     - (Blanco) PlayerPOV – Vista general de los jugadores, con su energía y cartas en mano e interactuable, gestionando todos los datos correspondientes a las llamadas: **/api/v1/cards/matches/{matchId}/users/{userId}?placed=false**, **/api/v1/states/matches/{matchId}/users/{userId}** y **/api/v1/states/matches/{matchId}/users/{userId}/energy/{energyType}**
