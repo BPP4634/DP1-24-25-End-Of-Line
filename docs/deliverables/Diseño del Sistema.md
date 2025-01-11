@@ -2,7 +2,7 @@
 
 ## Introducción
 
-[Enlace al vídeo de explicación de las reglas del juego / partida jugada por el grupo](http://youtube.com)
+[Enlace al vídeo de explicación de las reglas del juego / partida jugada por el grupo](https://youtu.be/hSw0Kfh81pg?si=GI0vy5hHfHJbSLrc)
 
 ## Diagrama(s) UML:
 ![](https://i.imgur.com/0PWHblu.png)
