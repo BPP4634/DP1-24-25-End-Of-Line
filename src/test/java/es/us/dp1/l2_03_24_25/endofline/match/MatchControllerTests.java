@@ -197,6 +197,13 @@ public class MatchControllerTests {
 	}
 
     @Test
+    @WithMockUser(value = "bbp9011")
+    void shouldNotAddNewPlayerToNotWaitingMatch() throws Exception {
+        mockMvc.perform(post(BASE_URL + "/{matchId}/users/{userId}", 1, 15).with(csrf())
+        ).andExpect(status().isForbidden());
+	}
+
+    @Test
     @WithMockUser(value = "LuckyNacho")
 	void shouldStartMatch() throws Exception {
         mockMvc.perform(patch(BASE_URL + "/{matchId}/start", 3).with(csrf())
@@ -229,6 +236,13 @@ public class MatchControllerTests {
         .contentType(MediaType.APPLICATION_JSON)).andExpect(status().isForbidden());
     }
 
+    @Test
+    @WithMockUser(value = "player1")
+	void shouldNotStartStartedMatch() throws Exception {
+        mockMvc.perform(patch(BASE_URL + "/{matchId}/start", 1).with(csrf())
+        .contentType(MediaType.APPLICATION_JSON)).andExpect(status().isForbidden());
+    }
+
 
     @Test
 	void shouldDeleteOwnPlayerFromMatch() throws Exception {
@@ -236,13 +250,26 @@ public class MatchControllerTests {
     }
 
     @Test
+    @WithMockUser(value = "admin1")
 	void shouldDeleteMatch() throws Exception {
 		mockMvc.perform(delete(BASE_URL + "/{matchId}", 4).with(csrf())).andExpect(status().isNoContent());
     }
 
     @Test
     @WithMockUser(value = "LuckyNacho")
+	void shouldNotDeleteMatch() throws Exception {
+		mockMvc.perform(delete(BASE_URL + "/{matchId}", 4).with(csrf())).andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(value = "LuckyNacho")
     void shouldDeletePlayerFromMatch() throws Exception {
+		mockMvc.perform(delete(BASE_URL + "/{matchId}/users/{playerId}",3,24).with(csrf())).andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(value = "Nano")
+    void shouldKickPlayerFromMatch() throws Exception {
 		mockMvc.perform(delete(BASE_URL + "/{matchId}/users/{playerId}",3,24).with(csrf())).andExpect(status().isOk());
     }
 
