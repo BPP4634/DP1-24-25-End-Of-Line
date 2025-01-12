@@ -29,7 +29,7 @@ public class MatchRepositoryTests {
 
     private User j1,j2,j5, jp;
     private Authorities aj1,aj2;
-    private Match m, mTerminada, mEmpezada, mCompleta, mEsperando, mHidden;
+    private Match m, mFinished, mStarted, mComplete, mWaiting, mHidden;
     Pageable pageable;
 
     @BeforeEach
@@ -70,16 +70,16 @@ public class MatchRepositoryTests {
 
         m = new Match();
         m.setId(1);
-        m.setName("Partida empezada");
+        m.setName("Started match");
         m.setMode(MatchMode.BATTLEROYALE);
         m.setMaxPlayers(3);
         m.setCreator(j1);
         m.setPlayers(List.of(j1,j5));
 
-        mEmpezada=matchRepository.findById(1).get();
-        mEsperando=matchRepository.findById(2).get();
-        mCompleta=matchRepository.findById(3).get();
-        mTerminada=matchRepository.findById(11).get();
+        mStarted=matchRepository.findById(1).get();
+        mWaiting=matchRepository.findById(2).get();
+        mComplete=matchRepository.findById(3).get();
+        mFinished=matchRepository.findById(11).get();
         mHidden=matchRepository.findById(6).get();
 
         pageable=PageRequest.of(0, Integer.MAX_VALUE);
@@ -99,58 +99,58 @@ public class MatchRepositoryTests {
     void shouldFindByEndDateIsNotNull() {
         Page<Match> endDateIsNotNull = this.matchRepository.findByEndDateIsNotNull(j1, pageable, 2);
         assertEquals(endDateIsNotNull.getTotalElements(), 3L);
-        assertTrue(endDateIsNotNull.getContent().contains(mTerminada));
+        assertTrue(endDateIsNotNull.getContent().contains(mFinished));
     }
 
     @Test
     void shouldFindByStartDateIsNotNull() {
         Page<Match> startDateIsNotNull = this.matchRepository.findByStartDateIsNotNull(pageable);
         assertEquals(startDateIsNotNull.getTotalElements(), 4L);
-        assertTrue(this.matchRepository.findByStartDateIsNotNull(pageable).getContent().contains(mEmpezada));
+        assertTrue(this.matchRepository.findByStartDateIsNotNull(pageable).getContent().contains(mStarted));
     }
 
     @Test
-    void shouldFindByStatusCompleto() {
-        Page<Match> statusCompleto = this.matchRepository.findByStatusCompleto(j1, pageable);
-        assertEquals(statusCompleto.getTotalElements(), 2L);
-        assertTrue(this.matchRepository.findByStatusCompleto(j1, pageable).getContent().contains(mCompleta));
+    void shouldFindByStatusComplete() {
+        Page<Match> statusComplete = this.matchRepository.findByStatusComplete(j1, pageable);
+        assertEquals(statusComplete.getTotalElements(), 2L);
+        assertTrue(this.matchRepository.findByStatusComplete(j1, pageable).getContent().contains(mComplete));
     }
 
     @Test
-    void shouldFindByStatusEsperando() {
-        Page<Match> statusEsperando = this.matchRepository.findByStatusEsperando(j1, pageable);
-        assertEquals(statusEsperando.getTotalElements(), 4L);
-        assertTrue(this.matchRepository.findByStatusEsperando(j1, pageable).getContent().contains(mEsperando));
+    void shouldFindByStatusWaiting() {
+        Page<Match> statusWaiting = this.matchRepository.findByStatusWaiting(j1, pageable);
+        assertEquals(statusWaiting.getTotalElements(), 4L);
+        assertTrue(this.matchRepository.findByStatusWaiting(j1, pageable).getContent().contains(mWaiting));
     }
 
     @Test
     void shouldFindWatchable() {
         Page<Match> watchable = this.matchRepository.findWatchable(j1, pageable, 2);
         assertEquals(watchable.getTotalElements(), 1L);
-        assertTrue(watchable.getContent().contains(mEmpezada));
+        assertTrue(watchable.getContent().contains(mStarted));
     }
 
     @Test
     void shouldFindActive() {
         Page<Match> active = this.matchRepository.findByEndDateIsNull(j1, pageable, 2);
         assertEquals(active.getTotalElements(), 7L);
-        assertTrue(active.getContent().contains(mEmpezada));
-        assertTrue(active.getContent().contains(mCompleta));
-        assertTrue(active.getContent().contains(mEmpezada));
+        assertTrue(active.getContent().contains(mStarted));
+        assertTrue(active.getContent().contains(mComplete));
+        assertTrue(active.getContent().contains(mStarted));
     }
 
     @Test
     void shouldFindFinished() {
         Page<Match> findFinished = this.matchRepository.findByEndDateIsNotNull(j1, pageable, 2);
         assertEquals(findFinished.getTotalElements(), 3L);
-        assertTrue(findFinished.getContent().contains(mTerminada));
+        assertTrue(findFinished.getContent().contains(mFinished));
     }
 
     @Test
     void shouldFindAllMatchesCreatedByUser() {
         List<Match> allMatchesCreatedByUser = this.matchRepository.findByCreatorIdAndEndDateIsNotNull(30,pageable);
         assertEquals(allMatchesCreatedByUser.size(), 1);
-        assertTrue(allMatchesCreatedByUser.contains(mTerminada));
+        assertTrue(allMatchesCreatedByUser.contains(mFinished));
     }
 
     @ParameterizedTest
@@ -165,7 +165,7 @@ public class MatchRepositoryTests {
     void shouldFindAllMatchesPlayedByUser(int id) {
         List<Match> allMatchesPlayedByUser = this.matchRepository.findAllMatchesPlayedByUser(id,pageable);
         assertEquals(allMatchesPlayedByUser.size(), 1);
-        assertTrue(allMatchesPlayedByUser.contains(mTerminada));
+        assertTrue(allMatchesPlayedByUser.contains(mFinished));
     }
 
     @ParameterizedTest
@@ -179,14 +179,14 @@ public class MatchRepositoryTests {
     void shouldFindAllMatchesInPage() {
         List<Match> allMatches = this.matchRepository.findAll(pageable).getContent();
         assertEquals(allMatches.size(), 11);
-        assertTrue(allMatches.contains(mEmpezada));
+        assertTrue(allMatches.contains(mStarted));
     }
 
     @Test
     void shouldFindAllMatchesByAuthority() {
         List<Match> allMatchesByAuthority = this.matchRepository.findAllByAuthority(pageable, j1, 2).getContent();
         assertEquals(allMatchesByAuthority.size(), 10);
-        assertTrue(allMatchesByAuthority.contains(mEmpezada));
+        assertTrue(allMatchesByAuthority.contains(mStarted));
         assertFalse(allMatchesByAuthority.contains(mHidden));
 
         allMatchesByAuthority = this.matchRepository.findAllByAuthority(pageable, jp, 2).getContent();

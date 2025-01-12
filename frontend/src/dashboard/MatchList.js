@@ -74,8 +74,8 @@ export default function MatchList( { friends } ) {
         const playersList = match.players.map(p => p.username);
         const matchGuestsList = match.matchGuests.map(g => g.username);
 
-        const isJoinable = match.status === "ESPERANDO" && (matchGuestsList.length === 0 || matchGuestsList.includes(currentUser.username));
-        const isWatchable = match.status === "EMPEZADO" && (playersList.includes(currentUser.username) || isAdmin  || 
+        const isJoinable = match.status === "WAITING" && (matchGuestsList.length === 0 || matchGuestsList.includes(currentUser.username));
+        const isWatchable = match.status === "STARTED" && (playersList.includes(currentUser.username) || isAdmin  || 
             (matchGuestsList.length !== 0 && matchGuestsList.includes(currentUser.username))|| (matchGuestsList.length === 0 && playersList.every((pUserName) => friendsList.includes(pUserName))));
 
             return (

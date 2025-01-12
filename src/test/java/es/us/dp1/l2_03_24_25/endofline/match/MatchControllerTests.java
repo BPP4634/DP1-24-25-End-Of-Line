@@ -88,7 +88,7 @@ public class MatchControllerTests {
 
         m1 = new Match();
         m1.setId(1);
-        m1.setName("Partida empezada");
+        m1.setName("Started match");
         m1.setMode(MatchMode.BATTLEROYALE);
         m1.setMaxPlayers(3);
         m1.setCreator(j1);
@@ -117,7 +117,7 @@ public class MatchControllerTests {
     @WithMockUser(username = "player1", authorities = "PLAYER")
     void shouldFindAll() throws Exception {
         mockMvc.perform(get(BASE_URL)).andExpect(status().isOk()).andExpect(jsonPath("$.size()").value(11))
-        .andExpect(jsonPath("$.content[?(@.id == 1)].name").value("Partida empezada"));
+        .andExpect(jsonPath("$.content[?(@.id == 1)].name").value("Started match"));
     }
 
 
@@ -125,14 +125,14 @@ public class MatchControllerTests {
     @WithMockUser(username = "player3", authorities = "PLAYER")
     void shouldFindWaiting() throws Exception {
         mockMvc.perform(get(BASE_URL + "?filter=joinable")).andExpect(status().isOk()).andExpect(jsonPath("$.size()").value(11))
-        .andExpect(jsonPath("$.content[?(@.id == 2)].name").value("Partida esperando"));
+        .andExpect(jsonPath("$.content[?(@.id == 2)].name").value("Match waiting"));
     }
 
     @Test
     @WithMockUser(username = "player1", authorities = "PLAYER")
     void shouldFindWatchable() throws Exception {
         mockMvc.perform(get(BASE_URL + "?filter=watchable")).andExpect(status().isOk()).andExpect(jsonPath("$.size()").value(11))
-                .andExpect(jsonPath("$.content[?(@.id == 1)].name").value("Partida empezada"));
+                .andExpect(jsonPath("$.content[?(@.id == 1)].name").value("Started match"));
     }
 
     @Test
@@ -172,14 +172,14 @@ public class MatchControllerTests {
     @Test
 	void shouldFindMatchesOfUser() throws Exception {
         mockMvc.perform(get(BASE_URL+"/users/{userId}?filter=started",j1.getId())).andExpect(status().isOk()).andExpect(jsonPath("$.size()").value(1))
-        .andExpect(jsonPath("$[?(@.id == 1)].name").value("Partida empezada"));
+        .andExpect(jsonPath("$[?(@.id == 1)].name").value("Started match"));
 	}
 
     @Test
     @WithMockUser(value = "bbp9011")
     void shouldAddNewPlayer() throws Exception {
         mockMvc.perform(post(BASE_URL + "/{matchId}/users/{userId}", 2, 17).with(csrf())
-				).andExpect(status().isCreated()).andExpect(jsonPath("$.name").value("Partida esperando"));
+				).andExpect(status().isCreated()).andExpect(jsonPath("$.name").value("Match waiting"));
 	}
 
     @Test
@@ -208,8 +208,8 @@ public class MatchControllerTests {
 	void shouldStartMatch() throws Exception {
         mockMvc.perform(patch(BASE_URL + "/{matchId}/start", 3).with(csrf())
             .contentType(MediaType.APPLICATION_JSON)).andExpect(status().isOk())
-			.andExpect(jsonPath("$.name").value("Partida completa esperando"))
-            .andExpect(jsonPath("$.status").value("EMPEZADO"));
+			.andExpect(jsonPath("$.name").value("Match complete waiting"))
+            .andExpect(jsonPath("$.status").value("STARTED"));
     }
 
     @Test

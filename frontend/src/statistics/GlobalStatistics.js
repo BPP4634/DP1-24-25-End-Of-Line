@@ -51,6 +51,7 @@ export default function GlobalStatistics() {
     globalstatistics.rankingOfMorePlayedGames.map((player) => {
         return (
             <tr key={player.id}>
+                <td className='text-center'>{globalstatistics.rankingOfMorePlayedGames.indexOf(player)+1}º</td>
                 <td className='text-center'>{player.username}</td>
                 <td className='text-center'>{player.id}</td>
                 <td className='text-center'>{player.matchesPlayed}</td>
@@ -62,6 +63,7 @@ export default function GlobalStatistics() {
     globalstatistics.rankingOfMoreWonGames.map((player) => {
         return (
             <tr key={player.id}>
+                <td className='text-center'>{globalstatistics.rankingOfMoreWonGames.indexOf(player)+1}º</td>
                 <td className='text-center'>{player.username}</td>
                 <td className='text-center'>{player.id}</td>
                 <td className='text-center'>{player.matchesWon}</td>
@@ -104,6 +106,7 @@ export default function GlobalStatistics() {
                     {detailsPlayed && <Table aria-label="clinics" className="mt-4">
                             <thead>
                                 <tr>
+                                    <th className='text-center'>Position</th>
                                     <th className='text-center'>Player</th>
                                     <th className='text-center'>Id</th>
                                     <th className='text-center'>Matches played</th>
@@ -122,6 +125,7 @@ export default function GlobalStatistics() {
                     {detailsWon && <Table aria-label="clinics" className="mt-4">
                             <thead>
                                 <tr>
+                                    <th className='text-center'>Position</th>
                                     <th className='text-center'>Player</th>
                                     <th className='text-center'>Id</th>
                                     <th className='text-center'>Matches won</th>

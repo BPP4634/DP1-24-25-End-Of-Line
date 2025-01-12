@@ -14,7 +14,7 @@ public class CannotAddToMatchException extends AccessDeniedException{
 
     public CannotAddToMatchException(String matchName, String playerToAdd, MatchStatus matchStatus) {
         super(String.format("The player %s cannot be added to the match %s", playerToAdd, matchName));
-        if (matchStatus.equals(MatchStatus.COMPLETO)) {
+        if (matchStatus.equals(MatchStatus.COMPLETE)) {
             log.error(String.format("The player %s cannot be added to the match %s because it reached the maximum of players", playerToAdd, matchName));
         } else {
             log.error(String.format("The player %s cannot be added to the match %s because it has already started", playerToAdd, matchName));

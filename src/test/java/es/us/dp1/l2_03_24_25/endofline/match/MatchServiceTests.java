@@ -53,7 +53,7 @@ public class MatchServiceTests {
 
     private User j1, j2, j3, j5, j6, j7, j30, jad;
     private Authorities aj1,aj2,ajad;
-    private Match m1, m2, mTerminada, mEmpezada, mCompleta, mEsperando, mHidden;
+    private Match m1, m2, mFinished, mStarted, mComplete, mWaiting, mHidden;
     private Pageable pageable;
 
     @BeforeEach
@@ -119,7 +119,7 @@ public class MatchServiceTests {
         m1 = new Match();
         m1.setId(1);
         m1.setWinners(new ArrayList<>());
-        m1.setName("Partida empezada");
+        m1.setName("Started match");
         m1.setMode(MatchMode.BATTLEROYALE);
         m1.setMaxPlayers(3);
         m1.setCreator(j1);
@@ -139,10 +139,10 @@ public class MatchServiceTests {
         m2.setMatchGuests(List.of());
         m2.setStartDate(new Date());
 
-        mEmpezada=matchService.findMatchById(1);
-        mEsperando=matchService.findMatchById(2);
-        mCompleta=matchService.findMatchById(3);
-        mTerminada=matchService.findMatchById(11);
+        mStarted=matchService.findMatchById(1);
+        mWaiting=matchService.findMatchById(2);
+        mComplete=matchService.findMatchById(3);
+        mFinished=matchService.findMatchById(11);
         mHidden=matchService.findMatchById(6);
 
         pageable=PageRequest.of(0, Integer.MAX_VALUE);
@@ -197,11 +197,11 @@ public class MatchServiceTests {
     @Test
     @Transactional
     void shouldRemovePlayerFromStartedMatch() {
-        int original = mEmpezada.getLosers().size();
-        User playerFromMatch = mEmpezada.getMatchOrder().get(0);
-        this.matchService.removePlayerFromMatch(mEmpezada, playerFromMatch, playerFromMatch);
-        assertTrue(original<mEmpezada.getLosers().size());
-        assertTrue(mEmpezada.getLosers().contains(playerFromMatch));
+        int original = mStarted.getLosers().size();
+        User playerFromMatch = mStarted.getMatchOrder().get(0);
+        this.matchService.removePlayerFromMatch(mStarted, playerFromMatch, playerFromMatch);
+        assertTrue(original<mStarted.getLosers().size());
+        assertTrue(mStarted.getLosers().contains(playerFromMatch));
     }
 
     @Test
@@ -250,19 +250,19 @@ public class MatchServiceTests {
     @Test
     @WithMockUser(username = "Random", authorities = "PLAYER")
     void shouldFindAllByFilter() {
-        assertTrue(this.matchService.findAllByFilter("active",pageable).stream().map(m -> m.getId()).toList().contains(mEmpezada.getId()));
-        assertTrue(this.matchService.findAllByFilter("joinable",pageable).stream().map(m -> m.getId()).toList().contains(mEsperando.getId()));
-        assertTrue(this.matchService.findAllByFilter("watchable",pageable).stream().map(m -> m.getId()).toList().contains(mEmpezada.getId()));
-        assertTrue(this.matchService.findAllByFilter("finished",pageable).stream().map(m -> m.getId()).toList().contains(mTerminada.getId()));
+        assertTrue(this.matchService.findAllByFilter("active",pageable).stream().map(m -> m.getId()).toList().contains(mStarted.getId()));
+        assertTrue(this.matchService.findAllByFilter("joinable",pageable).stream().map(m -> m.getId()).toList().contains(mWaiting.getId()));
+        assertTrue(this.matchService.findAllByFilter("watchable",pageable).stream().map(m -> m.getId()).toList().contains(mStarted.getId()));
+        assertTrue(this.matchService.findAllByFilter("finished",pageable).stream().map(m -> m.getId()).toList().contains(mFinished.getId()));
         assertTrue(this.matchService.findAllByFilter("invitations",pageable).stream().map(m -> m.getId()).toList().contains(mHidden.getId()));
         assertTrue(this.matchService.findAllByFilter("yjrgfh",pageable).stream().map(m -> m.getId()).toList().isEmpty());
     }
 
     @Test
     void shouldFindMatchesOfUser() {
-        assertTrue(this.matchService.findMatchesOfUser(j30,"created",pageable).stream().map(m -> m.getId()).toList().contains(mTerminada.getId()));
-        assertTrue(this.matchService.findMatchesOfUser(j30,"played",pageable).stream().map(m -> m.getId()).toList().contains(mTerminada.getId()));
-        assertTrue(this.matchService.findMatchesOfUser(j1,"started",pageable).stream().map(m -> m.getId()).toList().contains(mEmpezada.getId()));
+        assertTrue(this.matchService.findMatchesOfUser(j30,"created",pageable).stream().map(m -> m.getId()).toList().contains(mFinished.getId()));
+        assertTrue(this.matchService.findMatchesOfUser(j30,"played",pageable).stream().map(m -> m.getId()).toList().contains(mFinished.getId()));
+        assertTrue(this.matchService.findMatchesOfUser(j1,"started",pageable).stream().map(m -> m.getId()).toList().contains(mStarted.getId()));
     }
 
     @Test
@@ -315,173 +315,173 @@ public class MatchServiceTests {
     @Test
 	@Transactional
 	void shouldFinishMatchInCooperative() {
-        User winner = mEmpezada.getPlayers().get(0);
-        List<User> losers = new ArrayList<>(mEmpezada.getPlayers()); losers.remove(winner);
-        mEmpezada.setLosers(losers);
-        mEmpezada.setMode(MatchMode.COOPERATIVE);
+        User winner = mStarted.getPlayers().get(0);
+        List<User> losers = new ArrayList<>(mStarted.getPlayers()); losers.remove(winner);
+        mStarted.setLosers(losers);
+        mStarted.setMode(MatchMode.COOPERATIVE);
         List<User> winners = new ArrayList<>(); winners.add(winner);
-        matchService.finishMatch(mEmpezada,winners);
-        assertTrue(mEmpezada.getWinners().size()==2);
-        assertTrue(mEmpezada.getWinners().contains(winner));
-        assertTrue(mEmpezada.getEndDate()!=null);
+        matchService.finishMatch(mStarted,winners);
+        assertTrue(mStarted.getWinners().size()==2);
+        assertTrue(mStarted.getWinners().contains(winner));
+        assertTrue(mStarted.getEndDate()!=null);
     }
 
 
     @Test
 	@Transactional
 	void shouldStartMatch() {
-        mCompleta=matchService.startMatch(mCompleta);
-        assertEquals(mCompleta.getMatchOrder().size(), 6);
-        assertEquals(mCompleta.getRound(), 1);
-        assertTrue(mCompleta.getStartDate()!=null);
+        mComplete=matchService.startMatch(mComplete);
+        assertEquals(mComplete.getMatchOrder().size(), 6);
+        assertEquals(mComplete.getRound(), 1);
+        assertTrue(mComplete.getStartDate()!=null);
 	}
 
     @Test
 	@Transactional
 	void markLoserFromMatch() {
-        User loser = mEmpezada.getMatchOrder().get(0);
-        matchService.markLoserFromMatch(mEmpezada, loser, false);
-        assertTrue(mEmpezada.getLosers().size()==1);
-        matchService.markLoserFromMatch(mEmpezada, loser, false);
-        assertTrue(mEmpezada.getLosers().size()==1);
+        User loser = mStarted.getMatchOrder().get(0);
+        matchService.markLoserFromMatch(mStarted, loser, false);
+        assertTrue(mStarted.getLosers().size()==1);
+        matchService.markLoserFromMatch(mStarted, loser, false);
+        assertTrue(mStarted.getLosers().size()==1);
 
-        User loser2 = mEmpezada.getMatchOrder().get(1);
-        mEmpezada.setMode(MatchMode.COOPERATIVE);
-        matchService.markLoserFromMatch(mEmpezada, loser2, false);
-        assertTrue(mEmpezada.getLosers().size()==2);
+        User loser2 = mStarted.getMatchOrder().get(1);
+        mStarted.setMode(MatchMode.COOPERATIVE);
+        matchService.markLoserFromMatch(mStarted, loser2, false);
+        assertTrue(mStarted.getLosers().size()==2);
 	}
 
     @Test
 	@Transactional
 	void markLoserFromMatchExited() {
-        User loser = mEmpezada.getMatchOrder().get(0);
-        matchService.markLoserFromMatch(mEmpezada, loser, true);
-        assertTrue(mEmpezada.getLosers().size()==1);
-        matchService.markLoserFromMatch(mEmpezada, loser, true);
-        assertTrue(mEmpezada.getLosers().size()==1);
+        User loser = mStarted.getMatchOrder().get(0);
+        matchService.markLoserFromMatch(mStarted, loser, true);
+        assertTrue(mStarted.getLosers().size()==1);
+        matchService.markLoserFromMatch(mStarted, loser, true);
+        assertTrue(mStarted.getLosers().size()==1);
 
-        User loser2 = mEmpezada.getMatchOrder().get(1);
-        mEmpezada.setMode(MatchMode.COOPERATIVE);
-        matchService.markLoserFromMatch(mEmpezada, loser2, true);
-        assertTrue(mEmpezada.getLosers().size()==3);
+        User loser2 = mStarted.getMatchOrder().get(1);
+        mStarted.setMode(MatchMode.COOPERATIVE);
+        matchService.markLoserFromMatch(mStarted, loser2, true);
+        assertTrue(mStarted.getLosers().size()==3);
 	}
 
     @Test
 	@Transactional
 	void checkTimeHasPassed() {
-        mCompleta=matchService.startMatch(mCompleta);
-        User firstPlayer = mCompleta.getMatchOrder().get(0);
-        State statePlayer = stateService.getTurnOfPlayer(mCompleta,firstPlayer);
+        mComplete=matchService.startMatch(mComplete);
+        User firstPlayer = mComplete.getMatchOrder().get(0);
+        State statePlayer = stateService.getTurnOfPlayer(mComplete,firstPlayer);
         statePlayer.setStartTime(LocalDateTime.of(LocalDate.MIN, LocalTime.MIN));
         stateService.saveState(statePlayer);
-        matchService.checkTimeHasPassed(mCompleta);
-        mCompleta=matchService.findMatchById(mCompleta.getId());
-        assertTrue(mCompleta.getLosers().contains(firstPlayer));
-        assertTrue(mCompleta.getTurn().equals(1));
+        matchService.checkTimeHasPassed(mComplete);
+        mComplete=matchService.findMatchById(mComplete.getId());
+        assertTrue(mComplete.getLosers().contains(firstPlayer));
+        assertTrue(mComplete.getTurn().equals(1));
 	}
 
     @Test
 	@Transactional
 	void checkTimeHasBarelyPassed() {
-        mCompleta=matchService.startMatch(mCompleta);
-        User firstPlayer = mCompleta.getMatchOrder().get(0);
-        State statePlayer = stateService.getTurnOfPlayer(mCompleta,firstPlayer);
+        mComplete=matchService.startMatch(mComplete);
+        User firstPlayer = mComplete.getMatchOrder().get(0);
+        State statePlayer = stateService.getTurnOfPlayer(mComplete,firstPlayer);
         statePlayer.setStartTime(LocalDateTime.now().minusSeconds(1));
         stateService.saveState(statePlayer);
-        matchService.checkTimeHasPassed(mCompleta);
-        mCompleta=matchService.findMatchById(mCompleta.getId());
-        assertFalse(mCompleta.getLosers().contains(firstPlayer));
-        assertFalse(mCompleta.getTurn().equals(1));
+        matchService.checkTimeHasPassed(mComplete);
+        mComplete=matchService.findMatchById(mComplete.getId());
+        assertFalse(mComplete.getLosers().contains(firstPlayer));
+        assertFalse(mComplete.getTurn().equals(1));
 	}
 
     @Test
 	@Transactional
 	void shouldCheckGameOver() {
-        User firstPlayer = mEmpezada.getMatchOrder().get(0);
-        matchService.checkGameOver(mEmpezada, null);
-        assertFalse(mEmpezada.getLosers().contains(firstPlayer));
+        User firstPlayer = mStarted.getMatchOrder().get(0);
+        matchService.checkGameOver(mStarted, null);
+        assertFalse(mStarted.getLosers().contains(firstPlayer));
 
-        State statePlayer = stateService.getTurnOfPlayer(mEmpezada,firstPlayer);
+        State statePlayer = stateService.getTurnOfPlayer(mStarted,firstPlayer);
         statePlayer.setEnergyType(EnergyType.BRAKE);
-        matchService.checkGameOver(mEmpezada, List.of(new Card()));
-        assertFalse(mEmpezada.getLosers().contains(firstPlayer));
+        matchService.checkGameOver(mStarted, List.of(new Card()));
+        assertFalse(mStarted.getLosers().contains(firstPlayer));
 
-        mEmpezada.setRound(4);
-        matchService.checkGameOver(mEmpezada, null);
-        assertFalse(mEmpezada.getLosers().contains(firstPlayer));
+        mStarted.setRound(4);
+        matchService.checkGameOver(mStarted, null);
+        assertFalse(mStarted.getLosers().contains(firstPlayer));
 
-        mEmpezada.setMode(MatchMode.COOPERATIVE);
-        matchService.checkGameOver(mEmpezada, null);
-        assertFalse(mEmpezada.getLosers().contains(firstPlayer));
+        mStarted.setMode(MatchMode.COOPERATIVE);
+        matchService.checkGameOver(mStarted, null);
+        assertFalse(mStarted.getLosers().contains(firstPlayer));
 
-        matchService.checkGameOver(mEmpezada, List.of());
-        assertTrue(mEmpezada.getLosers().contains(firstPlayer));
+        matchService.checkGameOver(mStarted, List.of());
+        assertTrue(mStarted.getLosers().contains(firstPlayer));
 	}
 
     @Test
 	@Transactional
 	void shouldCheckFinishMatch() {
-        User loser1 = mEmpezada.getMatchOrder().get(0);
-        User loser2 = mEmpezada.getMatchOrder().get(1);
-        mEmpezada.getLosers().add(loser1);
-        assertFalse(matchService.checkFinishMatch(mEmpezada, mEmpezada.getMatchOrder()));
-        mEmpezada.getLosers().add(loser2);
-        assertTrue(matchService.checkFinishMatch(mEmpezada, mEmpezada.getMatchOrder()));
+        User loser1 = mStarted.getMatchOrder().get(0);
+        User loser2 = mStarted.getMatchOrder().get(1);
+        mStarted.getLosers().add(loser1);
+        assertFalse(matchService.checkFinishMatch(mStarted, mStarted.getMatchOrder()));
+        mStarted.getLosers().add(loser2);
+        assertTrue(matchService.checkFinishMatch(mStarted, mStarted.getMatchOrder()));
 	}
 
     @Test
 	@Transactional
 	void shouldCheckPossiblePositions() {
-        User loser = mTerminada.getLosers().get(0);
-        List<Card> allCardsPlaced = cardRepository.findAllCardsPlacedOfMatch(mTerminada.getId());
-        assertFalse(matchService.checkPossiblePositions(mTerminada,loser,allCardsPlaced,true));
-        User winner = mTerminada.getWinners().get(0);
-        assertTrue(matchService.checkPossiblePositions(mTerminada,winner,allCardsPlaced,true));
+        User loser = mFinished.getLosers().get(0);
+        List<Card> allCardsPlaced = cardRepository.findAllCardsPlacedOfMatch(mFinished.getId());
+        assertFalse(matchService.checkPossiblePositions(mFinished,loser,allCardsPlaced,true));
+        User winner = mFinished.getWinners().get(0);
+        assertTrue(matchService.checkPossiblePositions(mFinished,winner,allCardsPlaced,true));
 	}
 
     @Test
 	@Transactional
 	void shouldCheckPossiblePositionsForCooperative() {
-        User loser = mTerminada.getLosers().get(0);
-        List<Card> allCardsPlaced = cardRepository.findAllCardsPlacedOfMatch(mTerminada.getId());
-        assertFalse(matchService.checkPossiblePositionsForCooperative(mTerminada,loser,allCardsPlaced));
-        User winner = mTerminada.getWinners().get(0);
-        assertTrue(matchService.checkPossiblePositionsForCooperative(mTerminada,winner,allCardsPlaced));
+        User loser = mFinished.getLosers().get(0);
+        List<Card> allCardsPlaced = cardRepository.findAllCardsPlacedOfMatch(mFinished.getId());
+        assertFalse(matchService.checkPossiblePositionsForCooperative(mFinished,loser,allCardsPlaced));
+        User winner = mFinished.getWinners().get(0);
+        assertTrue(matchService.checkPossiblePositionsForCooperative(mFinished,winner,allCardsPlaced));
 	}
 
     @Test
 	@Transactional
 	void shouldCheckUserCanBeInMatch() {
         //Forman parte de la partida
-        matchService.checkUserCanBeInMatch(mEmpezada,mEmpezada.getPlayers().get(0));
+        matchService.checkUserCanBeInMatch(mStarted,mStarted.getPlayers().get(0));
         matchService.checkUserCanBeInMatch(mHidden,mHidden.getPlayers().get(0));
         //Es admin
-        matchService.checkUserCanBeInMatch(mEmpezada,jad);
+        matchService.checkUserCanBeInMatch(mStarted,jad);
         matchService.checkUserCanBeInMatch(mHidden,jad);
         //Le invitaron
         User jp = mHidden.getMatchGuests().get(0);
         matchService.checkUserCanBeInMatch(mHidden,jp);
         //Es amigo de todos
-        User friend = mEmpezada.getPlayers().get(0).getFriends().stream().findFirst().get();
-        matchService.checkUserCanBeInMatch(mEmpezada,friend);
+        User friend = mStarted.getPlayers().get(0).getFriends().stream().findFirst().get();
+        matchService.checkUserCanBeInMatch(mStarted,friend);
         //No puede entrar porque no le invitaron
         assertThrows(AccessDeniedException.class, () -> matchService.checkUserCanBeInMatch(mHidden,j1));
         //No puede entrar porque no es amigo de todos
-        assertThrows(AccessDeniedException.class, () -> matchService.checkUserCanBeInMatch(mEmpezada,jp));
+        assertThrows(AccessDeniedException.class, () -> matchService.checkUserCanBeInMatch(mStarted,jp));
 
 	}
 
     @Test
 	@Transactional
 	void shouldUpdateNewTurn() {
-        matchService.updateNewTurn(mEmpezada);
-        assertTrue(mEmpezada.getTurn().equals(1));
-        mEmpezada.getLosers().add(mEmpezada.getMatchOrder().get(2));
-        matchService.updateNewTurn(mEmpezada);
-        assertTrue(mEmpezada.getRound().equals(3));
-        mEmpezada.getLosers().add(mEmpezada.getMatchOrder().get(1));
-        matchService.updateNewTurn(mEmpezada);
-        assertTrue(mEmpezada.getEndDate()!=null);
+        matchService.updateNewTurn(mStarted);
+        assertTrue(mStarted.getTurn().equals(1));
+        mStarted.getLosers().add(mStarted.getMatchOrder().get(2));
+        matchService.updateNewTurn(mStarted);
+        assertTrue(mStarted.getRound().equals(3));
+        mStarted.getLosers().add(mStarted.getMatchOrder().get(1));
+        matchService.updateNewTurn(mStarted);
+        assertTrue(mStarted.getEndDate()!=null);
     }
 
 }

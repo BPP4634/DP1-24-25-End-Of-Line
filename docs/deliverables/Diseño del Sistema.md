@@ -180,7 +180,7 @@ Aunque difícil la decisión, se optó finalmente por la alternativa b, siendo l
 Como grupo queremos tener en cuenta las búsquedas de partida por parte de los jugadores. Se nos presenta un problema: ¿Al jugador realmente le interesa ver las partidas que están en ejecución?
 Comentamos en su momento esta cuestión y hemos llegado a lo siguiente:
 
-**Alternativa 3.a:** El jugador solo ve las partidas que están ESPERANDO a otros jugadores.
+**Alternativa 3.a:** El jugador solo ve las partidas que están esperando (WAITING) a otros jugadores.
 
 *Ventajas:* 
 

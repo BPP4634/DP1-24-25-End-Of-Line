@@ -123,7 +123,7 @@ class MatchRestController {
         if (!user.equals(actualPlayer)) {
             throw new NotTheUserException(match.getName(), user.getUsername(), actualPlayer.getUsername());
         }
-        if (!match.getStatus().equals(MatchStatus.ESPERANDO)) {
+        if (!match.getStatus().equals(MatchStatus.WAITING)) {
             throw new CannotAddToMatchException(match.getName(), actualPlayer.getUsername(), match.getStatus());
         }
         Match matchUpdated = matchService.addNewPlayer(match, user);
