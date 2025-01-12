@@ -123,7 +123,7 @@ export default function AchievementList() {
                         <tbody>{achievementList}</tbody>
                     </Table>
                 </div>
-                {isAdmin && <Button outline color="success" >
+                {isAdmin && <Button color="success" >
                     <Link
                         to={`/achievements/new`} className="btn sm"
                         style={{ textDecoration: "none"}}>Create achievement</Link>
