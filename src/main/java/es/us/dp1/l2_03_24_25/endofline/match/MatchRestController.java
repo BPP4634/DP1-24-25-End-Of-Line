@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import es.us.dp1.l2_03_24_25.endofline.auth.payload.response.MessageResponse;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.AccessDeniedException;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.CannotAddToMatchException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.InvalidMatchException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.LessThanZeroMatch;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.MoreThanOneMatchException;
@@ -34,15 +35,17 @@ import es.us.dp1.l2_03_24_25.endofline.match.payload.CreateMatch;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
 import es.us.dp1.l2_03_24_25.endofline.user.UserService;
 import es.us.dp1.l2_03_24_25.endofline.util.AuxForPageable;
-import es.us.dp1.l2_03_24_25.endofline.util.RestPreconditions;
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import lombok.extern.slf4j.Slf4j;
 
 @RestController
 @RequestMapping("/api/v1/matches")
 @SecurityRequirement(name = "bearerAuth")
-@Tag(name = "Matches")
+@Slf4j
+@Tag(name = "Matches", description = "Match management API")
 class MatchRestController {
 
     @Autowired
@@ -51,6 +54,9 @@ class MatchRestController {
     @Autowired
     private UserService userService;
 
+    @Operation(
+		summary = "Retrieve a page of matches",
+		description = "Get a page of marches with an optional filter by type.")
     @GetMapping
     public ResponseEntity<Page<LimitedMatchDTO>> findAll(
             @RequestParam(name = "filter", required = false) String filter,
@@ -68,6 +74,9 @@ class MatchRestController {
         return new ResponseEntity<>(res, HttpStatus.OK);
     }
 
+    @Operation(
+		summary = "Retrieve a match by id",
+		description = "Get a match by specifying its id.")
     @GetMapping(value = "/{matchId}")
     public ResponseEntity<MatchDTO> findMatchById(@PathVariable("matchId") Integer matchId) {
         User currentUser = userService.findCurrentUser();
@@ -80,6 +89,9 @@ class MatchRestController {
         return new ResponseEntity<>(m, HttpStatus.OK);
     }
 
+    @Operation(
+		summary = "Retrieve matches of an user",
+		description = "Get matches in which an user has played by specifying their id.")
     @GetMapping(value = "/users/{userId}")
     public ResponseEntity<List<MatchDTO>> findMatchesOfUser(
             @PathVariable("userId") Integer userId,
@@ -95,6 +107,11 @@ class MatchRestController {
         return new ResponseEntity<>(matchesDTO, HttpStatus.OK);
     }
 
+    @Operation(
+		summary = "Add a player to a match",
+		description = "Add an user to a match by specifying their ids. They will not be added if "+
+        "the user logged in is not the same that is being added to the match, "+
+        "the match has reached the maximum of players or has already started.")
     @PostMapping(value = "/{matchId}/users/{userId}")
     @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<LimitedMatchDTO> addNewPlayer(
@@ -106,11 +123,19 @@ class MatchRestController {
         if (!user.equals(actualPlayer)) {
             throw new NotTheUserException(match.getName(), user.getUsername(), actualPlayer.getUsername());
         }
+        if (!match.getStatus().equals(MatchStatus.ESPERANDO)) {
+            throw new CannotAddToMatchException(match.getName(), actualPlayer.getUsername(), match.getStatus());
+        }
         Match matchUpdated = matchService.addNewPlayer(match, user);
         LimitedMatchDTO matchDTO = new LimitedMatchDTO(matchUpdated);
+        log.info(user.getUsername() + " was added to the match " + match.getName());
         return new ResponseEntity<>(matchDTO, HttpStatus.CREATED);
     }
 
+    @Operation(
+		summary = "Starts a match",
+		description = "Starts a match by specifying its id. It can only be started by the creator, and only if "+
+        "it's satisfied the minimum of players and the match hasn't already started.")
     @PatchMapping(value = "/{matchId}/start")
     public ResponseEntity<LimitedMatchDTO> startMatch(@PathVariable("matchId") Integer matchId) {
         Match matchToStart = matchService.findMatchById(matchId);
@@ -121,12 +146,18 @@ class MatchRestController {
             throw new InvalidMatchException("2 players are required to start match");
         } else if (matchToStart.getMode().equals(MatchMode.COOPERATIVE) && matchToStart.getPlayers().size() <= 2) {
             throw new InvalidMatchException("Cooperative match requires more than 2 players to start");
+        } else if (matchToStart.getStartDate()!=null) {
+            throw new InvalidMatchException("The match has already started");
         }
         Match matchStarted = matchService.startMatch(matchToStart);
         LimitedMatchDTO matchDTO = new LimitedMatchDTO(matchStarted);
+        log.info(actualPlayer.getUsername() + " started the match " + matchToStart.getName());
         return new ResponseEntity<>(matchDTO, HttpStatus.OK);
     }
 
+    @Operation(
+		summary = "Creates a match",
+		description = "An user creates a match if they aren't already in a match.")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<LimitedMatchDTO> create(@RequestBody @Valid CreateMatch match) {
@@ -142,17 +173,32 @@ class MatchRestController {
 
         Match m = matchService.initializeMatch(match, creator);
         LimitedMatchDTO mDTO = new LimitedMatchDTO(m);
+        log.info(creator.getUsername() + " started the match " + m.getName());
         return new ResponseEntity<>(mDTO, HttpStatus.CREATED);
     }
 
+    @Operation(
+		summary = "Deletes a match",
+		description = "An user deletes a match by specifying its id. "+
+        "This operation must be performed by a user authenticated as a Admin.")
     @DeleteMapping(value = "/{matchId}")
     public ResponseEntity<MessageResponse> delete(@PathVariable("matchId") Integer id) {
         Match match = matchService.findMatchById(id);
-        RestPreconditions.checkNotNull(match, "Match", "ID", id);
+        User actualPlayer = userService.findCurrentUser();
+        if (!actualPlayer.hasAuthority("ADMIN")) {
+            throw new AccessDeniedException("Only the admin can delete a match!");
+        }
         matchService.deleteMatch(match);
+        log.info(actualPlayer.getUsername() + " deleted the match " + match.getName());
         return new ResponseEntity<>(new MessageResponse("Match deleted!"), HttpStatus.NO_CONTENT);
     }
 
+    @Operation(
+		summary = "Deletes a player from a match",
+		description = "Deletes a player from a match by specifying their ids. "+
+        "If it's performed before the match has started, "+
+        "it can only be done by the creator of the match or the user themselves. "+
+        "Once the match has started, it can only be done by the user themselves")
     @DeleteMapping(value = "/{matchId}/users/{userId}")
     public ResponseEntity<MessageResponse> deletePlayerFromMatch(@PathVariable("matchId") Integer matchId,
             @PathVariable("userId") Integer userId) {
@@ -163,9 +209,20 @@ class MatchRestController {
             throw new LessThanZeroMatch("The players is not in the match");
         }
         matchService.removePlayerFromMatch(match, playerToRemove, actualPlayer);
+        if (actualPlayer.equals(playerToRemove)) {
+            log.info(actualPlayer.getUsername() + " left the match " +match.getName());
+        } else {
+            log.info(actualPlayer.getUsername() + " deleted the player "+playerToRemove.getUsername()+
+                "from the match " + match.getName());
+        }
         return new ResponseEntity<>(new MessageResponse("Player deleted from match!"), HttpStatus.OK);
     }
 
+    @Operation(
+		summary = "Set an user as a spectator of a match",
+		description = "Set an user as a spectator of a match by specifying their ids. "+
+        "The spectator must be an admin, a player of the match, friends with every player of the match "+
+        "(if it's public) or invited to the match (if it's private).")
     @PatchMapping(value = "/{matchId}/spectate/{userId}")
 	@ResponseStatus(HttpStatus.OK)
 	public ResponseEntity<MatchDTO> spectateMatch(
@@ -179,9 +236,10 @@ class MatchRestController {
         currentUser.getAuthority().getAuthority().equals("ADMIN"))) {
 			userService.userSpectateMatch(currentUser, matchId);
 		} else {
-			throw new AccessDeniedException();
+			throw new AccessDeniedException(currentUser.getUsername()+" cannot spectate the match " + match.getName());
 		}
 		MatchDTO matchUpdated = new MatchDTO(match);
+        log.info(currentUser.getUsername() + " spectated the match " + match.getName());
 		return new ResponseEntity<>(matchUpdated, HttpStatus.OK);
 	}
 
