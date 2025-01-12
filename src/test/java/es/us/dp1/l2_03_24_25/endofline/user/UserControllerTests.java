@@ -512,7 +512,7 @@ class UserControllerTests {
 		when(this.userService.findUserById(TEST_USER_ID)).thenReturn(user);
 		when(this.userService.findUserById(sara.getId())).thenReturn(sara);
 
-		mockMvc.perform(put(BASE_URL + "/{userId}/friendrequests/{userToFollowId}", TEST_USER_ID, sara.getId())
+		mockMvc.perform(patch(BASE_URL + "/{userId}/friendrequests/{userToFollowId}", TEST_USER_ID, sara.getId())
 				.with(csrf())).andExpect(status().isForbidden())
 				.andExpect(result -> assertTrue(result.getResolvedException() instanceof AccessDeniedException));
 	}

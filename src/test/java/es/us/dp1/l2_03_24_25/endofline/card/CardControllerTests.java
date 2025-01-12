@@ -219,6 +219,7 @@ public class CardControllerTests {
     @WithMockUser(username = "player1", authorities = "PLAYER")
     public void shouldChangeFirstCards() throws Exception {
         
+        when(us.findCurrentUser()).thenReturn(j5);
         when(ms.findMatchById(anyInt())).thenReturn(m);
         when(us.findUserById(anyInt())).thenReturn(j5);
         when(cs.getAllCardsOfPlayer(m, j5, false)).thenReturn(List.of(c2,c3));

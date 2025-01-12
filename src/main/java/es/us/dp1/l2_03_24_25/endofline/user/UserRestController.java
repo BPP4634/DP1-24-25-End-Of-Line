@@ -78,7 +78,7 @@ class UserRestController {
 		} else if (currentUser.hasAuthority(ADMIN)) {
 			res = userService.findAllByPage(pageable);
 		} else {
-			throw new AccessDeniedException(currentUser.getUsername() + " cannot retrive users information");
+			throw new AccessDeniedException(currentUser.getUsername() + " cannot retrieve users information");
 		}
 		return new ResponseEntity<>(res, HttpStatus.OK);
 	}
@@ -95,7 +95,7 @@ class UserRestController {
 		User currentUser = userService.findCurrentUser();
 		User user = userService.findUserById(userId);
 		if (!currentUser.getId().equals(userId)) {
-			throw new AccessDeniedException(currentUser.getUsername() + " cannot retrive friends of " + user.getUsername());
+			throw new AccessDeniedException(currentUser.getUsername() + " cannot retrieve friends of " + user.getUsername());
 		}
 		Page<User> users;
 		if (online == null) {
@@ -140,7 +140,7 @@ class UserRestController {
 	}
 
 	@Operation(
-		summary = "Retrive a user by id",
+		summary = "Retrieve a user by id",
 		description = "Get a user by specifying their id")
 	@GetMapping(value = "{id}")
 	public ResponseEntity<UserDTO> findById(@PathVariable("id") Integer id) {
