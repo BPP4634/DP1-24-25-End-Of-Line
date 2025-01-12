@@ -31,7 +31,7 @@ function AppNavbar() {
             fetch(
                 `/api/v1/auth/logout/${userJWT.id}`,
                 {
-                    method: "PUT",
+                    method: "PATCH",
                     headers: {
                         Authorization: `Bearer ${jwt}`,
                         Accept: "application/json",

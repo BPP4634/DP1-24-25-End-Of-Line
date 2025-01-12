@@ -86,13 +86,11 @@ public class CommentControllerTests {
         u1 = new User();
         u1.setId(30);
         u1.setUsername("player1");
-        u1.setAuthority(null);
         u1.setAuthority(auth);
 
         u2 = new User();
         u2.setId(31);
         u2.setUsername("player2");
-        u2.setAuthority(null);
         u2.setAuthority(auth);
 
         m1 = new Match();
@@ -149,10 +147,10 @@ public class CommentControllerTests {
     }
 
     @Test
-    @WithMockUser(username = "player1", authorities = { "PLAYER" })
+    @WithMockUser(username = "player2", authorities = { "PLAYER" })
     public void shouldNotAddComment() throws Exception {
         when(us.findCurrentUser()).thenReturn(u1);
-        when(us.findUserById(u1.getId())).thenReturn(u1);
+        when(us.findUserById(u2.getId())).thenReturn(u2);
         when(ms.findMatchById(m1.getId())).thenReturn(m1);
         doNothing().when(ms).checkUserCanBeInMatch(m1, u1);
         when(cs.addComment(any(), any(), any())).thenReturn(c1);

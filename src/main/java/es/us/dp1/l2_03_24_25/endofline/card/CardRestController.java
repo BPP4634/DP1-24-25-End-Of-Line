@@ -41,7 +41,7 @@ public class CardRestController {
     private UserService userService;
 
     // Formato de ejemplo: localhost:8000/api/v1/cards/matches/200?placed=true&orderBy=placedDate
-    @Operation(summary = "Retrive a list of cards by matchId",
+    @Operation(summary = "Retrieve a list of cards by matchId",
     description = "Get all cards in match with the option to order by "+
             " a parameter and filter by those which are placed." +
             "This operation must be performed by a match player, an admin user, " +
@@ -60,7 +60,7 @@ public class CardRestController {
     }
 
     // Formato de ejemplo: localhost:8000/api/v1/cards/matches/200/users/12?placed=false&orderBy=placedDate
-    @Operation(summary = "Retrive a list of cards by matchId and userId",
+    @Operation(summary = "Retrieve a list of cards by matchId and userId",
     description = "Get all cards of a player in match with the option to order by "+
             " a parameter and filter by those which are placed." +
             "This operation must be performed by a match player, an admin user, " +

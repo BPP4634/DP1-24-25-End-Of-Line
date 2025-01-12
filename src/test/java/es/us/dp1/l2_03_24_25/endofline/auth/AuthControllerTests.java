@@ -6,8 +6,8 @@ import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -102,11 +102,11 @@ class AuthControllerTests {
 
 		u1 = new User();
 		u1.setId(100);
-		u1.setUsername("player100");
+		u1.setUsername("owner");
 
 		u2 = new User();
 		u2.setId(101);
-		u2.setUsername("player101");
+		u2.setUsername("player");
 	}
 
 	@Test
@@ -116,6 +116,7 @@ class AuthControllerTests {
 		when(this.jwtUtils.generateJwtToken(any(Authentication.class))).thenReturn(token);
 		when(this.authenticationManager.authenticate(any(UsernamePasswordAuthenticationToken.class))).thenReturn(auth);
 		Mockito.doReturn(userDetails).when(auth).getPrincipal();
+		when(this.userService.findUserByUsername(userDetails.getUsername())).thenReturn(u1);
 
 		mockMvc.perform(post(BASE_URL + "/signin").with(csrf()).contentType(MediaType.APPLICATION_JSON)
 				.content(objectMapper.writeValueAsString(loginRequest))).andExpect(status().isOk())
@@ -165,7 +166,7 @@ class AuthControllerTests {
 		when(this.userService.findCurrentUser()).thenReturn(u1);
 		when(this.userService.findUserById(u1.getId())).thenReturn(u1);
 
-		mockMvc.perform(put(BASE_URL + "/logout/{userId}", u1.getId())
+		mockMvc.perform(patch(BASE_URL + "/logout/{userId}", u1.getId())
 				.with(csrf())).andExpect(status().isOk())
 				.andExpect(jsonPath("$.message").value("User logged out successfully"));
 	}
@@ -175,7 +176,7 @@ class AuthControllerTests {
 		when(this.userService.findCurrentUser()).thenReturn(u2);
 		when(this.userService.findUserById(u1.getId())).thenReturn(u1);
 
-		mockMvc.perform(put(BASE_URL + "/logout/{userId}", u1.getId())
+		mockMvc.perform(patch(BASE_URL + "/logout/{userId}", u1.getId())
 				.with(csrf())).andExpect(status().isForbidden())
 				.andExpect(result -> assertTrue(result.getResolvedException() instanceof AccessDeniedException));
 	}
