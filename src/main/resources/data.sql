@@ -45,28 +45,28 @@ INSERT INTO appusers_friends(user_id,friends_id) VALUES (29,31), (31,29),
 INSERT INTO appusers_friend_requests(user_id,friend_requests_id) VALUES (14,19), (19,14);
 
 --TODO: inventar nombres
-INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (1,'Experiencia basica','Juega 10 partidas o mas',10.0,'https://cdn-icons-png.flaticon.com/512/5243/5243423.png','GAMES_PLAYED');
-INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (2,'Explorador','Juega 25 partidas o mas',25.0,'https://cdn-icons-png.flaticon.com/512/603/603855.png','GAMES_PLAYED');
-INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (3,'Amateur','Juega 50 partidas o mas',25.0,'https://cdn-icons-png.flaticon.com/256/3/3729.png','GAMES_PLAYED');
-INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (4,'El as del juego','Gana 1 partida',1.0,'https://cdn-icons-png.flaticon.com/256/12425/12425552.png','VICTORIES');
-INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (5,'El rey del tablero','Gana 5 partidas',5.0,'https://cdn-icons-png.flaticon.com/256/5093/5093939.png','VICTORIES');
-INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (6,'Profesional','Gana 10 partidas',10.0,'https://cdn-icons-png.flaticon.com/256/686/686589.png','VICTORIES');
-INSERT INTO achievements(id,name,description,threshold,metric) VALUES (7,'Experto','Gana 20 partidas o mas',20.0,'VICTORIES');
-INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (8,'Jugador casual','Juega un total de 30 minutos',1800.0,'https://cdn-icons-png.flaticon.com/256/4961/4961762.png','TOTAL_PLAY_TIME');
-INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (9,'Jugador experimentado','Juega un total de 1 hora',3600.0,'https://cdn-icons-png.flaticon.com/256/190/190442.png','TOTAL_PLAY_TIME');
-INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (10,'Demasiado tiempo libre','Juega un total de 2 horas',7200.0,'https://cdn-icons-png.flaticon.com/128/6335/6335657.png','TOTAL_PLAY_TIME');
-INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (11,'Date prisa','Termina una partida en menos de 5 minutos',300.0,'https://cdn-icons-png.flaticon.com/256/284/284905.png','IN_GAME');
-INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (12,'Cuanto antes, mejor','Termina una partida en menos de 3 minutos',180.0,'https://cdn-icons-png.flaticon.com/256/55/55240.png','IN_GAME');
-INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (13,'Gotta go fast!','Termina una partida en menos de 1 minutos',60.0,'https://cdn-icons-png.flaticon.com/256/11104/11104141.png','IN_GAME');
-INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (14,'Espectador','Entra en 1 partida como espectador',1.0,'https://cdn-icons-png.flaticon.com/256/3418/3418886.png','SPECTATOR');
-INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (15,'Visualizando partidas','Entra en 5 partidas como espectador',5.0,'https://cdn-icons-png.flaticon.com/256/4460/4460525.png','SPECTATOR');
-INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (16,'El ojo que todo lo ve','Entra en 10 partidas como espectador',10.0,'https://cdn-icons-png.flaticon.com/256/17727/17727734.png','SPECTATOR');
-INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (17,'Rompiendo las reglas','Gasta 1 punto de energia',10.0,'https://cdn-icons-png.flaticon.com/256/4796/4796520.png','ENERGY_USED');
-INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (18,'Haciendo magia','Gasta 5 puntos de energia',10.0,'https://cdn-icons-png.flaticon.com/256/2919/2919803.png','ENERGY_USED');
-INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (19,'Its Super Effective!','Gasta 10 puntos de energia',10.0,'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTE972QxNYJ1htz45hUPn79zICQlD9XZvptFw&s','ENERGY_USED');
-INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (20,'Placeholders','Coloca 10 cartas',10.0,'https://cdn-icons-png.flaticon.com/256/9590/9590094.png','CARDS_PLACED');
-INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (21,'Creando lineas','Coloca 50 cartas',50.0,'https://cdn-icons-png.flaticon.com/256/4207/4207230.png','CARDS_PLACED');
-INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (22,'Llenando el tablero','Coloca 100 cartas',100.0,'https://cdn-icons-png.flaticon.com/256/107/107617.png','CARDS_PLACED');
+INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (1,'Basic experience','Play 10 matches or more',10.0,'https://cdn-icons-png.flaticon.com/512/5243/5243423.png','GAMES_PLAYED');
+INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (2,'Explorer','Play 25 matches or more',25.0,'https://cdn-icons-png.flaticon.com/512/603/603855.png','GAMES_PLAYED');
+INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (3,'Amateur','Play 50 matches or more',50.0,'https://cdn-icons-png.flaticon.com/256/3/3729.png','GAMES_PLAYED');
+INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (4,'An ace at games','Win 1 match or more',1.0,'https://cdn-icons-png.flaticon.com/256/12425/12425552.png','VICTORIES');
+INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (5,'King of the board','Win 5 match or more',5.0,'https://cdn-icons-png.flaticon.com/256/5093/5093939.png','VICTORIES');
+INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (6,'Professional','Win 10 match or more',10.0,'https://cdn-icons-png.flaticon.com/256/686/686589.png','VICTORIES');
+INSERT INTO achievements(id,name,description,threshold,metric) VALUES (7,'Expert','Win 20 match or more',20.0,'VICTORIES');
+INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (8,'Casual player','Play a total of 30 minutes',1800.0,'https://cdn-icons-png.flaticon.com/256/4961/4961762.png','TOTAL_PLAY_TIME');
+INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (9,'Experienced player','Play a total of 1 hour',3600.0,'https://cdn-icons-png.flaticon.com/256/190/190442.png','TOTAL_PLAY_TIME');
+INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (10,'Too much free time','Play a total of 2 hours',7200.0,'https://cdn-icons-png.flaticon.com/128/6335/6335657.png','TOTAL_PLAY_TIME');
+INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (11,'Hurry up!','Finish a match in less than 5 minutes',300.0,'https://cdn-icons-png.flaticon.com/256/284/284905.png','IN_GAME');
+INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (12,'The sooner, the better','Finish a match in less than 3 minutes',180.0,'https://cdn-icons-png.flaticon.com/256/55/55240.png','IN_GAME');
+INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (13,'Gotta go fast!','Finish a match in less than 1 minute',60.0,'https://cdn-icons-png.flaticon.com/256/11104/11104141.png','IN_GAME');
+INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (14,'Spectator','Espectate 1 match',1.0,'https://cdn-icons-png.flaticon.com/256/3418/3418886.png','SPECTATOR');
+INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (15,'Stalking matches','Espectate 5 matches',5.0,'https://cdn-icons-png.flaticon.com/256/4460/4460525.png','SPECTATOR');
+INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (16,'The All-Seeing Eye','Espectate 10 matches',10.0,'https://cdn-icons-png.flaticon.com/256/17727/17727734.png','SPECTATOR');
+INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (17,'Breaking the law','Use 1 energy point',1.0,'https://cdn-icons-png.flaticon.com/256/4796/4796520.png','ENERGY_USED');
+INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (18,'Performing magic','Use 5 energy points',5.0,'https://cdn-icons-png.flaticon.com/256/2919/2919803.png','ENERGY_USED');
+INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (19,'Its Super Effective!','Use 10 energy points',10.0,'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTE972QxNYJ1htz45hUPn79zICQlD9XZvptFw&s','ENERGY_USED');
+INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (20,'Placeholders','Place 10 cards',10.0,'https://cdn-icons-png.flaticon.com/256/9590/9590094.png','CARDS_PLACED');
+INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (21,'Creating lines','Place 50 cards',50.0,'https://cdn-icons-png.flaticon.com/256/4207/4207230.png','CARDS_PLACED');
+INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (22,'Filling the board','Place 100 cards',100.0,'https://cdn-icons-png.flaticon.com/256/107/107617.png','CARDS_PLACED');
 
 INSERT INTO matches(id,creator_id,max_players,end_date,start_date,name,mode,round,turn)
     VALUES (1,4,3,null,curdate()+curtime(),'Started match','BATTLEROYALE',2,0);

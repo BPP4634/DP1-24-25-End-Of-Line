@@ -23,9 +23,11 @@ export default function AchievementEdit() {
   const navigate = useNavigate()
 
   useEffect(() => {
-    getAchievementInfo(id)
+    if (!isCreating) {
+      getAchievementInfo(id)
       .then((a) => setAchievement(a))
       .catch((errMsg) => { setMessage(errMsg); setIsErrorVisible(true) })
+    }
   }, [])
   const errorModal = getErrorModal(setIsErrorVisible, isErrorVisible, message);
 

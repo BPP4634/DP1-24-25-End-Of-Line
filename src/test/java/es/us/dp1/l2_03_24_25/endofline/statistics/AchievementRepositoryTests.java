@@ -24,8 +24,8 @@ public class AchievementRepositoryTests {
     void setup() {
         a1 = new Achievement();
         a1.setId(1);
-        a1.setName("Experiencia basica");
-        a1.setDescription("Juega 10 partidas o mas");
+        a1.setName("Basic experience");
+        a1.setDescription("Play 10 matches or more");
         a1.setThreshold(10.0);
         a1.setMetric(Metric.GAMES_PLAYED);
 
