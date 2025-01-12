@@ -7,7 +7,7 @@
 Nuestro juego End of Line es un gran pasatiempo para el entretenimiento de 1 o más personas. Pueden jugar de 1 a 8 jugadores para ser exactos, y dependiendo de esto tendrá una duración u otra: cuantos menos jugadores menos será el tiempo de juego, especulamos que aproximadamente sea la partida de 4 a 5 minutos si son 2 personas, y aumenta más o menos de 1 a 2 minutos su duración por cada persona que se vaya sumando.
 Este juego es una competición entre jugadores constante, cada uno estará intentando bloquear el camino de otro mientras que vigila que cualquier otro no le esté tratando de bloquear al mismo tiempo. La partida finalmente acabará cuando haya una sola línea sin ser cerrada en pie (o se acabe el tablero en caso de jugar en solitario), el cual será el ganador de la partida.
 
-[Enlace al vídeo de explicación de las reglas del juego / partida jugada por el grupo]([http://youtube.com](https://youtu.be/hSw0Kfh81pg?si=Gb7KEmOeEQ9k8RRy))
+[Enlace al vídeo de explicación de las reglas del juego / partida jugada por el grupo](https://youtu.be/hSw0Kfh81pg?si=Gb7KEmOeEQ9k8RRy)
 
 
 ## Tipos de Usuarios / Roles
@@ -103,8 +103,8 @@ A continuación se definen  todas las historias de usuario a implementar:
 ### HU-(ISSUE#204): Enviar solicitud de amistad ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/204))
 | Como jugador quiero enviar una solicitud de amistad a otro jugador para hacernos amigos. |  
 |-----|  
-| ![Mandar invitación de amistad drawio (3)](https://i.imgur.com/LO9C203.jpeg) |  
-| Como jugador tendré acceso a una sección donde poder mandar solicitudes de amistad a otros jugadores. Una vez que esa solicitud haya sido enviada, aparecerá como solicitud enviada. |
+| ![Mandar invitación de amistad drawio (3)](https://imgur.com/Pjy8oxQ.jpeg) |  
+| Como jugador tendré acceso a una sección donde poder mandar solicitudes de amistad a otros jugadores. Una vez escriba el nombre del jugador al que quiero enviar una solicitud, el usuario hará click en el botón de enviar para que la solicitud le llegué al jugador determinado. |
 
 ### HU-(ISSUE#205): Gestionar invitaciones de amistad ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/205))
 | Como jugador podré gestionar las invitaciones de amistad para aceptar o denegar estas solicitudes. |  
@@ -154,6 +154,12 @@ A continuación se definen  todas las historias de usuario a implementar:
 | ![Visualizar partidas](https://i.imgur.com/psmoyrih.jpeg) |  
 | Como jugador quiero poder unirme como espectador a aquellas partidas a las que he sido invitado, aquellas partidas públicas en las que todos los jugadores sean mis amigos, o aquellas partidas en las que he perdido pero siguen en curso. |
 
+### HU-(ISSUE#304): Enviar invitaciones a partidas privadas ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/304))
+| Como jugador, podré enviar invitaciones a mis amigos para crear partidas privadas |  
+|-----|  
+| ![Invitaciones a partidas](https://imgur.com/mWp9lUh.jpeg) |  
+| Como jugador quiero poder crear partidas privadas para que solo pueda jugar con los amigos que seleccione. Esta funcionalidad se implementará en el formulario de creación de partidas, de tal forma que la partida será privada si se eligen amigos en la lista de invitaciones. Para ello, habrá un cuadro en que se desplegará la lista de amigos del usuario actual para que este eliga a quienes quiere invitar a la partida. Solo los amigos invitados podrán acceder a la partida como jugadores, si esta no ha empezado, o como espectadores, si la partida ya ha comenzado. |
+
 ### HU-(ISSUE#276): Chatear en la partida ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/276))
 | Como jugador podré hablar con mis oponentes |  
 |-----|  
@@ -200,7 +206,13 @@ A continuación se definen  todas las historias de usuario a implementar:
 | Como administrador quiero poder gestionar a todos los usuarios |  
 |-----|  
 | ![Administrar partida](https://i.imgur.com/MQimyokh.jpeg) |  
-| Como administrador quiero poder añadir, editar y borrar perfiles de mi sistema. |
+| Como administrador quiero poder consultar, añadir, editar y borrar perfiles de mi sistema. |
+
+### HU-(ISSUE#305): Registrar usuario ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/305))
+| Como jugador quiero poder registrarme en el sistema |  
+|-----|  
+| ![Registrar usuario](https://imgur.com/DoHL7hk.jpeg) |  
+| Como jugador quiero poder registrarme como usuario para poder acceder a la aplicación. |
 
 ### HU-(ISSUE#286): Iniciar sesión ([Enlace a la Issue asociada a la historia de usuario](https://github.com/gii-is-DP1/DP1-2024-2025--l2-03/issues/286))
 | Como jugador quiero poder iniciar sesión |  
