@@ -115,7 +115,7 @@ public class CardRepositoryTests {
 
     @Test
     public void shouldFindNumberOfCardsNotPlacedOfPlayer() {
-        assertEquals(this.cardRepository.findNumberOfCardsNotPlacedOfPlayer(m1.getId(), u1.getId()), 2);
+        assertEquals(2, this.cardRepository.findNumberOfCardsNotPlacedOfPlayer(m1.getId(), u1.getId()));
     }
 
 }

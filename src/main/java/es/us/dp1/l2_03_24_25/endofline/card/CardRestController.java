@@ -93,7 +93,8 @@ public class CardRestController {
         if (userId.equals(currentUser.getId())) {
             cardService.changeFirstCards(match, user);
         } else {
-            throw new AccessDeniedException(currentUser.getUsername()+" cannot change first cards of "+user.getUsername() + ", in "+ match.getName() + " match");
+            throw new AccessDeniedException(currentUser.getUsername() + 
+            " cannot change first cards of " + user.getUsername() + ", in "+ match.getName() + " match");
         }
         List<Card> newCards = cardService.getAllCardsOfPlayer(match, user, false);
         List<CardResponseDTO> cardResponseDTOs = newCards.stream().map(c -> new CardResponseDTO(c)).toList();

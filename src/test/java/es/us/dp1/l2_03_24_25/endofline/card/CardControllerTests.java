@@ -14,6 +14,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -27,6 +28,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import es.us.dp1.l2_03_24_25.endofline.exceptions.AccessDeniedException;
 import es.us.dp1.l2_03_24_25.endofline.match.Match;
 import es.us.dp1.l2_03_24_25.endofline.match.MatchMode;
 import es.us.dp1.l2_03_24_25.endofline.match.MatchService;
@@ -226,6 +228,19 @@ public class CardControllerTests {
 
         mockMvc.perform(put(BASE_URL + "/matches/" + m.getId() + "/users/" + j5.getId()).with(csrf()))
         .andExpect(status().isOk()).andExpect(content().string(objectMapper.writeValueAsString(List.of(new CardResponseDTO(c2), new CardResponseDTO(c3)))));
+    }
+
+    @Test
+    @WithMockUser(username = "player1", authorities = "PLAYER")
+    public void shouldNotChangeFirstCardsOfOtherUser() throws Exception {
+        
+        when(us.findCurrentUser()).thenReturn(j5);
+        when(ms.findMatchById(anyInt())).thenReturn(m);
+        when(us.findUserById(anyInt())).thenReturn(j1);
+
+        mockMvc.perform(put(BASE_URL + "/matches/" + m.getId() + "/users/" + j1.getId()).with(csrf()))
+                .andExpect(status().isForbidden())
+				.andExpect(result -> assertTrue(result.getResolvedException() instanceof AccessDeniedException));
     }
 
     @Test
