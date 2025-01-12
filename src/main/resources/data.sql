@@ -69,16 +69,16 @@ INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUE
 INSERT INTO achievements(id,name,description,threshold,badge_image,metric) VALUES (22,'Llenando el tablero','Coloca 100 cartas',100.0,'https://cdn-icons-png.flaticon.com/256/107/107617.png','CARDS_PLACED');
 
 INSERT INTO matches(id,creator_id,max_players,end_date,start_date,name,mode,round,turn)
-    VALUES (1,4,3,null,curdate()+curtime(),'Partida empezada','BATTLEROYALE',2,0);
+    VALUES (1,4,3,null,curdate()+curtime(),'Started match','BATTLEROYALE',2,0);
 
 INSERT INTO matches(id,creator_id,max_players,end_date,start_date,name,mode,round,turn)
-    VALUES (2,6,8,null, null,'Partida esperando','COOPERATIVE',0,0);
+    VALUES (2,6,8,null, null,'Match waiting','COOPERATIVE',0,0);
 
 INSERT INTO matches(id,creator_id,max_players,end_date,start_date,name,mode,round,turn)
-    VALUES (3,21,6,null, null,'Partida completa esperando','COOPERATIVE',0,0);
+    VALUES (3,21,6,null, null,'Match complete waiting','COOPERATIVE',0,0);
 
 INSERT INTO matches(id,creator_id,max_players,end_date,start_date,name,mode,round,turn)
-    VALUES (4,34,4,null,null,'Partida cooperativo esperando','COOPERATIVE',0,0);
+    VALUES (4,34,4,null,null,'Match cooperative waiting','COOPERATIVE',0,0);
 
 INSERT INTO matches(id,creator_id,max_players,end_date,start_date,name,mode,round,turn)
     VALUES (5,27,4,null,null,'Feel free to join!','BATTLEROYALE',0,0);

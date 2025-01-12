@@ -5,7 +5,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -97,7 +96,7 @@ public class PrivateMatchE2ETest {
         u2 = userRepository.findByUsername(loginRequest2.getUsername()).get();
 
         // El usuario josmorcor3 acepta la petición de amistad de cks4123
-        mockMvc.perform(put(BASE_URL + "/users/" + u1.getId() + "/friendrequests/" + u2.getId())
+        mockMvc.perform(patch(BASE_URL + "/users/" + u1.getId() + "/friendrequests/" + u2.getId())
                 .with(csrf())).andExpect(status().isOk())
                 .andExpect(jsonPath("$.friends").value("cks4123"));
 
@@ -157,7 +156,7 @@ public class PrivateMatchE2ETest {
                 "/start").with(csrf())
                 .contentType(MediaType.APPLICATION_JSON)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Partida E2E"))
-                .andExpect(jsonPath("$.status").value("EMPEZADO"));
+                .andExpect(jsonPath("$.status").value("STARTED"));
 
         assertTrue(matchRepository.findById(match.getId()).get().getStartDate() != null);
 

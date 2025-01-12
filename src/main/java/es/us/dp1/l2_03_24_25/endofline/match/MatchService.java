@@ -68,7 +68,7 @@ public class MatchService {
         } else if (filter.equals("active")) {
             matches = matchRepository.findByEndDateIsNull(currentUser, pageable, currentUser.getAuthority().getId());
         } else if (filter.equals("joinable")) {
-            matches = matchRepository.findByStatusEsperando(currentUser, pageable);
+            matches = matchRepository.findByStatusWaiting(currentUser, pageable);
         } else if (filter.equals("invitations")) {
             matches = matchRepository.findInvitations(currentUser, pageable);
         } else if (filter.equals("watchable")) {
@@ -135,7 +135,7 @@ public class MatchService {
     public void removePlayerFromMatch(Match match, User playerToRemove, User actualPlayer) {
         Boolean playerHasPrivileges = actualPlayer.equals(playerToRemove)
                 || match.getCreator().equals(actualPlayer);
-        Boolean partidaEmpezada = match.getStatus().equals(MatchStatus.EMPEZADO);
+        Boolean partidaEmpezada = match.getStatus().equals(MatchStatus.STARTED);
         Boolean partidaNoPuedeContinuar = match.getCreator().equals(playerToRemove);
         if (playerHasPrivileges && !partidaEmpezada) {
             match.getPlayers().remove(playerToRemove);

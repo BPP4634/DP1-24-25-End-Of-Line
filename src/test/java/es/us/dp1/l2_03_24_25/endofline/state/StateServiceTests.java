@@ -103,9 +103,7 @@ public class StateServiceTests {
     void shouldNotGetTurnOfPlayer() {
         User anotherUser = new User();
         anotherUser.setId(99);
-
-        State state = stateService.getTurnOfPlayer(m, anotherUser);
-        assertNull(state);
+        assertThrows(ResourceNotFoundException.class, () ->stateService.getTurnOfPlayer(m, anotherUser));
     }
 
     @Test

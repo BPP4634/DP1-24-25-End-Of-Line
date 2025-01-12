@@ -66,14 +66,14 @@ public class Match extends NamedEntity {
     public MatchStatus getStatus() {
         MatchStatus result = null;
         if (this.endDate != null) {
-            result = MatchStatus.TERMINADO;
+            result = MatchStatus.FINISHED;
         } else if (this.startDate != null) {
-            result = MatchStatus.EMPEZADO;
+            result = MatchStatus.STARTED;
         } else {
             if (this.players != null && this.players.size() == this.maxPlayers) {
-                result = MatchStatus.COMPLETO;
+                result = MatchStatus.COMPLETE;
             } else {
-                result = MatchStatus.ESPERANDO;
+                result = MatchStatus.WAITING;
             }
         }
         return result;
