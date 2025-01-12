@@ -33,6 +33,9 @@ import es.us.dp1.l2_03_24_25.endofline.statistic.Achievement;
 import es.us.dp1.l2_03_24_25.endofline.statistic.AchievementRestController;
 import es.us.dp1.l2_03_24_25.endofline.statistic.AchievementService;
 import es.us.dp1.l2_03_24_25.endofline.statistic.Metric;
+import es.us.dp1.l2_03_24_25.endofline.user.Authorities;
+import es.us.dp1.l2_03_24_25.endofline.user.User;
+import es.us.dp1.l2_03_24_25.endofline.user.UserService;
 
 @WebMvcTest(controllers = AchievementRestController.class, excludeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = WebSecurityConfigurer.class), excludeAutoConfiguration = SecurityConfiguration.class)
 public class AchievementControllerTests {
@@ -52,7 +55,14 @@ public class AchievementControllerTests {
     @MockBean
     private AchievementService achievementService;
 
+	@MockBean
+    private UserService userService;
+
     private Achievement a1, a2;
+
+	private User user, userNotAdmin;
+
+	private Authorities admin, notAdmin;
 
     @BeforeEach
     void setup() {
@@ -69,6 +79,19 @@ public class AchievementControllerTests {
         a2.setDescription("Para wey");
         a2.setThreshold(100.0);
         a2.setMetric(Metric.GAMES_PLAYED);
+
+		admin = new Authorities();
+		admin.setAuthority("ADMIN");
+
+		notAdmin = new Authorities();
+		notAdmin.setAuthority("PLAYER");
+
+		user = new User();
+		user.setAuthority(admin);
+		user.setUsername("admin");
+		userNotAdmin = new User();
+		userNotAdmin.setAuthority(notAdmin);
+		userNotAdmin.setUsername("not admin");
     }
 
     @Test
@@ -101,13 +124,24 @@ public class AchievementControllerTests {
     @Test
 	@WithMockUser(value = "admin1", authorities = { "ADMIN" })
 	void shouldCreateAchievement() throws Exception {
+		when(userService.findCurrentUser()).thenReturn(user);
 		mockMvc.perform(post(BASE_URL).with(csrf()).contentType(MediaType.APPLICATION_JSON)
 				.content(objectMapper.writeValueAsString(a2))).andExpect(status().isCreated());
+	}
+
+	@Test
+	@WithMockUser(value = "bpp4634")
+	void shouldNotCreateAchievement() throws Exception {
+		when(userService.findCurrentUser()).thenReturn(userNotAdmin);
+		mockMvc.perform(post(BASE_URL).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+				.content(objectMapper.writeValueAsString(a2))).andExpect(status().isForbidden());
 	}
 
     @Test
 	@WithMockUser(value = "admin1", authorities = { "ADMIN" })
 	void shouldUpdateAchievement() throws Exception {
+		when(userService.findCurrentUser()).thenReturn(user);
+		
 		a1.setName("UPDATED");
 		a1.setDescription("CHANGED");
 
@@ -116,6 +150,21 @@ public class AchievementControllerTests {
 
 		mockMvc.perform(put(BASE_URL + "/{id}", a1.getId()).with(csrf()).contentType(MediaType.APPLICATION_JSON)
 				.content(objectMapper.writeValueAsString(a1))).andExpect(status().isNoContent());
+	}
+
+	@Test
+	@WithMockUser(value = "bpp4634")
+	void shouldNotUpdateAchievement() throws Exception {
+		when(userService.findCurrentUser()).thenReturn(userNotAdmin);
+		
+		a1.setName("UPDATED");
+		a1.setDescription("CHANGED");
+
+		when(this.achievementService.getAchievementById(a1.getId())).thenReturn(a1);
+		when(this.achievementService.saveAchievement(any(Achievement.class))).thenReturn(a1);
+
+		mockMvc.perform(put(BASE_URL + "/{id}", a1.getId()).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+				.content(objectMapper.writeValueAsString(a1))).andExpect(status().isForbidden());
 	}
 
     @Test
@@ -134,9 +183,22 @@ public class AchievementControllerTests {
     @Test
 	@WithMockUser(value = "admin1", authorities = { "ADMIN" })
 	void shouldDeleteAchievement() throws Exception {
+		when(userService.findCurrentUser()).thenReturn(user);
+
 		when(this.achievementService.getAchievementById(a2.getId())).thenReturn(a2);
 		doNothing().when(this.achievementService).deleteAchievementById(a2.getId());
 
 		mockMvc.perform(delete(BASE_URL + "/{id}", a2.getId()).with(csrf())).andExpect(status().isNoContent());
+    }
+
+	@Test
+	@WithMockUser(value = "bpp4634")
+	void shouldNotDeleteAchievement() throws Exception {
+		when(userService.findCurrentUser()).thenReturn(userNotAdmin);
+
+		when(this.achievementService.getAchievementById(a2.getId())).thenReturn(a2);
+		doNothing().when(this.achievementService).deleteAchievementById(a2.getId());
+
+		mockMvc.perform(delete(BASE_URL + "/{id}", a2.getId()).with(csrf())).andExpect(status().isForbidden());
     }
 }

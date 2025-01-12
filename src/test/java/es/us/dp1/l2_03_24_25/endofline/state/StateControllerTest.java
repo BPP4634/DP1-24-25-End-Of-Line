@@ -149,10 +149,12 @@ public class StateControllerTest {
     }
     
     @Test
-    @WithMockUser(value = "admin1", authorities = { "ADMIN" })
+    @WithMockUser(value = "bpp4634")
     void shouldNotFindStateOfPlayerInMatch() throws Exception {
-        when(this.stateService.getTurnOfPlayer(m2,j6)).thenThrow(ResourceNotFoundException.class);
-		mockMvc.perform(get(BASE_URL + "/matches/"+m1.getId()+"/users/"+j6.getId())).andExpect(status().isNotFound());
+        when(matchService.findMatchById(1)).thenReturn(m1);
+        when(userService.findUserById(4)).thenReturn(j1);
+        when(stateService.getTurnOfPlayer(m1, j1)).thenThrow(ResourceNotFoundException.class);
+		mockMvc.perform(get(BASE_URL + "/matches/{matchId}/users/{userId}",1,4)).andExpect(status().isNotFound());
     }
     
     @Test
