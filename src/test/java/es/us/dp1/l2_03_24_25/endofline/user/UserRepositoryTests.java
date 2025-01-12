@@ -139,7 +139,7 @@ public class UserRepositoryTests {
 
     @Test
     void shouldFindUserByUsername() {
-        assertEquals(this.userRepository.findByUsername(j1.getUsername()).get().getId(), j1.getId());
+        assertEquals(j1.getId(), this.userRepository.findByUsername(j1.getUsername()).get().getId());
     }
 
     @Test
@@ -149,7 +149,7 @@ public class UserRepositoryTests {
 
     @Test
     void shouldFindUserById() {
-        assertEquals(this.userRepository.findById(j1.getId()).get().getUsername(), j1.getUsername());
+        assertEquals(j1.getUsername(), this.userRepository.findById(j1.getId()).get().getUsername());
     }
 
     @Test
@@ -193,7 +193,7 @@ public class UserRepositoryTests {
 
     @Test
     void shouldFindMaxMatchesPlayedByPlayer() {
-        assertEquals(userRepository.findMaxMatchesPlayedByPlayer(), 3);
+        assertEquals(3, userRepository.findMaxMatchesPlayedByPlayer());
     }
 
     @Test
@@ -203,7 +203,7 @@ public class UserRepositoryTests {
 
     @Test
     void shouldFindMaxMatchesWonByPlayer() {
-        assertEquals(userRepository.findMaxMatchesWonByPlayer(), 3);
+        assertEquals(3, userRepository.findMaxMatchesWonByPlayer());
     }
 
     @Test
@@ -213,7 +213,7 @@ public class UserRepositoryTests {
 
     @Test
     void shouldFindMaxCardsPlacedByPlayer() {
-        assertEquals(userRepository.findMaxCardsPlacedByPlayer(), 21);
+        assertEquals(21, userRepository.findMaxCardsPlacedByPlayer());
     }
 
     @Test
@@ -240,7 +240,7 @@ public class UserRepositoryTests {
 
     @Test
     void shouldFindMinTimeByPlayerInOneMatch() {
-        assertEquals(userRepository.findMinTimeByPlayerInOneMatch(), j2.getRecordGameTime());
+        assertEquals(j2.getRecordGameTime(), userRepository.findMinTimeByPlayerInOneMatch());
     }
 
     @Test

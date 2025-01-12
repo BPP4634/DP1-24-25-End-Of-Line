@@ -334,7 +334,7 @@ public class IsolatedCardServiceTests {
 
                 verify(cr).deleteAll(List.of(c2, c3));
                 verify(ss).saveState(s1);
-                assertEquals(s1.getHasReloadedHand(), true);
+                assertEquals(true, s1.getHasReloadedHand());
         }
 
         @Test
