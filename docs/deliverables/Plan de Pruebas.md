@@ -59,6 +59,7 @@ https://html-preview.github.io/?url=https://raw.githubusercontent.com/gii-is-DP1
 | HU-(ISSUE#279): Entrar en partida | [UTB-5:shouldAddNewPlayer](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Asegura que un jugador ha sido añadido a una partida. | Implementada | Unitaria en backend |
 | HU-(ISSUE#279): Entrar en partida | [UTB-5:shouldNotAddNewPlayerNotAllowed](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Asegura que un jugador no pueda obligar a otro jugador a entrar en una partida. | Implementada | Unitaria en backend |
 | HU-(ISSUE#279): Entrar en partida | [UTB-5:shouldNotAddNewPlayerNotFound](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Asegura que un jugador no pueda añadir a un jugador inexistente. | Implementada | Unitaria en backend |
+| HU-(ISSUE#279): Entrar en partida | [UTB-5:shouldNotAddNewPlayerToNotWaitingMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Asegura que un jugador no puede añadirse a una partida si esta no está en estado "WAITING" (esperando a que se unan jugadores). | Implementada | Unitaria en backend |
 | HU-(ISSUE#279): Entrar en partida | [UTB-5:shouldNotAddNewPlayer](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Asegura que un jugador no puede añadirse a una partida si ya está en una. | Implementada | Unitaria en backend |
 | HU-(ISSUE#36): Expulsar a otro jugador | [UTB-5:deletePlayerFromMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Asegura que un jugador ha sido expulsado de una partida. | Implementada | Unitaria en backend |
 | HU-(ISSUE#36): Expulsar a otro jugador | [UTB-5:shouldRemovePlayerFromMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Asegura que un jugador ya no esta en una partida. | Implementada | Unitaria en backend |
@@ -83,12 +84,14 @@ https://html-preview.github.io/?url=https://raw.githubusercontent.com/gii-is-DP1
 | HU-(ISSUE#38): Visualizar partidas activas en el momento | [UTB-9:shouldNotSpectateMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Verifica que no puedes ser espectador de una partida si no tienes permiso para ello. | Implementada | Unitaria en backend |
 | HU-(ISSUE#38): Visualizar partidas activas en el momento | [UTB-9:shouldCheckUserCanBeInMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Verifica que se comprueba correctamente si un usuario puede estar visualizando una partida. | Implementada | Unitaria en backend |
 | HU-(ISSUE#38): Visualizar partidas activas en el momento | [UTB-9:shouldUpdateNewTurn](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Verifica que ocurre correctamente el cambio de turno. | Implementada | Unitaria en backend |
+| HU-(ISSUE#39): Salir de la partida | [UTB-10:shouldKickPlayerFromMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Asegura que el creador ha echado a otro jugador de la partida. | Implementada | Unitaria en backend |
 | HU-(ISSUE#39): Salir de la partida | [UTB-10:shouldDeleteOwnPlayerFromMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Asegura que el jugador ha salido de la partida. | Implementada | Unitaria en backend |
 | HU-(ISSUE#34): Iniciar una partida | [UTB-9:shouldStartMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Verifica que una partida se inicia correctamente. | Implementada | Unitaria en backend |
 | HU-(ISSUE#34): Iniciar una partida | [UTB-9:shouldStartMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/IsolatedCardServiceTests.java) | Verifica que una partida se inicia correctamente. | Implementada | Unitaria en backend |
 | HU-(ISSUE#34): Iniciar una partida | [UTB-9:shouldNotStartMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Verifica que una partida no puede iniciarse si no existe ni si no eres el creador de esta. | Implementada | Unitaria en backend |
 | HU-(ISSUE#34): Iniciar una partida | [UTB-9:shouldNotStartIncompleteMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Verifica que una partida no puede iniciarse con mínimo 2 jugadores. | Implementada | Unitaria en backend |
 | HU-(ISSUE#34): Iniciar una partida | [UTB-9:shouldNotStartIncompleteCooperativeMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Verifica que una partida en cooperativo no puede iniciarse con mínimo 3 jugadores. | Implementada | Unitaria en backend |
+| HU-(ISSUE#34): Iniciar una partida | [UTB-9:shouldNotStartStartedMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Verifica que una partida no puede iniciarse si ya ha empezado. | Implementada | Unitaria en backend |
 | HU-(ISSUE#42): Usar cartas | [UTB-11:shouldFindAllCardsPlacedOfMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/CardRepositoryTests.java) | Verifica que se obtienen todas las cartas de una partida determinada. | Implementada | Unitaria en backend |
 | HU-(ISSUE#42): Usar cartas | [UTB-11:shouldFindAllCardsNotPlacedOfMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/CardRepositoryTests.java) | Asegura que se obtienen todas las cartas no colocadas de una partida determinada. | Implementada | Unitaria en backend |
 | HU-(ISSUE#42): Usar cartas | [UTB-11:shouldFindAllCardsPlacedOfPlayer](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/card/CardRepositoryTests.java) | Verifica que se obtienen todas las cartas colocadas de un jugador y partida determinados. | Implementada | Unitaria en backend |
@@ -252,9 +255,12 @@ https://html-preview.github.io/?url=https://raw.githubusercontent.com/gii-is-DP1
 | HU-(ISSUE#55): Logros | [UTB-1:shouldFindAchievement](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/statistics/AchievementControllerTests.java) | Verifica que se encuentra el logro especificado. | Implementada | Unitaria en backend |
 | HU-(ISSUE#55): Logros | [UTB-1:shouldReturnNotFoundAchievement](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/statistics/AchievementControllerTests.java) | Verifica que salta una excepción si no se encuentra el logro especificado. | Implementada | Unitaria en backend |
 | HU-(ISSUE#55): Logros | [UTB-1:shouldCreateAchievement](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/statistics/AchievementControllerTests.java) | Verifica que se crea un logro. | Implementada | Unitaria en backend |
+| HU-(ISSUE#55): Logros | [UTB-1:shouldNotCreateAchievement](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/statistics/AchievementControllerTests.java) | Verifica que no se crea un logro si no eres admin. | Implementada | Unitaria en backend |
 | HU-(ISSUE#55): Logros | [UTB-1:shouldUpdateAchievement](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/statistics/AchievementControllerTests.java) | Verifica que se actualiza un logro. | Implementada | Unitaria en backend |
+| HU-(ISSUE#55): Logros | [UTB-1:shouldNotUpdateAchievement](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/statistics/AchievementControllerTests.java) | Verifica que no se actualiza un logro si no eres admin. | Implementada | Unitaria en backend |
 | HU-(ISSUE#55): Logros | [UTB-1:shouldReturnNotfoundUpdateAchievement](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/statistics/AchievementControllerTests.java) | Verifica que no se puede actualizar un logro que no existe. | Implementada | Unitaria en backend |
 | HU-(ISSUE#55): Logros | [UTB-1:shouldDeleteAchievement](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/statistics/AchievementControllerTests.java) | Verifica que se puede borrar un logro. | Implementada | Unitaria en backend |
+| HU-(ISSUE#55): Logros | [UTB-1:shouldNotDeleteAchievement](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/statistics/AchievementControllerTests.java) | Verifica que no se borra un logro si no eres admin. | Implementada | Unitaria en backend |
 | HU-(ISSUE#55): Logros | [UTB-1:shouldGetAchievements](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/statistics/AchievementServiceTests.java) | Verifica que se encuentran todos los logros. | Implementada | Unitaria en backend |
 | HU-(ISSUE#55): Logros | [UTB-1:shouldGetAchievementById](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/statistics/AchievementServiceTests.java) | Verifica que se puede encontrar un logro especificando su id. | Implementada | Unitaria en backend |
 | HU-(ISSUE#55): Logros | [UTB-1:shouldNotGetById](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/statistics/AchievementServiceTests.java) | Verifica que se obtiene null si se trata de buscar un id que no está asociado a ningún logro. | Implementada | Unitaria en backend |
@@ -318,13 +324,16 @@ https://html-preview.github.io/?url=https://raw.githubusercontent.com/gii-is-DP1
 | UTB-9:shouldAddNewPlayer                                         |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  | 
 | UTB-9:shouldNotAddNewPlayerNotAllowed                            |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  | 
 | UTB-9:shouldNotAddNewPlayerNotFound                              |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  | 
+| UTB-9:shouldNotAddNewPlayerToNotWaitingMatch                     |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  | 
 | UTB-9:shouldNotAddNewPlayer                                      |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  | 
 | UTB-9:shouldStartMatch                                           |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
 | UTB-9:shouldStartMatch                                           |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
 | UTB-9:shouldNotStartMatch                                        |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
 | UTB-9:shouldNotStartIncompleteMatch                              |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
 | UTB-9:shouldNotStartIncompleteCooperativeMatch                   |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-9:shouldNotStartStartedMatch                                 |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
 | UTB-10:shouldDeleteOwnPlayerFromMatch                            |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-10:shouldKickPlayerFromMatch                                 |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
 | UTB-11:shouldFindAllCardsPlacedOfMatch                           |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
 | UTB-11:shouldFindAllCardsNotPlacedOfMatch                        |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
 | UTB-11:shouldFindAllCardsPlacedOfPlayer                          |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
@@ -488,9 +497,12 @@ https://html-preview.github.io/?url=https://raw.githubusercontent.com/gii-is-DP1
 | UTB-1:shouldFindAchievement                                       |X| |
 | UTB-1:shouldReturnNotFoundAchievement                             |X| |
 | UTB-1:shouldCreateAchievement                                     |X| |
+| UTB-1:shouldNotCreateAchievement                                  |X| |
 | UTB-1:shouldUpdateAchievement                                     |X| |
+| UTB-1:shouldNotUpdateAchievement                                  |X| |
 | UTB-1:shouldReturnNotfoundUpdateAchievement                       |X| |
 | UTB-1:shouldDeleteAchievement                                     |X| |
+| UTB-1:shouldNotDeleteAchievement                                  |X| |
 | UTB-1:shouldGetAchievements                                       |X| |
 | UTB-1:shouldGetAchievementById                                    |X| |
 | UTB-1:shouldNotGetById                                            |X| |

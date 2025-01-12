@@ -9,13 +9,16 @@ import lombok.Getter;
 @Getter
 public class UnableToUseEnergyHere extends AccessDeniedException{
 
-    public UnableToUseEnergyHere(String actualPlayer) {
-		super(String.format("The player %s cannot use that energy here", actualPlayer));
+	public UnableToUseEnergyHere(String actualPlayer, String match) {
+		super(String.format("The player %s cannot use that energy in the match %s", actualPlayer, match));
+	}
+
+	public UnableToUseEnergyHere(String message) {
+		super(message);
 	}
 
     public UnableToUseEnergyHere() {
-		super(("The player cannot use that energy here"));
+		super("The player cannot use that energy here");
 	}
-
 
 }

@@ -263,13 +263,13 @@ public class MatchControllerTests {
 
     @Test
     @WithMockUser(value = "LuckyNacho")
-    void shouldDeletePlayerFromMatch() throws Exception {
-		mockMvc.perform(delete(BASE_URL + "/{matchId}/users/{playerId}",3,24).with(csrf())).andExpect(status().isOk());
+    void shouldKickPlayerFromMatch() throws Exception {
+		mockMvc.perform(delete(BASE_URL + "/{matchId}/users/{playerId}",3,25).with(csrf())).andExpect(status().isOk());
     }
 
     @Test
     @WithMockUser(value = "Nano")
-    void shouldKickPlayerFromMatch() throws Exception {
+    void shoulDeleteOwnPlayerFromMatch() throws Exception {
 		mockMvc.perform(delete(BASE_URL + "/{matchId}/users/{playerId}",3,24).with(csrf())).andExpect(status().isOk());
     }
 

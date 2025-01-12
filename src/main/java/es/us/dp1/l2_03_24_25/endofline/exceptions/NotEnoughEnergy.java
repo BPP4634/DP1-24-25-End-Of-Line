@@ -9,8 +9,12 @@ import lombok.Getter;
 @Getter
 public class NotEnoughEnergy extends AccessDeniedException{
 
-    public NotEnoughEnergy(String actualPlayer) {
-		super(String.format("The player %s has already used all their energy points", actualPlayer));
+    public NotEnoughEnergy(String actualPlayer, String match) {
+		super(String.format("The player %s has already used all their energy points in the match %s", actualPlayer, match));
+	}
+
+	public NotEnoughEnergy(String message) {
+		super(message);
 	}
 
     public NotEnoughEnergy() {

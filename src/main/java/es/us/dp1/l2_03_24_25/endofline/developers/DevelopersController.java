@@ -12,14 +12,18 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
 @RequestMapping("api/v1/developers")
-@Tag(name = "Developers")
+@Tag(name = "Developers", description = "Developers management API")
 public class DevelopersController {
     List<Developer> developers;
 
+    @Operation(
+        summary = "Retrieves the developers",
+        description = "Retrieves public information of the developers who have developed this app.")
     @GetMapping
     public List<Developer> getDevelopers() {
         if (developers == null)
