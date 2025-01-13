@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Button, ButtonGroup, Table } from "reactstrap";
 import "../../static/css/admin/adminPage.css";
-import deleteFromList from "../../util/DeleteFromList.js";
+import deleteFromList from "../../util/deleteFromList.js";
 import getErrorModal from "../../util/getErrorModal";
 import useEnhancedInterval from "../../util/useEnhancedInterval.js"
 import { getAllUsers } from "../../util/auxiliaryAPICalls.js";

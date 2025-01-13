@@ -79,7 +79,7 @@ public class MatchService {
         return matches;
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, rollbackFor = ResourceNotFoundException.class)
     public Match findMatchById(Integer id) throws DataAccessException {
         return matchRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Match", "ID", id));
     }
@@ -101,7 +101,7 @@ public class MatchService {
         return matches;
     }
 
-    @Transactional
+    @Transactional(rollbackFor = InvalidMatchException.class)
     public Match initializeMatch(CreateMatch match, User creator) {
         List<User> guests = match.getMatchGuests().stream().map(g -> userService.findUserByUsername(g)).toList();
         if(match.getMode().equals(MatchMode.COOPERATIVE) && match.getMaxPlayers() == 2) {
@@ -118,7 +118,7 @@ public class MatchService {
         return result;
     }
 
-    @Transactional
+    @Transactional(rollbackFor = MoreThanOneMatchException.class)
     public Match addNewPlayer(Match match, User player) {
         Boolean isNotPlaying = findCurrentMatchOfPlayer(player) == null;
         List<User> matchGuests = match.getMatchGuests();
@@ -131,7 +131,7 @@ public class MatchService {
         return matchRepository.save(match);
     }
 
-    @Transactional
+    @Transactional(rollbackFor = NotTheCreatorException.class)
     public void removePlayerFromMatch(Match match, User playerToRemove, User actualPlayer) {
         Boolean playerHasPrivileges = actualPlayer.equals(playerToRemove)
                 || match.getCreator().equals(actualPlayer);
@@ -373,7 +373,7 @@ public class MatchService {
         matchRepository.delete(match);
     }
 
-    @Transactional
+    @Transactional(rollbackFor = AccessDeniedException.class)
     public void checkUserCanBeInMatch(Match match, User user) {
         List<User> players = match.getPlayers();
         Boolean userIsFriendsOfAllPlayers = players.stream().allMatch(p -> p.getFriends().contains(user));

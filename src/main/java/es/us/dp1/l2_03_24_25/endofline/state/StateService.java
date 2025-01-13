@@ -8,7 +8,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import es.us.dp1.l2_03_24_25.endofline.card.CardRepository;
-import es.us.dp1.l2_03_24_25.endofline.exceptions.InvalidStateException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
 import es.us.dp1.l2_03_24_25.endofline.match.Match;
 import es.us.dp1.l2_03_24_25.endofline.user.User;
@@ -31,7 +30,7 @@ public class StateService {
         stateRepository.save(state);
     }
 
-    @Transactional
+    @Transactional(rollbackFor = ResourceNotFoundException.class)
     public void startTurnOfPlayer(Match match, User player) {
         Optional<State> opState = stateRepository.findByMatchIdAndPlayerId(match.getId(), player.getId());
         if (opState.isPresent()) {
@@ -49,8 +48,8 @@ public class StateService {
         stateRepository.save(s);
     }
 
-    @Transactional(readOnly = true)
-    public State getTurnOfPlayer(Match match, User player) throws InvalidStateException{
+    @Transactional(readOnly = true, rollbackFor = ResourceNotFoundException.class)
+    public State getTurnOfPlayer(Match match, User player) {
         return stateRepository.findByMatchIdAndPlayerId(match.getId(), player.getId()).orElseThrow( () ->
             new ResourceNotFoundException("The player " + player.getUsername() + " is not in the match " + match.getName()));
     }
