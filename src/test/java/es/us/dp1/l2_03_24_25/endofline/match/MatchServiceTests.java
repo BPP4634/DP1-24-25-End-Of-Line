@@ -11,6 +11,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 
@@ -26,6 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import es.us.dp1.l2_03_24_25.endofline.card.Card;
 import es.us.dp1.l2_03_24_25.endofline.card.CardRepository;
+import es.us.dp1.l2_03_24_25.endofline.card.RawCard;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.AccessDeniedException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.InvalidMatchException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.MoreThanOneMatchException;
@@ -445,8 +448,16 @@ public class MatchServiceTests {
         User loser = mFinished.getLosers().get(0);
         List<Card> allCardsPlaced = cardRepository.findAllCardsPlacedOfMatch(mFinished.getId());
         assertFalse(matchService.checkPossiblePositionsForCooperative(mFinished,loser,allCardsPlaced));
-        User winner = mFinished.getWinners().get(0);
-        assertTrue(matchService.checkPossiblePositionsForCooperative(mFinished,winner,allCardsPlaced));
+
+        mStarted.setMode(MatchMode.COOPERATIVE);
+        allCardsPlaced = cardRepository.findAllCardsPlacedOfMatch(mStarted.getId());
+        User player = mStarted.getPlayers().get(0);
+        List<Card> allCardsPlacedOfPlayer = cardRepository.findAllCardsPlacedOfPlayer(mStarted.getId(),player.getId());
+        Card lastCardPlaced = Collections.max(allCardsPlacedOfPlayer, Comparator.comparing(c -> c.getPlacedDate()));
+        RawCard rc = new RawCard(); rc.setId(1);
+        Card cardToJump = new Card(mStarted, mStarted.getPlayers().get(1), lastCardPlaced.getY()-1, lastCardPlaced.getX(), 0, rc,  LocalDateTime.now());
+        allCardsPlaced.add(cardToJump);
+        assertTrue(matchService.checkPossiblePositionsForCooperative(mStarted,player,allCardsPlaced));
 	}
 
     @Test
