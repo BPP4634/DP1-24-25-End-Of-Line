@@ -74,6 +74,11 @@ public class AuthController {
 					.collect(Collectors.toList());
 
 			User user = userService.findUserByUsername(userDetails.getUsername());
+
+			if (user.getId()<=0) {
+				throw new AccessDeniedException("This user is deleted");
+			}
+
 			userService.changeUserToOnline(user);
 			log.info(user.getUsername() + " signed in");
 			return ResponseEntity.ok()

@@ -93,7 +93,7 @@ public class UserService {
 
 	@Transactional(readOnly = true)
 	public Page<User> findAllByPage(Pageable pageable) {
-		return userRepository.findAll(pageable);
+		return userRepository.findAllByIdGreaterThan(0, pageable);
 	}
 
 	@Transactional(readOnly = true)

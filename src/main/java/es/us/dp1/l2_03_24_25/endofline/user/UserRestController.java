@@ -45,11 +45,20 @@ import org.springframework.web.bind.annotation.RestController;
 
 import es.us.dp1.l2_03_24_25.endofline.auth.payload.response.JwtResponse;
 import es.us.dp1.l2_03_24_25.endofline.auth.payload.response.MessageResponse;
+import es.us.dp1.l2_03_24_25.endofline.card.Card;
+import es.us.dp1.l2_03_24_25.endofline.card.CardService;
+import es.us.dp1.l2_03_24_25.endofline.comment.Comment;
+import es.us.dp1.l2_03_24_25.endofline.comment.CommentService;
 import es.us.dp1.l2_03_24_25.endofline.configuration.jwt.JwtUtils;
 import es.us.dp1.l2_03_24_25.endofline.configuration.services.UserDetailsImpl;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.AccessDeniedException;
+import es.us.dp1.l2_03_24_25.endofline.match.Match;
+import es.us.dp1.l2_03_24_25.endofline.match.MatchService;
+import es.us.dp1.l2_03_24_25.endofline.state.State;
+import es.us.dp1.l2_03_24_25.endofline.state.StateService;
 import es.us.dp1.l2_03_24_25.endofline.user.payload.CreateFriendRequest;
 import es.us.dp1.l2_03_24_25.endofline.user.payload.EditUserRequest;
+import es.us.dp1.l2_03_24_25.endofline.util.AuxForPageable;
 import es.us.dp1.l2_03_24_25.endofline.util.RestPreconditions;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -63,16 +72,25 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 class UserRestController {
 
 	private final UserService userService;
+	private final MatchService matchService;
+	private final CardService cardService;
+	private final StateService stateService;
+	private final CommentService commentService;
 	private final AuthoritiesService authService;
-	private static final String ADMIN = "ADMIN";
 	private final AuthenticationManager authenticationManager;
 	private final JwtUtils jwtUtils;
+	private static final String ADMIN = "ADMIN";
 
 	@Autowired
-	public UserRestController(UserService userService, AuthoritiesService authService,
-		 AuthenticationManager authenticationManager, JwtUtils jwtUtils) {
+	public UserRestController(UserService userService, AuthoritiesService authService, MatchService matchService,
+		CardService cardService, StateService stateService, CommentService commentService, JwtUtils jwtUtils,
+		AuthenticationManager authenticationManager) {
 		this.userService = userService;
 		this.authService = authService;
+		this.matchService = matchService;
+		this.cardService = cardService;
+		this.stateService = stateService;
+		this.commentService = commentService;
 		this.authenticationManager = authenticationManager;
 		this.jwtUtils = jwtUtils;
 	}
@@ -322,6 +340,86 @@ class UserRestController {
 		if (currentUser.hasAuthority(ADMIN)) {
 			RestPreconditions.checkNotNull(userService.findUserById(id), "User", "ID", id);
 			if (userService.findCurrentUser().getId() != id) {
+
+				User user = userService.findUserById(id);
+				User userDeleted = userService.findUserById(0);
+				Pageable pageable = AuxForPageable.obtainPage(null,null);
+				Integer idForDeleted = 0;
+		
+					for (Match match: matchService.findMatchesOfUser(user,"all",pageable)) {
+						idForDeleted = 0;
+						while(idForDeleted>-7 && match.getPlayers().stream().map(e -> e.getId()).toList().contains(idForDeleted)) {
+							idForDeleted--;
+						}
+						userDeleted = userService.findUserById(idForDeleted);
+
+						if (match.getCreator().getId().equals(id)) {
+							match.setCreator(userDeleted);
+						}
+						int userInWinners = indexInList(match.getWinners(),id);
+						int userInLosers = indexInList(match.getLosers(),id);
+						int userInMatchOrder = indexInList(match.getMatchOrder(),id);
+						int userInMatchGuests = indexInList(match.getMatchGuests(),id);
+						int userInPlayers = indexInList(match.getPlayers(),id);
+						if (userInWinners>=0) {
+							match.getWinners().set(userInWinners, userDeleted);
+						}
+						if (userInLosers>=0) {
+							match.getLosers().set(userInLosers, userDeleted);
+						}
+						if (userInMatchOrder>=0) {
+							match.getMatchOrder().set(userInMatchOrder, userDeleted);
+						}
+						if (userInMatchGuests>=0) {
+							match.getMatchGuests().set(userInMatchGuests, userDeleted);
+						}
+						if (userInPlayers>=0) {
+							match.getPlayers().set(userInPlayers, userDeleted);
+						}
+
+						if (match.getStartDate()!=null) {
+							State state = stateService.getTurnOfPlayer(match,user);
+							state.setPlayer(userDeleted);
+							stateService.saveState(state);
+							if (match.getEndDate()==null) {
+								matchService.markLoserFromMatch(match, userDeleted, null);
+								if (match.getMatchOrder().get(match.getTurn()).getId().equals(userDeleted.getId())) {
+									matchService.updateNewTurn(match);
+								} else {
+									matchService.checkFinishMatch(match, match.getMatchOrder());
+								}
+							}
+						}
+
+						matchService.saveMatch(match);
+
+						for (Card card: cardService.getAllCardsOfPlayer(match,user)) {
+							card.setPlayer(userDeleted);
+							cardService.saveCard(card);
+						}
+						
+						for (Comment comment: commentService.getAllCommentsOfUserInMatch(match,user)) {
+							comment.setUser(userDeleted);
+							commentService.saveComment(comment);
+						}
+
+					}
+/*
+				for (Card card: cardService.getAllCardsOfPlayer(user)) {
+					card.setPlayer(userDeleted);
+					cardService.saveCard(card);
+				}
+
+				for (State state: stateService.getAllStatesOfPlayer(user)) {
+					state.setPlayer(userDeleted);
+					stateService.saveState(state);
+				}
+
+				for (Comment comment: commentService.getAllCommentsOfUser(user)) {
+					comment.setUser(userDeleted);
+					commentService.saveComment(comment);
+				}*/
+
 				userService.deleteUser(id);
 				return new ResponseEntity<>(new MessageResponse("User deleted!"), HttpStatus.OK);
 			} else
@@ -329,6 +427,10 @@ class UserRestController {
 		} else {
 			throw new AccessDeniedException(currentUser.getUsername() + " cannot delete users");
 		}
+	}
+
+	private int indexInList(List<User> users, Integer userId) {
+		return users.stream().map(u -> u.getId()).collect(Collectors.toList()).indexOf(userId);
 	}
 
 }

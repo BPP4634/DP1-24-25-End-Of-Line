@@ -33,6 +33,9 @@ public interface MatchRepository extends CrudRepository<Match, Integer> {
     @Query("SELECT m FROM Match m WHERE m.endDate IS NOT NULL AND :userId IN (SELECT p.id FROM m.players p)")
     List<Match> findAllMatchesPlayedByUser(Integer userId, Pageable pageable);
 
+    @Query("SELECT m FROM Match m WHERE :userId IN (SELECT p.id FROM m.players p)")
+    List<Match> findAllMatchesOfUser(Integer userId, Pageable pageable);
+
     @Query("SELECT m FROM Match m WHERE size(m.players) = m.maxPlayers AND m.startDate IS NULL AND m.endDate IS NULL AND (size(m.matchGuests) = 0 OR :user MEMBER OF m.matchGuests)")
     Page<Match> findByStatusComplete(User user, Pageable pageable);
 

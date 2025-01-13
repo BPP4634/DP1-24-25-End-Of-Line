@@ -4,6 +4,15 @@ INSERT INTO appusers(id,username,password,authority,online) VALUES (1,'admin1','
 
 -- Ten player users, named player1 with passwor 0wn3r
 INSERT INTO authorities(id,authority) VALUES (2,'PLAYER');
+INSERT INTO appusers(id,username,password,authority,online) VALUES (0,'Deleted User','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2,false);
+INSERT INTO appusers(id,username,password,authority,online) VALUES (-1,'*Deleted User*','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2,false);
+INSERT INTO appusers(id,username,password,authority,online) VALUES (-2,'[Deleted User]','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2,false);
+INSERT INTO appusers(id,username,password,authority,online) VALUES (-3,'-Deleted User-','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2,false);
+INSERT INTO appusers(id,username,password,authority,online) VALUES (-4,'/Deleted User/','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2,false);
+INSERT INTO appusers(id,username,password,authority,online) VALUES (-5,'~Deleted User~','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2,false);
+INSERT INTO appusers(id,username,password,authority,online) VALUES (-6,'"Deleted User"','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2,false);
+INSERT INTO appusers(id,username,password,authority,online) VALUES (-7,'Dave.','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2,false);
+
 INSERT INTO appusers(id,username,password,authority,online) VALUES (4,'player1','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2,true);
 INSERT INTO appusers(id,username,password,authority,online) VALUES (5,'player2','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2,true);
 INSERT INTO appusers(id,username,password,authority,online) VALUES (6,'player3','$2a$10$DaS6KIEfF5CRTFrxIoGc7emY3BpZZ0.fVjwA3NiJ.BjpGNmocaS3e',2,true);
@@ -157,7 +166,7 @@ INSERT INTO raw_cards(id,valor,outputs) VALUES (9,null,ARRAY[0]);
 
 -- Datos para partidas empezada
 
-INSERT INTO matches_winners(match_id,winners_id) VALUES (4,10);
+INSERT INTO matches_winners(match_id,winners_id) VALUES (1,10);
 INSERT INTO matches_winners(match_id,winners_id) VALUES (8,32);
 INSERT INTO matches_winners(match_id,winners_id) VALUES (9,32);
 INSERT INTO matches_winners(match_id,winners_id) VALUES (11,31);

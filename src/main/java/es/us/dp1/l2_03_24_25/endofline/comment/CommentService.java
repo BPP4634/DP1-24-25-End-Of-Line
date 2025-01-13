@@ -25,6 +25,21 @@ public class CommentService {
         return commentRepository.findByMatchId(match.getId());
     }
 
+    @Transactional(readOnly = true)
+    public List<Comment> getAllCommentsOfUser(User user) {
+        return commentRepository.findByUserId(user.getId());
+    }
+
+    @Transactional(readOnly = true)
+    public List<Comment> getAllCommentsOfUserInMatch(Match match, User user) {
+        return commentRepository.findByMatchIdAndUserId(match.getId(), user.getId());
+    }
+
+    @Transactional
+    public void saveComment(Comment comment) {
+        commentRepository.save(comment);
+    }
+
     @Transactional
     public Comment addComment(CreateComment comment, Match match, User user) {
         Comment newComment = new Comment();

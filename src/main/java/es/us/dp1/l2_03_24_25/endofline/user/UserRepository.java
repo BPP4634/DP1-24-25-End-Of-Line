@@ -12,6 +12,8 @@ public interface UserRepository extends CrudRepository<User, Integer> {
 
 	Page<User> findAll(Pageable pageable);
 
+	Page<User> findAllByIdGreaterThan(Integer id, Pageable pageable);
+
 	Optional<User> findByUsername(String username);
 
 	Boolean existsByUsername(String username);
