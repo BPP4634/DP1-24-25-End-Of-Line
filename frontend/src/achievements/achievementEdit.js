@@ -69,26 +69,24 @@ export default function AchievementEdit() {
             />
           </div>
           <div className="custom-form-input">
-            <Label for="description" className="custom-form-input-label">
-              Description
+            <Label for="description" className="custom-form-input-label-not-compulsory">
+              Personalized description (optional)
             </Label>
             <Input
               type="text"
-              required
               name="description"
               id="description"
-              value={achievement.description || ""}
+              value={achievement.description!=null?achievement.description:achievement.actualDescription || ""}
               onChange={handleChange}
               className="custom-input"
             />
           </div>
           <div className="custom-form-input">
-            <Label for="badgeImage" className="custom-form-input-label">
-              Badge Image Url:
+            <Label for="badgeImage" className="custom-form-input-label-not-compulsory">
+              Badge Image Url (optional)
             </Label>
             <Input
               type="text"
-              required
               name="badgeImage"
               id="badgeImage"
               value={achievement.badgeImage || ""}
@@ -109,15 +107,18 @@ export default function AchievementEdit() {
               onChange={handleChange}
               className="custom-input"
             >
-              <option value="">None</option>
               <option value="GAMES_PLAYED">GAMES_PLAYED</option>
               <option value="VICTORIES">VICTORIES</option>
               <option value="TOTAL_PLAY_TIME">TOTAL_PLAY_TIME</option>
+              <option value="SPECTATOR">SPECTATOR</option>
+              <option value="IN_GAME">IN_GAME</option>
+              <option value="ENERGY_USED">ENERGY_USED</option>
+              <option value="CARDS_PLACED">CARDS_PLACED</option>
             </Input>
           </div>
           <div className="custom-form-input">
             <Label for="theshold" className="custom-form-input-label">
-              Threshold value:
+              Threshold value
             </Label>
             <Input
               type="number"

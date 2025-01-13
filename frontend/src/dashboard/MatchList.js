@@ -4,7 +4,7 @@ import tokenService from "../services/token.service";
 import "../static/css/dashboard/dashboard.css";
 import getErrorModal from "../util/getErrorModal";
 import { useNavigate } from "react-router-dom";
-import deleteFromList from "../util/deleteFromList";
+import deleteFromList from "../util/DeleteFromList.js";
 import getIdFromUrl from "../util/getIdFromUrl";
 import useEnhancedInterval from "../util/useEnhancedInterval.js"
 import { getAllMatches, joinMatch } from "../util/auxiliaryAPICalls.js";
@@ -24,6 +24,8 @@ export default function MatchList( { friends } ) {
     let statusFilter = status ? `filter=${status}&` : ''
     const actualUser = tokenService.getUser();
     const [data, setData] = useState({ content: [], size: 5, first: true, last: false });
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(null);
+
 
     const [matches, setMatches] = useState(data.content)
 
@@ -102,16 +104,7 @@ export default function MatchList( { friends } ) {
                             size="sm"
                             color="danger"
                             aria-label={"delete-" + match.id}
-                            onClick={() =>
-                                deleteFromList(
-                                    `/api/v1/matches/${match.id}`,
-                                    match.id,
-                                    [matches, setMatches],
-                                    [alerts, setAlerts],
-                                    { modal: errorModal },
-                                    setMessage,
-                                    setIsErrorVisible
-                                )}>
+                            onClick={() => setIsDeleteModalOpen(match.id)}>
                             Delete
                         </Button>}
                     </ButtonGroup>
@@ -122,9 +115,22 @@ export default function MatchList( { friends } ) {
 
     const errorModal = getErrorModal(setIsErrorVisible, isErrorVisible, message);
 
+        const deleteElement = deleteFromList(
+            `/api/v1/matches/${isDeleteModalOpen}`,
+            isDeleteModalOpen,
+            [matches, setMatches],
+            [alerts, setAlerts],
+            [isDeleteModalOpen, setIsDeleteModalOpen],
+            setMessage,
+            setIsErrorVisible,
+            "match",
+            { modal: errorModal }
+        );
+
     return (
         <>
             {errorModal}
+            {deleteElement}
             <div className="table-dashboard">
                 <h1 className='text-center' style={{color: 'white'}}>Matches</h1>
                 {alerts.map((a) => a.alert)}

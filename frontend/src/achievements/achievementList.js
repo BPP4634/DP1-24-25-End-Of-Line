@@ -4,7 +4,7 @@ import {
 import tokenService from "../services/token.service";
 import { Link } from "react-router-dom";
 import "../static/css/achievements/achievements.css";
-import deleteFromList from "./../util/deleteFromList";
+import deleteFromList from "../util/DeleteFromList";
 import { useEffect, useState } from "react";
 import getErrorModal from "./../util/getErrorModal";
 import jwt_decode from "jwt-decode";
@@ -19,6 +19,7 @@ export default function AchievementList() {
 
     const [achievements, setAchievements] = useState([])
     const [user, setUser] = useState([])
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(null);
 
     useEffect(() => {
         getAllAchievements()
@@ -54,10 +55,11 @@ export default function AchievementList() {
     const isAdmin = roles.includes("ADMIN");
 
     const achievementList = achievements.map((a) => {
+        let accomplished = accomplishedAchievement(a.metric,a.threshold)
         return (
             <tr key={a.id}>
                 <td className="text-center">{a.name}</td>
-                <td className="text-center">{a.description}</td>
+                <td className="text-center">{a.actualDescription}</td>
                 <td className="text-center">
                     <img
                         src={a.badgeImage ? a.badgeImage : imgnotfound}
@@ -65,9 +67,9 @@ export default function AchievementList() {
                         width="50px"
                     />
                 </td>
-                <td className="text-center">{a.threshold}</td>
-                <td className="text-center">{a.metric}</td>
-                <td className="text-center">{accomplishedAchievement(a.metric,a.threshold)?"Yes":"No"}</td>
+                {isAdmin && <td className="text-center">{a.metric}</td>}
+                {isAdmin && <td className="text-center">{a.threshold}</td>}
+                <td className="text-center" style={{color:accomplished?"rgb(0, 200, 0)":"rgb(200, 0, 0)"}}>{accomplished?"Yes":"No"}</td>
                 {isAdmin && (
                     <td className="text-center">
                         <Button outline color="warning">
@@ -83,15 +85,7 @@ export default function AchievementList() {
                             outline
                             color="danger"
                             onClick={() =>
-                                deleteFromList(
-                                    `/api/v1/achievements/${a.id}`,
-                                    a.id,
-                                    [achievements, setAchievements],
-                                    [alerts, setAlerts],
-                                    { modal: errorModal },
-                                    setMessage,
-                                    setIsErrorVisible
-                                )
+                                setIsDeleteModalOpen(a.id)
                             }
                         >
                             Delete
@@ -102,9 +96,23 @@ export default function AchievementList() {
         );
     });
     const errorModal = getErrorModal(setIsErrorVisible, isErrorVisible, message);
+
+    const deleteElement = deleteFromList(
+        `/api/v1/achievements/${isDeleteModalOpen}`,
+        isDeleteModalOpen,
+        [achievements, setAchievements],
+        [alerts, setAlerts],
+        [isDeleteModalOpen, setIsDeleteModalOpen],
+        setMessage,
+        setIsErrorVisible,
+        "achievement",
+        { modal: errorModal }
+    );
+
     return (
         <>
             {errorModal}
+            {deleteElement}
             <div className="achievements-page-container">
                 <h1 className="text-center" style={{ color: 'white', marginTop: '20px' }}>Achievements</h1>
                 <div>
@@ -114,8 +122,8 @@ export default function AchievementList() {
                                 <th className="text-center">Name</th>
                                 <th className="text-center">Description</th>
                                 <th className="text-center">Image</th>
-                                <th className="text-center">Threshold</th>
-                                <th className="text-center">Metric</th>
+                                {isAdmin && <th className="text-center">Threshold</th>}
+                                {isAdmin && <th className="text-center">Metric</th>}
                                 <td className="text-center">Accomplished</td>
                                 {isAdmin && <th className="text-center">Actions</th>}
                             </tr>

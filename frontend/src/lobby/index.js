@@ -3,7 +3,7 @@ import '../static/css/lobby/lobby.css';
 import tokenService from '../services/token.service.js';
 import { useState, useEffect } from "react";
 import { useNavigate, useLocation, useParams } from "react-router-dom";
-import { Button, Modal, ModalHeader, ModalBody, ModalFooter } from "reactstrap";
+import { Button, Modal, ModalBody, ModalFooter } from "reactstrap";
 import getIdFromUrl from '../util/getIdFromUrl.js';
 import PlayerList from './PlayerList.js';
 import retrieveUserIsPlaying from '../util/navigateToRightPlace.js';

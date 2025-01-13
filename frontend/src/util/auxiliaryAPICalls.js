@@ -17,7 +17,6 @@ async function createRequestNoDataBack(uri, method, body) {
                 "Content-Type": "application/json",
                 Authorization: `Bearer ${jwt}`,
                 Accept: "application/json",
-                "Content-Type": "application/json"
             },
             body: JSON.stringify(body)
         }).then((r) => {
