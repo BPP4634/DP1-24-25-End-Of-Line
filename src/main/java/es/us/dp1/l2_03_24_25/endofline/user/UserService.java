@@ -61,18 +61,18 @@ public class UserService {
 		return user;
 	}
 
-	@Transactional(readOnly = true)
+	@Transactional(readOnly = true, rollbackFor = ResourceNotFoundException.class)
 	public User findUserByUsername(String username) {
 		return userRepository.findByUsername(username)
 				.orElseThrow(() -> new ResourceNotFoundException("User", "username", username));
 	}
 
-	@Transactional(readOnly = true)
+	@Transactional(readOnly = true, rollbackFor = ResourceNotFoundException.class)
 	public User findUserById(Integer id) {
 		return userRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("User", "id", id));
 	}
 
-	@Transactional(readOnly = true)
+	@Transactional(readOnly = true, rollbackFor = ResourceNotFoundException.class)
 	public User findCurrentUser() {
 		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 		if (auth == null)
@@ -153,7 +153,7 @@ public class UserService {
 		return userRepository.findAllFriendRequests(user.getId(), pageable);
 	}
 
-	@Transactional
+	@Transactional(rollbackFor = BadRequestException.class)
 	public User addFriendRequest(User user, CreateFriendRequest userToFollow) {
 		String usernameUserToFollow = userToFollow.getUsername().trim();
 		User requestedUser = findUserByUsername(usernameUserToFollow);
@@ -172,7 +172,7 @@ public class UserService {
 		return user;
 	}
 
-	@Transactional
+	@Transactional(rollbackFor = BadRequestException.class)
 	public User acceptFriendRequest(User user, User requestedUser) {
 		if (user.getFriendRequests().contains(requestedUser)) {
 			user.getFriends().add(requestedUser);
@@ -190,7 +190,7 @@ public class UserService {
 		return user;
 	}
 
-	@Transactional
+	@Transactional(rollbackFor = BadRequestException.class)
 	public User deleteFriendRequest(User user, User requestedUser) {
 		if (user.getFriendRequests().contains(requestedUser)) {
 			user.getFriendRequests().remove(requestedUser);
@@ -202,7 +202,7 @@ public class UserService {
 		return user;
 	}
 
-	@Transactional
+	@Transactional(rollbackFor = BadRequestException.class)
 	public User deleteFriend(User user, User friend) {
 		if (user.getFriends().contains(friend)) {
 			user.getFriends().remove(friend);

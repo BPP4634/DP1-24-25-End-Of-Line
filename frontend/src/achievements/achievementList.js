@@ -4,7 +4,7 @@ import {
 import tokenService from "../services/token.service";
 import { Link } from "react-router-dom";
 import "../static/css/achievements/achievements.css";
-import deleteFromList from "../util/DeleteFromList";
+import deleteFromList from "../util/deleteFromList";
 import { useEffect, useState } from "react";
 import getErrorModal from "./../util/getErrorModal";
 import jwt_decode from "jwt-decode";

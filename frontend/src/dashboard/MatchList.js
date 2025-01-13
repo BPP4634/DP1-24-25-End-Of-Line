@@ -4,7 +4,7 @@ import tokenService from "../services/token.service";
 import "../static/css/dashboard/dashboard.css";
 import getErrorModal from "../util/getErrorModal";
 import { useNavigate } from "react-router-dom";
-import deleteFromList from "../util/DeleteFromList.js";
+import deleteFromList from "../util/deleteFromList.js";
 import getIdFromUrl from "../util/getIdFromUrl";
 import useEnhancedInterval from "../util/useEnhancedInterval.js"
 import { getAllMatches, joinMatch } from "../util/auxiliaryAPICalls.js";

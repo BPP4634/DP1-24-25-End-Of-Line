@@ -105,7 +105,7 @@ public class CardService {
         return card;
     }
 
-    @Transactional
+    @Transactional(rollbackFor = { AccessDeniedException.class, InvalidCardException.class })
     public Boolean validateTurn(List<Card> cards, Match match, User player) {
         List<Card> allCardsPlaced = getAllCards(match, true);
         State state = stateService.getTurnOfPlayer(match, player);
@@ -226,6 +226,7 @@ public class CardService {
         return coor;
     }
 
+    @Transactional(rollbackFor = InvalidCardException.class)
     public Card findExistingCard(Card card) {
         Card result = null;
         Card savedCard = cardRepository.findById(card.getId()).orElse(null);
@@ -279,7 +280,7 @@ public class CardService {
                 .saveAll(builder.getBuilder().withMatch(match).withRawCard(initial).buildBoard(numPlayers, players));
     }
 
-    @Transactional
+    @Transactional(rollbackFor = InvalidStateException.class)
     public void changeFirstCards(Match match, User player) {
         List<Card> cards = cardRepository.findAllCardsNotPlacedOfPlayer(match.getId(), player.getId());
         State state = stateService.getTurnOfPlayer(match, player);
