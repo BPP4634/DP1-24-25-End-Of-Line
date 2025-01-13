@@ -192,7 +192,14 @@ export async function spectateMatch(matchId, userId){
 }
 
 export async function editUser(userId, user){
-    return await createRequestNoDataBack("/api/v1/users/" + userId, "PUT", user).catch(() => { return Promise.reject("That modification wasn`t posible, we're sorry") })
+    const userJSON = createRequestWithDataBack("/api/v1/users/" + userId, "PUT", user)
+    return userJSON.then((user) => {
+        if (userJWT.id === user.id) {
+            tokenService.setUser(user);
+            tokenService.updateLocalAccessToken(user.token);
+            window.location.href = "/dashboard/active";
+        }
+    }).catch(() => { return Promise.reject("That modification wasn`t posible, we're sorry") })
 }
 
 export async function createUser(user){
