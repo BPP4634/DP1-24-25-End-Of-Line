@@ -268,7 +268,7 @@ public class CardService {
         possiblePositions.removeAll(impossiblePositions);
         Set<Integer> res = new HashSet<>(List.of(0, 1, 2, 3));
         res.removeAll(possiblePositions);
-        return impossiblePositions;
+        return res;
     }
 
     @Transactional
