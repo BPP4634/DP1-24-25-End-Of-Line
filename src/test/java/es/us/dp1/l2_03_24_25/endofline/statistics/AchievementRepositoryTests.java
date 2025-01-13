@@ -26,14 +26,14 @@ public class AchievementRepositoryTests {
         a1.setId(1);
         a1.setName("Basic experience");
         a1.setDescription("Play 10 matches or more");
-        a1.setThreshold(10.0);
+        a1.setThreshold(10);
         a1.setMetric(Metric.GAMES_PLAYED);
 
         a2 = new Achievement();
         a2.setId(51);
         a2.setName("Dale miloco sal de casa");
         a2.setDescription("Para wey");
-        a2.setThreshold(100.0);
+        a2.setThreshold(100);
         a2.setMetric(Metric.GAMES_PLAYED);
     }
 

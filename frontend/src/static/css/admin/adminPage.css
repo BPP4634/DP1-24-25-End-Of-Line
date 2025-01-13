@@ -17,6 +17,7 @@
   position: relative;
 }
 
+.custom-form-input-label-not-compulsory,
 .custom-form-input-label {
   position: absolute;
   top: 0;

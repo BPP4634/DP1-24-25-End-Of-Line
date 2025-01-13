@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Button, ButtonGroup, Table } from "reactstrap";
 import "../../static/css/admin/adminPage.css";
-import deleteFromList from "../../util/deleteFromList";
+import deleteFromList from "../../util/DeleteFromList.js";
 import getErrorModal from "../../util/getErrorModal";
 import useEnhancedInterval from "../../util/useEnhancedInterval.js"
 import { getAllUsers } from "../../util/auxiliaryAPICalls.js";
@@ -15,6 +15,8 @@ export default function UserListAdmin() {
   const [pageSize,] = useState(8);
   const [data, setData] = useState({ content: [], size: 8, first: true, last: false });
   const [users, setUsers] = useState(data.content);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(null);
+
 
   useEnhancedInterval(() => {
     if (!isErrorVisible) {
@@ -61,15 +63,8 @@ export default function UserListAdmin() {
               color="danger"
               aria-label={"delete-" + user.id}
               onClick={() =>
-                deleteFromList(
-                  `/api/v1/users/${user.id}`,
-                  user.id,
-                  [users, setUsers],
-                  [alerts, setAlerts],
-                  setMessage,
-                  setIsErrorVisible
-                )
-              }
+                setIsDeleteModalOpen(user.id)
+            }
             >
               Delete
             </Button>
@@ -80,9 +75,22 @@ export default function UserListAdmin() {
   });
   const errorModal = getErrorModal(setIsErrorVisible, isErrorVisible, message);
 
+    const deleteElement = deleteFromList(
+        `/api/v1/users/${isDeleteModalOpen}`,
+        isDeleteModalOpen,
+        [users, setUsers],
+        [alerts, setAlerts],
+        [isDeleteModalOpen, setIsDeleteModalOpen],
+        setMessage,
+        setIsErrorVisible,
+        "user",
+        { modal: errorModal }
+    );
+
   return (
     <>
       {errorModal}
+      {deleteElement}
       <div className="admin-page-container">
         <h1 className="text-center" style={{ color: 'white' }}>Users</h1>
         {alerts.map((a) => a.alert)}
