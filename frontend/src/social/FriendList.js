@@ -4,17 +4,23 @@ import { Table, Button } from "reactstrap";
 import '../static/css/social/social.css'
 import { useNavigate } from 'react-router-dom';
 import useEnhancedInterval from '../util/useEnhancedInterval.js'
-import { deleteFriend, getAllFriendsOfMinePageable } from "../util/auxiliaryAPICalls.js";
+import { getAllFriendsOfMinePageable } from "../util/auxiliaryAPICalls.js";
+import tokenService from "../services/token.service";
+import deleteFromList from "../util/deleteFromList";
+
+const userJWT = tokenService.getUser()
 
 export default function FriendList() {
     const [message, setMessage] = useState(null);
     const [isErrorVisible, setIsErrorVisible] = useState(false);
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(null);
 
     const [page, setPage] = useState(0);
     const [pageSize,] = useState(6);
     const navigate = useNavigate();
-    const [alerts,] = useState([]);
+    const [alerts, setAlerts] = useState([]);
     const [data, setData] = useState({ content: [], size: 6, first: true, last: false });
+    const [friends, setFriends] = useState(data.content);
 
     useEnhancedInterval(() => {
         if (!isErrorVisible) {
@@ -40,11 +46,6 @@ export default function FriendList() {
         }
     }
 
-    async function handleClickUnfollow(friend) {
-        await deleteFriend(friend.id)
-            .catch((errMsg) => { setMessage(errMsg); setIsErrorVisible(true) });
-    }
-
     const friendList = data.content.map(friend => {
 
         return (
@@ -56,7 +57,7 @@ export default function FriendList() {
                             size="sm"
                             color="danger"
                             aria-label={"follow request-" + friend.id}
-                            onClick={() => handleClickUnfollow(friend)}>Unfollow</Button>
+                            onClick={() => setIsDeleteModalOpen(friend.id)}>Unfollow</Button>
                     </td>
                 </tr>
             </>
@@ -69,9 +70,22 @@ export default function FriendList() {
 
     const errorModal = getErrorModal(setIsErrorVisible, isErrorVisible, message);
 
+    const deleteElement = deleteFromList(
+        `/api/v1/users/${userJWT.id}/friends/${isDeleteModalOpen}`,
+        isDeleteModalOpen,
+        [friends, setFriends],
+        [alerts, setAlerts],
+        [isDeleteModalOpen, setIsDeleteModalOpen],
+        setMessage,
+        setIsErrorVisible,
+        "friend",
+        { modal: errorModal }
+    );
+
     return (
         <>
             {errorModal}
+            {deleteElement}
             <div className="social-page-container">
                 <h1 className='text-center' style={{ color: 'white', marginTop: '20px' }}>Friends</h1>
                 {alerts.map((a) => a.alert)}

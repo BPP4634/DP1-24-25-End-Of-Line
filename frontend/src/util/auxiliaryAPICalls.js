@@ -157,10 +157,6 @@ export async function getAllFriendsOfMinePageable(page, pageSize){
     return await createRequestWithDataBack(`/api/v1/users/${userJWT.id}/friends?page=${page}&size=${pageSize}`, "GET").catch(() => { return Promise.reject("An error occurred when trying to fetch your friends list") })
 }
 
-export async function deleteFriend(playerId){
-    return await createRequestNoDataBack(`/api/v1/users/${userJWT.id}/friends/${playerId}`, "DELETE").catch(() => { return Promise.reject("An error occurred when trying to delete a friend of yours") })
-}
-
 export async function getAllFriendRequestsOfMinePageable(page, pageSize){
     return await createRequestWithDataBack(`/api/v1/users/${userJWT.id}/friendrequests?page=${page}&size=${pageSize}`, "GET").catch(() => { return Promise.reject("Seems like we're having trouble retrieving your friend requests") })
 }

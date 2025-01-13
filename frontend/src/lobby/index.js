@@ -75,7 +75,7 @@ export default function Lobby() {
     return (
         <>
             {errorModal}
-            <div className="lobby-page-container">
+            <div className="lobby-page-container" style={{ marginTop: '30px'}}>
                 <PlayerList match={match} />
                 <br />
                 <div className="button-lobby-container">
