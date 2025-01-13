@@ -1,7 +1,6 @@
 package es.us.dp1.l2_03_24_25.endofline.state;
 
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,11 +28,6 @@ public class StateService {
     @Transactional
     public void saveState(State state) {
         stateRepository.save(state);
-    }
-
-    @Transactional
-    public List<State> getAllStatesOfPlayer(User user) {
-        return stateRepository.findByPlayerId(user.getId());
     }
 
     @Transactional(rollbackFor = ResourceNotFoundException.class)

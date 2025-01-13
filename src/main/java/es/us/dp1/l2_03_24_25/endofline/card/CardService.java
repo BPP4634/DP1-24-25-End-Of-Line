@@ -84,11 +84,6 @@ public class CardService {
     }
 
     @Transactional(readOnly = true)
-    public List<Card> getAllCardsOfPlayer(User user) {
-        return cardRepository.findByPlayerId(user.getId());
-    }
-
-    @Transactional(readOnly = true)
     public void saveCard(Card card) {
         cardRepository.save(card);
     }

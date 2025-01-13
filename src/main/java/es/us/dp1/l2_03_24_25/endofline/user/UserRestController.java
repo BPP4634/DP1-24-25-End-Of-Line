@@ -404,21 +404,6 @@ class UserRestController {
 						}
 
 					}
-/*
-				for (Card card: cardService.getAllCardsOfPlayer(user)) {
-					card.setPlayer(userDeleted);
-					cardService.saveCard(card);
-				}
-
-				for (State state: stateService.getAllStatesOfPlayer(user)) {
-					state.setPlayer(userDeleted);
-					stateService.saveState(state);
-				}
-
-				for (Comment comment: commentService.getAllCommentsOfUser(user)) {
-					comment.setUser(userDeleted);
-					commentService.saveComment(comment);
-				}*/
 
 				userService.deleteUser(id);
 				return new ResponseEntity<>(new MessageResponse("User deleted!"), HttpStatus.OK);
