@@ -54,7 +54,7 @@ export default function PlayerList({ match }) {
             {errorModal}
             <div className="hero-div">
                 <h1>Lobby</h1>
-                <h3>Ready to win?</h3>
+                <h2>{match.name}</h2>
                 <br />
                 {match && <Table hover={true}>
                     <thead className='table-players'>

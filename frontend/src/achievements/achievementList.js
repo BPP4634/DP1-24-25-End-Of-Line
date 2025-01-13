@@ -134,7 +134,7 @@ export default function AchievementList() {
                 {isAdmin && <Button color="success" >
                     <Link
                         to={`/achievements/new`} className="btn sm"
-                        style={{ textDecoration: "none"}}>Create achievement</Link>
+                        style={{ textDecoration: "none", color: "white" }}>Create achievement</Link>
                 </Button>}
             </div>
         </>

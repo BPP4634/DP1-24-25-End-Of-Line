@@ -84,7 +84,13 @@ export default function Profile() {
             <div className="profile-page-container">
                 <div className="vertically-centered">
                     <h1 className="text-center" style={{color: 'white', marginTop: "40px"}}> Profile of {user.username} </h1>
-                    <br/>
+                    <div className="button-profile-container">
+                        <Button color="success" className="button-bottom-right"
+                            style={{ textDecoration: "none" }}
+                            onClick={buttonClick}>
+                            Edit profile
+                        </Button>
+                    </div>
                     <div className="table-dashboard">
                     <h3 className='text-center' style={{ color: 'white', marginTop: '30px'}}>Matches Played: {matchesPlayedList.length}</h3>
                     <h3 className='text-center'>
@@ -142,19 +148,12 @@ export default function Profile() {
                     <h3 className="text-center" style={{ color: 'white' }}>Total played time: {parseSeconds(user.totalPlayTime)}</h3>
                     {user.recordGameTime<2562047788015215/(60*60) && <h3 className="text-center" style={{ color: 'white' }}>Fastest match: {parseSeconds(user.recordGameTime)}</h3>}
                     </div>
-                    <div className="hero-div">
+                    <div className="hero-div" style={{ marginTop: '10px' }}>
                         <h3 style={{ color: 'white' }}>Matches won: {user.matchesWon}</h3>
                         <h3 style={{ color: 'white' }}>Matches lost: {user.matchesLost}</h3>
                     </div>
                 <br></br><br></br>
                 </div>
-                    <div className="button-profile-container">
-                        <Button color="success" className="button-bottom-right"
-                            style={{ textDecoration: "none" }}
-                            onClick={buttonClick}>
-                            Edit profile
-                        </Button>
-                    </div>
                 </div>
             </div>
         </>
