@@ -223,10 +223,10 @@ INSERT INTO cards(id,match_id,player_id,raw_card_id,rotation,y,x,placed_date) VA
 
 
 
-INSERT INTO states(id, energy, player_id, match_id, has_reloaded_hand) VALUES   (1, 1, 4, 1, false),
-                                                                                (3, 1, 10, 1, false);
+INSERT INTO states(id, energy, player_id, match_id, has_reloaded_hand) VALUES   (1, 3, 4, 1, false),
+                                                                                (3, 3, 10, 1, false);
 
-INSERT INTO states(id, energy, player_id, match_id, has_reloaded_hand, start_time) VALUES   (2, 1, 8, 1, false, curdate()+curtime()),
+INSERT INTO states(id, energy, player_id, match_id, has_reloaded_hand, start_time) VALUES   (2, 3, 8, 1, false, curdate()+curtime()),
                                                                                             (4, 3, 32, 8, true, '2025-01-07 17:01:26'),
                                                                                             (5, 3, 33, 8, true, '2025-01-07 17:01:05'),
                                                                                             (6, 3, 32, 9, false, '2025-01-07 17:02:31'),
