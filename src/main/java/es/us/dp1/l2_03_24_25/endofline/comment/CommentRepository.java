@@ -8,4 +8,8 @@ public interface CommentRepository extends CrudRepository<Comment, Integer> {
 
     List<Comment> findByMatchId(Integer matchId);
 
+    List<Comment> findByUserId(Integer userId);
+
+    List<Comment> findByMatchIdAndUserId(Integer id, Integer id2);
+
 }

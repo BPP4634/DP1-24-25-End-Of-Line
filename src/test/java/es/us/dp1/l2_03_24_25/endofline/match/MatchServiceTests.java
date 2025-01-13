@@ -11,8 +11,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 
@@ -401,7 +399,7 @@ public class MatchServiceTests {
 	@Transactional
 	void shouldCheckGameOver() {
         User firstPlayer = mStarted.getMatchOrder().get(0);
-        matchService.checkGameOver(mStarted, null);
+        matchService.checkGameOver(mStarted, List.of(new Card(), new Card()));
         assertFalse(mStarted.getLosers().contains(firstPlayer));
 
         State statePlayer = stateService.getTurnOfPlayer(mStarted,firstPlayer);
@@ -410,11 +408,11 @@ public class MatchServiceTests {
         assertFalse(mStarted.getLosers().contains(firstPlayer));
 
         mStarted.setRound(4);
-        matchService.checkGameOver(mStarted, null);
+        matchService.checkGameOver(mStarted, List.of(new Card(), new Card()));
         assertFalse(mStarted.getLosers().contains(firstPlayer));
 
         mStarted.setMode(MatchMode.COOPERATIVE);
-        matchService.checkGameOver(mStarted, null);
+        matchService.checkGameOver(mStarted, List.of(new Card(), new Card()));
         assertFalse(mStarted.getLosers().contains(firstPlayer));
 
         matchService.checkGameOver(mStarted, List.of());
@@ -435,29 +433,38 @@ public class MatchServiceTests {
     @Test
 	@Transactional
 	void shouldCheckPossiblePositions() {
-        User loser = mFinished.getLosers().get(0);
+        Integer boardSize = mFinished.getBoardSize();
         List<Card> allCardsPlaced = cardRepository.findAllCardsPlacedOfMatch(mFinished.getId());
-        assertFalse(matchService.checkPossiblePositions(mFinished,loser,allCardsPlaced,true));
+
+        User loser = mFinished.getLosers().get(0);
+        List<Card> allCardsPlacedOfPlayer = cardRepository.findAllCardsPlacedOfPlayer(mFinished.getId(),loser.getId());
+        Card lastCardPlaced = allCardsPlacedOfPlayer.get(allCardsPlacedOfPlayer.size()-1);
+        assertFalse(matchService.checkPossiblePositions(loser,allCardsPlaced,lastCardPlaced,boardSize));
+
         User winner = mFinished.getWinners().get(0);
-        assertTrue(matchService.checkPossiblePositions(mFinished,winner,allCardsPlaced,true));
+        allCardsPlacedOfPlayer = cardRepository.findAllCardsPlacedOfPlayer(mFinished.getId(),winner.getId());
+        lastCardPlaced = allCardsPlacedOfPlayer.get(allCardsPlacedOfPlayer.size()-1);
+        assertTrue(matchService.checkPossiblePositions(winner,allCardsPlaced,lastCardPlaced,boardSize));
 	}
 
     @Test
 	@Transactional
 	void shouldCheckPossiblePositionsForCooperative() {
         User loser = mFinished.getLosers().get(0);
+        List<Card> allCardsPlacedOfPlayer = cardRepository.findAllCardsPlacedOfPlayer(mFinished.getId(),loser.getId());
         List<Card> allCardsPlaced = cardRepository.findAllCardsPlacedOfMatch(mFinished.getId());
-        assertFalse(matchService.checkPossiblePositionsForCooperative(mFinished,loser,allCardsPlaced));
+        Card lastCardPlaced = allCardsPlacedOfPlayer.get(allCardsPlacedOfPlayer.size()-1);
+        assertFalse(matchService.checkPossiblePositionsForCooperative(loser,allCardsPlaced,lastCardPlaced,mFinished.getBoardSize()));
 
         mStarted.setMode(MatchMode.COOPERATIVE);
         allCardsPlaced = cardRepository.findAllCardsPlacedOfMatch(mStarted.getId());
         User player = mStarted.getPlayers().get(0);
-        List<Card> allCardsPlacedOfPlayer = cardRepository.findAllCardsPlacedOfPlayer(mStarted.getId(),player.getId());
-        Card lastCardPlaced = Collections.max(allCardsPlacedOfPlayer, Comparator.comparing(c -> c.getPlacedDate()));
+        allCardsPlacedOfPlayer = cardRepository.findAllCardsPlacedOfPlayer(mStarted.getId(),player.getId());
+        lastCardPlaced = allCardsPlacedOfPlayer.get(allCardsPlacedOfPlayer.size()-1);
         RawCard rc = new RawCard(); rc.setId(1);
         Card cardToJump = new Card(mStarted, mStarted.getPlayers().get(1), lastCardPlaced.getY()-1, lastCardPlaced.getX(), 0, rc,  LocalDateTime.now());
         allCardsPlaced.add(cardToJump);
-        assertTrue(matchService.checkPossiblePositionsForCooperative(mStarted,player,allCardsPlaced));
+        assertTrue(matchService.checkPossiblePositionsForCooperative(player,allCardsPlaced,lastCardPlaced,mStarted.getBoardSize()));
 	}
 
     @Test

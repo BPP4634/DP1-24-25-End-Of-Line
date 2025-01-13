@@ -78,6 +78,16 @@ public class CardService {
         return cards;
     }
 
+    @Transactional(readOnly = true)
+    public List<Card> getAllCardsOfPlayer(Match match, User user) {
+        return cardRepository.findByMatchIdAndPlayerId(match.getId(),user.getId());
+    }
+
+    @Transactional(readOnly = true)
+    public void saveCard(Card card) {
+        cardRepository.save(card);
+    }
+
     @Transactional
     public void chargeHand(Match match, User player) {
         for (long i = cardRepository.findNumberOfCardsNotPlacedOfPlayer(match.getId(), player.getId()); i < 5; i++) {

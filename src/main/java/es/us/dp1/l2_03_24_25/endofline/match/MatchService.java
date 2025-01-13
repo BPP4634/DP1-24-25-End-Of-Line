@@ -97,6 +97,8 @@ public class MatchService {
             if (possibleMatch != null) {
                 matches.add(possibleMatch);
             }
+        } else if (filter.equals("all")) {
+            matches = matchRepository.findAllMatchesOfUser(userId, pageable);
         }
         return matches;
     }
@@ -221,20 +223,37 @@ public class MatchService {
     @Transactional
     public void checkGameOver(Match match, List<Card> placedCards) {
         List<User> players = new ArrayList<>(match.getMatchOrder());
+        players.removeAll(match.getLosers());
+
+        User playerThatHasPlayedRightNow = players.get(match.getTurn());
+        Integer numOfCardsPlacedByPlayer = placedCards.size();
+        Integer shouldPlayCards = match.getMaxNumberOfCardsToPlaceByRound();
+        State state = stateService.getTurnOfPlayer(match, playerThatHasPlayedRightNow);
+        shouldPlayCards=stateService.validateSelectedEnergy(state, shouldPlayCards);
+        state.setEnergyType(null);
+        stateService.saveState(state);
+        if (numOfCardsPlacedByPlayer < shouldPlayCards) {
+            markLoserFromMatch(match, playerThatHasPlayedRightNow, false);
+            players.remove(playerThatHasPlayedRightNow);
+        }
+
         List<Card> allCardsPlaced = cardService.getAllCards(match, true);
         Integer round = match.getRound();
+        Integer boardSize = match.getBoardSize();
         for (User player : players) {
             Boolean playerHasPlayed = checkPlayerHasPlayed(player, match);
             Boolean playerHasPossiblePositions = false;
             Boolean playerHasPossiblePositionsUsingReverse = false;
             Boolean playerHasPossiblePositionsUsingJumpTeamMate = false;
-            State state = stateService.getTurnOfPlayer(match, player);
-            playerHasPossiblePositions = checkPossiblePositions(match, player, allCardsPlaced, true);
+            state = stateService.getTurnOfPlayer(match, player);
+            Card lastPlacedCard = cardService.getLastCardPlaced(match, player, true);
+            playerHasPossiblePositions = checkPossiblePositions(player, allCardsPlaced, lastPlacedCard, boardSize);
             if (!playerHasPossiblePositions && (state.getEnergy() > 0
                     && (round >= 3 || playerHasPlayed && round == 2))) {
-                playerHasPossiblePositionsUsingReverse = checkPossiblePositions(match, player, allCardsPlaced, false);
+                Card almostLastPlacedCard = cardService.getLastCardPlaced(match, player, false);
+                playerHasPossiblePositionsUsingReverse = checkPossiblePositions(player, allCardsPlaced, almostLastPlacedCard, boardSize);
                 if (!playerHasPossiblePositionsUsingReverse && match.getMode().equals(MatchMode.COOPERATIVE)) {
-                    playerHasPossiblePositionsUsingJumpTeamMate = checkPossiblePositionsForCooperative(match, player, allCardsPlaced);
+                    playerHasPossiblePositionsUsingJumpTeamMate = checkPossiblePositionsForCooperative(player, allCardsPlaced, lastPlacedCard, boardSize);
                 }
             }
             if ((!playerHasPossiblePositions && round < 2)
@@ -243,19 +262,6 @@ public class MatchService {
                 markLoserFromMatch(match, player, false);
             }
         }
-        if (placedCards != null) {
-            User playerThatHasPlayedRightNow = players.get(match.getTurn());
-            Integer numOfCardsPlacedByPlayer = placedCards.size();
-            Integer shouldPlayCards = match.getMaxNumberOfCardsToPlaceByRound();
-            State state = stateService.getTurnOfPlayer(match, playerThatHasPlayedRightNow);
-            shouldPlayCards=stateService.validateSelectedEnergy(state, shouldPlayCards);
-            state.setEnergyType(null);
-            stateService.saveState(state);
-            if (numOfCardsPlacedByPlayer < shouldPlayCards) {
-                markLoserFromMatch(match, playerThatHasPlayedRightNow, false);
-            }
-        }
-
         checkFinishMatch(match, players);
     }
 
@@ -264,31 +270,21 @@ public class MatchService {
         return playersThatAlreadyPlayed.contains(player);
     }
 
-    public Boolean checkPossiblePositions(Match match, User p, List<Card> allCardsPlaced, Boolean ultimaCarta) {
-        Boolean playerHasPossiblePositions = true;
-        Card lastPlacedCard = cardService.getLastCardPlaced(match, p, ultimaCarta);
+    public Boolean checkPossiblePositions(User p, List<Card> allCardsPlaced, Card lastPlacedCard, Integer boardSize) {
         Integer rotationLPC = lastPlacedCard.getRotation();
-        Set<Integer> realOutputs = lastPlacedCard.getRawCard().getOutputs().stream().map(e -> (e + rotationLPC) % 4)
-                .collect(Collectors.toSet());
-        Set<Integer> impossiblePositions = cardService.getImpossiblePositions(allCardsPlaced, lastPlacedCard,
-                match.getBoardSize(), 1);
-        if (impossiblePositions.containsAll(realOutputs)) {
-            playerHasPossiblePositions = false;
-        }
-        return playerHasPossiblePositions;
+        Set<Integer> realOutputs = lastPlacedCard.getRawCard().getOutputs().stream().map(e -> (e + rotationLPC) % 4).collect(Collectors.toSet());
+        Set<Integer> impossiblePositions = cardService.getImpossiblePositions(allCardsPlaced, lastPlacedCard, boardSize, 1);
+        return !impossiblePositions.containsAll(realOutputs);
     }
 
-    public Boolean checkPossiblePositionsForCooperative(Match match, User p, List<Card> allCardsPlaced) {
-        Card lastPlacedCard = cardService.getLastCardPlaced(match, p, true);
-        List<Card> allCardsPlacedOfSameColorButNotMine = allCardsPlaced.stream()
-                .filter(e -> e.getColor().equals(lastPlacedCard.getColor()) && !e.getPlayer().getId().equals(p.getId())).collect(Collectors.toList());
+    public Boolean checkPossiblePositionsForCooperative(User p, List<Card> allCardsPlaced, Card lastPlacedCard, Integer boardSize) {
+        List<Card> allCardsPlacedOfSameColorButNotMine = allCardsPlaced.stream().filter(e ->
+            e.getColor().equals(lastPlacedCard.getColor()) && !e.getPlayer().getId().equals(p.getId())).collect(Collectors.toList());
         Integer rotationLPC = lastPlacedCard.getRotation();
         Set<Integer> realOutputs = lastPlacedCard.getRawCard().getOutputs().stream().map(e -> (e + rotationLPC) % 4)
                 .collect(Collectors.toSet());
-        Integer boardSize = match.getBoardSize();
-        Set<Integer> impossiblePositions = cardService.getImpossiblePositionsCooperative(allCardsPlaced,
-        allCardsPlacedOfSameColorButNotMine,
-                lastPlacedCard, boardSize);
+        Set<Integer> impossiblePositions = cardService.getImpossiblePositionsCooperative(
+            allCardsPlaced, allCardsPlacedOfSameColorButNotMine, lastPlacedCard, boardSize);
         return !impossiblePositions.containsAll(realOutputs);
     }
 

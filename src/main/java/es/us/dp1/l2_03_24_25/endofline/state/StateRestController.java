@@ -88,10 +88,13 @@ public class StateRestController {
         } else {
             if (!(energyTypeParsed.equals(EnergyType.ACCELERATION) || energyTypeParsed.equals(EnergyType.BRAKE))) {
                 List<Card> allCardsPlaced = cardService.getAllCards(match, true);
+                Integer boardSize = match.getBoardSize();
+                Card lastPlacedCard = cardService.getLastCardPlaced(match, user, true);
+                Card almostLastPlacedCard = cardService.getLastCardPlaced(match, user, false);
                 if ((energyTypeParsed.equals(EnergyType.REVERSE) &&
-                        !matchService.checkPossiblePositions(match, user, allCardsPlaced, false))
+                        !matchService.checkPossiblePositions(user, allCardsPlaced, almostLastPlacedCard, boardSize))
                         || (energyTypeParsed.equals(EnergyType.JUMP_TEAMMATE) && (!match.getMode().equals(MatchMode.COOPERATIVE)
-                            || !matchService.checkPossiblePositionsForCooperative(match, user, allCardsPlaced)))) {
+                            || !matchService.checkPossiblePositionsForCooperative(user, allCardsPlaced, lastPlacedCard, boardSize)))) {
                     throw new UnableToUseEnergyHere(user.getUsername(), match.getName());
                 }
             }
