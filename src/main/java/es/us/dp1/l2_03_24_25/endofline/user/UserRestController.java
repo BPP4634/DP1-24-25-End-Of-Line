@@ -16,6 +16,7 @@
 package es.us.dp1.l2_03_24_25.endofline.user;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
@@ -26,6 +27,10 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -38,7 +43,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import es.us.dp1.l2_03_24_25.endofline.auth.payload.response.JwtResponse;
 import es.us.dp1.l2_03_24_25.endofline.auth.payload.response.MessageResponse;
+import es.us.dp1.l2_03_24_25.endofline.configuration.jwt.JwtUtils;
+import es.us.dp1.l2_03_24_25.endofline.configuration.services.UserDetailsImpl;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.AccessDeniedException;
 import es.us.dp1.l2_03_24_25.endofline.user.payload.CreateFriendRequest;
 import es.us.dp1.l2_03_24_25.endofline.user.payload.EditUserRequest;
@@ -57,11 +65,16 @@ class UserRestController {
 	private final UserService userService;
 	private final AuthoritiesService authService;
 	private static final String ADMIN = "ADMIN";
+	private final AuthenticationManager authenticationManager;
+	private final JwtUtils jwtUtils;
 
 	@Autowired
-	public UserRestController(UserService userService, AuthoritiesService authService) {
+	public UserRestController(UserService userService, AuthoritiesService authService,
+		 AuthenticationManager authenticationManager, JwtUtils jwtUtils) {
 		this.userService = userService;
 		this.authService = authService;
+		this.authenticationManager = authenticationManager;
+		this.jwtUtils = jwtUtils;
 	}
 
 	@Operation(
@@ -198,7 +211,7 @@ class UserRestController {
 		"A user can only update their own data, except if this operation is performed by a user authenticated as a Admin.")
 	@PutMapping(value = "{userId}")
 	@ResponseStatus(HttpStatus.OK)
-	public ResponseEntity<UserDTO> update(
+	public ResponseEntity<?> update(
 			@PathVariable("userId") Integer userId,
 			@RequestBody @Valid EditUserRequest userRequest) {
 		User currentUser = userService.findCurrentUser();
@@ -207,13 +220,31 @@ class UserRestController {
 		user.setUsername(userRequest.getUsername());
 		user.setPassword(userRequest.getPassword());
 		UserDTO updatedUser = null;
-		if (currentUser.getId().equals(userId) || currentUser.hasAuthority(ADMIN)) {
+		if (currentUser.getId().equals(userId)) {
+
 			updatedUser = new UserDTO(this.userService.updateUser(user, userId));
+
+			Authentication authentication = authenticationManager.authenticate(
+					new UsernamePasswordAuthenticationToken(userRequest.getUsername(), userRequest.getPassword()));
+
+			SecurityContextHolder.getContext().setAuthentication(authentication);
+			String jwt = jwtUtils.generateJwtToken(authentication);
+
+			UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
+			List<String> roles = userDetails.getAuthorities().stream().map(item -> item.getAuthority())
+					.collect(Collectors.toList());
+					
+			log.info(currentUser.getUsername() + " updated user information of " + userRequest.getUsername());
+			return ResponseEntity.ok()
+					.body(new JwtResponse(jwt, userDetails.getId(), userDetails.getUsername(), roles));
+		} else if (currentUser.hasAuthority(ADMIN)) {
+			updatedUser = new UserDTO(this.userService.updateUser(user, userId));
+			log.info(currentUser.getUsername() + " updated user information of " + userRequest.getUsername());
+			return ResponseEntity.ok().body(updatedUser);
 		} else {
-			throw new AccessDeniedException(currentUser.getUsername() + " cannot update user information of " + user.getUsername());
+			throw new AccessDeniedException(currentUser.getUsername() + 
+					" cannot update user information of " + user.getUsername());
 		}
-		log.info(currentUser.getUsername() + " updated user information of " + userRequest.getUsername());
-		return new ResponseEntity<>(updatedUser, HttpStatus.OK);
 	}
 
 	@Operation(

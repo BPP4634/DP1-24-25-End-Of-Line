@@ -85,7 +85,6 @@ export default function UserEdit() {
               </Label>
               <Input
                 type="password"
-                required
                 name="password"
                 id="password"
                 value={user.password || ""}

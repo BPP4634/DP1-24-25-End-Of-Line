@@ -100,6 +100,7 @@ class UserServiceTests {
         assertEquals(false, this.userService.existsUser("player10000"));
     }
 
+
 	@Test
 	@Transactional
 	void shouldUpdateUser() {

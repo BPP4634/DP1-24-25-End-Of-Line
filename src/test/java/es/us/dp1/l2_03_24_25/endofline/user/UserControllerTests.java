@@ -17,6 +17,7 @@ import java.util.*;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -25,8 +26,12 @@ import org.springframework.context.annotation.FilterType;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.config.annotation.web.WebSecurityConfigurer;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.test.context.support.WithMockUser;
@@ -35,6 +40,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import es.us.dp1.l2_03_24_25.endofline.configuration.SecurityConfiguration;
+import es.us.dp1.l2_03_24_25.endofline.configuration.jwt.JwtUtils;
+import es.us.dp1.l2_03_24_25.endofline.configuration.services.UserDetailsImpl;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.AccessDeniedException;
 import es.us.dp1.l2_03_24_25.endofline.user.payload.CreateFriendRequest;
 
@@ -58,6 +65,12 @@ class UserControllerTests {
 	@MockBean
 	private AuthoritiesService authService;
 
+	@MockBean
+	private AuthenticationManager authenticationManager;
+
+	@MockBean
+	private JwtUtils jwtUtils;
+
 	@Autowired
 	private ObjectMapper objectMapper;
 
@@ -66,6 +79,8 @@ class UserControllerTests {
 
 	private Authorities auth, auth1, auth2;
 	private User user, logged;
+	private UserDetailsImpl userDetails;
+	private String token;
 
 	@BeforeEach
 	void setup() {
@@ -428,6 +443,8 @@ class UserControllerTests {
 	@Test
 	@WithMockUser("user")
 	void shouldUpdateOwnUser() throws Exception {
+		Authentication auth = Mockito.mock(Authentication.class);
+
 		User sara = new User();
 		sara.setId(2);
 		sara.setUsername("Sara");
@@ -438,14 +455,20 @@ class UserControllerTests {
 		sara.setUsername("UPDATED");
 		sara.setPassword("CHANGED");
 
+		userDetails = new UserDetailsImpl(1, sara.getUsername(), sara.getPassword(),
+				List.of(new SimpleGrantedAuthority("OWNER")));
+
 		when(this.userService.findUserById(saraId)).thenReturn(sara);
 		when(this.userService.updateUser(any(User.class), any(Integer.class))).thenReturn(sara);
+		when(this.jwtUtils.generateJwtToken(any(Authentication.class))).thenReturn(token);
+		when(this.authenticationManager.authenticate(any(UsernamePasswordAuthenticationToken.class))).thenReturn(auth);
+		Mockito.doReturn(userDetails).when(auth).getPrincipal();
 
 		mockMvc.perform(put(BASE_URL + "/{id}", saraId).with(csrf()).contentType(MediaType.APPLICATION_JSON)
 				.content(objectMapper.writeValueAsString(sara))).andExpect(status().isOk())
 				.andExpect(jsonPath("$.username").value("UPDATED"));
 	}
-
+				
 	@Test
 	@WithMockUser("user")
 	void shouldNotUpdateUser() throws Exception {
