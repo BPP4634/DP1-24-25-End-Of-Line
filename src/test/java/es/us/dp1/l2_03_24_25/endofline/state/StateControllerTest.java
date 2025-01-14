@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -165,8 +166,12 @@ public class StateControllerTest {
         when(userService.findUserById(j6.getId())).thenReturn(j6);
         when(matchService.findCurrentMatchOfPlayer(j6)).thenReturn(m2);
         when(matchService.findMatchById(m2.getId())).thenReturn(m2);
+        m2.setMatchOrder(List.of(j1,j6));
+        m2.setTurn(1);
+        m2.setRound(3);
         when(stateService.getTurnOfPlayer(m2,j6)).thenReturn(s2);
         when(cardService.createNewCard(m2,j6)).thenReturn(c1);
+        s2.setEnergyType(null);
  
         mockMvc.perform(
             patch(BASE_URL + "/matches/" + m2.getId() + "/users/" + j6.getId() +"/energy/" + EnergyType.EXTRA_GAS)            
@@ -184,7 +189,7 @@ public class StateControllerTest {
 
     @Test
     @WithMockUser(username = "bpp4634", authorities = "PLAYER")
-    public void shouldNotUseEnergyAccessDenied() throws Exception{
+    public void shouldNotUseEnergyNotTheUser() throws Exception{
 
         when(userService.findCurrentUser()).thenReturn(j1);
         when(userService.findUserById(j6.getId())).thenReturn(j6);
@@ -201,6 +206,111 @@ public class StateControllerTest {
 
    @Test
    @WithMockUser(username = "bpp4634", authorities = "PLAYER")
+   public void shouldNotUseEnergyBeforeRoundTwo() throws Exception{
+
+       when(userService.findCurrentUser()).thenReturn(j6);
+       when(userService.findUserById(j6.getId())).thenReturn(j6);
+       when(matchService.findCurrentMatchOfPlayer(j6)).thenReturn(m2);
+       when(matchService.findMatchById(m2.getId())).thenReturn(m2);
+       m2.setRound(1);
+       when(stateService.getTurnOfPlayer(m2,j6)).thenReturn(s2);
+       when(cardService.createNewCard(m2,j6)).thenReturn(c1);
+
+       mockMvc.perform(
+           patch(BASE_URL + "/matches/" + m2.getId() + "/users/" + j6.getId() +"/energy/" + EnergyType.EXTRA_GAS)            
+           .with(csrf())
+       ).andExpect(status().isForbidden());
+  }
+
+    @Test
+    @WithMockUser(username = "bpp4634", authorities = "PLAYER")
+    public void shouldNotUseEnergyOutOfTurn() throws Exception{
+
+        when(userService.findCurrentUser()).thenReturn(j6);
+        when(userService.findUserById(j6.getId())).thenReturn(j6);
+        when(matchService.findCurrentMatchOfPlayer(j6)).thenReturn(m2);
+        when(matchService.findMatchById(m2.getId())).thenReturn(m2);
+        m2.setMatchOrder(List.of(j1,j6));
+        m2.setTurn(0);
+        m2.setRound(3);
+        when(stateService.getTurnOfPlayer(m2,j6)).thenReturn(s2);
+        when(cardService.createNewCard(m2,j6)).thenReturn(c1);
+ 
+        mockMvc.perform(
+            patch(BASE_URL + "/matches/" + m2.getId() + "/users/" + j6.getId() +"/energy/" + EnergyType.EXTRA_GAS)            
+            .with(csrf())
+        ).andExpect(status().isForbidden());
+   }
+
+   
+   @Test
+   @WithMockUser(username = "bpp4634", authorities = "PLAYER")
+   public void shouldNotUseEnergyNotEnoughEnergy() throws Exception{
+
+    when(userService.findCurrentUser()).thenReturn(j6);
+    when(userService.findUserById(j6.getId())).thenReturn(j6);
+    when(matchService.findCurrentMatchOfPlayer(j6)).thenReturn(m2);
+    when(matchService.findMatchById(m2.getId())).thenReturn(m2);
+    m2.setMatchOrder(List.of(j1,j6));
+    m2.setTurn(1);
+    m2.setRound(3);
+    when(stateService.getTurnOfPlayer(m2,j6)).thenReturn(s2);
+    when(cardService.createNewCard(m2,j6)).thenReturn(c1);
+    s2.setEnergy(0);
+
+    mockMvc.perform(
+        patch(BASE_URL + "/matches/" + m2.getId() + "/users/" + j6.getId() +"/energy/" + EnergyType.EXTRA_GAS)            
+        .with(csrf())
+    ).andExpect(status().isForbidden());
+
+}
+
+   @Test
+   @WithMockUser(username = "bpp4634", authorities = "PLAYER")
+   public void shouldNotUseEnergyTwoTimes() throws Exception{
+
+       when(userService.findCurrentUser()).thenReturn(j6);
+       when(userService.findUserById(j6.getId())).thenReturn(j6);
+       when(matchService.findCurrentMatchOfPlayer(j6)).thenReturn(m2);
+       when(matchService.findMatchById(m2.getId())).thenReturn(m2);
+       m2.setMatchOrder(List.of(j1,j6));
+       m2.setTurn(1);
+       m2.setRound(3);
+       when(stateService.getTurnOfPlayer(m2,j6)).thenReturn(s2);
+       when(cardService.createNewCard(m2,j6)).thenReturn(c1);
+       s2.setEnergy(3);
+       s2.setEnergyType(EnergyType.BRAKE);
+
+       mockMvc.perform(
+           patch(BASE_URL + "/matches/" + m2.getId() + "/users/" + j6.getId() +"/energy/" + EnergyType.EXTRA_GAS)            
+           .with(csrf())
+       ).andExpect(status().isForbidden());
+  }
+
+  @Test
+  @WithMockUser(username = "bpp4634", authorities = "PLAYER")
+  public void shouldNotUseEnergyNonExistentEnergy() throws Exception{
+
+      when(userService.findCurrentUser()).thenReturn(j6);
+      when(userService.findUserById(j6.getId())).thenReturn(j6);
+      when(matchService.findCurrentMatchOfPlayer(j6)).thenReturn(m2);
+      when(matchService.findMatchById(m2.getId())).thenReturn(m2);
+      m2.setMatchOrder(List.of(j1,j6));
+      m2.setTurn(1);
+      m2.setRound(3);
+      when(stateService.getTurnOfPlayer(m2,j6)).thenReturn(s2);
+      when(cardService.createNewCard(m2,j6)).thenReturn(c1);
+      s2.setEnergy(3);
+      s2.setEnergyType(null);
+
+      mockMvc.perform(
+          patch(BASE_URL + "/matches/" + m2.getId() + "/users/" + j6.getId() +"/energy/NOTHING")            
+          .with(csrf())
+      ).andExpect(status().isForbidden());
+ }
+
+   @Test
+   @WithMockUser(username = "bpp4634", authorities = "PLAYER")
    public void shouldNotUseEnergyReverseNorJumpTeammate() throws Exception{
 
     when(userService.findCurrentUser()).thenReturn(j6);
@@ -209,6 +319,14 @@ public class StateControllerTest {
     when(matchService.findMatchById(m2.getId())).thenReturn(m2);
     when(stateService.getTurnOfPlayer(m2,j6)).thenReturn(s2);
     when(cardService.createNewCard(m2,j6)).thenReturn(c1);
+
+    m2.setMatchOrder(List.of(j1,j6));
+    m2.setTurn(1);
+    m2.setRound(3);
+    s2.setEnergy(3);
+    s2.setEnergyType(null);
+
+    m2.setMode(MatchMode.BATTLEROYALE);
 
     mockMvc.perform(
         patch(BASE_URL + "/matches/" + m2.getId() + "/users/" + j6.getId() +"/energy/" + EnergyType.REVERSE)            
@@ -228,21 +346,5 @@ public class StateControllerTest {
     ).andExpect(status().isForbidden());
   }
 
-    @Test
-    @WithMockUser(username = "bpp4634", authorities = "PLAYER")
-    public void shouldNotUseEnergyNotEnoughEnergy() throws Exception{
-
-        when(userService.findCurrentUser()).thenReturn(j5);
-        when(userService.findUserById(j5.getId())).thenReturn(j5);
-        when(matchService.findCurrentMatchOfPlayer(j5)).thenReturn(m2);
-        when(matchService.findMatchById(m2.getId())).thenReturn(m2);
-        when(stateService.getTurnOfPlayer(m2,j5)).thenReturn(s1);
-        when(cardService.createNewCard(m2,j5)).thenReturn(c1);
- 
-        mockMvc.perform(
-            patch(BASE_URL + "/matches/" + m2.getId() + "/users/" + j5.getId() +"/energy/" + EnergyType.EXTRA_GAS)            
-            .with(csrf())
-        ).andExpect(status().isForbidden());
- }
 }
     
