@@ -242,8 +242,8 @@ Cuando se trata de crear una partida en multijugador, debe de haberse unido al m
 ### R3 – Solo se puede entrar en partidas sin empezar e incompletas
 Si en la lista de partidas hay alguna que haya empezado y/o cuyo número de jugadores haya llegado al máximo, el jugador no podrá unirse a dicha partida.
 
-### R4 – No hay partida sin su creador
-Si el creador de la partida se sale de la partida, la partida termina.
+### R4 – Creador de la partida
+Si el creador se sale de la sala de espera de la partida, automáticamente esta se elimina y todos los jugadores que estaban esperando vuelven a la pantalla de inicio. No obstante, si el creador sale durante el desarrollo de la partida, esta sigue jugándose sin él.
 
 ### R5 – No más de una partida simultánea
 Un jugador no puede estar jugando en dos partidas distintas al mismo tiempo.
@@ -256,3 +256,15 @@ En el primer turno, cada jugador colocará una sola carta. Durante el resto de l
 
 ### R8 – Energía límite
 Cada partida comienza con 3 contadores de energía para cada jugador. Cada vez que se usa un _power-up_, desciende en 1 el número de contadores. Si se gastan los 3 contadores, no podrá usarse ningún _power-up_ durante el resto de la partida.
+
+### R9 - Chat público
+Durante la partida existe la posibilidad de enviar comentarios para aquellos usuarios que estén jugando o sean espectadores de la partida.
+
+### R10 - Invitaciones a partida privadas
+Una partida creada con invitaciones a usuarios amigos, es una partida privada y solo podrán jugar aquellos usuarios invitados. Asimismo, ningún usuario no invitado podrá acceder como espectador a esta, excepto si es el usuario administrador.
+
+### R11 - Modo de partida Cooperativo
+Las partidas en modo cooperativo requieren de al menos 3 jugadores para poder comenzar.
+
+### R12 - Utlizar energía "Jump Teammate"
+En las partidas en modo cooperativo, los jugadores de un mismo equipo puede saltar 1 sola carta de línea de sus compañeros. No está permitido que un jugador se salte a sí mismo.
