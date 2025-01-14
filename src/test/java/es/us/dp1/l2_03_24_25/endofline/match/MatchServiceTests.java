@@ -369,7 +369,7 @@ public class MatchServiceTests {
 
     @Test
 	@Transactional
-	void checkTimeHasPassed() {
+	void shouldCheckMuchTimeHasPassed() {
         mComplete=matchService.startMatch(mComplete);
         User firstPlayer = mComplete.getMatchOrder().get(0);
         State statePlayer = stateService.getTurnOfPlayer(mComplete,firstPlayer);
@@ -383,7 +383,21 @@ public class MatchServiceTests {
 
     @Test
 	@Transactional
-	void checkTimeHasBarelyPassed() {
+	void shouldCheckTimeHasPassed() {
+        mComplete=matchService.startMatch(mComplete);
+        User firstPlayer = mComplete.getMatchOrder().get(0);
+        State statePlayer = stateService.getTurnOfPlayer(mComplete,firstPlayer);
+        statePlayer.setStartTime(LocalDateTime.now().minusSeconds(65));
+        stateService.saveState(statePlayer);
+        matchService.checkTimeHasPassed(mComplete);
+        mComplete=matchService.findMatchById(mComplete.getId());
+        assertTrue(mComplete.getLosers().contains(firstPlayer));
+        assertFalse(mComplete.getTurn().equals(1));
+	}
+
+    @Test
+	@Transactional
+	void shouldCheckTimeHasBarelyPassed() {
         mComplete=matchService.startMatch(mComplete);
         User firstPlayer = mComplete.getMatchOrder().get(0);
         State statePlayer = stateService.getTurnOfPlayer(mComplete,firstPlayer);
@@ -462,14 +476,17 @@ public class MatchServiceTests {
         allCardsPlacedOfPlayer = cardRepository.findAllCardsPlacedOfPlayer(mStarted.getId(),player.getId());
         lastCardPlaced = allCardsPlacedOfPlayer.get(allCardsPlacedOfPlayer.size()-1);
         RawCard rc = new RawCard(); rc.setId(1);
+
         Card cardToJump = new Card();
+        cardToJump.setId(404);
         cardToJump.setMatch(mStarted);
         cardToJump.setPlayer(mStarted.getPlayers().get(1));
-        cardToJump.setY(lastCardPlaced.getY()-1);
         cardToJump.setX(lastCardPlaced.getX());
+        cardToJump.setY(lastCardPlaced.getY()-1);
+        cardToJump.setPlacedDate(LocalDateTime.now());
         cardToJump.setRotation(0);
         cardToJump.setRawCard(rc);
-        cardToJump.setPlacedDate(LocalDateTime.now());
+
         allCardsPlaced.add(cardToJump);
         assertTrue(matchService.checkPossiblePositionsForCooperative(player,allCardsPlaced,lastCardPlaced,mStarted.getBoardSize()));
 	}

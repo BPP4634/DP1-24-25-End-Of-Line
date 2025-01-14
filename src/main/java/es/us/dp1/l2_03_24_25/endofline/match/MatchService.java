@@ -192,9 +192,9 @@ public class MatchService {
         if (realTime.isAfter(maxTime)) {
             markLoserFromMatch(match, playerNow, false);
             checkFinishMatch(match, players);
-        }
-        if (realTime.isAfter(maxTime.plusSeconds(5))) {
-            updateNewTurn(match);
+            if (realTime.isAfter(maxTime.plusSeconds(5))) {
+                updateNewTurn(match);
+            }
         }
     }
 
