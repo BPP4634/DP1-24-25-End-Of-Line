@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { useState } from "react";
 import { createFriendRequest } from "../util/auxiliaryAPICalls.js";
 
-export default function UserList() {
+export default function Social() {
     const navigate = useNavigate();
 
     const [message, setMessage] = useState(null);
