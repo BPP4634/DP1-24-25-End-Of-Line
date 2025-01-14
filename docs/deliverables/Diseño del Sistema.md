@@ -34,9 +34,8 @@ Este juego es una competición entre jugadores constante, cada uno estará inten
   - WinnerScreen y LoserScreen - Componentes para la visualización de una pantalla de victoria o derrota respectivamente
 
 ## Documentación de las APIs
-Se considerará parte del documento de diseño del sistema la documentación generada para las APIs, que debe incluir como mínimo, una descripción general de las distintas APIs/tags  proporcionadas. Una descripción de los distintos endpoints y operaciones soportadas. Y la especificación de las políticas de seguridad especificadas para cada endpoint y operación. Por ejemplo: “la operación POST sobre el endpoint /api/v1/game, debe realizarse por parte de un usuario autenticado como Player”.
 
-Si lo desea puede aplicar la aproximación descrita en https://vmaks.github.io/2020/02/09/how-to-export-swagger-specification-as-html-or-word-document/ para generar una versión en formato Word de la especificación de la API generada por OpenAPI, colgarla en el propio repositorio y enlazarla en esta sección del documento.  En caso contrario debe asegurarse de que la interfaz de la documentación open-api de su aplicación está accesible, funciona correctamente, y está especificada conforme a las directrices descritas arriba.
+Se puede consultar en este [archivo](../API-docs.docx) la documentación de las APIs con una una descripción general de las distintas APIs/tags  proporcionadas, los distintos endpoints, operaciones soportadas y la especificación de las políticas de seguridad especificadas para cada endpoint y operación.
 
 ## Patrones de diseño y arquitectónicos aplicados
 En esta sección se especifica el conjunto de patrones de diseño y arquitectónicos aplicados durante el proyecto.
@@ -92,33 +91,6 @@ Para la aplicación de este patrón se ha creado dentro del paquete [util](../..
 *Ventajas alcanzadas al aplicar el patrón*
 
 Con la aplicación de este patrón se aceleran los tiempos de carga de datos, ya que la información queda dividida en páginas y no se muestra todo el contenido de una sola vez.
-
-# Patrón 1: Eliminación clase Player
-Patrón Arquitectónico
-
-La clase Player complicaba muchas funcionalidades, relaciones, obtención de datos.
-Por eso **se ha eliminado la clase player** y **todas las relaciones pasan ahora con la clase User**.
-Gracias a este cambio, la implementación ha sido mucho más sencilla y el código queda mucho más limpio.
-
-# Patrón 2: Color de cada jugador
-Patrón de Diseño
-
-Siendo 8 jugadores el máximo, debíamos saber **que colores elegir para poder distinguirlos** sin apenas dificultad, evitando también un probable problema de epilepsia con estos.
-Por eso **se han creado cartas distinguibles** y para el array de jugadores se le ha asignado un array de _color_.
-La finalidad es hacer fácil saber quién está jugando y quién ha perdido, ganado, etc.
-
-# Patrón 3: Turnos por cada jugador
-Patrón de Diseño
-
-Cada vez que juega un jugador se considera un **turno** distinto. Es decir, no es un turno cada iteración en la que juegan todos los jugadores. Digamos que en este caso, cuando han jugado todos los jugadores una vez, es una **ronda**.
-Véase la **clase turn** y cómo sus atributos son los que un **sólo jugador puede tener única y exclusivamente para él**.
-Es normal confundirse de términos, mucha gente llama turno a lo que nosotros llamamos ronda, por eso es esencial aclararlos.
-
-# Patrón 4: Creación de Nuevo Match
-Patrón Arquitectónico
-
-Al crear una nueva partida solo se deben incluir **3 de los campos que tiene la clase Match originalmente**. Debido a esto y para una mejor y fácil integración así como claridad del código, se ha creado un nuevo objeto CreateMatch dentro de otra carpeta llamada payload en el interior de la carpeta match. 
-El código es así mucho más claro y en el caso de modificar algo, mucho más sencillo.
 
 ### Decisiones de diseño
 En esta sección describiremos las decisiones de diseño que se han tomado a lo largo del desarrollo de la aplicación que vayan más allá de la mera aplicación de patrones de diseño o arquitectónicos.
@@ -244,7 +216,7 @@ Las dos posibles consecuencias que hemos debatido anteriormente son:
 
 Nos decantamos por la opción b ya que es mucho más ventajosa para un mayor grupo de jugadores.
 
-# Decisión 5: Clase player
+# Decisión 5: Eliminación clase Player
 Como grupo tenemos la obligación de crear o asignar una clase que corresponda a las personas que participen en una partida
 
 **Alternativa 5.a:** Se crea una clase Player (Player.java).
@@ -316,7 +288,7 @@ Como grupo queremos que los jugadores sepan distinguirse tanto a ellos mismos co
 
 • El daltonismo, un problema aún más abundante, sigue sin poder jugar.
 
-Nos fijamos en que podíamos crear las cartas con el mismo color de fondo y diferente de línea, añadiendo también símbolos para que así tanto el daltónico como el que tiene epilepsia (o derivados) puedan jugar. Es decir, nos decantamos en una laboriosa combinación de las alternativas b y c.
+Nos fijamos en que podíamos crear las cartas con el mismo color de fondo y diferente de línea, añadiendo también símbolos para que así las personas daltónicas puedan jugar con mayor facilidad. Es decir, nos decantamos en una laboriosa combinación de las alternativas b y c.
 
 # Decisión 7: Creación de partidas
 Como grupo queremos facilitar la elaboración de código. Para la creación de partidas había dos posibilidades:
@@ -401,10 +373,37 @@ Como grupo queremos eliminar parámetros no usados.
 
 Hemos siempre tenido en la cabeza usar la opción a, pero cuándo se fue trabajando en la parte de cómo iba a funcionar una partida. Se vio claramente que sería innecesario trabajar con esta puesto que la entrada siempre va a ser 2(sur), y lo que cambiaría sería el giro.
 
-# Decisión 10: Objetos distintos en el frontend.
+## Decisión 10: Validación de cartas colocadas
+A la hora de diseñar la validación de las cartas colocadas, queríamos saber si realizarlo de carta en carta o mediante listas de cartas. 
+
+**Alternativa 10.a:** Realizar la comprobación carta a carta
+
+*Ventajas:* 
+
+• Reduce la complejidad del código.
+
+*Inconvenientes:*
+
+• Ralentiza el desarrollo de la partida ya que hay que esperar para cada carta la respuesta del backend de si la colocación es válida.
+
+**Alternativa 10.b:** Realizar la comprobación de una lista de cartas
+
+*Ventajas:* 
+
+• Agiliza el desarrollo de la partida.
+
+• La comprobación se hace a nivel de turno teniendo, simplificando la lógica de selección de energías.
+
+*Inconvenientes:*
+
+• Aumenta la complejidad de la validación de la colocación de una carta
+
+En definitiva, hemos optado por realizar la comprobación mediante lista de cartas ya que, de esta forma, la interacción de los usuarios gana mucha fluidez.
+
+# Decisión 11: Objetos distintos en el frontend.
 Como grupo queremos simplificar y gestionar el código de una forma rápida pero eficiente. Debido a esto hemos dividido el grupo en dos: frontend y backend. Se ha comparado dos opciones para la división de trabajo:
 
-**Alternativa 10.a:** En el frontend, usar mismos objetos, misma estructura de lo que llega del backend.
+**Alternativa 11.a:** En el frontend, usar mismos objetos, misma estructura de lo que llega del backend.
 
 *Ventajas:* 
 
@@ -414,7 +413,7 @@ Como grupo queremos simplificar y gestionar el código de una forma rápida pero
 
 • Tiempo insuficiente en el tiempo aportado para la elaboración de código, requeriría hacer primero una parte y después otra. Impidiendo la división de trabajo y forzando a necesitar más tiempo al grupo.
 
-**Alternativa 10.b:** En el frontend, usar distintos objetos, misma estructura de lo que llega del backend.
+**Alternativa 11.b:** En el frontend, usar distintos objetos, misma estructura de lo que llega del backend.
 
 *Ventajas:* 
 
@@ -430,10 +429,10 @@ Como grupo queremos simplificar y gestionar el código de una forma rápida pero
 
 Tal y como se ha comentado. Se necesita eficiencia y rapidez, características que aporta la opción b. Y aunque confusa en la estructura, es lo que se busca. Se ha logrado gracias a esta decisión una mejora en simplificación, optimización y facilitación.
 
-# Decisión 11: Refrescar partida.
+# Decisión 12: Refrescar partida.
 Como grupo queremos un código optimizado, que funcione fluidamente y con calidad. Para ello se ha tomado dos alternativas en el funcionamiento de una partida.
 
-**Alternativa 11.a:** Refrescar únicamente al detectar un gran cambio en la partida.
+**Alternativa 12.a:** Refrescar únicamente al detectar un gran cambio en la partida.
 
 *Ventajas:* 
 
@@ -447,7 +446,7 @@ Como grupo queremos un código optimizado, que funcione fluidamente y con calida
 
 • Mantener actualizaciones parciales específicas puede hacer que el código sea más complejo y difícil de mantener, porque necesitas manejar lógica adicional para diferenciar qué debe refrescarse
 
-**Alternativa 11.b:** Refrescar partida al completo siempre.
+**Alternativa 12.b:** Refrescar partida al completo siempre.
 
 *Ventajas:* 
 
@@ -463,10 +462,10 @@ Como grupo queremos un código optimizado, que funcione fluidamente y con calida
 
 Nos hemos decantado por la a. Confiando en la poca probabilidad de errores en el flujo de datos y en la innecesidad de añadir mas funcionalidades relacionadas a las partidas.
 
-# Decisión 12: Obtención cíclica de datos.
+# Decisión 13: Obtención cíclica de datos.
 Como grupo queremos un código autorefrescable, que gestione los errores y que no produzca re-renderizaciones extrañas
 
-**Alternativa 12.a:** Utilizar useIntervalFetchState
+**Alternativa 13.a:** Utilizar useIntervalFetchState
 
 *Ventajas:* 
 
@@ -480,7 +479,7 @@ Como grupo queremos un código autorefrescable, que gestione los errores y que n
 
 • Produce re-renderizaciones extrañas y poco controlables, lo cual repercute en los hijos de los componentes 
 
-**Alternativa 12.b:** Implementar una nueva función (useEnhancedInterval)
+**Alternativa 13.b:** Implementar una nueva función (useEnhancedInterval)
 
 *Ventajas:* 
 
@@ -500,10 +499,10 @@ Como grupo queremos un código autorefrescable, que gestione los errores y que n
 
 Nos hemos decantado por la opción b, ya que ofrece una mejor manera de trabajar, mucho más controlada y sobre todo, rápida, comparada con la opción a.
 
-# Decisión 13: Colocación de cartas fuera de plazo.
+# Decisión 14: Colocación de cartas fuera de plazo.
 Necesitábamos saber si, una vez se acabe el tiempo, las cartas colocadas que no se han llegado a enviar, debían de persistir en el tablero o no, ya que esta persona ya ha perdido.
 
-**Alternativa 13.a:** Sí persistir
+**Alternativa 14.a:** Sí persistir
 
 *Ventajas:* 
 
@@ -513,7 +512,7 @@ Necesitábamos saber si, una vez se acabe el tiempo, las cartas colocadas que no
 
 • Produce una complicación del código ya que el backend, además de gestionar el temporizador del turno, debe establecer un temporizador para poder recibir estas cartas fuera de plazo
 
-**Alternativa 13.b:** No persistir
+**Alternativa 14.b:** No persistir
 
 *Ventajas:* 
 
@@ -525,10 +524,10 @@ Necesitábamos saber si, una vez se acabe el tiempo, las cartas colocadas que no
 
 Nos hemos decantado por la opción a, ya que ofrece una versión más realista, y aunque complica el código en cierta manera, mejora la calidad del juego en cierta manera.
 
-# Decisión 14: Utilización de energías guiada.
+# Decisión 15: Utilización de energías guiada.
 Teníamos que decidirnos la manera en la que íbamos a gestionar las energías inválidas y/o automáticas. Ya que, por ejemplo, la energía de saltar al compañero, la podíamos hacer de manera automática o manual, o la energía de marcha atrás, la cual solo se podría usar en caso de que la penúltima carta tuviera salidas válidas o que si el jugador la seleccionaba, perdiera automáticamente.
 
-**Alternativa 14.a:** No ayudar al jugador
+**Alternativa 15.a:** No ayudar al jugador
 
 *Ventajas:* 
 
@@ -540,7 +539,7 @@ Teníamos que decidirnos la manera en la que íbamos a gestionar las energías i
 
 • Se pueden producir derrotas inesperadas
 
-**Alternativa 14.b:** Guiar al jugador
+**Alternativa 15.b:** Guiar al jugador
 
 *Ventajas:* 
 
