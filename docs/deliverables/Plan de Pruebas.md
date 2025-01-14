@@ -69,15 +69,15 @@ https://html-preview.github.io/?url=https://raw.githubusercontent.com/gii-is-DP1
 | HU-(ISSUE#36): Expulsar a otro jugador | [UTB-5:shouldNotRemovePlayerFromMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Asegura que un jugador no es expulsado de una partida por alguien que no sea el creador. | Implementada | Unitaria en backend |
 | HU-(ISSUE#38): Visualizar partidas activas en el momento | [UTB-9:shouldFindWaiting](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Verifica que una partida se encuentra esperando a jugadores. | Implementada | Unitaria en backend |
 | HU-(ISSUE#38): Visualizar partidas activas en el momento | [UTB-9:shouldFindWatchable](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Verifica que una partida se encuentra visualizable para los espectadores. | Implementada | Unitaria en backend |
-| HU-(ISSUE#38): Visualizar partidas activas en el momento | [UTB-9:shouldFindAllByFilter](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Verifica que se encuentran las partidas del filtro especificado. | Implementada | Unitaria en backend |
+| HU-(ISSUE#278): Filtración de partidas | [UTB-9:shouldFindAllByFilter](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Verifica que se encuentran las partidas del filtro especificado. | Implementada | Unitaria en backend |
 | HU-(ISSUE#281): Visualizar partida actual | [UTB-9:shouldFindMatchById](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Verifica que una partida se encuentra a partir de su id. | Implementada | Unitaria en backend |
 | HU-(ISSUE#281): Visualizar partida actual | [UTB-9:shouldFindMatchById](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Verifica que una partida se encuentra a partir de su id. | Implementada | Unitaria en backend |
 | HU-(ISSUE#281): Visualizar partida actual | [UTB-9:shouldReturnNotFoundMatchById](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Verifica que no se encuentra ninguna partida si el id especificado no se corresponde con el id de ninguna. | Implementada | Unitaria en backend |
 | HU-(ISSUE#281): Visualizar partida actual | [UTB-9:shouldNotFindMatchById](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Verifica que no se encuentra ninguna partida si el id especificado no se corresponde con el id de ninguna. | Implementada | Unitaria en backend |
-| HU-(ISSUE#38): Visualizar partidas activas en el momento | [UTB-9:shouldFindMatchesOfUser](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Verifica que se encuentran las partidas del jugador especificado. | Implementada | Unitaria en backend |
+| HU-(ISSUE#37): Visualizar partidas jugadas | [UTB-9:shouldFindMatchesOfUser](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Verifica que se encuentran las partidas del jugador especificado. | Implementada | Unitaria en backend |
 | HU-(ISSUE#281): Visualizar partida actual | [UTB-9:shouldFindCurrentMatchOfPlayer](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Verifica que se encuentra la partida en la que está el jugador actualmente. | Implementada | Unitaria en backend |
 | HU-(ISSUE#281): Visualizar partida actual | [UTB-9:shouldNotCurrentMatchOfPlayer](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Verifica que, si el jugador no está jugando, no se encuentra ninguna partida. | Implementada | Unitaria en backend |
-| HU-(ISSUE#38): Visualizar partidas activas en el momento | [UTB-9:shouldFindMatchesOfUser](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Verifica que se encuentran las partidas del jugador especificado. | Implementada | Unitaria en backend |
+| HU-(ISSUE#37): Visualizar partidas jugadas | [UTB-9:shouldFindMatchesOfUser](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java) | Verifica que se encuentran las partidas del jugador especificado. | Implementada | Unitaria en backend |
 | HU-(ISSUE#38): Visualizar partidas activas en el momento | [UTB-9:shouldSpectateMatchBeingAdmin](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Verifica que puedes ser espectador de una partida siendo admin. | Implementada | Unitaria en backend |
 | HU-(ISSUE#38): Visualizar partidas activas en el momento | [UTB-9:shouldSpectateMatchBeingPlayer](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Verifica que puedes ser espectador de una partida de la cual formas parte. | Implementada | Unitaria en backend |
 | HU-(ISSUE#38): Visualizar partidas activas en el momento | [UTB-9:shouldSpectateMatchBeingFriend](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchControllerTests.java) | Verifica que puedes ser espectador de una partida de la cual eres amigo de todos los jugadores. | Implementada | Unitaria en backend |
@@ -160,9 +160,13 @@ https://html-preview.github.io/?url=https://raw.githubusercontent.com/gii-is-DP1
 | HU-(ISSUE#43): Usar energías | [UTB-46:shouldFindStateOfPlayerInMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/state/StateServiceTests.java) | Verifica que se puede encontrar el estado de un jugador en una partida| Implementada | Unitaria en backend |
 | HU-(ISSUE#42): Usar energías | [UTB-47:shouldNotFindStateOfPlayerInMatch](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/state/StateServiceTests.java) | Verifica que NO se puede encontrar el estado de un jugador en una partida| Implementada | Unitaria en backend |
 | HU-(ISSUE#42): Usar energías | [UTB-48:shouldUseEnergy](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/state/StateControllerTest.java) | Verifica que se puede usar una energía| Implementada | Unitaria en backend |
-| HU-(ISSUE#42): Usar energías | [UTB-48:shouldNotUseEnergyAccessDenied](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/state/StateControllerTest.java) | Verifica que no se puede usar una energía si el usuario no tiene permisos | Implementada | Unitaria en backend |
-| HU-(ISSUE#42): Usar energías | [UTB-48:shouldNotUseEnergyReverseNorJumpTeammate](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/state/StateControllerTest.java) | Verifica que no se puede usar marcha atrás ni salto de compañero si no es posible | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar energías | [UTB-48:shouldNotUseEnergyNotTheUser](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/state/StateControllerTest.java) | Verifica que no se puede usar una energía si el usuario no tiene permisos | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar energías | [UTB-48:shouldNotUseEnergyBeforeRoundTwo](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/state/StateControllerTest.java) | Verifica que no se puede usar energía si se está en la ronda 2 o anterior | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar energías | [UTB-48:shouldNotUseEnergyOutOfTurn](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/state/StateControllerTest.java) | Verifica que no se puede usar energía si no es el turno del jugador | Implementada | Unitaria en backend |
 | HU-(ISSUE#42): Usar energías | [UTB-48:shouldNotUseEnergyNotEnoughEnergy](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/state/StateControllerTest.java) | Verifica que no se puede usar energía si no quedan puntos de energía | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar energías | [UTB-48:shouldNotUseEnergyTwoTimes](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/state/StateControllerTest.java) | Verifica que no se puede usar energía si en el mismo turno ya ha usado energía | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar energías | [UTB-48:shouldNotUseEnergyNonExistentEnergy](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/state/StateControllerTest.java) | Verifica que no se puede usar un tipo de energía que no se encuentre entre los del juego | Implementada | Unitaria en backend |
+| HU-(ISSUE#42): Usar energías | [UTB-48:shouldNotUseEnergyReverseNorJumpTeammate](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/state/StateControllerTest.java) | Verifica que no se puede usar marcha atrás ni salto de compañero si no es posible | Implementada | Unitaria en backend |
 | HU-(ISSUE#40): Ver tiempo restante del turno | [UTB-48:checkTimeHasPassed](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java.java) | Verifica que si un jugador se pasa del tiempo de turno pierde| Implementada | Unitaria en backend |
 | HU-(ISSUE#40): Ver tiempo restante del turno | [UTB-48:checkTimeHasBarelyPassed](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/match/MatchServiceTests.java.java) | Verifica que si un jugador no se pasa del tiempo de turno no pierde| Implementada | Unitaria en backend |
 | HU-(ISSUE#203): Edición del perfil personal | [UTB-49:shouldUpdateOwnUser](../../src/test/java/es/us/dp1/l2_03_24_25/endofline/user/UserControllerTests.java) | Verifica que un usuario ha podido actualizar su propia información personal | Implementada | Unitaria en backend |
@@ -293,7 +297,7 @@ https://html-preview.github.io/?url=https://raw.githubusercontent.com/gii-is-DP1
 
 
 ### 5.3 Matriz de Trazabilidad entre Pruebas e Historias de Usuario
-270
+
 | Prueba             | HU-(ISSUE#33) | HU-(ISSUE#34) | HU-(ISSUE#35) | HU-(ISSUE#36) | HU-(ISSUE#37) | HU-(ISSUE#38) | HU-(ISSUE#39) | HU-(ISSUE#40) | HU-(ISSUE#41) | HU-(ISSUE#42) | HU-(ISSUE#43) | HU-(ISSUE#44)  | HU-(ISSUE#203) |   HU-(ISSUE#274) |  HU-(ISSUE#275) |  HU-(ISSUE#276) |  HU-(ISSUE#277) |  HU-(ISSUE#278) |  HU-(ISSUE#279) |  HU-(ISSUE#280) |  HU-(ISSUE#281) | HU-(ISSUE#285) | HU-(ISSUE#286) | HU-(ISSUE#287) | HU-(ISSUE#291) | HU-(ISSUE#304) | HU-(ISSUE#305) |
 |--------------------|-------|-------|-------|-------|-------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|
 | UTB-1:shouldCreateMatch                                          | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  | 
@@ -312,13 +316,13 @@ https://html-preview.github.io/?url=https://raw.githubusercontent.com/gii-is-DP1
 | UTB-5:shouldNotRemovePlayerFromMatch                             |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
 | UTB-9:shouldFindWaiting                                          |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
 | UTB-9:shouldFindWatchable                                        |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
-| UTB-9:shouldFindAllByFilter                                      |  |  |  |  | X| X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-9:shouldFindAllByFilter                                      |  |  |  |  | X| X|  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |
 | UTB-9:shouldFindMatchById                                        |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  | 
 | UTB-9:shouldFindMatchById                                        |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  | 
 | UTB-9:shouldReturnNotFoundMatchById                              |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  | 
 | UTB-9:shouldNotFindMatchById                                     |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  | 
-| UTB-9:shouldFindMatchesOfUser                                    |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
-| UTB-9:shouldFindMatchesOfUser                                    |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  | 
+| UTB-9:shouldFindMatchesOfUser                                    |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| UTB-9:shouldFindMatchesOfUser                                    |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |
 | UTB-9:shouldFindCurrentMatchOfPlayer                             |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
 | UTB-9:shouldNotCurrentMatchOfPlayer                              |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
 | UTB-9:shouldSpectateMatchBeingAdmin                              |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
@@ -408,9 +412,13 @@ https://html-preview.github.io/?url=https://raw.githubusercontent.com/gii-is-DP1
 | UTB-46:shouldFindStateOfPlayerInMatch                            |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
 | UTB-47:shouldNotFindStateOfPlayerInMatch                         |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
 | UTB-48:shouldUseEnergy                                           |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
-| UTB-48:shouldNotUseEnergyAccessDenied                            |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
-| UTB-48:shouldNotUseEnergyReverseNorJumpTeammate                  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-48:shouldNotUseEnergyNotTheUser                              |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| UTB-48:shouldNotUseEnergyBeforeRoundTwo                          |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| UTB-48:shouldNotUseEnergyOutOfTurn                               |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
 | UTB-48:shouldNotUseEnergyNotEnoughEnergy                         |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+| UTB-48:shouldNotUseEnergyTwoTimes                                |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| UTB-48:shouldNotUseEnergyNonExistentEnergy                       |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| UTB-48:shouldNotUseEnergyReverseNorJumpTeammate                  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | UTB-9:checkTimeHasPassed                                         |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
 | UTB-9:checkTimeHasBarelyPassed                                   |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
 | UTB-49:shouldUpdateOwnUser                                       |  |  |  |  |  |  |  |  |  |  |  |  | X|  |  |  |  |  |  |  |  | X|  |  |  |  |  |

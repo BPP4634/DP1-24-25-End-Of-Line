@@ -64,7 +64,7 @@ public class StateRestController {
     @Operation(
         summary = "A player uses energy",
         description = "A player uses a certain type of energy in a match. It can only be used by the player themselves "+
-        " after the round 2 if they have at least 1 point of energy left.")
+        " after the round 2 if they have at least 1 point of energy left and it's their turn.")
     @PatchMapping(value = "/matches/{matchId}/users/{userId}/energy/{energyType}")
     public ResponseEntity<StateDTO> useEnergy(
             @PathVariable("matchId") Integer matchId,
@@ -79,10 +79,19 @@ public class StateRestController {
         State state = stateService.getTurnOfPlayer(match, user);
         if (match.getRound() <= 2) {
             throw new UnableToUseEnergyHere(currentUser.getUsername()+ " (nor anybody) cannot use energy before round 3");
+        } else if (!match.getMatchOrder().get(match.getTurn()).equals(user)) {
+            throw new UnableToUseEnergyHere(currentUser.getUsername()+ " (nor anybody) cannot use energy if it's not their turn");
         } else if (state.getEnergy() <= 0) {
             throw new NotEnoughEnergy(user.getUsername(), match.getName());
+        } else if (state.getEnergyType()!=null) {
+            throw new UnableToUseEnergyHere(currentUser.getUsername()+ " (nor anybody) cannot use two types of energy in the same turn");
         }
-        EnergyType energyTypeParsed = EnergyType.valueOf(energyType);
+        EnergyType energyTypeParsed = null;
+        try {
+            energyTypeParsed = EnergyType.valueOf(energyType);
+        } catch (IllegalArgumentException e){
+            throw new UnableToUseEnergyHere(currentUser.getUsername()+" tried to use an unexistent type of energy");
+        }
         if (energyTypeParsed.equals(EnergyType.EXTRA_GAS)) {
             cardService.createNewCard(match, user);
         } else {
@@ -98,14 +107,13 @@ public class StateRestController {
                     throw new UnableToUseEnergyHere(user.getUsername(), match.getName());
                 }
             }
-            state.setEnergyType(energyTypeParsed);
         }
+        state.setEnergyType(energyTypeParsed);
         state.setEnergy(state.getEnergy() - 1);
         stateService.saveState(state);
         StateDTO stateDTO = new StateDTO(state);
         log.info(user.getUsername()+" used the energy "+energyType+" in the match "+match.getName());
         return new ResponseEntity<>(stateDTO, HttpStatus.OK);
-
     }
 
 }

@@ -122,8 +122,8 @@ export default function AchievementList() {
                                 <th className="text-center">Name</th>
                                 <th className="text-center">Description</th>
                                 <th className="text-center">Image</th>
-                                {isAdmin && <th className="text-center">Threshold</th>}
                                 {isAdmin && <th className="text-center">Metric</th>}
+                                {isAdmin && <th className="text-center">Threshold</th>}
                                 <td className="text-center">Accomplished</td>
                                 {isAdmin && <th className="text-center">Actions</th>}
                             </tr>

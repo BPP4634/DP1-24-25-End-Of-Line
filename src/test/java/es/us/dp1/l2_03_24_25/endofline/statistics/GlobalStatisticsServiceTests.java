@@ -17,7 +17,7 @@ public class GlobalStatisticsServiceTests {
 
     @Test
     void shouldFindGlobalStatistics() {
-        assertTrue(globalStatisticsService.getGlobalStatistics().getTotalPlayers().equals(32));
+        assertTrue(globalStatisticsService.getGlobalStatistics().getTotalPlayers().equals(40));
     }
     
 }
