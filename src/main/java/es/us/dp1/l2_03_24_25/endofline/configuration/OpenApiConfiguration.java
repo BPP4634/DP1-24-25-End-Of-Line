@@ -10,7 +10,7 @@ import io.swagger.v3.oas.annotations.info.License;
 import io.swagger.v3.oas.annotations.security.SecurityScheme;
 
 @Configuration
-@OpenAPIDefinition(info = @Info(title = "End of Line API", version = "v1.0", contact = @Contact(name = "DP1-2024-2025-Group L2-03", email = "dp1-2X2Y-groupZ@gmail.com", url = "https://dp1-2X2Y-groupZ.com"), license = @License(name = "Apache 2.0", url = "https://www.apache.org/licenses/LICENSE-2.0"), termsOfService = "${tos.uri}", description = "${api.description}"))
+@OpenAPIDefinition(info = @Info(title = "End of Line API", version = "v1.0", contact = @Contact(name = "DP1-2024-2025-Group L2-03", email = "beagutara@alum.us.es", url = "https://github.com/gii-is-DP1/DP1-2024-2025--l2-03"), license = @License(name = "Apache 2.0", url = "https://www.apache.org/licenses/LICENSE-2.0"), termsOfService = "${tos.uri}", description = "${api.description}"))
 @SecurityScheme(name = "bearerAuth", type = SecuritySchemeType.HTTP, bearerFormat = "JWT", scheme = "bearer")
 public class OpenApiConfiguration {
 

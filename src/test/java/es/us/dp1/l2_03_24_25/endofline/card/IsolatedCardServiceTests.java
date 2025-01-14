@@ -542,9 +542,15 @@ public class IsolatedCardServiceTests {
                 RawCard rawCard = rawCards.stream().filter(r -> r.getId().equals(rawCardId)).findFirst().get();
                 LocalDateTime placedDate = LocalDateTime.parse(info[8].trim(),
                                 DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
-                Card card = new Card(match, user, y, x, rotation, rawCard, placedDate);
+                Card card = new Card();
                 card.setId(id);
+                card.setMatch(match);
                 card.setPlayer(user);
+                card.setX(x);
+                card.setY(y);
+                card.setRotation(rotation);
+                card.setRawCard(rawCard);
+                card.setPlacedDate(placedDate);
                 return Pair.of(listId, card);
         }
 

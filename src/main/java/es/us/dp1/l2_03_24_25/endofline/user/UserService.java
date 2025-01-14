@@ -116,8 +116,6 @@ public class UserService {
 	@Transactional
 	public void deleteUser(Integer id) {
 		User toDelete = findUserById(id);
-		// deleteRelations(id, toDelete.getAuthority().getAuthority());
-		// this.userRepository.deletePlayerRelation(id);
 
 		List<User> users = (List<User>) findAll();
 		users.stream().filter(u -> u.getFriendRequests().contains(toDelete))

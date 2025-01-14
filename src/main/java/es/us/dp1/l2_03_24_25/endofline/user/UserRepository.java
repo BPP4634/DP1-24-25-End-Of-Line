@@ -70,8 +70,5 @@ public interface UserRepository extends CrudRepository<User, Integer> {
 
 	@Query("SELECT u FROM User u WHERE u.matchesWon>0 ORDER BY u.matchesWon DESC")
 	List<User> findOrderByMatchesWonDesc();
-
-	// @Query("DELETE FROM Player o WHERE o.user.id = :userId")
-	// @Modifying
-	// void deletePlayerRelation(int userId);
+	
 }

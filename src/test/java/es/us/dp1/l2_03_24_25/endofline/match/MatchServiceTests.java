@@ -462,7 +462,14 @@ public class MatchServiceTests {
         allCardsPlacedOfPlayer = cardRepository.findAllCardsPlacedOfPlayer(mStarted.getId(),player.getId());
         lastCardPlaced = allCardsPlacedOfPlayer.get(allCardsPlacedOfPlayer.size()-1);
         RawCard rc = new RawCard(); rc.setId(1);
-        Card cardToJump = new Card(mStarted, mStarted.getPlayers().get(1), lastCardPlaced.getY()-1, lastCardPlaced.getX(), 0, rc,  LocalDateTime.now());
+        Card cardToJump = new Card();
+        cardToJump.setMatch(mStarted);
+        cardToJump.setPlayer(mStarted.getPlayers().get(1));
+        cardToJump.setY(lastCardPlaced.getY()-1);
+        cardToJump.setX(lastCardPlaced.getX());
+        cardToJump.setRotation(0);
+        cardToJump.setRawCard(rc);
+        cardToJump.setPlacedDate(LocalDateTime.now());
         allCardsPlaced.add(cardToJump);
         assertTrue(matchService.checkPossiblePositionsForCooperative(player,allCardsPlaced,lastCardPlaced,mStarted.getBoardSize()));
 	}

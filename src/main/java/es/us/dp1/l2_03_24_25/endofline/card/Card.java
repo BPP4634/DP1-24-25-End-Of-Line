@@ -25,16 +25,6 @@ import lombok.Setter;
 @Table(name = "cards")
 public class Card extends BaseEntity {
 
-    public Card(Match match, User player, int y, int x, int rotation, RawCard card, LocalDateTime placedDate) {
-        this.match = match;
-        this.player = player;
-        this.x = x;
-        this.y = y;
-        this.rotation = rotation;
-        this.rawCard = card;
-        this.placedDate = placedDate;
-    }
-
     public Card(CardRequestDTO cardRequestDTO, Match match, User player) {
         this.id=cardRequestDTO.getId();
         this.match=match;

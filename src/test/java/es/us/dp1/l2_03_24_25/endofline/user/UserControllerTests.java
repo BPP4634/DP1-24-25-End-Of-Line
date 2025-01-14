@@ -528,7 +528,7 @@ class UserControllerTests {
 		sara.setPassword("CHANGED");
 
 		userDetails = new UserDetailsImpl(1, sara.getUsername(), sara.getPassword(),
-				List.of(new SimpleGrantedAuthority("OWNER")));
+				List.of(new SimpleGrantedAuthority("PLAYER")));
 
 		when(this.userService.findUserById(saraId)).thenReturn(sara);
 		when(this.userService.updateUser(any(EditUserRequest.class), any(Integer.class))).thenReturn(sara);
