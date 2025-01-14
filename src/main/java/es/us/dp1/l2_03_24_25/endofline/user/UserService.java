@@ -15,12 +15,9 @@
  */
 package es.us.dp1.l2_03_24_25.endofline.user;
 
-import jakarta.validation.Valid;
-
 import java.util.*;
 import java.util.stream.Collectors;
 
-import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
 import org.springframework.data.domain.Page;
@@ -37,6 +34,7 @@ import es.us.dp1.l2_03_24_25.endofline.exceptions.BadRequestException;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
 import es.us.dp1.l2_03_24_25.endofline.match.Match;
 import es.us.dp1.l2_03_24_25.endofline.user.payload.CreateFriendRequest;
+import es.us.dp1.l2_03_24_25.endofline.user.payload.EditUserRequest;
 
 @Service
 public class UserService {
@@ -102,12 +100,16 @@ public class UserService {
 	}
 
 	@Transactional
-	public User updateUser(@Valid User user, Integer idToUpdate) {
+	public User updateUser(EditUserRequest user, Integer idToUpdate) {
 		User toUpdate = findUserById(idToUpdate);
-		user.setPassword(passwordEncoder.encode(user.getPassword()));
-		BeanUtils.copyProperties(user, toUpdate, "id");
-		userRepository.save(toUpdate);
-
+		Boolean usernameExists = userRepository.existsByUsername(user.getUsername());
+		if (toUpdate.getUsername().equals(user.getUsername()) || !usernameExists) {
+			toUpdate.setUsername(user.getUsername());
+			toUpdate.setPassword(passwordEncoder.encode(user.getPassword()));
+			userRepository.save(toUpdate);
+		} else {
+			throw new BadRequestException("You choose the username " + user.getUsername() + ", already in use");
+		}
 		return toUpdate;
 	}
 

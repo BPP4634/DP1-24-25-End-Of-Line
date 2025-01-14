@@ -260,6 +260,21 @@ public class IsolatedCardServiceTests {
                 assertFalse(cards.contains(c1));
         }
 
+        @Test
+        public void shouldGetAllCardsOfPlayer() {
+                when(cr.findByMatchIdAndPlayerId(m1.getId(), u1.getId()))
+                                .thenReturn(new ArrayList<>(List.of(c1, c2, c3)));
+                List<Card> cards = cs.getAllCardsOfPlayer(m1, u1);
+                assertTrue(cards.containsAll(List.of(c1, c2, c3)));
+        }
+
+        @Test
+        public void shouldSaveCard() {
+                when(cr.save(c1)).thenReturn(c1);
+                cs.saveCard(c1);
+                verify(cr).save(c1);
+        }
+
         @ParameterizedTest
         @ValueSource(ints = { 0, 1, 2, 3, 4 })
         public void shouldChargeHand(int numberOfCardsToCharge) {

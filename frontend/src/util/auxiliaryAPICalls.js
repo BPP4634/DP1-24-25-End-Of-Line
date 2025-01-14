@@ -191,7 +191,7 @@ export async function spectateMatch(matchId, userId){
     return await createRequestNoDataBack(`/api/v1/matches/${matchId}/spectate/${userId}`, "PATCH").catch(() => { return Promise.reject("An error ocurred when spectating this match") })
 }
 
-export async function editUser(userId, user){
+export async function editUser(userId, user) {
     const userJSON = createRequestWithDataBack("/api/v1/users/" + userId, "PUT", user)
     return userJSON.then((user) => {
         if (userJWT.id === user.id) {
@@ -199,7 +199,13 @@ export async function editUser(userId, user){
             tokenService.updateLocalAccessToken(user.token);
             window.location.href = "/dashboard/active";
         }
-    }).catch(() => { return Promise.reject("That modification wasn`t posible, we're sorry") })
+    }).catch((response) => {
+        if (response.status === 400) {
+            return Promise.reject("Username already in use")
+        } else if(!response.ok) {
+            return Promise.reject("That modification wasn`t posible, we're sorry")
+        }
+    })
 }
 
 export async function createUser(user){

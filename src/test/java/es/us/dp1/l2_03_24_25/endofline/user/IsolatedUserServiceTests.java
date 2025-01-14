@@ -1,6 +1,8 @@
 package es.us.dp1.l2_03_24_25.endofline.user;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
 import java.util.*;
@@ -14,6 +16,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import es.us.dp1.l2_03_24_25.endofline.card.Card;
 import es.us.dp1.l2_03_24_25.endofline.card.CardService;
@@ -21,6 +24,7 @@ import es.us.dp1.l2_03_24_25.endofline.card.RawCard;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.BadRequestException;
 import es.us.dp1.l2_03_24_25.endofline.match.Match;
 import es.us.dp1.l2_03_24_25.endofline.user.payload.CreateFriendRequest;
+import es.us.dp1.l2_03_24_25.endofline.user.payload.EditUserRequest;
 
 @ExtendWith(MockitoExtension.class)
 public class IsolatedUserServiceTests {
@@ -33,19 +37,25 @@ public class IsolatedUserServiceTests {
     @Mock
     UserRepository ur;
 
+    @Mock
+    PasswordEncoder passwordEncoder;
+
     private User u1, u2, u3, u4;
     private Match m1, m2;
     private Card c1, c2, c3;
     private RawCard r1, r2, r3;
     private Pageable pageable;
     private CreateFriendRequest cfr;
+    private EditUserRequest eur;
 
     @BeforeEach
     public void setup() {
 
-        us = new UserService(ur, cs, null);
+        us = new UserService(ur, cs, passwordEncoder);
 
         u1 = new User();
+        u1.setUsername("username");
+        u1.setPassword("password");
         u1.setId(50);
         u1.setFriendRequests(new HashSet<>());
 
@@ -90,6 +100,10 @@ public class IsolatedUserServiceTests {
 
         cfr = new CreateFriendRequest();
         cfr.setUsername("player20");
+
+        eur = new EditUserRequest();
+        eur.setUsername("new username");
+        eur.setPassword("mew password");
 
         pageable = PageRequest.of(0, 10);
 
@@ -158,6 +172,27 @@ public class IsolatedUserServiceTests {
     }
 
     @Test
+    public void shouldUdpdateUser() {
+        when(ur.findById(u1.getId())).thenReturn(Optional.of(u1));
+        when(ur.existsByUsername(anyString())).thenReturn(false);
+        when(passwordEncoder.encode(any())).thenReturn(eur.getPassword());
+
+        assertEquals(eur.getUsername(), us.updateUser(eur, u1.getId()).getUsername());
+        assertEquals(eur.getPassword(), us.updateUser(eur, u1.getId()).getPassword());
+    }
+
+    @Test
+    public void shouldNotUpdateUserWithAnExistingUsername() {
+        when(ur.findById(u1.getId())).thenReturn(Optional.of(u1));
+        when(ur.existsByUsername(anyString())).thenReturn(true);
+
+        BadRequestException exception = assertThrows(BadRequestException.class,
+                () -> us.updateUser(eur, u1.getId()));
+        assertEquals("You choose the username " + eur.getUsername()
+                + ", already in use", exception.getMessage());
+    }
+
+    @Test
     public void shouldAcceptFriendRequest() {
         int friendsOfU3 = u3.getFriends().size();
         int friendRequestsOfU3 = u3.getFriendRequests().size();
@@ -172,8 +207,8 @@ public class IsolatedUserServiceTests {
     public void shouldNotAcceptFriendRequest() {
         BadRequestException exception = assertThrows(BadRequestException.class,
                 () -> us.acceptFriendRequest(u3, u1));
-        assertEquals("A Friend request from " + u3.getUsername()
-                + " is required for " + u1.getUsername() + " to accept it", exception.getMessage());
+        assertEquals("A Friend request from " + u1.getUsername()
+                + " is required for " + u3.getUsername() + " to accept it", exception.getMessage());
     }
 
     @Test
@@ -196,8 +231,8 @@ public class IsolatedUserServiceTests {
     public void shouldNotDeleteFriendRequest() {
         BadRequestException exception = assertThrows(BadRequestException.class,
                 () -> us.deleteFriendRequest(u1, u4));
-        assertEquals("A friend request from " + u1.getUsername()
-                + " is required for " + u4.getUsername() + " to delete it", exception.getMessage());
+        assertEquals("A friend request from " + u4.getUsername()
+                + " is required for " + u1.getUsername() + " to delete it", exception.getMessage());
     }
 
     @Test
@@ -213,8 +248,8 @@ public class IsolatedUserServiceTests {
     public void shouldNotDeleteFriend() {
         BadRequestException exception = assertThrows(BadRequestException.class,
                 () -> us.deleteFriend(u1, u4));
-        assertEquals("Friendship with " + u1.getUsername()
-                + " is required for " + u4.getUsername() + " to delete it", exception.getMessage());
+        assertEquals("Friendship with " + u4.getUsername()
+                + " is required for " + u1.getUsername() + " to delete it", exception.getMessage());
     }
 
     @Test
