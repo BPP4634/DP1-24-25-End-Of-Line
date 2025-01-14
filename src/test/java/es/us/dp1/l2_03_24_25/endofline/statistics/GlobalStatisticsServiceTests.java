@@ -1,6 +1,5 @@
 package es.us.dp1.l2_03_24_25.endofline.statistics;
 
-import static org.junit.Assert.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
