@@ -52,6 +52,7 @@ import es.us.dp1.l2_03_24_25.endofline.comment.CommentService;
 import es.us.dp1.l2_03_24_25.endofline.configuration.jwt.JwtUtils;
 import es.us.dp1.l2_03_24_25.endofline.configuration.services.UserDetailsImpl;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.AccessDeniedException;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.BadRequestException;
 import es.us.dp1.l2_03_24_25.endofline.match.Match;
 import es.us.dp1.l2_03_24_25.endofline.match.MatchService;
 import es.us.dp1.l2_03_24_25.endofline.state.State;
@@ -232,36 +233,40 @@ class UserRestController {
 	public ResponseEntity<?> update(
 			@PathVariable("userId") Integer userId,
 			@RequestBody @Valid EditUserRequest userRequest) {
-		User currentUser = userService.findCurrentUser();
-		User user = userService.findUserById(userId);
-		RestPreconditions.checkNotNull(user, "User", "ID", userId);
-		user.setUsername(userRequest.getUsername());
-		user.setPassword(userRequest.getPassword());
-		UserDTO updatedUser = null;
-		if (currentUser.getId().equals(userId)) {
+		try {
+			User currentUser = userService.findCurrentUser();
+			User user = userService.findUserById(userId);
+			RestPreconditions.checkNotNull(user, "User", "ID", userId);
+			UserDTO updatedUser = null;
+			if (currentUser.getId().equals(userId)) {
 
-			updatedUser = new UserDTO(this.userService.updateUser(user, userId));
+				updatedUser = new UserDTO(this.userService.updateUser(userRequest, userId));
 
-			Authentication authentication = authenticationManager.authenticate(
-					new UsernamePasswordAuthenticationToken(userRequest.getUsername(), userRequest.getPassword()));
+				Authentication authentication = authenticationManager.authenticate(
+						new UsernamePasswordAuthenticationToken(userRequest.getUsername(), userRequest.getPassword()));
 
-			SecurityContextHolder.getContext().setAuthentication(authentication);
-			String jwt = jwtUtils.generateJwtToken(authentication);
+				SecurityContextHolder.getContext().setAuthentication(authentication);
+				String jwt = jwtUtils.generateJwtToken(authentication);
 
-			UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
-			List<String> roles = userDetails.getAuthorities().stream().map(item -> item.getAuthority())
-					.collect(Collectors.toList());
-					
-			log.info(currentUser.getUsername() + " updated user information of " + userRequest.getUsername());
-			return ResponseEntity.ok()
-					.body(new JwtResponse(jwt, userDetails.getId(), userDetails.getUsername(), roles));
-		} else if (currentUser.hasAuthority(ADMIN)) {
-			updatedUser = new UserDTO(this.userService.updateUser(user, userId));
-			log.info(currentUser.getUsername() + " updated user information of " + userRequest.getUsername());
-			return ResponseEntity.ok().body(updatedUser);
-		} else {
-			throw new AccessDeniedException(currentUser.getUsername() + 
-					" cannot update user information of " + user.getUsername());
+				UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
+				List<String> roles = userDetails.getAuthorities().stream().map(item -> item.getAuthority())
+						.collect(Collectors.toList());
+
+				log.info(currentUser.getUsername() + " updated user information of " + userRequest.getUsername());
+				return ResponseEntity.ok()
+						.body(new JwtResponse(jwt, userDetails.getId(), userDetails.getUsername(), roles));
+			} else if (currentUser.hasAuthority(ADMIN)) {
+				updatedUser = new UserDTO(this.userService.updateUser(userRequest, userId));
+				log.info(currentUser.getUsername() + " updated user information of " + userRequest.getUsername());
+				return ResponseEntity.ok().body(updatedUser);
+			} else {
+				throw new AccessDeniedException(currentUser.getUsername() +
+						" cannot update user information of " + user.getUsername());
+			}
+		} catch (AccessDeniedException exception) {
+			return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Access denied!");
+		} catch (BadRequestException exception) {
+			return ResponseEntity.badRequest().body("Bad Credentials!");
 		}
 	}
 

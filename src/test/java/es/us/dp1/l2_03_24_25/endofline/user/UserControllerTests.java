@@ -13,6 +13,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.time.Instant;
 import java.util.*;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -24,6 +25,7 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
 import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -39,11 +41,21 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import es.us.dp1.l2_03_24_25.endofline.card.Card;
+import es.us.dp1.l2_03_24_25.endofline.card.CardService;
+import es.us.dp1.l2_03_24_25.endofline.comment.Comment;
+import es.us.dp1.l2_03_24_25.endofline.comment.CommentService;
 import es.us.dp1.l2_03_24_25.endofline.configuration.SecurityConfiguration;
 import es.us.dp1.l2_03_24_25.endofline.configuration.jwt.JwtUtils;
 import es.us.dp1.l2_03_24_25.endofline.configuration.services.UserDetailsImpl;
 import es.us.dp1.l2_03_24_25.endofline.exceptions.AccessDeniedException;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.BadRequestException;
+import es.us.dp1.l2_03_24_25.endofline.match.Match;
+import es.us.dp1.l2_03_24_25.endofline.match.MatchService;
+import es.us.dp1.l2_03_24_25.endofline.state.State;
+import es.us.dp1.l2_03_24_25.endofline.state.StateService;
 import es.us.dp1.l2_03_24_25.endofline.user.payload.CreateFriendRequest;
+import es.us.dp1.l2_03_24_25.endofline.user.payload.EditUserRequest;
 
 /**
  * Test class for the {@link VetController}
@@ -71,6 +83,18 @@ class UserControllerTests {
 	@MockBean
 	private JwtUtils jwtUtils;
 
+	@MockBean
+	private CardService cardService;
+
+	@MockBean
+	private MatchService matchService;
+
+	@MockBean
+	private CommentService commentService;
+
+	@MockBean
+	private StateService stateService;
+
 	@Autowired
 	private ObjectMapper objectMapper;
 
@@ -78,9 +102,13 @@ class UserControllerTests {
 	private MockMvc mockMvc;
 
 	private Authorities auth, auth1, auth2;
-	private User user, logged;
+	private User user, user2, user3, userToDeleted, userToDeleted2, logged;
 	private UserDetailsImpl userDetails;
 	private String token;
+	private Match m1, m2;
+	private Comment comment;
+	private Card card;
+	private State state;
 
 	@BeforeEach
 	void setup() {
@@ -101,6 +129,50 @@ class UserControllerTests {
 		user.setUsername("user");
 		user.setPassword("password");
 		user.setAuthority(auth);
+
+		user2 = new User();
+		user2.setId(10);
+		user2.setUsername("user2");
+		user2.setPassword("password");
+		user2.setAuthority(auth);
+
+		user3 = new User();
+		user3.setId(11);
+		user3.setUsername("user2");
+		user3.setPassword("password");
+		user3.setAuthority(auth);
+
+		userToDeleted = new User();
+		userToDeleted.setId(-1);
+		userToDeleted.setUsername("user deleted");
+
+		userToDeleted2 = new User();
+		userToDeleted2.setId(0);
+		userToDeleted2.setUsername("user2 deleted");
+
+		m1 = new Match();
+		m1.setPlayers(new ArrayList<>(List.of(user, user2, user3)));
+		m1.setCreator(user);
+		m1.setWinners(new ArrayList<>(List.of(user)));
+		m1.setLosers(new ArrayList<>(List.of(user2)));
+		m1.setMatchGuests(new ArrayList<>(List.of(user, user2, user3)));
+		m1.setMatchOrder(new ArrayList<>(List.of(user, user3)));
+		m1.setStartDate(Date.from(Instant.now()));
+
+		m2 = new Match();
+		m2.setPlayers(new ArrayList<>(List.of(user, user2, user3, userToDeleted2)));
+		m2.setCreator(user);
+		m2.setWinners(new ArrayList<>());
+		m2.setLosers(new ArrayList<>(List.of(user)));
+		m2.setMatchGuests(new ArrayList<>(List.of(user, user2, user3)));
+		m2.setMatchOrder(new ArrayList<>(List.of(user3, user)));
+		m2.setStartDate(Date.from(Instant.now()));
+
+		card = new Card();
+
+		comment = new Comment();
+
+		state = new State();
 
 		when(this.userService.findCurrentUser()).thenReturn(getUserFromDetails(
 				(UserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal()));
@@ -433,7 +505,7 @@ class UserControllerTests {
 		sara.setPassword("CHANGED");
 
 		when(this.userService.findUserById(saraId)).thenReturn(sara);
-		when(this.userService.updateUser(any(User.class), any(Integer.class))).thenReturn(sara);
+		when(this.userService.updateUser(any(EditUserRequest.class), any(Integer.class))).thenReturn(sara);
 
 		mockMvc.perform(put(BASE_URL + "/{id}", saraId).with(csrf()).contentType(MediaType.APPLICATION_JSON)
 				.content(objectMapper.writeValueAsString(sara))).andExpect(status().isOk())
@@ -459,7 +531,7 @@ class UserControllerTests {
 				List.of(new SimpleGrantedAuthority("OWNER")));
 
 		when(this.userService.findUserById(saraId)).thenReturn(sara);
-		when(this.userService.updateUser(any(User.class), any(Integer.class))).thenReturn(sara);
+		when(this.userService.updateUser(any(EditUserRequest.class), any(Integer.class))).thenReturn(sara);
 		when(this.jwtUtils.generateJwtToken(any(Authentication.class))).thenReturn(token);
 		when(this.authenticationManager.authenticate(any(UsernamePasswordAuthenticationToken.class))).thenReturn(auth);
 		Mockito.doReturn(userDetails).when(auth).getPrincipal();
@@ -468,7 +540,7 @@ class UserControllerTests {
 				.content(objectMapper.writeValueAsString(sara))).andExpect(status().isOk())
 				.andExpect(jsonPath("$.username").value("UPDATED"));
 	}
-				
+
 	@Test
 	@WithMockUser("user")
 	void shouldNotUpdateUser() throws Exception {
@@ -479,11 +551,10 @@ class UserControllerTests {
 		user.setPassword("CHANGED");
 
 		when(this.userService.findUserById(TEST_USER_ID)).thenReturn(user);
-		when(this.userService.updateUser(any(User.class), any(Integer.class))).thenReturn(user);
+		when(this.userService.updateUser(any(EditUserRequest.class), any(Integer.class))).thenReturn(user);
 
 		mockMvc.perform(put(BASE_URL + "/{id}", TEST_USER_ID).with(csrf()).contentType(MediaType.APPLICATION_JSON)
-				.content(objectMapper.writeValueAsString(user))).andExpect(status().isForbidden())
-				.andExpect(result -> assertTrue(result.getResolvedException() instanceof AccessDeniedException));
+				.content(objectMapper.writeValueAsString(user))).andExpect(status().isForbidden());
 	}
 
 	@Test
@@ -495,10 +566,27 @@ class UserControllerTests {
 		user.setPassword("UPDATED");
 
 		when(this.userService.findUserById(TEST_USER_ID)).thenReturn(null);
-		when(this.userService.updateUser(any(User.class), any(Integer.class))).thenReturn(user);
+		when(this.userService.updateUser(any(EditUserRequest.class), any(Integer.class))).thenReturn(user);
 
 		mockMvc.perform(put(BASE_URL + "/{id}", TEST_USER_ID).with(csrf()).contentType(MediaType.APPLICATION_JSON)
 				.content(objectMapper.writeValueAsString(user))).andExpect(status().isNotFound());
+	}
+
+	@Test
+	@WithMockUser("user")
+	void shouldReturnBadRequestToUpdateUser() throws Exception {
+		logged.setAuthority(auth1);
+		logged.setId(TEST_USER_ID);
+
+		user.setUsername("UPDATED");
+		user.setPassword("UPDATED");
+
+		when(this.userService.findUserById(TEST_USER_ID)).thenReturn(user);
+		when(this.userService.updateUser(any(EditUserRequest.class), any(Integer.class)))
+				.thenThrow(BadRequestException.class);
+
+		mockMvc.perform(put(BASE_URL + "/{id}", TEST_USER_ID).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+				.content(objectMapper.writeValueAsString(user))).andExpect(status().isBadRequest());
 	}
 
 	@Test
@@ -638,6 +726,33 @@ class UserControllerTests {
 
 		when(this.userService.findUserById(TEST_USER_ID)).thenReturn(user);
 		doNothing().when(this.userService).deleteUser(TEST_USER_ID);
+		when(this.userService.findUserById(-1)).thenReturn(userToDeleted);
+		when(this.userService.findUserById(0)).thenReturn(userToDeleted2);
+		when(this.matchService.findMatchesOfUser(user, "all", PageRequest.of(0, Integer.MAX_VALUE)))
+				.thenReturn(new ArrayList<>(List.of(m1)));
+		when(this.cardService.getAllCardsOfPlayer(m1, user)).thenReturn(new ArrayList<>(List.of(card)));
+		when(this.commentService.getAllCommentsOfUserInMatch(m1, user)).thenReturn(new ArrayList<>(List.of(comment)));
+		when(this.stateService.getTurnOfPlayer(m1, user)).thenReturn(state);
+
+		mockMvc.perform(delete(BASE_URL + "/{id}", TEST_USER_ID).with(csrf())).andExpect(status().isOk())
+				.andExpect(jsonPath("$.message").value("User deleted!"));
+	}
+
+	@Test
+	@WithMockUser("admin")
+	void shouldDeleteTwoUserInMatch () throws Exception {
+		logged.setId(2);
+		logged.setAuthority(auth1);
+
+		when(this.userService.findUserById(TEST_USER_ID)).thenReturn(user);
+		doNothing().when(this.userService).deleteUser(TEST_USER_ID);
+		when(this.userService.findUserById(-1)).thenReturn(userToDeleted);
+		when(this.userService.findUserById(0)).thenReturn(userToDeleted2);
+		when(this.matchService.findMatchesOfUser(user, "all", PageRequest.of(0, Integer.MAX_VALUE)))
+				.thenReturn(new ArrayList<>(List.of(m2)));
+		when(this.cardService.getAllCardsOfPlayer(m2, user)).thenReturn(new ArrayList<>(List.of(card)));
+		when(this.commentService.getAllCommentsOfUserInMatch(m2, user)).thenReturn(new ArrayList<>(List.of(comment)));
+		when(this.stateService.getTurnOfPlayer(m2, user)).thenReturn(state);
 
 		mockMvc.perform(delete(BASE_URL + "/{id}", TEST_USER_ID).with(csrf())).andExpect(status().isOk())
 				.andExpect(jsonPath("$.message").value("User deleted!"));
