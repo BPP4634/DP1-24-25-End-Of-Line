@@ -166,7 +166,6 @@ INSERT INTO raw_cards(id,valor,outputs) VALUES (9,null,ARRAY[0]);
 
 -- Datos para partidas empezada
 
-INSERT INTO matches_winners(match_id,winners_id) VALUES (1,10);
 INSERT INTO matches_winners(match_id,winners_id) VALUES (8,32);
 INSERT INTO matches_winners(match_id,winners_id) VALUES (9,32);
 INSERT INTO matches_winners(match_id,winners_id) VALUES (11,31);
