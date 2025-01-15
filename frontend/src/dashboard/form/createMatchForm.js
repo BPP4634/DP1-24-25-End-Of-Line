@@ -1,7 +1,6 @@
 import { formValidators } from "../../validators/formValidators";
 
 export const createMatchForm = [
-  // TODO: añadir más validadores
   {
     tag: "Name",
     name: "name",

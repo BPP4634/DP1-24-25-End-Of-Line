@@ -41,8 +41,6 @@ export default function Lobby() {
         }
     }, 1000)
 
-    //TODO: si el creador se sale de la partida, al eliminarse el match, da error
-
     if (match.status === "STARTED") {
         navigate('/match/' + matchId)
     } else if(!match){

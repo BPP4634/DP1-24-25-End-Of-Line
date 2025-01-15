@@ -1,6 +1,4 @@
-import {
-    Table, Button
-} from "reactstrap";
+import {Table, Button} from "reactstrap";
 import tokenService from "../services/token.service";
 import { Link } from "react-router-dom";
 import "../static/css/achievements/achievements.css";
@@ -30,7 +28,6 @@ export default function AchievementList() {
             .catch((errMsg) =>  { setMessage(errMsg); setIsErrorVisible(true) })
     }, [])
     
-    //TODO: finish this
     const accomplishedAchievement = (metric, treshold) => {
         switch (metric) {
         case "GAMES_PLAYED":
