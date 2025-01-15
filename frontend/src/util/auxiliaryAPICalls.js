@@ -153,6 +153,10 @@ export async function getAllFriendsOnlineOfMinePageable(){
     return await createRequestWithDataBack(`/api/v1/users/${userJWT.id}/friends?online=true`, "GET").catch(() => { return Promise.reject("An error occurred when trying to fetch your online friends list") })
 }
 
+export async function getAllFriendsOfMine(){
+    return await createRequestWithDataBack(`/api/v1/users/${userJWT.id}/friends`, "GET").catch(() => { return Promise.reject("An error occurred when trying to fetch your friends list") })
+}
+
 export async function getAllFriendsOfMinePageable(page, pageSize){
     return await createRequestWithDataBack(`/api/v1/users/${userJWT.id}/friends?page=${page}&size=${pageSize}`, "GET").catch(() => { return Promise.reject("An error occurred when trying to fetch your friends list") })
 }
