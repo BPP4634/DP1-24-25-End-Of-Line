@@ -53,7 +53,6 @@ INSERT INTO appusers_friends(user_id,friends_id) VALUES (29,31), (31,29),
 
 INSERT INTO appusers_friend_requests(user_id,friend_requests_id) VALUES (14,19), (19,14);
 
---TODO: inventar nombres
 INSERT INTO achievements(id,name,threshold,badge_image,metric) VALUES (1,'Basic experience',10,'https://cdn-icons-png.flaticon.com/512/5243/5243423.png','GAMES_PLAYED');
 INSERT INTO achievements(id,name,threshold,badge_image,metric) VALUES (2,'Explorer',25,'https://cdn-icons-png.flaticon.com/512/603/603855.png','GAMES_PLAYED');
 INSERT INTO achievements(id,name,threshold,badge_image,metric) VALUES (3,'Amateur',50,'https://cdn-icons-png.flaticon.com/256/3/3729.png','GAMES_PLAYED');

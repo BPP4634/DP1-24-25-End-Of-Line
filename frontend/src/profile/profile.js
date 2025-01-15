@@ -76,8 +76,6 @@ export default function Profile() {
         navigate(`/profile/${id}/edit`);
     }
 
-    //TODO: arreglar scroll (se cortan las cosas)
-
     return (
         <>
             {errorModal}
