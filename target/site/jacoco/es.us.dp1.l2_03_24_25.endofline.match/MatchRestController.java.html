@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MatchRestController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">End Of Line</a> &gt; <a href="index.source.html" class="el_package">es.us.dp1.l2_03_24_25.endofline.match</a> &gt; <span class="el_source">MatchRestController.java</span></div><h1>MatchRestController.java</h1><pre class="source lang-java linenums">package es.us.dp1.l2_03_24_25.endofline.match;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Sort.Order;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+import es.us.dp1.l2_03_24_25.endofline.auth.payload.response.MessageResponse;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.AccessDeniedException;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.CannotAddToMatchException;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.InvalidMatchException;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.LessThanZeroMatch;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.MoreThanOneMatchException;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.NotLoggedInException;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.NotTheCreatorException;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.NotTheUserException;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
+import es.us.dp1.l2_03_24_25.endofline.match.payload.CreateMatch;
+import es.us.dp1.l2_03_24_25.endofline.user.User;
+import es.us.dp1.l2_03_24_25.endofline.user.UserService;
+import es.us.dp1.l2_03_24_25.endofline.util.AuxForPageable;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.extern.slf4j.Slf4j;
+
+@RestController
+@RequestMapping(&quot;/api/v1/matches&quot;)
+@SecurityRequirement(name = &quot;bearerAuth&quot;)
+<span class="fc" id="L47">@Slf4j</span>
+@Tag(name = &quot;Matches&quot;, description = &quot;Match management API&quot;)
+<span class="fc" id="L49">class MatchRestController {</span>
+
+    @Autowired
+    private MatchService matchService;
+
+    @Autowired
+    private UserService userService;
+
+    @Operation(
+		summary = &quot;Retrieve a page of matches&quot;,
+		description = &quot;Get a page of marches with an optional filter by type.&quot;)
+    @GetMapping
+    public ResponseEntity&lt;Page&lt;LimitedMatchDTO&gt;&gt; findAll(
+            @RequestParam(name = &quot;filter&quot;, required = false) String filter,
+            Pageable pageable) {
+<span class="fc" id="L64">        Sort sortForMatches = Sort.by(</span>
+<span class="fc" id="L65">                Order.asc(&quot;endDate&quot;),</span>
+<span class="fc" id="L66">                Order.asc(&quot;joinable&quot;),</span>
+<span class="fc" id="L67">                Order.desc(&quot;startDate&quot;),</span>
+<span class="fc" id="L68">                Order.asc(&quot;joinability&quot;),</span>
+<span class="fc" id="L69">                Order.asc(&quot;id&quot;));</span>
+<span class="fc" id="L70">        pageable = AuxForPageable.obtainPage(pageable.getPageNumber(), pageable.getPageSize(), sortForMatches);</span>
+<span class="fc" id="L71">        Page&lt;Match&gt; matches = matchService.findAllByFilter(filter, pageable);</span>
+<span class="fc" id="L72">        List&lt;LimitedMatchDTO&gt; matchesDTO = matches.stream().map(LimitedMatchDTO::new).toList();</span>
+<span class="fc" id="L73">        Page&lt;LimitedMatchDTO&gt; res = new PageImpl&lt;&gt;(matchesDTO, pageable, matches.getTotalElements());</span>
+<span class="fc" id="L74">        return new ResponseEntity&lt;&gt;(res, HttpStatus.OK);</span>
+    }
+
+    @Operation(
+		summary = &quot;Retrieve a match by id&quot;,
+		description = &quot;Get a match by specifying its id.&quot;)
+    @GetMapping(value = &quot;/{matchId}&quot;)
+    public ResponseEntity&lt;MatchDTO&gt; findMatchById(@PathVariable(&quot;matchId&quot;) Integer matchId) {
+<span class="fc" id="L82">        User currentUser = userService.findCurrentUser();</span>
+<span class="fc" id="L83">        Match match = matchService.findMatchById(matchId);</span>
+<span class="fc" id="L84">        matchService.checkUserCanBeInMatch(match, currentUser);</span>
+<span class="pc bpc" id="L85" title="2 of 4 branches missed.">        if (match.getStartDate() != null &amp;&amp; match.getEndDate() == null) {</span>
+<span class="fc" id="L86">            matchService.checkTimeHasPassed(match);</span>
+        }
+<span class="fc" id="L88">        MatchDTO m = new MatchDTO(match);</span>
+<span class="fc" id="L89">        return new ResponseEntity&lt;&gt;(m, HttpStatus.OK);</span>
+    }
+
+    @Operation(
+		summary = &quot;Retrieve matches of an user&quot;,
+		description = &quot;Get matches in which an user has played by specifying their id.&quot;)
+    @GetMapping(value = &quot;/users/{userId}&quot;)
+    public ResponseEntity&lt;List&lt;MatchDTO&gt;&gt; findMatchesOfUser(
+            @PathVariable(&quot;userId&quot;) Integer userId,
+            @RequestParam(name = &quot;filter&quot;, required = true) String filter,
+            @RequestParam(name = &quot;page&quot;, required = false) Integer page,
+            @RequestParam(name = &quot;size&quot;, required = false) Integer size) {
+<span class="fc" id="L101">        Sort sortForMatches = Sort.by(</span>
+<span class="fc" id="L102">                Order.desc(&quot;startDate&quot;));</span>
+<span class="fc" id="L103">        Pageable pageable = AuxForPageable.obtainPage(page, size, sortForMatches);</span>
+<span class="fc" id="L104">        User player = userService.findUserById(userId);</span>
+<span class="fc" id="L105">        List&lt;Match&gt; matches = matchService.findMatchesOfUser(player, filter, pageable);</span>
+<span class="fc" id="L106">        List&lt;MatchDTO&gt; matchesDTO = matches.stream().map(MatchDTO::new).toList();</span>
+<span class="fc" id="L107">        return new ResponseEntity&lt;&gt;(matchesDTO, HttpStatus.OK);</span>
+    }
+
+    @Operation(
+		summary = &quot;Add a player to a match&quot;,
+		description = &quot;Add an user to a match by specifying their ids. They will not be added if &quot;+
+        &quot;the user logged in is not the same that is being added to the match, &quot;+
+        &quot;the match has reached the maximum of players or has already started.&quot;)
+    @PostMapping(value = &quot;/{matchId}/users/{userId}&quot;)
+    @ResponseStatus(HttpStatus.CREATED)
+    public ResponseEntity&lt;LimitedMatchDTO&gt; addNewPlayer(
+            @PathVariable(&quot;matchId&quot;) Integer matchId,
+            @PathVariable(&quot;userId&quot;) Integer userId){
+<span class="fc" id="L120">        Match match = matchService.findMatchById(matchId);</span>
+<span class="fc" id="L121">        User user = userService.findUserById(userId);</span>
+<span class="fc" id="L122">        User actualPlayer = userService.findCurrentUser();</span>
+<span class="fc bfc" id="L123" title="All 2 branches covered.">        if (!user.equals(actualPlayer)) {</span>
+<span class="fc" id="L124">            throw new NotTheUserException(match.getName(), user.getUsername(), actualPlayer.getUsername());</span>
+        }
+<span class="pc bpc" id="L126" title="1 of 2 branches missed.">        if (!match.getStatus().equals(MatchStatus.WAITING)) {</span>
+<span class="nc" id="L127">            throw new CannotAddToMatchException(match.getName(), actualPlayer.getUsername(), match.getStatus());</span>
+        }
+<span class="fc" id="L129">        Match matchUpdated = matchService.addNewPlayer(match, user);</span>
+<span class="fc" id="L130">        LimitedMatchDTO matchDTO = new LimitedMatchDTO(matchUpdated);</span>
+<span class="fc" id="L131">        log.info(user.getUsername() + &quot; was added to the match &quot; + match.getName());</span>
+<span class="fc" id="L132">        return new ResponseEntity&lt;&gt;(matchDTO, HttpStatus.CREATED);</span>
+    }
+
+    @Operation(
+		summary = &quot;Starts a match&quot;,
+		description = &quot;Starts a match by specifying its id. It can only be started by the creator, and only if &quot;+
+        &quot;it's satisfied the minimum of players and the match hasn't already started.&quot;)
+    @PatchMapping(value = &quot;/{matchId}/start&quot;)
+    public ResponseEntity&lt;LimitedMatchDTO&gt; startMatch(@PathVariable(&quot;matchId&quot;) Integer matchId) {
+<span class="fc" id="L141">        Match matchToStart = matchService.findMatchById(matchId);</span>
+<span class="fc" id="L142">        User actualPlayer = userService.findCurrentUser();</span>
+<span class="fc bfc" id="L143" title="All 2 branches covered.">        if (!matchToStart.getCreator().equals(actualPlayer)) {</span>
+<span class="fc" id="L144">            throw new NotTheCreatorException(matchToStart.getName(), actualPlayer.getUsername());</span>
+<span class="fc bfc" id="L145" title="All 2 branches covered.">        } else if (matchToStart.players.size() &lt;= 1) {</span>
+<span class="fc" id="L146">            throw new InvalidMatchException(&quot;2 players are required to start match&quot;);</span>
+<span class="pc bpc" id="L147" title="1 of 4 branches missed.">        } else if (matchToStart.getMode().equals(MatchMode.COOPERATIVE) &amp;&amp; matchToStart.getPlayers().size() &lt;= 2) {</span>
+<span class="nc" id="L148">            throw new InvalidMatchException(&quot;Cooperative match requires more than 2 players to start&quot;);</span>
+<span class="fc bfc" id="L149" title="All 2 branches covered.">        } else if (matchToStart.getStartDate()!=null) {</span>
+<span class="fc" id="L150">            throw new InvalidMatchException(&quot;The match has already started&quot;);</span>
+        }
+<span class="fc" id="L152">        Match matchStarted = matchService.startMatch(matchToStart);</span>
+<span class="fc" id="L153">        LimitedMatchDTO matchDTO = new LimitedMatchDTO(matchStarted);</span>
+<span class="fc" id="L154">        log.info(actualPlayer.getUsername() + &quot; started the match &quot; + matchToStart.getName());</span>
+<span class="fc" id="L155">        return new ResponseEntity&lt;&gt;(matchDTO, HttpStatus.OK);</span>
+    }
+
+    @Operation(
+		summary = &quot;Creates a match&quot;,
+		description = &quot;An user creates a match if they aren't already in a match.&quot;)
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public ResponseEntity&lt;LimitedMatchDTO&gt; create(@RequestBody @Valid CreateMatch match) {
+        User creator;
+        try {
+<span class="fc" id="L166">            creator = userService.findCurrentUser();</span>
+<span class="fc" id="L167">        } catch (ResourceNotFoundException err) {</span>
+<span class="fc" id="L168">            throw new NotLoggedInException();</span>
+<span class="fc" id="L169">        }</span>
+<span class="fc bfc" id="L170" title="All 2 branches covered.">        if (matchService.findCurrentMatchOfPlayer(creator) != null) {</span>
+<span class="fc" id="L171">            throw new MoreThanOneMatchException(creator.getUsername() + &quot; is already in a Match&quot;);</span>
+        }
+
+<span class="fc" id="L174">        Match m = matchService.initializeMatch(match, creator);</span>
+<span class="fc" id="L175">        LimitedMatchDTO mDTO = new LimitedMatchDTO(m);</span>
+<span class="fc" id="L176">        log.info(creator.getUsername() + &quot; started the match &quot; + m.getName());</span>
+<span class="fc" id="L177">        return new ResponseEntity&lt;&gt;(mDTO, HttpStatus.CREATED);</span>
+    }
+
+    @Operation(
+		summary = &quot;Deletes a match&quot;,
+		description = &quot;An user deletes a match by specifying its id. &quot;+
+        &quot;This operation must be performed by a user authenticated as a Admin.&quot;)
+    @DeleteMapping(value = &quot;/{matchId}&quot;)
+    public ResponseEntity&lt;MessageResponse&gt; delete(@PathVariable(&quot;matchId&quot;) Integer id) {
+<span class="fc" id="L186">        Match match = matchService.findMatchById(id);</span>
+<span class="fc" id="L187">        User actualPlayer = userService.findCurrentUser();</span>
+<span class="fc bfc" id="L188" title="All 2 branches covered.">        if (!actualPlayer.hasAuthority(&quot;ADMIN&quot;)) {</span>
+<span class="fc" id="L189">            throw new AccessDeniedException(&quot;Only the admin can delete a match!&quot;);</span>
+        }
+<span class="fc" id="L191">        matchService.deleteMatch(match);</span>
+<span class="fc" id="L192">        log.info(actualPlayer.getUsername() + &quot; deleted the match &quot; + match.getName());</span>
+<span class="fc" id="L193">        return new ResponseEntity&lt;&gt;(new MessageResponse(&quot;Match deleted!&quot;), HttpStatus.NO_CONTENT);</span>
+    }
+
+    @Operation(
+		summary = &quot;Deletes a player from a match&quot;,
+		description = &quot;Deletes a player from a match by specifying their ids. &quot;+
+        &quot;If it's performed before the match has started, &quot;+
+        &quot;it can only be done by the creator of the match or the user themselves. &quot;+
+        &quot;Once the match has started, it can only be done by the user themselves&quot;)
+    @DeleteMapping(value = &quot;/{matchId}/users/{userId}&quot;)
+    public ResponseEntity&lt;MessageResponse&gt; deletePlayerFromMatch(@PathVariable(&quot;matchId&quot;) Integer matchId,
+            @PathVariable(&quot;userId&quot;) Integer userId) {
+<span class="fc" id="L205">        Match match = matchService.findMatchById(matchId);</span>
+<span class="fc" id="L206">        User playerToRemove = userService.findUserById(userId);</span>
+<span class="fc" id="L207">        User actualPlayer = userService.findCurrentUser();</span>
+<span class="fc bfc" id="L208" title="All 2 branches covered.">        if (!match.getPlayers().contains(playerToRemove)) {</span>
+<span class="fc" id="L209">            throw new LessThanZeroMatch(&quot;The players is not in the match&quot;);</span>
+        }
+<span class="fc" id="L211">        matchService.removePlayerFromMatch(match, playerToRemove, actualPlayer);</span>
+<span class="fc bfc" id="L212" title="All 2 branches covered.">        if (actualPlayer.equals(playerToRemove)) {</span>
+<span class="fc" id="L213">            log.info(actualPlayer.getUsername() + &quot; left the match &quot; +match.getName());</span>
+        } else {
+<span class="fc" id="L215">            log.info(actualPlayer.getUsername() + &quot; deleted the player &quot;+playerToRemove.getUsername()+</span>
+<span class="fc" id="L216">                &quot;from the match &quot; + match.getName());</span>
+        }
+<span class="fc" id="L218">        return new ResponseEntity&lt;&gt;(new MessageResponse(&quot;Player deleted from match!&quot;), HttpStatus.OK);</span>
+    }
+
+    @Operation(
+		summary = &quot;Set an user as a spectator of a match&quot;,
+		description = &quot;Set an user as a spectator of a match by specifying their ids. &quot;+
+        &quot;The spectator must be an admin, a player of the match, friends with every player of the match &quot;+
+        &quot;(if it's public) or invited to the match (if it's private).&quot;)
+    @PatchMapping(value = &quot;/{matchId}/spectate/{userId}&quot;)
+	@ResponseStatus(HttpStatus.OK)
+	public ResponseEntity&lt;MatchDTO&gt; spectateMatch(
+			@PathVariable(&quot;matchId&quot;) Integer matchId,
+			@PathVariable(&quot;userId&quot;) Integer userId) {
+<span class="fc" id="L231">        Match match = matchService.findMatchById(matchId);</span>
+<span class="fc" id="L232">        User currentUser = userService.findCurrentUser();</span>
+<span class="fc bfc" id="L233" title="All 4 branches covered.">        if (currentUser.getId().equals(userId) &amp;&amp; (match.getPlayers().contains(currentUser) ||</span>
+<span class="fc bfc" id="L234" title="All 2 branches covered.">        match.getPlayers().stream().allMatch(p -&gt; p.getFriends().contains(currentUser)) ||</span>
+<span class="pc bpc" id="L235" title="3 of 4 branches missed.">        !match.getMatchGuests().isEmpty() &amp;&amp; match.getMatchGuests().contains(currentUser) ||</span>
+<span class="fc bfc" id="L236" title="All 2 branches covered.">        currentUser.getAuthority().getAuthority().equals(&quot;ADMIN&quot;))) {</span>
+<span class="fc" id="L237">			userService.userSpectateMatch(currentUser, matchId);</span>
+		} else {
+<span class="fc" id="L239">			throw new AccessDeniedException(currentUser.getUsername()+&quot; cannot spectate the match &quot; + match.getName());</span>
+		}
+<span class="fc" id="L241">		MatchDTO matchUpdated = new MatchDTO(match);</span>
+<span class="fc" id="L242">        log.info(currentUser.getUsername() + &quot; spectated the match &quot; + match.getName());</span>
+<span class="fc" id="L243">		return new ResponseEntity&lt;&gt;(matchUpdated, HttpStatus.OK);</span>
+	}
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.8.202204050719</span></div></body></html>

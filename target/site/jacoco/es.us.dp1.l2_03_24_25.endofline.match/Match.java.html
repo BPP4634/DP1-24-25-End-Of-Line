@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Match.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">End Of Line</a> &gt; <a href="index.source.html" class="el_package">es.us.dp1.l2_03_24_25.endofline.match</a> &gt; <span class="el_source">Match.java</span></div><h1>Match.java</h1><pre class="source lang-java linenums">package es.us.dp1.l2_03_24_25.endofline.match;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.util.Date;
+import java.util.List;
+
+import org.hibernate.annotations.Formula;
+
+import es.us.dp1.l2_03_24_25.endofline.model.NamedEntity;
+import es.us.dp1.l2_03_24_25.endofline.user.User;
+
+@Getter
+<span class="pc" id="L25">@Setter</span>
+@Entity
+@Table(name = &quot;matches&quot;)
+<span class="fc" id="L28">public class Match extends NamedEntity {</span>
+
+<span class="fc" id="L30">    Date startDate;</span>
+
+<span class="fc" id="L32">    Date endDate;</span>
+
+    @NotNull
+    @Enumerated(EnumType.STRING)
+<span class="fc" id="L36">    MatchMode mode;</span>
+
+    @NotNull
+<span class="fc" id="L39">    Integer maxPlayers;</span>
+
+    @ManyToMany(fetch = FetchType.EAGER)
+    @Size(max = 4)
+<span class="fc" id="L43">    List&lt;User&gt; winners;</span>
+
+    @NotNull
+    @ManyToOne(fetch = FetchType.EAGER)
+<span class="fc" id="L47">    User creator;</span>
+
+    @ManyToMany(fetch = FetchType.EAGER)
+<span class="fc" id="L50">    List&lt;User&gt; players;</span>
+
+    @ManyToMany(fetch = FetchType.LAZY)
+<span class="fc" id="L53">    List&lt;User&gt; matchOrder;</span>
+
+    @ManyToMany(fetch = FetchType.LAZY)
+<span class="fc" id="L56">    List&lt;User&gt; matchGuests;</span>
+
+<span class="fc" id="L58">    Integer round = 0;</span>
+
+<span class="fc" id="L60">    Integer turn = 0;</span>
+
+    @ManyToMany(fetch = FetchType.LAZY)
+<span class="fc" id="L63">    List&lt;User&gt; losers;</span>
+
+    @Transient
+    public MatchStatus getStatus() {
+<span class="fc" id="L67">        MatchStatus result = null;</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">        if (this.endDate != null) {</span>
+<span class="fc" id="L69">            result = MatchStatus.FINISHED;</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">        } else if (this.startDate != null) {</span>
+<span class="fc" id="L71">            result = MatchStatus.STARTED;</span>
+        } else {
+<span class="pc bpc" id="L73" title="1 of 4 branches missed.">            if (this.players != null &amp;&amp; this.players.size() == this.maxPlayers) {</span>
+<span class="fc" id="L74">                result = MatchStatus.COMPLETE;</span>
+            } else {
+<span class="fc" id="L76">                result = MatchStatus.WAITING;</span>
+            }
+        }
+<span class="fc" id="L79">        return result;</span>
+    }
+
+    @Formula(&quot;(max_players - select count(mp.players_id) from matches_players mp where mp.match_id=id) = 0&quot;)
+<span class="nc" id="L83">    Boolean joinable;</span>
+
+    @Formula(&quot;max_players - select count(mp.players_id) from matches_players mp where mp.match_id=id&quot;)
+<span class="nc" id="L86">    Integer joinability;</span>
+
+    @Transient
+    public Integer getBoardSize() {
+<span class="pc bpc" id="L90" title="2 of 4 branches missed.">        switch (players.size()) {</span>
+            case 2:
+            case 3:
+<span class="fc" id="L93">                return 7;</span>
+            case 4:
+            case 5:
+<span class="fc" id="L96">                return 9;</span>
+            case 6:
+            case 7:
+<span class="nc" id="L99">                return 11;</span>
+            default:
+<span class="nc" id="L101">                return 13;</span>
+        }
+    }
+
+    public Integer getMaxNumberOfCardsToPlaceByRound() {
+<span class="fc bfc" id="L106" title="All 2 branches covered.">        switch (round) {</span>
+            case 1:
+<span class="fc" id="L108">                return 1;</span>
+            default:
+<span class="fc" id="L110">                return 2;</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.8.202204050719</span></div></body></html>

@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UserService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">End Of Line</a> &gt; <a href="index.source.html" class="el_package">es.us.dp1.l2_03_24_25.endofline.user</a> &gt; <span class="el_source">UserService.java</span></div><h1>UserService.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2002-2013 the original author or authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package es.us.dp1.l2_03_24_25.endofline.user;
+
+import java.util.*;
+import java.util.stream.Collectors;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataAccessException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import es.us.dp1.l2_03_24_25.endofline.card.Card;
+import es.us.dp1.l2_03_24_25.endofline.card.CardService;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.BadRequestException;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
+import es.us.dp1.l2_03_24_25.endofline.match.Match;
+import es.us.dp1.l2_03_24_25.endofline.user.payload.CreateFriendRequest;
+import es.us.dp1.l2_03_24_25.endofline.user.payload.EditUserRequest;
+
+@Service
+public class UserService {
+
+	private UserRepository userRepository;
+
+	private CardService cardService;
+
+	private PasswordEncoder passwordEncoder;
+
+	@Autowired
+<span class="fc" id="L49">	public UserService(UserRepository userRepository, CardService cardService, PasswordEncoder passwordEncoder) {</span>
+<span class="fc" id="L50">		this.userRepository = userRepository;</span>
+<span class="fc" id="L51">		this.cardService = cardService;</span>
+<span class="fc" id="L52">		this.passwordEncoder = passwordEncoder;</span>
+
+<span class="fc" id="L54">	}</span>
+
+	@Transactional
+	public User saveUser(User user) throws DataAccessException {
+<span class="fc" id="L58">		userRepository.save(user);</span>
+<span class="fc" id="L59">		return user;</span>
+	}
+
+	@Transactional(readOnly = true, rollbackFor = ResourceNotFoundException.class)
+	public User findUserByUsername(String username) {
+<span class="fc" id="L64">		return userRepository.findByUsername(username)</span>
+<span class="fc" id="L65">				.orElseThrow(() -&gt; new ResourceNotFoundException(&quot;User&quot;, &quot;username&quot;, username));</span>
+	}
+
+	@Transactional(readOnly = true, rollbackFor = ResourceNotFoundException.class)
+	public User findUserById(Integer id) {
+<span class="fc" id="L70">		return userRepository.findById(id).orElseThrow(() -&gt; new ResourceNotFoundException(&quot;User&quot;, &quot;id&quot;, id));</span>
+	}
+
+	@Transactional(readOnly = true, rollbackFor = ResourceNotFoundException.class)
+	public User findCurrentUser() {
+<span class="fc" id="L75">		Authentication auth = SecurityContextHolder.getContext().getAuthentication();</span>
+<span class="fc bfc" id="L76" title="All 2 branches covered.">		if (auth == null)</span>
+<span class="fc" id="L77">			throw new ResourceNotFoundException(&quot;Nobody authenticated!&quot;);</span>
+		else
+<span class="fc" id="L79">			return userRepository.findByUsername(auth.getName())</span>
+<span class="fc" id="L80">					.orElseThrow(() -&gt; new ResourceNotFoundException(&quot;User&quot;, &quot;Username&quot;, auth.getName()));</span>
+	}
+
+	public Boolean existsUser(String username) {
+<span class="fc" id="L84">		return userRepository.existsByUsername(username);</span>
+	}
+
+	@Transactional(readOnly = true)
+	public Iterable&lt;User&gt; findAll() {
+<span class="fc" id="L89">		return userRepository.findAll();</span>
+	}
+
+	@Transactional(readOnly = true)
+	public Page&lt;User&gt; findAllByPage(Pageable pageable) {
+<span class="fc" id="L94">		return userRepository.findAllByIdGreaterThan(0, pageable);</span>
+	}
+
+	@Transactional(readOnly = true)
+	public Iterable&lt;User&gt; findAllByAuthority(String auth) {
+<span class="fc" id="L99">		return userRepository.findAllByAuthority(auth);</span>
+	}
+
+	@Transactional
+	public User updateUser(EditUserRequest user, Integer idToUpdate) {
+<span class="fc" id="L104">		User toUpdate = findUserById(idToUpdate);</span>
+<span class="fc" id="L105">		Boolean usernameExists = userRepository.existsByUsername(user.getUsername());</span>
+<span class="fc bfc" id="L106" title="All 4 branches covered.">		if (toUpdate.getUsername().equals(user.getUsername()) || !usernameExists) {</span>
+<span class="fc" id="L107">			toUpdate.setUsername(user.getUsername());</span>
+<span class="fc" id="L108">			toUpdate.setPassword(passwordEncoder.encode(user.getPassword()));</span>
+<span class="fc" id="L109">			userRepository.save(toUpdate);</span>
+		} else {
+<span class="fc" id="L111">			throw new BadRequestException(&quot;You choose the username &quot; + user.getUsername() + &quot;, already in use&quot;);</span>
+		}
+<span class="fc" id="L113">		return toUpdate;</span>
+	}
+
+	@Transactional
+	public void deleteUser(Integer id) {
+<span class="fc" id="L118">		User toDelete = findUserById(id);</span>
+
+<span class="fc" id="L120">		List&lt;User&gt; users = (List&lt;User&gt;) findAll();</span>
+<span class="fc" id="L121">		users.stream().filter(u -&gt; u.getFriendRequests().contains(toDelete))</span>
+<span class="pc" id="L122">				.forEach(u -&gt; u.getFriendRequests().remove(toDelete));</span>
+<span class="fc" id="L123">		users.stream().filter(u -&gt; u.getFriends().contains(toDelete)).forEach(u -&gt; u.getFriends().remove(toDelete));</span>
+
+<span class="fc" id="L125">		this.userRepository.delete(toDelete);</span>
+<span class="fc" id="L126">	}</span>
+
+	@Transactional
+	public List&lt;User&gt; orderPlayers(Match match, List&lt;User&gt; players) {
+		Comparator&lt;User&gt; cmp;
+<span class="fc bfc" id="L131" title="All 2 branches covered.">		if (match.getRound() &gt; 1) {</span>
+<span class="fc" id="L132">			cmp = Comparator.comparingInt(p -&gt; cardService.getLastCardPlaced(match, p, true)</span>
+<span class="fc" id="L133">					.getRawCard().getValue());</span>
+		} else {
+<span class="fc" id="L135">			List&lt;Card&gt; initialHandCards = cardService.initialHandCard(match);</span>
+<span class="fc" id="L136">			cmp = Comparator.comparingInt(p -&gt; initialHandCards.get(players.indexOf(p)).getRawCard().getValue());</span>
+		}
+<span class="fc" id="L138">		return new ArrayList&lt;&gt;(players.stream().sorted(cmp.reversed()).collect(Collectors.toList()));</span>
+	}
+
+	@Transactional(readOnly = true)
+	public Page&lt;User&gt; getAllFriendsOfMinePageable(User user, Pageable pageable) {
+<span class="fc" id="L143">		return userRepository.findAllFriends(user.getId(), pageable);</span>
+	}
+
+	@Transactional(readOnly = true)
+	public Page&lt;User&gt; getAllFriendsOnlineOfMine(User user, Pageable pageable) {
+<span class="fc" id="L148">		return userRepository.findAllFriendsOnline(user.getId(), pageable);</span>
+	}
+
+	@Transactional(readOnly = true)
+	public Page&lt;User&gt; findAllFriendRequests(User user, Pageable pageable) {
+<span class="fc" id="L153">		return userRepository.findAllFriendRequests(user.getId(), pageable);</span>
+	}
+
+	@Transactional(rollbackFor = BadRequestException.class)
+	public User addFriendRequest(User user, CreateFriendRequest userToFollow) {
+<span class="fc" id="L158">		String usernameUserToFollow = userToFollow.getUsername().trim();</span>
+<span class="fc" id="L159">		User requestedUser = findUserByUsername(usernameUserToFollow);</span>
+<span class="fc bfc" id="L160" title="All 2 branches covered.">		if (user.getId() != requestedUser.getId()) {</span>
+<span class="fc" id="L161">			Set&lt;User&gt; friends = requestedUser.getFriends();</span>
+<span class="fc bfc" id="L162" title="All 2 branches covered.">			if (!friends.contains(user)) {</span>
+<span class="fc" id="L163">				requestedUser.getFriendRequests().add(user);</span>
+<span class="fc" id="L164">				userRepository.save(requestedUser);</span>
+			} else {
+<span class="fc" id="L166">				throw new BadRequestException(&quot;Friendship already exists between &quot; + user.getUsername()</span>
+<span class="fc" id="L167">						+ &quot; and &quot; + userToFollow.getUsername());</span>
+			}
+<span class="fc" id="L169">		} else {</span>
+<span class="fc" id="L170">			throw new BadRequestException(user.getUsername() + &quot; cannot be friends with yourself&quot;);</span>
+		}
+<span class="fc" id="L172">		return user;</span>
+	}
+
+	@Transactional(rollbackFor = BadRequestException.class)
+	public User acceptFriendRequest(User user, User requestedUser) {
+<span class="fc bfc" id="L177" title="All 2 branches covered.">		if (user.getFriendRequests().contains(requestedUser)) {</span>
+<span class="fc" id="L178">			user.getFriends().add(requestedUser);</span>
+<span class="fc" id="L179">			requestedUser.getFriends().add(user);</span>
+<span class="fc" id="L180">			user.getFriendRequests().remove(requestedUser);</span>
+<span class="fc bfc" id="L181" title="All 2 branches covered.">			if (requestedUser.getFriendRequests().contains(user)) {</span>
+<span class="fc" id="L182">				requestedUser.getFriendRequests().remove(user);</span>
+			}
+<span class="fc" id="L184">			userRepository.save(user);</span>
+<span class="fc" id="L185">			userRepository.save(requestedUser);</span>
+		} else {
+<span class="fc" id="L187">			throw new BadRequestException(&quot;A Friend request from &quot; + requestedUser.getUsername()</span>
+<span class="fc" id="L188">					+ &quot; is required for &quot; + user.getUsername() + &quot; to accept it&quot;);</span>
+		}
+<span class="fc" id="L190">		return user;</span>
+	}
+
+	@Transactional(rollbackFor = BadRequestException.class)
+	public User deleteFriendRequest(User user, User requestedUser) {
+<span class="fc bfc" id="L195" title="All 2 branches covered.">		if (user.getFriendRequests().contains(requestedUser)) {</span>
+<span class="fc" id="L196">			user.getFriendRequests().remove(requestedUser);</span>
+<span class="fc" id="L197">			userRepository.save(user);</span>
+		} else {
+<span class="fc" id="L199">			throw new BadRequestException(&quot;A friend request from &quot; + requestedUser.getUsername()</span>
+<span class="fc" id="L200">					+ &quot; is required for &quot; + user.getUsername() + &quot; to delete it&quot;);</span>
+		}
+<span class="fc" id="L202">		return user;</span>
+	}
+
+	@Transactional(rollbackFor = BadRequestException.class)
+	public User deleteFriend(User user, User friend) {
+<span class="fc bfc" id="L207" title="All 2 branches covered.">		if (user.getFriends().contains(friend)) {</span>
+<span class="fc" id="L208">			user.getFriends().remove(friend);</span>
+<span class="fc" id="L209">			friend.getFriends().remove(user);</span>
+<span class="fc" id="L210">			userRepository.save(user);</span>
+<span class="fc" id="L211">			userRepository.save(friend);</span>
+		} else {
+<span class="fc" id="L213">			throw new BadRequestException(&quot;Friendship with &quot; + friend.getUsername()</span>
+<span class="fc" id="L214">					+ &quot; is required for &quot; + user.getUsername() + &quot; to delete it&quot;);</span>
+		}
+
+<span class="fc" id="L217">		return user;</span>
+	}
+
+	@Transactional
+	public void changeUserToOnline(User user) {
+<span class="fc" id="L222">		user.setOnline(true);</span>
+<span class="fc" id="L223">		userRepository.save(user);</span>
+<span class="fc" id="L224">	}</span>
+
+	@Transactional
+	public void changeUserToOffline(User user) {
+<span class="fc" id="L228">		user.setOnline(false);</span>
+<span class="fc" id="L229">		userRepository.save(user);</span>
+<span class="fc" id="L230">	}</span>
+
+	@Transactional
+	public User userSpectateMatch(User user, Integer matchId) throws DataAccessException {
+<span class="pc bpc" id="L234" title="1 of 2 branches missed.">		if (user.getMatchesSpectated() == null) {</span>
+<span class="fc" id="L235">			user.setMatchesSpectated(new HashSet&lt;&gt;());</span>
+		}
+<span class="fc" id="L237">		user.getMatchesSpectated().add(matchId);</span>
+<span class="fc" id="L238">		userRepository.save(user);</span>
+<span class="fc" id="L239">		return user;</span>
+	}
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.8.202204050719</span></div></body></html>

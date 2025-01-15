@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Achievement.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">End Of Line</a> &gt; <a href="index.source.html" class="el_package">es.us.dp1.l2_03_24_25.endofline.statistic</a> &gt; <span class="el_source">Achievement.java</span></div><h1>Achievement.java</h1><pre class="source lang-java linenums">package es.us.dp1.l2_03_24_25.endofline.statistic;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Min;
+import es.us.dp1.l2_03_24_25.endofline.model.NamedEntity;
+
+import lombok.Getter;
+import lombok.Setter;
+
+@Entity
+@Getter
+<span class="fc" id="L16">@Setter</span>
+@Table(name = &quot;achievements&quot;)
+<span class="fc" id="L18">public class Achievement extends NamedEntity {</span>
+<span class="fc" id="L19">    private String description;</span>
+<span class="fc" id="L20">    private String badgeImage;</span>
+
+    @NotNull
+    @Min(0)
+<span class="fc" id="L24">    private Integer threshold;</span>
+
+    @Enumerated(EnumType.STRING)
+    @NotNull
+<span class="fc" id="L28">    Metric metric;</span>
+
+    private String parseSeconds(Integer elem) {
+<span class="nc" id="L31">        String res = &quot;&quot;;</span>
+<span class="nc bnc" id="L32" title="All 2 branches missed.">        if (elem &gt; 60 * 60) {</span>
+<span class="nc" id="L33">            res += (int) Math.floor(elem / (60 * 60)) + &quot; hours&quot;;</span>
+<span class="nc bnc" id="L34" title="All 2 branches missed.">            res += elem % (60 * 60) &gt; 0 ? &quot;, &quot; + elem % (60 * 60) % 60 + &quot; minutes&quot; : &quot;&quot;;</span>
+<span class="nc bnc" id="L35" title="All 2 branches missed.">            res += elem % 60 &gt; 0 ? &quot; and &quot; + elem % (60) + &quot; seconds&quot; : &quot;&quot;;</span>
+<span class="nc bnc" id="L36" title="All 2 branches missed.">        } else if (elem.equals(60 * 60)) {</span>
+<span class="nc" id="L37">            res += &quot;1 hour&quot;;</span>
+<span class="nc bnc" id="L38" title="All 2 branches missed.">        } else if (elem &gt; 60) {</span>
+<span class="nc" id="L39">            res += (int) Math.floor(elem / 60) + &quot; minutes&quot;;</span>
+<span class="nc bnc" id="L40" title="All 2 branches missed.">            res += elem % 60 &gt; 0 ? &quot; and &quot; + elem % (60) + &quot; seconds&quot; : &quot;&quot;;</span>
+<span class="nc bnc" id="L41" title="All 2 branches missed.">        } else if (elem.equals(60)) {</span>
+<span class="nc" id="L42">            res += &quot;1 minute&quot;;</span>
+        } else {
+<span class="nc" id="L44">            res += elem + &quot; seconds&quot;;</span>
+        }
+<span class="nc" id="L46">        return res;</span>
+    }
+
+    public String getActualDescription() {
+<span class="fc" id="L50">        String result = description;</span>
+<span class="pc bpc" id="L51" title="2 of 4 branches missed.">        if (description == null || description.equals(&quot;&quot;)) {</span>
+<span class="nc bnc" id="L52" title="All 8 branches missed.">            switch (metric) {</span>
+                case GAMES_PLAYED:
+<span class="nc bnc" id="L54" title="All 2 branches missed.">                    result = String.format(&quot;Play %d match%s or more&quot;, threshold, threshold &gt; 1 ? &quot;es&quot; : &quot;&quot;);</span>
+<span class="nc" id="L55">                    break;</span>
+                case VICTORIES:
+<span class="nc bnc" id="L57" title="All 2 branches missed.">                    result = String.format(&quot;Win %d match%s or more&quot;, threshold, threshold &gt; 1 ? &quot;es&quot; : &quot;&quot;);</span>
+<span class="nc" id="L58">                    break;</span>
+                case TOTAL_PLAY_TIME:
+<span class="nc" id="L60">                    result = String.format(&quot;Play a total of %s&quot;, parseSeconds(threshold));</span>
+<span class="nc" id="L61">                    break;</span>
+                case SPECTATOR:
+<span class="nc bnc" id="L63" title="All 2 branches missed.">                    result = String.format(&quot;Espectate %d match%s or more&quot;, threshold, threshold &gt; 1 ? &quot;es&quot; : &quot;&quot;);</span>
+<span class="nc" id="L64">                    break;</span>
+                case IN_GAME:
+<span class="nc" id="L66">                    result = String.format(&quot;Finish a match in less than %s&quot;, parseSeconds(threshold));</span>
+<span class="nc" id="L67">                    break;</span>
+                case ENERGY_USED:
+<span class="nc bnc" id="L69" title="All 2 branches missed.">                    result = String.format(&quot;Use %d energy point%s or more&quot;, threshold, threshold &gt; 1 ? &quot;s&quot; : &quot;&quot;);</span>
+<span class="nc" id="L70">                    break;</span>
+                case CARDS_PLACED:
+<span class="nc bnc" id="L72" title="All 2 branches missed.">                    result = String.format(&quot;Place %d card%s or more&quot;, threshold, threshold &gt; 1 ? &quot;s&quot; : &quot;&quot;);</span>
+<span class="nc" id="L73">                    break;</span>
+                default:
+<span class="nc" id="L75">                    result = &quot;If you see this on the app, tell Bea&quot;;</span>
+            }
+        }
+<span class="fc" id="L78">        return result;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.8.202204050719</span></div></body></html>

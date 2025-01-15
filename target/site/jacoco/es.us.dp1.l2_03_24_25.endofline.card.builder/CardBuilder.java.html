@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CardBuilder.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">End Of Line</a> &gt; <a href="index.source.html" class="el_package">es.us.dp1.l2_03_24_25.endofline.card.builder</a> &gt; <span class="el_source">CardBuilder.java</span></div><h1>CardBuilder.java</h1><pre class="source lang-java linenums">package es.us.dp1.l2_03_24_25.endofline.card.builder;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.jpatterns.gof.BuilderPattern;
+
+import es.us.dp1.l2_03_24_25.endofline.card.Card;
+import es.us.dp1.l2_03_24_25.endofline.user.User;
+
+@BuilderPattern.ConcreteBuilder(participants = { Card.class })
+<span class="fc" id="L13">public class CardBuilder extends AbstractCardBuilder {</span>
+
+    @Override
+    public List&lt;Card&gt; buildBoard(Integer numPlayers, List&lt;User&gt; players) {
+<span class="fc" id="L17">        List&lt;Card&gt; cartasIniciales = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L18">        List&lt;List&lt;Integer&gt;&gt; allPositions = INITIAL_POSITIONS.get(numPlayers);</span>
+<span class="fc bfc" id="L19" title="All 2 branches covered.">        for (int i = 0; i &lt; numPlayers; i++) {</span>
+<span class="fc" id="L20">            Card card = new Card();</span>
+<span class="fc" id="L21">            card.setMatch(match);</span>
+<span class="fc" id="L22">            card.setPlayer(players.get(i));</span>
+<span class="fc" id="L23">            card.setPlacedDate(LocalDateTime.now());</span>
+<span class="fc" id="L24">            card.setRawCard(rawCard);</span>
+<span class="fc" id="L25">            placeCard(card, allPositions, i);</span>
+<span class="fc" id="L26">            cartasIniciales.add(card);</span>
+        }
+<span class="fc" id="L28">        return cartasIniciales;</span>
+    }
+
+    @Override
+    public Card build() {
+<span class="fc" id="L33">        Card card = new Card();</span>
+<span class="fc" id="L34">        card.setMatch(match);</span>
+<span class="fc" id="L35">        card.setPlayer(player);</span>
+<span class="fc" id="L36">        card.setRawCard(rawCard);</span>
+<span class="fc" id="L37">        return card;</span>
+    }
+    
+<span class="fc" id="L40">    private final List&lt;List&lt;List&lt;Integer&gt;&gt;&gt; INITIAL_POSITIONS = List.of(</span>
+<span class="fc" id="L41">        List.of(),</span>
+<span class="fc" id="L42">        List.of(List.of(3,3,0)),</span>
+<span class="fc" id="L43">        List.of(List.of(3,2,0), List.of(3,4,0)),</span>
+<span class="fc" id="L44">        List.of(List.of(2,3,0), List.of(3,2,3), List.of(3,4,1)),</span>
+<span class="fc" id="L45">        List.of(List.of(3,4,0), List.of(4,3,3), List.of(4,5,1), List.of(5,4,2)),</span>
+<span class="fc" id="L46">        List.of(List.of(3,3,0), List.of(3,5,0), List.of(5,3,2), List.of(5,5,2), List.of(4,6,1)),</span>
+<span class="fc" id="L47">        List.of(List.of(4,4,0), List.of(4,6,0), List.of(5,7,1), List.of(6,4,2), List.of(6,6,2), List.of(5,3,3)),</span>
+<span class="fc" id="L48">        List.of(List.of(5,4,3), List.of(3,4,0), List.of(3,6,0), List.of(4,7,1), List.of(6,7,1), List.of(7,6,2), List.of(7,4,2)),</span>
+<span class="fc" id="L49">        List.of(List.of(5,4,3), List.of(4,5,0), List.of(4,7,0), List.of(5,8,1), List.of(7,8,1), List.of(8,7,2), List.of(8,5,2), List.of(7,4,3))</span>
+    );
+
+    private void placeCard(Card card, List&lt;List&lt;Integer&gt;&gt; allPositions, Integer i) {
+<span class="fc" id="L53">        List&lt;Integer&gt; position = allPositions.get(i);</span>
+<span class="fc" id="L54">        card.setY(position.get(0));</span>
+<span class="fc" id="L55">        card.setX(position.get(1));</span>
+<span class="fc" id="L56">        card.setRotation(position.get(2));</span>
+<span class="fc" id="L57">    }</span>
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.8.202204050719</span></div></body></html>

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AbstractCardBuilder.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">End Of Line</a> &gt; <a href="index.source.html" class="el_package">es.us.dp1.l2_03_24_25.endofline.card.builder</a> &gt; <span class="el_source">AbstractCardBuilder.java</span></div><h1>AbstractCardBuilder.java</h1><pre class="source lang-java linenums">package es.us.dp1.l2_03_24_25.endofline.card.builder;
+
+import java.time.LocalDateTime;
+
+import es.us.dp1.l2_03_24_25.endofline.card.RawCard;
+import es.us.dp1.l2_03_24_25.endofline.match.Match;
+import es.us.dp1.l2_03_24_25.endofline.user.User;
+
+<span class="fc" id="L9">public abstract class AbstractCardBuilder implements InterfaceCardBuilder {</span>
+
+    protected Match match;
+
+    protected User player;
+
+    protected Integer x;
+
+    protected Integer y;
+
+    protected Integer rotation;
+
+    protected LocalDateTime placedDate;
+
+    protected RawCard rawCard;
+
+    @Override
+    public InterfaceCardBuilder withMatch(Match match) {
+<span class="fc" id="L27">        this.match = match;</span>
+<span class="fc" id="L28">        return this;</span>
+    }
+
+    @Override
+    public InterfaceCardBuilder withPlayer(User player) {
+<span class="fc" id="L33">        this.player = player;</span>
+<span class="fc" id="L34">        return this;</span>
+    }
+
+    @Override
+    public InterfaceCardBuilder withX(Integer x) {
+<span class="nc" id="L39">        this.x = x;</span>
+<span class="nc" id="L40">        return this;</span>
+    }
+
+    @Override
+    public InterfaceCardBuilder withY(Integer y) {
+<span class="nc" id="L45">        this.y = y;</span>
+<span class="nc" id="L46">        return this;</span>
+    }
+
+    @Override
+    public InterfaceCardBuilder withRotation(Integer rotation) {
+<span class="nc" id="L51">        this.rotation = rotation;</span>
+<span class="nc" id="L52">        return this;</span>
+    }
+
+    @Override
+    public InterfaceCardBuilder withPlacedDate(LocalDateTime placedDate) {
+<span class="nc" id="L57">        this.placedDate = placedDate;</span>
+<span class="nc" id="L58">        return this;</span>
+    }
+
+    @Override
+    public InterfaceCardBuilder withRawCard(RawCard rawCard) {
+<span class="fc" id="L63">        this.rawCard = rawCard;</span>
+<span class="fc" id="L64">        return this;</span>
+    }
+    
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.8.202204050719</span></div></body></html>

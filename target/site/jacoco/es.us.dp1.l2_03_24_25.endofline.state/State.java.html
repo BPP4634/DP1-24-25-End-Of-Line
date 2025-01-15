@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>State.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">End Of Line</a> &gt; <a href="index.source.html" class="el_package">es.us.dp1.l2_03_24_25.endofline.state</a> &gt; <span class="el_source">State.java</span></div><h1>State.java</h1><pre class="source lang-java linenums">package es.us.dp1.l2_03_24_25.endofline.state;
+
+import java.time.LocalDateTime;
+
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
+
+import es.us.dp1.l2_03_24_25.endofline.match.Match;
+import es.us.dp1.l2_03_24_25.endofline.model.BaseEntity;
+import es.us.dp1.l2_03_24_25.endofline.user.User;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotNull;
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+<span class="fc" id="L22">@Setter</span>
+@Entity
+@Table(name = &quot;states&quot;)
+public class State extends BaseEntity{
+
+<span class="fc" id="L27">    public State(){}</span>
+
+<span class="fc" id="L29">    public State(Integer energy, LocalDateTime startTime, User player, Match match, EnergyType energyType) {</span>
+<span class="fc" id="L30">        this.energy=energy;</span>
+<span class="fc" id="L31">        this.startTime=startTime;</span>
+<span class="fc" id="L32">        this.player=player;</span>
+<span class="fc" id="L33">        this.match=match;</span>
+<span class="fc" id="L34">        this.energyType=energyType;</span>
+<span class="fc" id="L35">    }</span>
+
+    @NotNull
+<span class="fc" id="L38">    Integer energy;</span>
+
+<span class="fc" id="L40">    LocalDateTime startTime;</span>
+
+    @NotNull
+    @ManyToOne(fetch = FetchType.EAGER)
+<span class="fc" id="L44">    User player;</span>
+
+    @NotNull
+    @ManyToOne(fetch = FetchType.LAZY)
+    @OnDelete(action = OnDeleteAction.CASCADE)
+<span class="fc" id="L49">    Match match;</span>
+
+    @Enumerated(EnumType.STRING)
+<span class="fc" id="L52">    EnergyType energyType;</span>
+
+<span class="fc" id="L54">    @NotNull</span>
+<span class="fc" id="L55">    Boolean hasReloadedHand = false;</span>
+    
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.8.202204050719</span></div></body></html>

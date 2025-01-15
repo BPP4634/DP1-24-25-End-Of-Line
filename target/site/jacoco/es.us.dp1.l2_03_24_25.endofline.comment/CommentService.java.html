@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CommentService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">End Of Line</a> &gt; <a href="index.source.html" class="el_package">es.us.dp1.l2_03_24_25.endofline.comment</a> &gt; <span class="el_source">CommentService.java</span></div><h1>CommentService.java</h1><pre class="source lang-java linenums">package es.us.dp1.l2_03_24_25.endofline.comment;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import es.us.dp1.l2_03_24_25.endofline.comment.payload.CreateComment;
+import es.us.dp1.l2_03_24_25.endofline.match.Match;
+import es.us.dp1.l2_03_24_25.endofline.user.User;
+
+@Service
+public class CommentService {
+
+    CommentRepository commentRepository;
+
+    @Autowired
+<span class="fc" id="L19">    public CommentService(CommentRepository commentRepository) {</span>
+<span class="fc" id="L20">        this.commentRepository = commentRepository;</span>
+<span class="fc" id="L21">    }</span>
+
+    @Transactional(readOnly = true)
+    public List&lt;Comment&gt; getAllCommentsOfMatch(Match match) {
+<span class="fc" id="L25">        return commentRepository.findByMatchId(match.getId());</span>
+    }
+
+    @Transactional(readOnly = true)
+    public List&lt;Comment&gt; getAllCommentsOfUser(User user) {
+<span class="nc" id="L30">        return commentRepository.findByUserId(user.getId());</span>
+    }
+
+    @Transactional(readOnly = true)
+    public List&lt;Comment&gt; getAllCommentsOfUserInMatch(Match match, User user) {
+<span class="nc" id="L35">        return commentRepository.findByMatchIdAndUserId(match.getId(), user.getId());</span>
+    }
+
+    @Transactional
+    public void saveComment(Comment comment) {
+<span class="nc" id="L40">        commentRepository.save(comment);</span>
+<span class="nc" id="L41">    }</span>
+
+    @Transactional
+    public Comment addComment(CreateComment comment, Match match, User user) {
+<span class="fc" id="L45">        Comment newComment = new Comment();</span>
+<span class="fc" id="L46">        newComment.setText(comment.getText());</span>
+<span class="fc" id="L47">        newComment.setMatch(match);</span>
+<span class="fc" id="L48">        newComment.setUser(user);</span>
+<span class="fc" id="L49">        newComment = commentRepository.save(newComment);</span>
+<span class="fc" id="L50">        return newComment;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.8.202204050719</span></div></body></html>
