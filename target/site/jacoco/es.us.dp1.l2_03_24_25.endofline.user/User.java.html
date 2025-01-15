@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>User.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">End Of Line</a> &gt; <a href="index.source.html" class="el_package">es.us.dp1.l2_03_24_25.endofline.user</a> &gt; <span class="el_source">User.java</span></div><h1>User.java</h1><pre class="source lang-java linenums">package es.us.dp1.l2_03_24_25.endofline.user;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotNull;
+
+import java.util.HashSet;
+import java.util.Set;
+
+import org.hibernate.annotations.Formula;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
+import es.us.dp1.l2_03_24_25.endofline.model.BaseEntity;
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+<span class="fc" id="L24">@Setter</span>
+@Entity
+@Table(name = &quot;appusers&quot;)
+<span class="fc" id="L27">public class User extends BaseEntity {</span>
+
+	@Column(unique = true)
+<span class="fc" id="L30">	String username;</span>
+
+<span class="fc" id="L32">	String password;</span>
+
+	@NotNull
+	@ManyToOne(optional = false)
+	@JoinColumn(name = &quot;authority&quot;)
+<span class="fc" id="L37">	Authorities authority;</span>
+
+	public Boolean hasAuthority(String auth) {
+<span class="fc" id="L40">		return authority.getAuthority().equals(auth);</span>
+	}
+
+	public Boolean hasAnyAuthority(String... authorities) {
+<span class="nc" id="L44">		Boolean cond = false;</span>
+<span class="nc bnc" id="L45" title="All 2 branches missed.">		for (String auth : authorities) {</span>
+<span class="nc bnc" id="L46" title="All 2 branches missed.">			if (auth.equals(authority.getAuthority()))</span>
+<span class="nc" id="L47">				cond = true;</span>
+		}
+<span class="nc" id="L49">		return cond;</span>
+	}
+
+	@Formula(&quot;(SELECT COUNT(mw.match_id) FROM matches_winners mw WHERE mw.winners_id=id)&quot;)
+<span class="fc" id="L53">	Integer matchesWon;</span>
+
+	@Formula(&quot;(SELECT COUNT(mp.match_id) FROM matches_players mp WHERE mp.players_id=id AND (SELECT m.start_date FROM matches m WHERE m.id=mp.match_id) IS NOT NULL)&quot;)
+<span class="fc" id="L56">	Integer matchesPlayed;</span>
+
+	//No se calcula como matchesPlayed-matchesWon porque hay que tener en cuenta los empates
+	@Formula(&quot;(SELECT COUNT(DISTINCT mw.match_id) FROM matches_winners mw WHERE NOT mw.winners_id=id AND mw.match_id IN (SELECT mp.match_id FROM matches_players mp WHERE mp.players_id=id) AND mw.match_id NOT IN (SELECT mw2.match_id FROM matches_winners mw2 WHERE mw2.winners_id=id))&quot;)
+<span class="fc" id="L60">	Integer matchesLost;</span>
+
+<span class="fc" id="L62">	Set&lt;Integer&gt; matchesSpectated = new HashSet&lt;&gt;();</span>
+	
+	@Formula(&quot;(SELECT SUM(3-s.energy) FROM states s WHERE s.player_id=id)&quot;)
+<span class="fc" id="L65">	Integer totalEnergyUsed;</span>
+
+	@Formula(&quot;(SELECT COUNT(c.id) FROM cards c WHERE c.player_id=id AND c.x IS NOT NULL)&quot;)
+<span class="fc" id="L68">	Integer totalCardsPlaced;</span>
+
+<span class="fc" id="L70">	@Column(name=&quot;totalPlayTime&quot;,columnDefinition = &quot;long default 0&quot;)</span>
+<span class="fc" id="L71">	Long totalPlayTime = 0L;</span>
+
+<span class="fc" id="L73">	Long recordGameTime = 0L;</span>
+	
+	@ManyToMany(fetch = FetchType.LAZY)
+	@JsonIgnore
+<span class="fc" id="L77">	Set&lt;User&gt; friends;</span>
+
+	@ManyToMany(fetch = FetchType.LAZY)
+	@JsonIgnore
+<span class="fc" id="L81">	Set&lt;User&gt; friendRequests;</span>
+
+<span class="fc" id="L83">	Boolean online;</span>
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.8.202204050719</span></div></body></html>

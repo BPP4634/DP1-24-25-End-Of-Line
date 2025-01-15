@@ -1,0 +1,427 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UserRestController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">End Of Line</a> &gt; <a href="index.source.html" class="el_package">es.us.dp1.l2_03_24_25.endofline.user</a> &gt; <span class="el_source">UserRestController.java</span></div><h1>UserRestController.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2002-2013 the original author or authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package es.us.dp1.l2_03_24_25.endofline.user;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+import jakarta.validation.Valid;
+import lombok.extern.slf4j.Slf4j;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+import es.us.dp1.l2_03_24_25.endofline.auth.payload.response.JwtResponse;
+import es.us.dp1.l2_03_24_25.endofline.auth.payload.response.MessageResponse;
+import es.us.dp1.l2_03_24_25.endofline.card.Card;
+import es.us.dp1.l2_03_24_25.endofline.card.CardService;
+import es.us.dp1.l2_03_24_25.endofline.comment.Comment;
+import es.us.dp1.l2_03_24_25.endofline.comment.CommentService;
+import es.us.dp1.l2_03_24_25.endofline.configuration.jwt.JwtUtils;
+import es.us.dp1.l2_03_24_25.endofline.configuration.services.UserDetailsImpl;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.AccessDeniedException;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.BadRequestException;
+import es.us.dp1.l2_03_24_25.endofline.match.Match;
+import es.us.dp1.l2_03_24_25.endofline.match.MatchService;
+import es.us.dp1.l2_03_24_25.endofline.state.State;
+import es.us.dp1.l2_03_24_25.endofline.state.StateService;
+import es.us.dp1.l2_03_24_25.endofline.user.payload.CreateFriendRequest;
+import es.us.dp1.l2_03_24_25.endofline.user.payload.EditUserRequest;
+import es.us.dp1.l2_03_24_25.endofline.util.AuxForPageable;
+import es.us.dp1.l2_03_24_25.endofline.util.RestPreconditions;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
+@RestController
+@RequestMapping(&quot;/api/v1/users&quot;)
+@SecurityRequirement(name = &quot;bearerAuth&quot;)
+<span class="fc" id="L71">@Slf4j</span>
+@Tag(name = &quot;Users&quot;, description = &quot;User management API&quot;)
+class UserRestController {
+
+	private final UserService userService;
+	private final MatchService matchService;
+	private final CardService cardService;
+	private final StateService stateService;
+	private final CommentService commentService;
+	private final AuthoritiesService authService;
+	private final AuthenticationManager authenticationManager;
+	private final JwtUtils jwtUtils;
+	private static final String ADMIN = &quot;ADMIN&quot;;
+
+	@Autowired
+	public UserRestController(UserService userService, AuthoritiesService authService, MatchService matchService,
+		CardService cardService, StateService stateService, CommentService commentService, JwtUtils jwtUtils,
+<span class="fc" id="L88">		AuthenticationManager authenticationManager) {</span>
+<span class="fc" id="L89">		this.userService = userService;</span>
+<span class="fc" id="L90">		this.authService = authService;</span>
+<span class="fc" id="L91">		this.matchService = matchService;</span>
+<span class="fc" id="L92">		this.cardService = cardService;</span>
+<span class="fc" id="L93">		this.stateService = stateService;</span>
+<span class="fc" id="L94">		this.commentService = commentService;</span>
+<span class="fc" id="L95">		this.authenticationManager = authenticationManager;</span>
+<span class="fc" id="L96">		this.jwtUtils = jwtUtils;</span>
+<span class="fc" id="L97">	}</span>
+
+	@Operation(
+		summary = &quot;Retrieve a page of users&quot;,
+		description = &quot;Get a page of users with an optional filter by authority. &quot;+
+		&quot;This operation must be performed by a user authenticated as a Admin.&quot;)
+	@GetMapping
+	public ResponseEntity&lt;Page&lt;User&gt;&gt; findAll(@RequestParam(required = false) String auth,
+			Pageable pageable) {
+<span class="fc" id="L106">		Page&lt;User&gt; res = null;</span>
+<span class="fc" id="L107">		User currentUser = userService.findCurrentUser();</span>
+<span class="fc bfc" id="L108" title="All 4 branches covered.">		if (currentUser.hasAuthority(ADMIN) &amp;&amp; auth != null) {</span>
+<span class="fc" id="L109">			res = (Page&lt;User&gt;) userService.findAllByAuthority(auth);</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">		} else if (currentUser.hasAuthority(ADMIN)) {</span>
+<span class="fc" id="L111">			res = userService.findAllByPage(pageable);</span>
+		} else {
+<span class="fc" id="L113">			throw new AccessDeniedException(currentUser.getUsername() + &quot; cannot retrieve users information&quot;);</span>
+		}
+<span class="fc" id="L115">		return new ResponseEntity&lt;&gt;(res, HttpStatus.OK);</span>
+	}
+
+	@Operation(
+		summary = &quot;Retrieve a page of user's friends by its userId&quot;,
+		description = &quot;Get a page of the user's friends with the option to filter &quot;+
+		&quot;by those who are online. A user can only query their own friends.&quot;)
+	@GetMapping(value = &quot;{userId}/friends&quot;)
+	public ResponseEntity&lt;Page&lt;LimitedUserDTO&gt;&gt; findAllFriends(
+			@PathVariable(&quot;userId&quot;) Integer userId,
+			@RequestParam(name = &quot;online&quot;, required = false) String online,
+			Pageable pageable) {
+<span class="fc" id="L127">		User currentUser = userService.findCurrentUser();</span>
+<span class="fc" id="L128">		User user = userService.findUserById(userId);</span>
+<span class="fc bfc" id="L129" title="All 2 branches covered.">		if (!currentUser.getId().equals(userId)) {</span>
+<span class="fc" id="L130">			throw new AccessDeniedException(currentUser.getUsername() + &quot; cannot retrieve friends of &quot; + user.getUsername());</span>
+		}
+		Page&lt;User&gt; users;
+<span class="fc bfc" id="L133" title="All 2 branches covered.">		if (online == null) {</span>
+<span class="fc" id="L134">			users = userService.getAllFriendsOfMinePageable(user, pageable);</span>
+		} else {
+<span class="fc" id="L136">			users = userService.getAllFriendsOnlineOfMine(user, pageable);</span>
+		}
+<span class="fc" id="L138">		List&lt;LimitedUserDTO&gt; userDTOs = users.stream().map(LimitedUserDTO::new).toList();</span>
+<span class="fc" id="L139">		Page&lt;LimitedUserDTO&gt; res = new PageImpl&lt;&gt;(userDTOs, pageable, users.getTotalElements());</span>
+<span class="fc" id="L140">		return new ResponseEntity&lt;&gt;(res, HttpStatus.OK);</span>
+	}
+
+	@Operation(
+		summary = &quot;Retrieve a page of user's friend requets by its userId&quot;,
+		description = &quot;Get a page of the user's friend requets. &quot;+
+		&quot;A user can only query their own friend requests.&quot;)
+	@GetMapping(value = &quot;{userId}/friendrequests&quot;)
+	public ResponseEntity&lt;Page&lt;LimitedUserDTO&gt;&gt; findAllFriendRequests(
+			@PathVariable(&quot;userId&quot;) Integer userId,
+			Pageable pageable) {
+		Page&lt;User&gt; users;
+<span class="fc" id="L152">		User user = userService.findUserById(userId);</span>
+<span class="fc" id="L153">		User currentUser = userService.findCurrentUser();</span>
+<span class="fc bfc" id="L154" title="All 2 branches covered.">		if (currentUser.getId().equals(userId)) {</span>
+<span class="fc" id="L155">			users = userService.findAllFriendRequests(user, pageable);</span>
+		} else {
+<span class="fc" id="L157">			throw new AccessDeniedException(currentUser.getUsername() + &quot; cannot retrieve friend requets of &quot; + user.getUsername());</span>
+		}
+<span class="fc" id="L159">		List&lt;LimitedUserDTO&gt; userDTOs = users.stream().map(LimitedUserDTO::new).toList();</span>
+<span class="fc" id="L160">		Page&lt;LimitedUserDTO&gt; res = new PageImpl&lt;&gt;(userDTOs, pageable, users.getTotalElements());</span>
+<span class="fc" id="L161">		return new ResponseEntity&lt;&gt;(res, HttpStatus.OK);</span>
+	}
+	
+	@Operation(
+		summary = &quot;Retrieve a list of authorities&quot;,
+		description = &quot;Get a list of authorities. &quot;+
+		&quot;This operation can be performed by every user.&quot;)
+	@GetMapping(&quot;authorities&quot;)
+	public ResponseEntity&lt;List&lt;Authorities&gt;&gt; findAllAuths() {
+<span class="fc" id="L170">		List&lt;Authorities&gt; res = (List&lt;Authorities&gt;) authService.findAll();</span>
+<span class="fc" id="L171">		return new ResponseEntity&lt;&gt;(res, HttpStatus.OK);</span>
+	}
+
+	@Operation(
+		summary = &quot;Retrieve a user by id&quot;,
+		description = &quot;Get a user by specifying their id&quot;)
+	@GetMapping(value = &quot;{id}&quot;)
+	public ResponseEntity&lt;UserDTO&gt; findById(@PathVariable(&quot;id&quot;) Integer id) {
+<span class="fc" id="L179">		User user = userService.findUserById(id);</span>
+<span class="fc" id="L180">		User currentUser = userService.findCurrentUser();</span>
+		UserDTO res;
+<span class="fc bfc" id="L182" title="All 4 branches covered.">		if (currentUser.getId().equals(id) || currentUser.hasAuthority(ADMIN)) {</span>
+<span class="fc" id="L183">			res = new UserDTO(user);</span>
+		} else {
+<span class="fc" id="L185">			throw new AccessDeniedException(currentUser.getUsername() + &quot; cannot retrieve user information of &quot; + user.getUsername());</span>
+		}
+<span class="fc" id="L187">		return new ResponseEntity&lt;&gt;(res, HttpStatus.OK);</span>
+	}
+
+	@Operation(
+		summary = &quot;Create a user&quot;,
+		description = &quot;Create a new user. This operation must &quot;+
+		&quot;be performed by a user authenticated as a Admin&quot;)
+	@PostMapping
+	@ResponseStatus(HttpStatus.CREATED)
+	public ResponseEntity&lt;User&gt; create(@RequestBody @Valid User user) {
+<span class="fc" id="L197">		User currentUser = userService.findCurrentUser();</span>
+		User savedUser;
+<span class="fc bfc" id="L199" title="All 2 branches covered.">		if (currentUser.hasAuthority(ADMIN)) {</span>
+<span class="fc" id="L200">			savedUser = userService.saveUser(user);</span>
+		} else {
+<span class="fc" id="L202">			throw new AccessDeniedException(currentUser.getUsername() + &quot;cannot create user&quot;);</span>
+		}
+<span class="fc" id="L204">		return new ResponseEntity&lt;&gt;(savedUser, HttpStatus.CREATED);</span>
+	}
+
+	@Operation(
+		summary = &quot;Create a friend request&quot;,
+		description = &quot;Add the requested user to the friend requests list of a user. &quot;+
+		&quot;A user can only add themselves to the friend requests list of another user.&quot;)
+	@PostMapping(value = &quot;{userId}/friendrequests&quot;)
+	@ResponseStatus(HttpStatus.CREATED)
+	public ResponseEntity&lt;UserDTO&gt; createFriendRequest(@RequestBody @Valid CreateFriendRequest userToFollow,
+			@PathVariable(&quot;userId&quot;) Integer userId) {
+<span class="fc" id="L215">		User currentUser = userService.findCurrentUser();</span>
+<span class="fc" id="L216">		User user = userService.findUserById(userId);</span>
+<span class="fc bfc" id="L217" title="All 2 branches covered.">		if (currentUser.getId().equals(userId)) {</span>
+<span class="fc" id="L218">			user = userService.addFriendRequest(user, userToFollow);</span>
+		} else {
+<span class="fc" id="L220">			throw new AccessDeniedException(currentUser.getUsername() + &quot; cannot send friend request for &quot; + user.getUsername());</span>
+		}
+<span class="fc" id="L222">		UserDTO savedUser = new UserDTO(user);</span>
+<span class="fc" id="L223">		log.info(currentUser.getUsername() + &quot; sent a friend request to &quot; + userToFollow.getUsername());</span>
+<span class="fc" id="L224">		return new ResponseEntity&lt;&gt;(savedUser, HttpStatus.CREATED);</span>
+	}
+
+	@Operation(
+		summary = &quot;Update a user&quot;,
+		description = &quot;Update a user by specifying its userId and whose data is passed in the body of EditUserRequest object. &quot;+
+		&quot;A user can only update their own data, except if this operation is performed by a user authenticated as a Admin.&quot;)
+	@PutMapping(value = &quot;{userId}&quot;)
+	@ResponseStatus(HttpStatus.OK)
+	public ResponseEntity&lt;?&gt; update(
+			@PathVariable(&quot;userId&quot;) Integer userId,
+			@RequestBody @Valid EditUserRequest userRequest) {
+		try {
+<span class="fc" id="L237">			User currentUser = userService.findCurrentUser();</span>
+<span class="fc" id="L238">			User user = userService.findUserById(userId);</span>
+<span class="fc" id="L239">			RestPreconditions.checkNotNull(user, &quot;User&quot;, &quot;ID&quot;, userId);</span>
+<span class="fc" id="L240">			UserDTO updatedUser = null;</span>
+<span class="fc bfc" id="L241" title="All 2 branches covered.">			if (currentUser.getId().equals(userId)) {</span>
+
+<span class="fc" id="L243">				updatedUser = new UserDTO(this.userService.updateUser(userRequest, userId));</span>
+
+<span class="fc" id="L245">				Authentication authentication = authenticationManager.authenticate(</span>
+<span class="fc" id="L246">						new UsernamePasswordAuthenticationToken(userRequest.getUsername(), userRequest.getPassword()));</span>
+
+<span class="fc" id="L248">				SecurityContextHolder.getContext().setAuthentication(authentication);</span>
+<span class="fc" id="L249">				String jwt = jwtUtils.generateJwtToken(authentication);</span>
+
+<span class="fc" id="L251">				UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();</span>
+<span class="fc" id="L252">				List&lt;String&gt; roles = userDetails.getAuthorities().stream().map(item -&gt; item.getAuthority())</span>
+<span class="fc" id="L253">						.collect(Collectors.toList());</span>
+
+<span class="fc" id="L255">				log.info(currentUser.getUsername() + &quot; updated user information of &quot; + userRequest.getUsername());</span>
+<span class="fc" id="L256">				return ResponseEntity.ok()</span>
+<span class="fc" id="L257">						.body(new JwtResponse(jwt, userDetails.getId(), userDetails.getUsername(), roles));</span>
+<span class="fc bfc" id="L258" title="All 2 branches covered.">			} else if (currentUser.hasAuthority(ADMIN)) {</span>
+<span class="fc" id="L259">				updatedUser = new UserDTO(this.userService.updateUser(userRequest, userId));</span>
+<span class="fc" id="L260">				log.info(currentUser.getUsername() + &quot; updated user information of &quot; + userRequest.getUsername());</span>
+<span class="fc" id="L261">				return ResponseEntity.ok().body(updatedUser);</span>
+			} else {
+<span class="fc" id="L263">				throw new AccessDeniedException(currentUser.getUsername() +</span>
+<span class="fc" id="L264">						&quot; cannot update user information of &quot; + user.getUsername());</span>
+			}
+<span class="fc" id="L266">		} catch (AccessDeniedException exception) {</span>
+<span class="fc" id="L267">			return ResponseEntity.status(HttpStatus.FORBIDDEN).body(&quot;Access denied!&quot;);</span>
+<span class="fc" id="L268">		} catch (BadRequestException exception) {</span>
+<span class="fc" id="L269">			return ResponseEntity.badRequest().body(&quot;Bad Credentials!&quot;);</span>
+		}
+	}
+
+	@Operation(
+		summary = &quot;Accept friend request&quot;,
+		description = &quot;Add the requested user to the friend list of a user. &quot;+
+		&quot;A user can only add themselves to the friend list of another user.&quot;)
+	@PatchMapping(value = &quot;{userId}/friendrequests/{userToFollowId}&quot;)
+	@ResponseStatus(HttpStatus.OK)
+	public ResponseEntity&lt;UserDTO&gt; acceptFriendRequest(
+			@PathVariable(&quot;userId&quot;) Integer userId,
+			@PathVariable(&quot;userToFollowId&quot;) Integer userToFollowId) {
+<span class="fc" id="L282">		User user = userService.findUserById(userId);</span>
+<span class="fc" id="L283">		User userToFollow = userService.findUserById(userToFollowId);</span>
+<span class="fc" id="L284">		User currentUser = userService.findCurrentUser();</span>
+<span class="fc bfc" id="L285" title="All 2 branches covered.">		if (currentUser.getId().equals(userId)) {</span>
+<span class="fc" id="L286">			user = userService.acceptFriendRequest(user, userToFollow);</span>
+		} else {
+<span class="fc" id="L288">			throw new AccessDeniedException(currentUser.getUsername() + &quot; cannot accept friend request of &quot; + user.getUsername());</span>
+		}
+<span class="fc" id="L290">		UserDTO userUpdated = new UserDTO(user);</span>
+<span class="fc" id="L291">		log.info(currentUser.getUsername() + &quot; accepted friend request from &quot; +  userToFollow.getUsername());</span>
+<span class="fc" id="L292">		return new ResponseEntity&lt;&gt;(userUpdated, HttpStatus.OK);</span>
+	}
+
+	@Operation(
+		summary = &quot;Deny friend request&quot;,
+		description = &quot;Delete user from the friend requests list of a requested user. &quot;+
+		&quot;A user can only delete their friend requested users.&quot;)
+	@DeleteMapping(value = &quot;{userId}/friendrequests/{userToDenyFollowId}&quot;)
+	@ResponseStatus(HttpStatus.OK)
+	public ResponseEntity&lt;MessageResponse&gt; denyFriendRequest(
+			@PathVariable(&quot;userId&quot;) Integer userId,
+			@PathVariable(&quot;userToDenyFollowId&quot;) Integer userToDenyFollowId) {
+<span class="fc" id="L304">		User user = userService.findUserById(userId);</span>
+<span class="fc" id="L305">		User userToFollow = userService.findUserById(userToDenyFollowId);</span>
+<span class="fc" id="L306">		User currentUser = userService.findCurrentUser();</span>
+<span class="fc bfc" id="L307" title="All 2 branches covered.">		if (currentUser.getId().equals(userId)) {</span>
+<span class="fc" id="L308">			user = userService.deleteFriendRequest(user, userToFollow);</span>
+		} else {
+<span class="fc" id="L310">			throw new AccessDeniedException(currentUser.getUsername() + &quot; cannot delete friend request of &quot; + user.getUsername());</span>
+		}
+<span class="fc" id="L312">		log.info(currentUser.getUsername() + &quot; denied friend request from &quot; +  userToFollow.getUsername());</span>
+<span class="fc" id="L313">		return new ResponseEntity&lt;&gt;(new MessageResponse(&quot;Friend request denied!&quot;), HttpStatus.OK);</span>
+	}
+
+	@Operation(
+		summary = &quot;Delete friend user&quot;,
+		description = &quot;Delete user from the friend list of a requested user. &quot;+
+		&quot;A user can only delete their friend users.&quot;)
+	@DeleteMapping(value = &quot;{userId}/friends/{friendId}&quot;)
+	@ResponseStatus(HttpStatus.OK)
+	public ResponseEntity&lt;MessageResponse&gt; deleteFriend(
+			@PathVariable(&quot;userId&quot;) Integer userId,
+			@PathVariable(&quot;friendId&quot;) Integer friendId) {
+<span class="fc" id="L325">		User user = userService.findUserById(userId);</span>
+<span class="fc" id="L326">		User friend = userService.findUserById(friendId);</span>
+<span class="fc" id="L327">		User currentUser = userService.findCurrentUser();</span>
+<span class="fc bfc" id="L328" title="All 2 branches covered.">		if (currentUser.getId().equals(userId)) {</span>
+<span class="fc" id="L329">			user = userService.deleteFriend(user, friend);</span>
+		} else {
+<span class="fc" id="L331">			throw new AccessDeniedException(currentUser.getUsername() + &quot; cannot delete friends of &quot; + user.getUsername());</span>
+		}
+<span class="fc" id="L333">		log.info(currentUser.getUsername() + &quot; unfollowed &quot; +  friend.getUsername());</span>
+<span class="fc" id="L334">		return new ResponseEntity&lt;&gt;(new MessageResponse(&quot;Friend deleted!&quot;), HttpStatus.OK);</span>
+	}
+
+	@Operation(
+		summary = &quot;Delete a user&quot;,
+		description = &quot;Delete a user by specifying their id. This operation must &quot;+
+		&quot;be performed by a user authenticated as a Admin.&quot;)
+	@DeleteMapping(value = &quot;{userId}&quot;)
+	@ResponseStatus(HttpStatus.OK)
+	public ResponseEntity&lt;MessageResponse&gt; delete(@PathVariable(&quot;userId&quot;) int id) {
+<span class="fc" id="L344">		User currentUser = userService.findCurrentUser();</span>
+<span class="fc bfc" id="L345" title="All 2 branches covered.">		if (currentUser.hasAuthority(ADMIN)) {</span>
+<span class="fc" id="L346">			RestPreconditions.checkNotNull(userService.findUserById(id), &quot;User&quot;, &quot;ID&quot;, id);</span>
+<span class="fc bfc" id="L347" title="All 2 branches covered.">			if (userService.findCurrentUser().getId() != id) {</span>
+
+<span class="fc" id="L349">				User user = userService.findUserById(id);</span>
+<span class="fc" id="L350">				User userDeleted = userService.findUserById(0);</span>
+<span class="fc" id="L351">				Pageable pageable = AuxForPageable.obtainPage(null,null);</span>
+<span class="fc" id="L352">				Integer idForDeleted = 0;</span>
+		
+<span class="fc bfc" id="L354" title="All 2 branches covered.">					for (Match match: matchService.findMatchesOfUser(user,&quot;all&quot;,pageable)) {</span>
+<span class="fc" id="L355">						idForDeleted = 0;</span>
+<span class="pc bpc" id="L356" title="1 of 4 branches missed.">						while(idForDeleted&gt;-7 &amp;&amp; match.getPlayers().stream().map(e -&gt; e.getId()).toList().contains(idForDeleted)) {</span>
+<span class="fc" id="L357">							idForDeleted--;</span>
+						}
+<span class="fc" id="L359">						userDeleted = userService.findUserById(idForDeleted);</span>
+
+<span class="pc bpc" id="L361" title="1 of 2 branches missed.">						if (match.getCreator().getId().equals(id)) {</span>
+<span class="fc" id="L362">							match.setCreator(userDeleted);</span>
+						}
+<span class="fc" id="L364">						int userInWinners = indexInList(match.getWinners(),id);</span>
+<span class="fc" id="L365">						int userInLosers = indexInList(match.getLosers(),id);</span>
+<span class="fc" id="L366">						int userInMatchOrder = indexInList(match.getMatchOrder(),id);</span>
+<span class="fc" id="L367">						int userInMatchGuests = indexInList(match.getMatchGuests(),id);</span>
+<span class="fc" id="L368">						int userInPlayers = indexInList(match.getPlayers(),id);</span>
+<span class="fc bfc" id="L369" title="All 2 branches covered.">						if (userInWinners&gt;=0) {</span>
+<span class="fc" id="L370">							match.getWinners().set(userInWinners, userDeleted);</span>
+						}
+<span class="fc bfc" id="L372" title="All 2 branches covered.">						if (userInLosers&gt;=0) {</span>
+<span class="fc" id="L373">							match.getLosers().set(userInLosers, userDeleted);</span>
+						}
+<span class="pc bpc" id="L375" title="1 of 2 branches missed.">						if (userInMatchOrder&gt;=0) {</span>
+<span class="fc" id="L376">							match.getMatchOrder().set(userInMatchOrder, userDeleted);</span>
+						}
+<span class="pc bpc" id="L378" title="1 of 2 branches missed.">						if (userInMatchGuests&gt;=0) {</span>
+<span class="fc" id="L379">							match.getMatchGuests().set(userInMatchGuests, userDeleted);</span>
+						}
+<span class="pc bpc" id="L381" title="1 of 2 branches missed.">						if (userInPlayers&gt;=0) {</span>
+<span class="fc" id="L382">							match.getPlayers().set(userInPlayers, userDeleted);</span>
+						}
+
+<span class="pc bpc" id="L385" title="1 of 2 branches missed.">						if (match.getStartDate()!=null) {</span>
+<span class="fc" id="L386">							State state = stateService.getTurnOfPlayer(match,user);</span>
+<span class="fc" id="L387">							state.setPlayer(userDeleted);</span>
+<span class="fc" id="L388">							stateService.saveState(state);</span>
+<span class="pc bpc" id="L389" title="1 of 2 branches missed.">							if (match.getEndDate()==null) {</span>
+<span class="fc" id="L390">								matchService.markLoserFromMatch(match, userDeleted, null);</span>
+<span class="fc bfc" id="L391" title="All 2 branches covered.">								if (match.getMatchOrder().get(match.getTurn()).getId().equals(userDeleted.getId())) {</span>
+<span class="fc" id="L392">									matchService.updateNewTurn(match);</span>
+								} else {
+<span class="fc" id="L394">									matchService.checkFinishMatch(match, match.getMatchOrder());</span>
+								}
+							}
+						}
+
+<span class="fc" id="L399">						matchService.saveMatch(match);</span>
+
+<span class="fc bfc" id="L401" title="All 2 branches covered.">						for (Card card: cardService.getAllCardsOfPlayer(match,user)) {</span>
+<span class="fc" id="L402">							card.setPlayer(userDeleted);</span>
+<span class="fc" id="L403">							cardService.saveCard(card);</span>
+<span class="fc" id="L404">						}</span>
+						
+<span class="fc bfc" id="L406" title="All 2 branches covered.">						for (Comment comment: commentService.getAllCommentsOfUserInMatch(match,user)) {</span>
+<span class="fc" id="L407">							comment.setUser(userDeleted);</span>
+<span class="fc" id="L408">							commentService.saveComment(comment);</span>
+<span class="fc" id="L409">						}</span>
+
+<span class="fc" id="L411">					}</span>
+
+<span class="fc" id="L413">				userService.deleteUser(id);</span>
+<span class="fc" id="L414">				return new ResponseEntity&lt;&gt;(new MessageResponse(&quot;User deleted!&quot;), HttpStatus.OK);</span>
+			} else
+<span class="fc" id="L416">				throw new AccessDeniedException(currentUser.getUsername() + &quot; cannot delete yourself!&quot;);</span>
+		} else {
+<span class="fc" id="L418">			throw new AccessDeniedException(currentUser.getUsername() + &quot; cannot delete users&quot;);</span>
+		}
+	}
+
+	private int indexInList(List&lt;User&gt; users, Integer userId) {
+<span class="fc" id="L423">		return users.stream().map(u -&gt; u.getId()).collect(Collectors.toList()).indexOf(userId);</span>
+	}
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.8.202204050719</span></div></body></html>

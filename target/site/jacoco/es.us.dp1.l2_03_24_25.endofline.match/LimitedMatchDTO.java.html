@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LimitedMatchDTO.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">End Of Line</a> &gt; <a href="index.source.html" class="el_package">es.us.dp1.l2_03_24_25.endofline.match</a> &gt; <span class="el_source">LimitedMatchDTO.java</span></div><h1>LimitedMatchDTO.java</h1><pre class="source lang-java linenums">package es.us.dp1.l2_03_24_25.endofline.match;
+
+import java.util.Date;
+import java.util.List;
+
+import es.us.dp1.l2_03_24_25.endofline.user.LimitedUserDTO;
+import jakarta.persistence.Id;
+import jakarta.validation.constraints.NotNull;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Getter
+<span class="nc" id="L14">@Setter</span>
+<span class="nc" id="L15">@NoArgsConstructor</span>
+public class LimitedMatchDTO {
+    @Id
+<span class="fc" id="L18">    Integer id;</span>
+
+    @NotNull
+<span class="fc" id="L21">    String name;</span>
+
+    @NotNull
+<span class="fc" id="L24">    MatchMode mode;</span>
+
+<span class="fc" id="L26">    MatchStatus status;</span>
+
+    @NotNull
+<span class="fc" id="L29">    Integer maxPlayers;</span>
+
+<span class="fc" id="L31">    List&lt;LimitedUserDTO&gt; players;</span>
+
+<span class="fc" id="L33">    LimitedUserDTO creator;</span>
+
+<span class="fc" id="L35">    List&lt;LimitedUserDTO&gt; matchGuests;</span>
+
+<span class="fc" id="L37">    Date startDate;</span>
+
+<span class="fc" id="L39">    public LimitedMatchDTO(Match m) {</span>
+<span class="fc" id="L40">        this.id = m.getId();</span>
+<span class="fc" id="L41">        this.name = m.getName();</span>
+<span class="fc" id="L42">        this.mode = m.getMode();</span>
+<span class="fc" id="L43">        this.status = m.getStatus();</span>
+<span class="fc" id="L44">        this.maxPlayers = m.getMaxPlayers();</span>
+<span class="pc bpc" id="L45" title="1 of 2 branches missed.">        this.creator = m.getCreator() != null ? new LimitedUserDTO(m.getCreator()) : null;</span>
+<span class="fc" id="L46">        this.players = m.getPlayers().stream().map(u -&gt; new LimitedUserDTO(u)).toList();</span>
+<span class="fc" id="L47">        this.matchGuests = m.getMatchGuests().stream().map(u -&gt; new LimitedUserDTO(u)).toList();</span>
+<span class="fc" id="L48">        this.startDate = m.getStartDate();</span>
+<span class="fc" id="L49">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.8.202204050719</span></div></body></html>

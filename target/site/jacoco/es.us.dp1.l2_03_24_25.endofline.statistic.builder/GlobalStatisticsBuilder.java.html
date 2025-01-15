@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GlobalStatisticsBuilder.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">End Of Line</a> &gt; <a href="index.source.html" class="el_package">es.us.dp1.l2_03_24_25.endofline.statistic.builder</a> &gt; <span class="el_source">GlobalStatisticsBuilder.java</span></div><h1>GlobalStatisticsBuilder.java</h1><pre class="source lang-java linenums">package es.us.dp1.l2_03_24_25.endofline.statistic.builder;
+
+import org.jpatterns.gof.BuilderPattern;
+
+import es.us.dp1.l2_03_24_25.endofline.statistic.GlobalStatistics;
+
+@BuilderPattern.ConcreteBuilder(participants = {GlobalStatistics.class})
+<span class="fc" id="L8">public class GlobalStatisticsBuilder extends AbstractGlobalStatisticsBuilder {</span>
+
+    @Override
+    public GlobalStatistics build() {
+<span class="fc" id="L12">        GlobalStatistics result = new GlobalStatistics();</span>
+<span class="fc" id="L13">        result.setTotalPlayers(totalPlayers);</span>
+        
+<span class="fc" id="L15">        result.setTotalMatchesPlayed(totalMatchesPlayed);</span>
+<span class="fc" id="L16">        result.setMaxMatchesPlayedByPlayer(maxMatchesPlayedByPlayer);</span>
+<span class="fc" id="L17">        result.setPlayersThatPlayedMoreMatches(playersThatPlayedMoreMatches);</span>
+<span class="fc" id="L18">        result.setMaxMatchesWonByPlayer(maxMatchesWonByPlayer);</span>
+<span class="fc" id="L19">        result.setPlayersThatWonMoreMatches(playersThatWonMoreMatches);</span>
+
+<span class="fc" id="L21">        result.setAvgNumberOfPlayersInMatch(avgNumberOfPlayersInMatch);</span>
+<span class="fc" id="L22">        result.setAvgNumberOfPlayersInBattleRoyale(avgNumberOfPlayersInBattleRoyale);</span>
+<span class="fc" id="L23">        result.setAvgNumberOfPlayersInCooperative(avgNumberOfPlayersInCooperative);</span>
+
+<span class="fc" id="L25">        result.setTotalCardsPlacedInGame(totalCardsPlacedInGame);</span>
+<span class="fc" id="L26">        result.setMaxCardsPlacedByPlayer(maxCardsPlacedByPlayer);</span>
+<span class="fc" id="L27">        result.setPlayersThatPlacedMoreCards(playersThatPlacedMoreCards);</span>
+
+<span class="fc" id="L29">        result.setTotalPlayTimeByPlayer(totalPlayTimeByPlayer);</span>
+<span class="fc" id="L30">        result.setMaxPlayTimeByPlayer(maxPlayTimeByPlayer);</span>
+<span class="fc" id="L31">        result.setPlayersThatPlayedMoreTime(playersThatPlayedMoreTime);</span>
+
+<span class="fc" id="L33">        result.setMinTimeByPlayerInOneMatch(minTimeByPlayerInOneMatch);</span>
+<span class="fc" id="L34">        result.setPlayersThatPlayedFaster(playersThatPlayedFaster);</span>
+
+<span class="fc" id="L36">        result.setRankingOfMorePlayedGames(rankingOfMorePlayedGames);</span>
+<span class="fc" id="L37">        result.setRankingOfMoreWonGames(rankingOfMoreWonGames);</span>
+
+<span class="fc" id="L39">        return result;</span>
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.8.202204050719</span></div></body></html>

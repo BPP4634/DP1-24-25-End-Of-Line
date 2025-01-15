@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CommentRestController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">End Of Line</a> &gt; <a href="index.source.html" class="el_package">es.us.dp1.l2_03_24_25.endofline.comment</a> &gt; <span class="el_source">CommentRestController.java</span></div><h1>CommentRestController.java</h1><pre class="source lang-java linenums">package es.us.dp1.l2_03_24_25.endofline.comment;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+import es.us.dp1.l2_03_24_25.endofline.comment.payload.CreateComment;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.AccessDeniedException;
+import es.us.dp1.l2_03_24_25.endofline.match.Match;
+import es.us.dp1.l2_03_24_25.endofline.match.MatchService;
+import es.us.dp1.l2_03_24_25.endofline.user.User;
+import es.us.dp1.l2_03_24_25.endofline.user.UserService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+
+@RestController
+@RequestMapping(&quot;/api/v1/comments&quot;)
+@SecurityRequirement(name = &quot;bearerAuth&quot;)
+@Tag(name = &quot;Comments&quot;, description = &quot;Comment management API&quot;)
+<span class="fc" id="L31">public class CommentRestController {</span>
+
+    @Autowired
+    private CommentService commentService;
+
+    @Autowired
+    private MatchService matchService;
+
+    @Autowired
+    private UserService userService;
+
+    @Operation(
+        summary = &quot;Retrieve a list of comments by matchId&quot;,
+        description = &quot;Get a list of comments by specifying their matchId. &quot;+
+        &quot;This operation must be performed by a match player, an admin user, &quot;+ 
+        &quot;spectators (if the match is public) or guests (if the match is private).&quot;
+    )
+    @GetMapping(value = &quot;/matches/{matchId}&quot;)
+    public ResponseEntity&lt;List&lt;CommentDTO&gt;&gt; getAllCommentsOfMatch(@PathVariable(&quot;matchId&quot;) Integer matchId) {
+<span class="fc" id="L50">        Match match = matchService.findMatchById(matchId);</span>
+<span class="fc" id="L51">        User user = userService.findCurrentUser();</span>
+<span class="fc" id="L52">        matchService.checkUserCanBeInMatch(match, user);</span>
+<span class="fc" id="L53">        List&lt;Comment&gt; comments = commentService.getAllCommentsOfMatch(match);</span>
+<span class="fc" id="L54">        List&lt;CommentDTO&gt; commentDTOs = comments.stream().map(CommentDTO::new).toList();</span>
+<span class="fc" id="L55">        return new ResponseEntity&lt;&gt;(commentDTOs, HttpStatus.OK);</span>
+    }
+
+    @Operation(
+        summary = &quot;Create a comment&quot;,
+        description = &quot;Add a new comment to the comments list of a match, &quot;+
+        &quot;by specifying their matchId and userId. This operation must be performed by a match player, &quot;+
+        &quot;an admin user, spectators (if the match is public) or guests (if the match is private).&quot;
+    )
+    @PostMapping(value = &quot;/matches/{matchId}/users/{userId}&quot;)
+    @ResponseStatus(HttpStatus.CREATED)
+    public ResponseEntity&lt;CommentDTO&gt; addComment(@RequestBody @Valid CreateComment comment,
+            @PathVariable(&quot;matchId&quot;) Integer matchId,
+            @PathVariable(&quot;userId&quot;) Integer userId) {
+<span class="fc" id="L69">        User currentUser = userService.findCurrentUser();</span>
+<span class="fc" id="L70">        User user = userService.findUserById(userId);</span>
+<span class="fc" id="L71">        Match match = matchService.findMatchById(matchId);</span>
+<span class="fc" id="L72">        matchService.checkUserCanBeInMatch(match, currentUser);</span>
+        Comment newComment;
+<span class="fc bfc" id="L74" title="All 2 branches covered.">        if (userId.equals(currentUser.getId())) {</span>
+<span class="fc" id="L75">            newComment = commentService.addComment(comment, match, user);</span>
+        } else {
+<span class="fc" id="L77">            throw new AccessDeniedException(</span>
+<span class="fc" id="L78">                    currentUser.getUsername() + &quot; cannot post a new comment for &quot;+user.getUsername() + &quot;, in &quot;</span>
+<span class="fc" id="L79">                        + match.getName() + &quot; match&quot;);</span>
+        }
+
+<span class="fc" id="L82">        CommentDTO commentDTO = new CommentDTO(newComment);</span>
+<span class="fc" id="L83">        return new ResponseEntity&lt;&gt;(commentDTO, HttpStatus.CREATED);</span>
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.8.202204050719</span></div></body></html>

@@ -1,0 +1,389 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MatchService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">End Of Line</a> &gt; <a href="index.source.html" class="el_package">es.us.dp1.l2_03_24_25.endofline.match</a> &gt; <span class="el_source">MatchService.java</span></div><h1>MatchService.java</h1><pre class="source lang-java linenums">package es.us.dp1.l2_03_24_25.endofline.match;
+
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Date;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataAccessException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import es.us.dp1.l2_03_24_25.endofline.card.Card;
+import es.us.dp1.l2_03_24_25.endofline.card.CardService;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.AccessDeniedException;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.InvalidMatchException;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.MoreThanOneMatchException;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.NotTheCreatorException;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
+import es.us.dp1.l2_03_24_25.endofline.match.builder.MatchBuilderDirector;
+import es.us.dp1.l2_03_24_25.endofline.match.payload.CreateMatch;
+import es.us.dp1.l2_03_24_25.endofline.state.State;
+import es.us.dp1.l2_03_24_25.endofline.state.StateService;
+import es.us.dp1.l2_03_24_25.endofline.user.User;
+import es.us.dp1.l2_03_24_25.endofline.user.UserService;
+
+@Service
+public class MatchService {
+
+    MatchRepository matchRepository;
+
+    CardService cardService;
+
+    StateService stateService;
+
+    UserService userService;
+
+    MatchBuilderDirector builder;
+
+    @Autowired
+    public MatchService(MatchRepository matchRepository, CardService cardService, StateService stateService,
+<span class="fc" id="L49">            MatchBuilderDirector builder, UserService userService) {</span>
+<span class="fc" id="L50">        this.matchRepository = matchRepository;</span>
+<span class="fc" id="L51">        this.cardService = cardService;</span>
+<span class="fc" id="L52">        this.stateService = stateService;</span>
+<span class="fc" id="L53">        this.userService = userService;</span>
+<span class="fc" id="L54">        this.builder = builder;</span>
+<span class="fc" id="L55">    }</span>
+
+    @Transactional(readOnly = true)
+    public Page&lt;Match&gt; findAll(Pageable pageable, User user, Integer authorityId) {
+<span class="fc" id="L59">        return matchRepository.findAllByAuthority(pageable, user, authorityId);</span>
+    }
+
+    @Transactional(readOnly = true)
+    public Page&lt;Match&gt; findAllByFilter(String filter, Pageable pageable) {
+<span class="fc" id="L64">        User currentUser = userService.findCurrentUser();</span>
+<span class="fc" id="L65">        Page&lt;Match&gt; matches = Page.empty(pageable);</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">        if (filter == null) {</span>
+<span class="fc" id="L67">            matches = findAll(pageable, currentUser, currentUser.getAuthority().getId());</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">        } else if (filter.equals(&quot;active&quot;)) {</span>
+<span class="fc" id="L69">            matches = matchRepository.findByEndDateIsNull(currentUser, pageable, currentUser.getAuthority().getId());</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">        } else if (filter.equals(&quot;joinable&quot;)) {</span>
+<span class="fc" id="L71">            matches = matchRepository.findByStatusWaiting(currentUser, pageable);</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">        } else if (filter.equals(&quot;invitations&quot;)) {</span>
+<span class="fc" id="L73">            matches = matchRepository.findInvitations(currentUser, pageable);</span>
+<span class="fc bfc" id="L74" title="All 2 branches covered.">        } else if (filter.equals(&quot;watchable&quot;)) {</span>
+<span class="fc" id="L75">            matches = matchRepository.findWatchable(currentUser, pageable, currentUser.getAuthority().getId());</span>
+<span class="fc bfc" id="L76" title="All 2 branches covered.">        } else if (filter.equals(&quot;finished&quot;)) {</span>
+<span class="fc" id="L77">            matches = matchRepository.findByEndDateIsNotNull(currentUser, pageable, currentUser.getAuthority().getId());</span>
+        }
+<span class="fc" id="L79">        return matches;</span>
+    }
+
+    @Transactional(readOnly = true, rollbackFor = ResourceNotFoundException.class)
+    public Match findMatchById(Integer id) throws DataAccessException {
+<span class="fc" id="L84">        return matchRepository.findById(id).orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Match&quot;, &quot;ID&quot;, id));</span>
+    }
+
+    @Transactional(readOnly = true)
+    public List&lt;Match&gt; findMatchesOfUser(User user, String filter, Pageable pageable) {
+<span class="fc" id="L89">        Integer userId = user.getId();</span>
+<span class="fc" id="L90">        List&lt;Match&gt; matches = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L91" title="All 2 branches covered.">        if (filter.equals(&quot;created&quot;)) {</span>
+<span class="fc" id="L92">            matches = matchRepository.findByCreatorIdAndEndDateIsNotNull(userId, pageable);</span>
+<span class="fc bfc" id="L93" title="All 2 branches covered.">        } else if (filter.equals(&quot;played&quot;)) {</span>
+<span class="fc" id="L94">            matches = matchRepository.findAllMatchesPlayedByUser(userId, pageable);</span>
+<span class="fc bfc" id="L95" title="All 2 branches covered.">        } else if (filter.equals(&quot;started&quot;)) {</span>
+<span class="fc" id="L96">            Match possibleMatch = findCurrentMatchOfPlayer(user);</span>
+<span class="fc bfc" id="L97" title="All 2 branches covered.">            if (possibleMatch != null) {</span>
+<span class="fc" id="L98">                matches.add(possibleMatch);</span>
+            }
+<span class="fc bfc" id="L100" title="All 2 branches covered.">        } else if (filter.equals(&quot;all&quot;)) {</span>
+<span class="fc" id="L101">            matches = matchRepository.findAllMatchesOfUser(userId, pageable);</span>
+        }
+<span class="fc" id="L103">        return matches;</span>
+    }
+
+    @Transactional(rollbackFor = InvalidMatchException.class)
+    public Match initializeMatch(CreateMatch match, User creator) {
+<span class="pc" id="L108">        List&lt;User&gt; guests = match.getMatchGuests().stream().map(g -&gt; userService.findUserByUsername(g)).toList();</span>
+<span class="fc bfc" id="L109" title="All 4 branches covered.">        if(match.getMode().equals(MatchMode.COOPERATIVE) &amp;&amp; match.getMaxPlayers() == 2) {</span>
+<span class="fc" id="L110">            throw new InvalidMatchException(&quot;Max players must be greater than 2 for cooperative matches&quot;);</span>
+        }
+<span class="fc" id="L112">        Match result = builder.getBuilder()</span>
+<span class="fc" id="L113">                .withName(match.getName())</span>
+<span class="fc" id="L114">                .withCreator(creator)</span>
+<span class="fc" id="L115">                .withMaxPlayers(match.getMaxPlayers())</span>
+<span class="fc" id="L116">                .withMatchGuests(guests)</span>
+<span class="fc" id="L117">                .withMode(match.getMode())</span>
+<span class="fc" id="L118">                .build();</span>
+<span class="fc" id="L119">        result = saveMatch(result);</span>
+<span class="fc" id="L120">        return result;</span>
+    }
+
+    @Transactional(rollbackFor = MoreThanOneMatchException.class)
+    public Match addNewPlayer(Match match, User player) {
+<span class="fc bfc" id="L125" title="All 2 branches covered.">        Boolean isNotPlaying = findCurrentMatchOfPlayer(player) == null;</span>
+<span class="fc" id="L126">        List&lt;User&gt; matchGuests = match.getMatchGuests();</span>
+<span class="pc bpc" id="L127" title="1 of 4 branches missed.">        if ((isNotPlaying &amp;&amp; matchGuests.isEmpty())</span>
+<span class="pc bpc" id="L128" title="3 of 4 branches missed.">                || (isNotPlaying &amp;&amp; matchGuests.contains(player))) {</span>
+<span class="fc" id="L129">            match.getPlayers().add(player);</span>
+        } else {
+<span class="fc" id="L131">            throw new MoreThanOneMatchException(&quot;No se puede unir al jugador &quot; + player.getUsername());</span>
+        }
+<span class="fc" id="L133">        return matchRepository.save(match);</span>
+    }
+
+    @Transactional(rollbackFor = NotTheCreatorException.class)
+    public void removePlayerFromMatch(Match match, User playerToRemove, User actualPlayer) {
+<span class="fc bfc" id="L138" title="All 2 branches covered.">        Boolean playerHasPrivileges = actualPlayer.equals(playerToRemove)</span>
+<span class="fc bfc" id="L139" title="All 2 branches covered.">                || match.getCreator().equals(actualPlayer);</span>
+<span class="fc" id="L140">        Boolean partidaEmpezada = match.getStatus().equals(MatchStatus.STARTED);</span>
+<span class="fc" id="L141">        Boolean partidaNoPuedeContinuar = match.getCreator().equals(playerToRemove);</span>
+<span class="fc bfc" id="L142" title="All 4 branches covered.">        if (playerHasPrivileges &amp;&amp; !partidaEmpezada) {</span>
+<span class="fc" id="L143">            match.getPlayers().remove(playerToRemove);</span>
+<span class="fc" id="L144">            matchRepository.save(match);</span>
+<span class="fc bfc" id="L145" title="All 2 branches covered.">            if (partidaNoPuedeContinuar) {</span>
+<span class="fc" id="L146">                matchRepository.delete(match);</span>
+            }
+<span class="pc bpc" id="L148" title="1 of 4 branches missed.">        } else if (actualPlayer.equals(playerToRemove) &amp;&amp; partidaEmpezada) {</span>
+<span class="fc" id="L149">            markLoserFromMatch(match, playerToRemove, true);</span>
+<span class="fc" id="L150">            Boolean matchIsEnded = checkFinishMatch(match, new ArrayList&lt;&gt;(match.getMatchOrder()));</span>
+<span class="pc bpc" id="L151" title="1 of 4 branches missed.">            if (match.getMatchOrder().get(match.getTurn()).equals(playerToRemove) &amp;&amp; !matchIsEnded) {</span>
+<span class="fc" id="L152">                updateNewTurn(match);</span>
+            }
+<span class="fc" id="L154">            matchRepository.save(match);</span>
+<span class="fc" id="L155">        } else {</span>
+<span class="fc" id="L156">            throw new NotTheCreatorException(match.getName(), playerToRemove.getUsername(), actualPlayer.getUsername());</span>
+        }
+<span class="fc" id="L158">    }</span>
+
+    @Transactional
+    public Match startMatch(Match matchToStart) {
+<span class="fc" id="L162">        matchToStart.setStartDate(Date.from(Instant.now()));</span>
+<span class="fc" id="L163">        List&lt;User&gt; players = new ArrayList&lt;&gt;(matchToStart.getPlayers());</span>
+<span class="fc" id="L164">        cardService.initialCards(matchToStart, players);</span>
+<span class="fc" id="L165">        matchToStart.setRound(1);</span>
+<span class="fc" id="L166">        List&lt;User&gt; matchOrder = userService.orderPlayers(matchToStart, players);</span>
+<span class="fc" id="L167">        matchToStart.setMatchOrder(matchOrder);</span>
+<span class="fc" id="L168">        List&lt;User&gt; playersOrdered = new ArrayList&lt;&gt;(matchOrder);</span>
+<span class="fc bfc" id="L169" title="All 2 branches covered.">        for (User player : playersOrdered) {</span>
+<span class="fc" id="L170">            stateService.saveServiceOfPlayerInMatch(player, matchToStart);</span>
+<span class="fc" id="L171">            cardService.chargeHand(matchToStart, player);</span>
+<span class="fc" id="L172">        }</span>
+<span class="fc" id="L173">        stateService.startTurnOfPlayer(matchToStart, playersOrdered.get(0));</span>
+<span class="fc" id="L174">        Match matchStarted = matchRepository.save(matchToStart);</span>
+<span class="fc" id="L175">        return matchStarted;</span>
+    }
+
+    @Transactional(readOnly = true)
+    public Match findCurrentMatchOfPlayer(User user) {
+<span class="fc" id="L180">        Integer userId = user.getId();</span>
+<span class="fc" id="L181">        Optional&lt;Match&gt; matchFound = matchRepository.findByPlayersIdAndNotLosersIdAndEndDateIsNull(userId);</span>
+<span class="fc" id="L182">        return matchFound.orElse(null);</span>
+    }
+
+    @Transactional
+    public void checkTimeHasPassed(Match match) {
+<span class="fc" id="L187">        List&lt;User&gt; players = new ArrayList&lt;&gt;(match.getMatchOrder());</span>
+<span class="fc" id="L188">        User playerNow = players.get(match.getTurn());</span>
+<span class="fc" id="L189">        State sp = stateService.getTurnOfPlayer(match, playerNow);</span>
+<span class="fc" id="L190">        LocalDateTime maxTime = sp.getStartTime().plusSeconds(63);</span>
+<span class="fc" id="L191">        LocalDateTime realTime = LocalDateTime.now();</span>
+<span class="fc bfc" id="L192" title="All 2 branches covered.">        if (realTime.isAfter(maxTime)) {</span>
+<span class="fc" id="L193">            markLoserFromMatch(match, playerNow, false);</span>
+<span class="fc" id="L194">            checkFinishMatch(match, players);</span>
+<span class="fc bfc" id="L195" title="All 2 branches covered.">            if (realTime.isAfter(maxTime.plusSeconds(5))) {</span>
+<span class="fc" id="L196">                updateNewTurn(match);</span>
+            }
+        }
+<span class="fc" id="L199">    }</span>
+
+    @Transactional
+    public Boolean checkFinishMatch(Match match, List&lt;User&gt; players) {
+<span class="fc" id="L203">        players.removeAll(match.getLosers());</span>
+<span class="fc" id="L204">        Integer colorsPlaying = players.stream().map(e -&gt; colorOfPlayer(match, e)).distinct().toList().size();</span>
+<span class="fc bfc" id="L205" title="All 2 branches covered.">        Boolean matchIsEnded=colorsPlaying&lt;2;</span>
+<span class="fc bfc" id="L206" title="All 2 branches covered.">        if (matchIsEnded) {</span>
+<span class="fc" id="L207">            finishMatch(match, players);</span>
+        }
+<span class="fc" id="L209">        return matchIsEnded;</span>
+    }
+
+    private String colorOfPlayer(Match match, User player) {
+        String color;
+<span class="fc bfc" id="L214" title="All 2 branches covered.">        if (match.getMode().equals(MatchMode.BATTLEROYALE)) {</span>
+<span class="fc" id="L215">            color=&quot;J&quot;+(match.getPlayers().indexOf(player));</span>
+        } else {
+<span class="fc" id="L217">            color=teamOfPlayer(match, player);</span>
+        }
+<span class="fc" id="L219">        return color;</span>
+    }
+
+    private String teamOfPlayer(Match match, User player) {
+<span class="fc" id="L223">        Double halfOfList = match.getPlayers().size() / 2.;</span>
+<span class="fc bfc" id="L224" title="All 2 branches covered.">        return match.getPlayers().indexOf(player) &lt; halfOfList ? &quot;J1&quot; : &quot;J2&quot;;</span>
+    }
+
+    @Transactional
+    public void checkGameOver(Match match, List&lt;Card&gt; placedCards) {
+<span class="fc" id="L229">        List&lt;User&gt; players = new ArrayList&lt;&gt;(match.getMatchOrder());</span>
+<span class="fc" id="L230">        players.removeAll(match.getLosers());</span>
+
+<span class="fc" id="L232">        User playerThatHasPlayedRightNow = players.get(match.getTurn());</span>
+<span class="fc" id="L233">        Integer numOfCardsPlacedByPlayer = placedCards.size();</span>
+<span class="fc" id="L234">        Integer shouldPlayCards = match.getMaxNumberOfCardsToPlaceByRound();</span>
+<span class="fc" id="L235">        State state = stateService.getTurnOfPlayer(match, playerThatHasPlayedRightNow);</span>
+<span class="fc" id="L236">        shouldPlayCards=stateService.validateSelectedEnergy(state, shouldPlayCards);</span>
+<span class="fc" id="L237">        state.setEnergyType(null);</span>
+<span class="fc" id="L238">        stateService.saveState(state);</span>
+<span class="fc bfc" id="L239" title="All 2 branches covered.">        if (numOfCardsPlacedByPlayer &lt; shouldPlayCards) {</span>
+<span class="fc" id="L240">            markLoserFromMatch(match, playerThatHasPlayedRightNow, false);</span>
+<span class="fc" id="L241">            players.remove(playerThatHasPlayedRightNow);</span>
+        }
+
+<span class="fc" id="L244">        List&lt;Card&gt; allCardsPlaced = cardService.getAllCards(match, true);</span>
+<span class="fc" id="L245">        Integer round = match.getRound();</span>
+<span class="fc" id="L246">        Integer boardSize = match.getBoardSize();</span>
+<span class="fc bfc" id="L247" title="All 2 branches covered.">        for (User player : players) {</span>
+<span class="fc" id="L248">            Boolean playerHasPlayed = checkPlayerHasPlayed(player, match);</span>
+<span class="fc" id="L249">            Boolean playerHasPossiblePositions = false;</span>
+<span class="fc" id="L250">            Boolean playerHasPossiblePositionsUsingReverse = false;</span>
+<span class="fc" id="L251">            Boolean playerHasPossiblePositionsUsingJumpTeamMate = false;</span>
+<span class="fc" id="L252">            state = stateService.getTurnOfPlayer(match, player);</span>
+<span class="fc" id="L253">            Card lastPlacedCard = cardService.getLastCardPlaced(match, player, true);</span>
+<span class="fc" id="L254">            playerHasPossiblePositions = checkPossiblePositions(player, allCardsPlaced, lastPlacedCard, boardSize);</span>
+<span class="pc bpc" id="L255" title="3 of 4 branches missed.">            if (!playerHasPossiblePositions &amp;&amp; (state.getEnergy() &gt; 0</span>
+<span class="nc bnc" id="L256" title="All 6 branches missed.">                    &amp;&amp; (round &gt;= 3 || playerHasPlayed &amp;&amp; round == 2))) {</span>
+<span class="nc" id="L257">                Card almostLastPlacedCard = cardService.getLastCardPlaced(match, player, false);</span>
+<span class="nc" id="L258">                playerHasPossiblePositionsUsingReverse = checkPossiblePositions(player, allCardsPlaced, almostLastPlacedCard, boardSize);</span>
+<span class="nc bnc" id="L259" title="All 4 branches missed.">                if (!playerHasPossiblePositionsUsingReverse &amp;&amp; match.getMode().equals(MatchMode.COOPERATIVE)) {</span>
+<span class="nc" id="L260">                    playerHasPossiblePositionsUsingJumpTeamMate = checkPossiblePositionsForCooperative(player, allCardsPlaced, lastPlacedCard, boardSize);</span>
+                }
+            }
+<span class="pc bpc" id="L263" title="3 of 4 branches missed.">            if ((!playerHasPossiblePositions &amp;&amp; round &lt; 2)</span>
+<span class="pc bpc" id="L264" title="3 of 4 branches missed.">                    || (!playerHasPossiblePositions &amp;&amp; !playerHasPossiblePositionsUsingReverse</span>
+<span class="nc bnc" id="L265" title="All 2 branches missed.">                    &amp;&amp; !playerHasPossiblePositionsUsingJumpTeamMate)) {</span>
+<span class="nc" id="L266">                markLoserFromMatch(match, player, false);</span>
+            }
+<span class="fc" id="L268">        }</span>
+<span class="fc" id="L269">        checkFinishMatch(match, players);</span>
+<span class="fc" id="L270">    }</span>
+
+    private Boolean checkPlayerHasPlayed(User player, Match match) {
+<span class="fc" id="L273">        List&lt;User&gt; playersThatAlreadyPlayed = new ArrayList&lt;&gt;(match.getMatchOrder()).subList(0, match.getTurn() + 1);</span>
+<span class="fc" id="L274">        return playersThatAlreadyPlayed.contains(player);</span>
+    }
+
+    public Boolean checkPossiblePositions(User p, List&lt;Card&gt; allCardsPlaced, Card lastPlacedCard, Integer boardSize) {
+<span class="fc" id="L278">        Integer rotationLPC = lastPlacedCard.getRotation();</span>
+<span class="fc" id="L279">        Set&lt;Integer&gt; realOutputs = lastPlacedCard.getRawCard().getOutputs().stream().map(e -&gt; (e + rotationLPC) % 4).collect(Collectors.toSet());</span>
+<span class="fc" id="L280">        Set&lt;Integer&gt; impossiblePositions = cardService.getImpossiblePositions(allCardsPlaced, lastPlacedCard, boardSize, 1);</span>
+<span class="fc bfc" id="L281" title="All 2 branches covered.">        return !impossiblePositions.containsAll(realOutputs);</span>
+    }
+
+    public Boolean checkPossiblePositionsForCooperative(User p, List&lt;Card&gt; allCardsPlaced, Card lastPlacedCard, Integer boardSize) {
+<span class="fc" id="L285">        List&lt;Card&gt; allCardsPlacedOfSameColorButNotMine = allCardsPlaced.stream().filter(e -&gt;</span>
+<span class="fc bfc" id="L286" title="All 4 branches covered.">            e.getColor().equals(lastPlacedCard.getColor()) &amp;&amp; !e.getPlayer().getId().equals(p.getId())).collect(Collectors.toList());</span>
+<span class="fc" id="L287">        Integer rotationLPC = lastPlacedCard.getRotation();</span>
+<span class="fc" id="L288">        Set&lt;Integer&gt; realOutputs = lastPlacedCard.getRawCard().getOutputs().stream().map(e -&gt; (e + rotationLPC) % 4)</span>
+<span class="fc" id="L289">                .collect(Collectors.toSet());</span>
+<span class="fc" id="L290">        Set&lt;Integer&gt; impossiblePositions = cardService.getImpossiblePositionsCooperative(</span>
+            allCardsPlaced, allCardsPlacedOfSameColorButNotMine, lastPlacedCard, boardSize);
+<span class="fc bfc" id="L292" title="All 2 branches covered.">        return !impossiblePositions.containsAll(realOutputs);</span>
+    }
+
+    public void markLoserFromMatch(Match match, User loser, Boolean exited) {
+<span class="fc bfc" id="L296" title="All 2 branches covered.">        if (match.getMatchOrder().contains(loser)) {</span>
+<span class="fc" id="L297">            List&lt;User&gt; losers = new ArrayList&lt;&gt;(match.getLosers());</span>
+<span class="fc bfc" id="L298" title="All 2 branches covered.">            if (!losers.contains(loser)) {</span>
+<span class="fc" id="L299">                losers.add(loser);</span>
+<span class="fc bfc" id="L300" title="All 4 branches covered.">                if (match.getMode().equals(MatchMode.COOPERATIVE) &amp;&amp; exited) {</span>
+<span class="fc" id="L301">                    losers.add(loser);</span>
+                }
+<span class="fc" id="L303">                match.setLosers(losers);</span>
+<span class="fc" id="L304">                matchRepository.save(match);</span>
+            }
+        }
+<span class="fc" id="L307">    }</span>
+
+    @Transactional
+    public void finishMatch(Match match, List&lt;User&gt; playersRemaining) {
+<span class="fc bfc" id="L311" title="All 4 branches covered.">        if (playersRemaining.size() == 1 &amp;&amp; match.getMode().equals(MatchMode.BATTLEROYALE)) {</span>
+<span class="fc" id="L312">            User winner = playersRemaining.get(0);</span>
+<span class="fc" id="L313">            match.getWinners().add(winner);</span>
+<span class="pc bpc" id="L314" title="1 of 4 branches missed.">        } else if (match.getMode().equals(MatchMode.COOPERATIVE) &amp;&amp; playersRemaining.size() &gt; 0) {</span>
+<span class="fc" id="L315">            match.getWinners().addAll(playersRemaining);</span>
+<span class="fc" id="L316">            String teamOfPlayersRemaining = playersRemaining.stream().map(e -&gt; teamOfPlayer(match, e)).findFirst()</span>
+<span class="fc" id="L317">                    .get();</span>
+<span class="fc" id="L318">            List&lt;User&gt; losers = match.getLosers();</span>
+<span class="fc bfc" id="L319" title="All 2 branches covered.">            List&lt;User&gt; exitedPlayers = losers.stream().filter(p -&gt; Collections.frequency(losers, p) &gt; 1).toList();</span>
+<span class="fc" id="L320">            losers.removeAll(exitedPlayers);</span>
+<span class="fc" id="L321">            List&lt;User&gt; losersOfWinnerTeam = losers.stream().filter(e -&gt; teamOfPlayer(match, e).equals(teamOfPlayersRemaining)).toList();</span>
+<span class="fc" id="L322">            match.getWinners().addAll(losersOfWinnerTeam);</span>
+        }
+<span class="fc" id="L324">        match.setEndDate(Date.from(Instant.now()));</span>
+<span class="fc" id="L325">        Long gameDuration = (match.getEndDate().getTime()-match.getStartDate().getTime())/1000;</span>
+<span class="fc bfc" id="L326" title="All 2 branches covered.">        for (User player: match.getPlayers()) {</span>
+<span class="fc" id="L327">            player.setTotalPlayTime(player.getTotalPlayTime()+gameDuration);</span>
+<span class="fc bfc" id="L328" title="All 4 branches covered.">            if (player.getRecordGameTime()==null || gameDuration&lt;player.getRecordGameTime()) {</span>
+<span class="fc" id="L329">                player.setRecordGameTime(gameDuration);</span>
+            }
+<span class="fc" id="L331">            userService.saveUser(player);</span>
+<span class="fc" id="L332">        }</span>
+<span class="fc" id="L333">        matchRepository.save(match);</span>
+<span class="fc" id="L334">    }</span>
+
+    @Transactional
+    public Match updateNewTurn(Match match) {
+<span class="fc" id="L338">        match.setTurn(match.getTurn() + 1);</span>
+<span class="fc" id="L339">        List&lt;User&gt; players = new ArrayList&lt;&gt;(match.getMatchOrder());</span>
+<span class="fc" id="L340">        Boolean matchIsEnded = false;</span>
+<span class="fc bfc" id="L341" title="All 2 branches covered.">        if (match.getTurn() &gt;= players.size()) {</span>
+<span class="fc" id="L342">            match.setRound(match.getRound() + 1);</span>
+<span class="fc" id="L343">            match.setTurn(0);</span>
+<span class="fc" id="L344">            players.removeAll(match.getLosers());</span>
+<span class="fc" id="L345">            matchIsEnded=checkFinishMatch(match, players);</span>
+<span class="fc bfc" id="L346" title="All 2 branches covered.">            if (!matchIsEnded) {</span>
+<span class="fc" id="L347">                match.setMatchOrder(userService.orderPlayers(match, players));</span>
+<span class="fc bfc" id="L348" title="All 2 branches covered.">                for (User player : players) {</span>
+<span class="fc" id="L349">                    cardService.chargeHand(match, player);</span>
+<span class="fc" id="L350">                }</span>
+            }
+        }
+<span class="fc bfc" id="L353" title="All 2 branches covered.">        if (!matchIsEnded) {</span>
+<span class="fc" id="L354">            List&lt;User&gt; playersOrder = match.getMatchOrder();</span>
+<span class="fc" id="L355">            User nextPlayer = playersOrder.get(match.getTurn());</span>
+<span class="fc bfc" id="L356" title="All 2 branches covered.">            if (match.getLosers().contains(nextPlayer)) {</span>
+<span class="fc" id="L357">                updateNewTurn(match);</span>
+            } else {
+<span class="fc" id="L359">                stateService.startTurnOfPlayer(match, nextPlayer);</span>
+            }
+        }
+<span class="fc" id="L362">        matchRepository.save(match);</span>
+<span class="fc" id="L363">        return match;</span>
+    }
+
+    @Transactional
+    public Match saveMatch(Match match) throws DataAccessException {
+<span class="fc" id="L368">        return matchRepository.save(match);</span>
+    }
+
+    @Transactional
+    public void deleteMatch(Match match) throws DataAccessException {
+<span class="fc" id="L373">        matchRepository.delete(match);</span>
+<span class="fc" id="L374">    }</span>
+
+    @Transactional(rollbackFor = AccessDeniedException.class)
+    public void checkUserCanBeInMatch(Match match, User user) {
+<span class="fc" id="L378">        List&lt;User&gt; players = match.getPlayers();</span>
+<span class="fc" id="L379">        Boolean userIsFriendsOfAllPlayers = players.stream().allMatch(p -&gt; p.getFriends().contains(user));</span>
+<span class="fc bfc" id="L380" title="All 4 branches covered.">        if (((!match.getMatchGuests().isEmpty() &amp;&amp; (!match.getMatchGuests().contains(user)))</span>
+<span class="fc bfc" id="L381" title="All 4 branches covered.">                || (match.getMatchGuests().isEmpty() &amp;&amp; !userIsFriendsOfAllPlayers))</span>
+<span class="fc bfc" id="L382" title="All 4 branches covered.">                &amp;&amp; !match.getPlayers().contains(user) &amp;&amp; !user.hasAuthority(&quot;ADMIN&quot;)) {</span>
+
+<span class="fc" id="L384">            throw new AccessDeniedException();</span>
+        }
+
+<span class="fc" id="L387">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.8.202204050719</span></div></body></html>

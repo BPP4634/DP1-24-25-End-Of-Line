@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Card.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">End Of Line</a> &gt; <a href="index.source.html" class="el_package">es.us.dp1.l2_03_24_25.endofline.card</a> &gt; <span class="el_source">Card.java</span></div><h1>Card.java</h1><pre class="source lang-java linenums">package es.us.dp1.l2_03_24_25.endofline.card;
+
+import java.time.LocalDateTime;
+
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
+
+import es.us.dp1.l2_03_24_25.endofline.match.Match;
+import es.us.dp1.l2_03_24_25.endofline.match.MatchMode;
+import es.us.dp1.l2_03_24_25.endofline.model.BaseEntity;
+import es.us.dp1.l2_03_24_25.endofline.user.User;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotNull;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Getter
+<span class="fc" id="L22">@Setter</span>
+@Entity
+<span class="fc" id="L24">@NoArgsConstructor</span>
+@Table(name = &quot;cards&quot;)
+public class Card extends BaseEntity {
+
+<span class="fc" id="L28">    public Card(CardRequestDTO cardRequestDTO, Match match, User player) {</span>
+<span class="fc" id="L29">        this.id=cardRequestDTO.getId();</span>
+<span class="fc" id="L30">        this.match=match;</span>
+<span class="fc" id="L31">        this.player=player;</span>
+<span class="fc" id="L32">        this.x=cardRequestDTO.getX();</span>
+<span class="fc" id="L33">        this.y=cardRequestDTO.getY();</span>
+<span class="fc" id="L34">        this.rotation=cardRequestDTO.getRotation();</span>
+<span class="fc" id="L35">        this.placedDate=cardRequestDTO.getPlacedDate();</span>
+<span class="fc" id="L36">    }</span>
+
+    @NotNull
+    @ManyToOne(fetch = FetchType.LAZY)
+    @OnDelete(action = OnDeleteAction.CASCADE)
+<span class="fc" id="L41">    Match match;</span>
+
+    @NotNull
+    @ManyToOne(fetch = FetchType.EAGER)
+<span class="fc" id="L45">    User player;</span>
+
+<span class="fc" id="L47">    Integer x;</span>
+
+<span class="fc" id="L49">    Integer y;</span>
+
+<span class="fc" id="L51">    Integer rotation;</span>
+
+<span class="fc" id="L53">    LocalDateTime placedDate;</span>
+
+    @NotNull
+    @ManyToOne(fetch = FetchType.EAGER)
+<span class="fc" id="L57">    RawCard rawCard;</span>
+
+    public String getColor() {
+<span class="fc bfc" id="L60" title="All 2 branches covered.">        if (match.getMode() == MatchMode.COOPERATIVE) {</span>
+<span class="fc" id="L61">            Double halfOfList = match.getPlayers().size() / 2.;</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">            return match.getPlayers().indexOf(player) &lt; halfOfList ? &quot;J1&quot; : &quot;J2&quot;;</span>
+        }
+<span class="fc" id="L64">        return &quot;J&quot; + (match.getPlayers().indexOf(player) + 1);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.8.202204050719</span></div></body></html>

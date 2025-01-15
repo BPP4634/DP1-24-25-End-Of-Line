@@ -1,0 +1,310 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CardService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">End Of Line</a> &gt; <a href="index.source.html" class="el_package">es.us.dp1.l2_03_24_25.endofline.card</a> &gt; <span class="el_source">CardService.java</span></div><h1>CardService.java</h1><pre class="source lang-java linenums">package es.us.dp1.l2_03_24_25.endofline.card;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Random;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import es.us.dp1.l2_03_24_25.endofline.card.builder.CardBuilderDirector;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.AccessDeniedException;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.InvalidCardException;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.InvalidStateException;
+import es.us.dp1.l2_03_24_25.endofline.match.Match;
+import es.us.dp1.l2_03_24_25.endofline.state.EnergyType;
+import es.us.dp1.l2_03_24_25.endofline.state.State;
+import es.us.dp1.l2_03_24_25.endofline.state.StateService;
+import es.us.dp1.l2_03_24_25.endofline.user.User;
+
+@Service
+public class CardService {
+
+    CardRepository cardRepository;
+
+    RawCardRepository rawCardRepository;
+
+    StateService stateService;
+
+    CardBuilderDirector builder;
+
+    @Autowired
+    public CardService(CardRepository cardRepository, RawCardRepository rawCardRepository, StateService stateService,
+<span class="fc" id="L39">            CardBuilderDirector builder) {</span>
+<span class="fc" id="L40">        this.cardRepository = cardRepository;</span>
+<span class="fc" id="L41">        this.rawCardRepository = rawCardRepository;</span>
+<span class="fc" id="L42">        this.stateService = stateService;</span>
+<span class="fc" id="L43">        this.builder = builder;</span>
+<span class="fc" id="L44">    }</span>
+
+    @Transactional(readOnly = true)
+    public Card getLastCardPlaced(Match match, User player, Boolean ultima) {
+        Card card;
+<span class="fc" id="L49">        List&lt;Card&gt; allCardsPlacedOfPlayer = cardRepository.findAllCardsPlacedOfPlayer(match.getId(), player.getId());</span>
+<span class="fc" id="L50">        Integer chosenCard = allCardsPlacedOfPlayer.size() - 1;</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">        if (!ultima) {</span>
+<span class="fc" id="L52">            card = allCardsPlacedOfPlayer.get(chosenCard - 1);</span>
+        } else {
+<span class="fc" id="L54">            card = allCardsPlacedOfPlayer.get(chosenCard);</span>
+        }
+<span class="fc" id="L56">        return card;</span>
+    }
+
+    @Transactional(readOnly = true)
+    public List&lt;Card&gt; getAllCards(Match match, Boolean placed) {
+        List&lt;Card&gt; cards;
+<span class="fc bfc" id="L62" title="All 2 branches covered.">        if (placed) {</span>
+<span class="fc" id="L63">            cards = cardRepository.findAllCardsPlacedOfMatch(match.getId());</span>
+        } else {
+<span class="fc" id="L65">            cards = cardRepository.findAllCardsNotPlacedOfMatch(match.getId());</span>
+        }
+<span class="fc" id="L67">        return cards;</span>
+    }
+
+    @Transactional(readOnly = true)
+    public List&lt;Card&gt; getAllCardsOfPlayer(Match match, User user, Boolean placed) {
+        List&lt;Card&gt; cards;
+<span class="fc bfc" id="L73" title="All 2 branches covered.">        if (placed) {</span>
+<span class="fc" id="L74">            cards = cardRepository.findAllCardsPlacedOfPlayer(match.getId(), user.getId());</span>
+        } else {
+<span class="fc" id="L76">            cards = cardRepository.findAllCardsNotPlacedOfPlayer(match.getId(), user.getId());</span>
+        }
+<span class="fc" id="L78">        return cards;</span>
+    }
+
+    @Transactional(readOnly = true)
+    public List&lt;Card&gt; getAllCardsOfPlayer(Match match, User user) {
+<span class="fc" id="L83">        return cardRepository.findByMatchIdAndPlayerId(match.getId(),user.getId());</span>
+    }
+
+    @Transactional(readOnly = true)
+    public void saveCard(Card card) {
+<span class="fc" id="L88">        cardRepository.save(card);</span>
+<span class="fc" id="L89">    }</span>
+
+    @Transactional
+    public void chargeHand(Match match, User player) {
+<span class="fc bfc" id="L93" title="All 2 branches covered.">        for (long i = cardRepository.findNumberOfCardsNotPlacedOfPlayer(match.getId(), player.getId()); i &lt; 5; i++) {</span>
+<span class="fc" id="L94">            createNewCard(match, player);</span>
+        }
+<span class="fc" id="L96">    }</span>
+
+    @Transactional
+    public List&lt;Card&gt; initialHandCard(Match match) {
+<span class="fc" id="L100">        List&lt;Card&gt; result = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L101" title="All 2 branches covered.">        for (User player : match.getPlayers()) {</span>
+<span class="fc" id="L102">            Card c = createNewCard(match, player);</span>
+<span class="fc" id="L103">            result.add(c);</span>
+<span class="fc" id="L104">        }</span>
+<span class="fc" id="L105">        return result;</span>
+    }
+
+    @Transactional
+    public Card createNewCard(Match match, User player) {
+<span class="fc" id="L110">        Random r = new Random();</span>
+<span class="fc" id="L111">        Integer rcId = 1 + r.nextInt(8);</span>
+<span class="fc" id="L112">        RawCard rc = rawCardRepository.findById(rcId).get();</span>
+<span class="fc" id="L113">        Card card = cardRepository</span>
+<span class="fc" id="L114">                .save(builder.getBuilder().withMatch(match).withPlayer(player).withRawCard(rc).build());</span>
+<span class="fc" id="L115">        return card;</span>
+    }
+
+    @Transactional(rollbackFor = { AccessDeniedException.class, InvalidCardException.class })
+    public Boolean validateTurn(List&lt;Card&gt; cards, Match match, User player) {
+<span class="fc" id="L120">        List&lt;Card&gt; allCardsPlaced = getAllCards(match, true);</span>
+<span class="fc" id="L121">        State state = stateService.getTurnOfPlayer(match, player);</span>
+<span class="fc" id="L122">        Boolean ultima = true;</span>
+<span class="fc bfc" id="L123" title="All 4 branches covered.">        if (state.getEnergyType() != null &amp;&amp; state.getEnergyType().equals(EnergyType.REVERSE)) {</span>
+<span class="fc" id="L124">            ultima = false;</span>
+<span class="fc" id="L125">            state.setEnergyType(null);</span>
+        }
+<span class="fc" id="L127">        Card lastPlacedCard = getLastCardPlaced(match, player, ultima);</span>
+<span class="fc" id="L128">        Integer boardSize = match.getBoardSize();</span>
+<span class="fc" id="L129">        LocalDateTime tiempoMaximo = state.getStartTime().plusSeconds(60);</span>
+<span class="fc" id="L130">        LocalDateTime tiempoReal = LocalDateTime.now();</span>
+<span class="fc" id="L131">        Integer maxNumberOfCardsToPlace = match.getMaxNumberOfCardsToPlaceByRound();</span>
+<span class="fc" id="L132">        maxNumberOfCardsToPlace = stateService.validateSelectedEnergy(state, maxNumberOfCardsToPlace);</span>
+<span class="fc" id="L133">        Boolean isValidTurn = false;</span>
+<span class="fc" id="L134">        Boolean playerInMatchIsOwnerOfNewCards = cards.stream()</span>
+<span class="pc bpc" id="L135" title="1 of 2 branches missed.">                .allMatch(c -&gt; c.getMatch().getId().equals(match.getId())</span>
+<span class="fc bfc" id="L136" title="All 2 branches covered.">                        &amp;&amp; c.getPlayer().getId().equals(player.getId()));</span>
+<span class="fc" id="L137">        cards = cards.stream().sorted(Comparator.comparing(Card::getPlacedDate)).toList();</span>
+<span class="fc bfc" id="L138" title="All 2 branches covered.">        if (playerInMatchIsOwnerOfNewCards) {</span>
+<span class="fc bfc" id="L139" title="All 2 branches covered.">            if (cards.size() &lt;= maxNumberOfCardsToPlace) {</span>
+<span class="fc bfc" id="L140" title="All 2 branches covered.">                for (Card c : cards) {</span>
+<span class="fc" id="L141">                    Card card = findExistingCard(c);</span>
+<span class="fc" id="L142">                    Integer desp = 1;</span>
+<span class="fc" id="L143">                    isValidTurn = calculateValidTurnWithThisCard(card, allCardsPlaced, lastPlacedCard, boardSize, desp,</span>
+                            isValidTurn, player);
+<span class="fc bfc" id="L145" title="All 4 branches covered.">                    if (!isValidTurn &amp;&amp; state.getEnergyType() != null</span>
+<span class="pc bpc" id="L146" title="1 of 2 branches missed.">                            &amp;&amp; state.getEnergyType().equals(EnergyType.JUMP_TEAMMATE)) {</span>
+<span class="fc" id="L147">                        desp = 2;</span>
+<span class="fc" id="L148">                        isValidTurn = calculateValidTurnWithThisCard(card, allCardsPlaced, lastPlacedCard, boardSize,</span>
+                                desp, isValidTurn, player);
+                    }
+<span class="fc bfc" id="L151" title="All 2 branches covered.">                    if (isValidTurn) {</span>
+<span class="fc" id="L152">                        cardRepository.save(card);</span>
+<span class="fc" id="L153">                        lastPlacedCard = card;</span>
+<span class="pc bpc" id="L154" title="1 of 4 branches missed.">                        isValidTurn = (cards.indexOf(c) == cards.size() - 1 &amp;&amp; isValidTurn) ? true : false;</span>
+<span class="fc bfc" id="L155" title="All 2 branches covered.">                        if (desp == 2) {</span>
+<span class="fc" id="L156">                            state.setEnergyType(null);</span>
+                        }
+                    } else {
+<span class="fc" id="L159">                        throw new InvalidCardException(</span>
+<span class="fc" id="L160">                                player.getUsername() + &quot;'s card could not be placed in &quot; + match.getName() + &quot; match&quot;);</span>
+                    }
+<span class="fc" id="L162">                }</span>
+<span class="fc" id="L163">                Integer rot = lastPlacedCard.getRotation();</span>
+<span class="fc bfc" id="L164" title="All 2 branches covered.">                if (cards.size() &lt; maxNumberOfCardsToPlace &amp;&amp;</span>
+<span class="pc bpc" id="L165" title="1 of 2 branches missed.">                        !tiempoReal.isAfter(tiempoMaximo) &amp;&amp;</span>
+<span class="fc" id="L166">                        !getImpossiblePositions(allCardsPlaced, lastPlacedCard, boardSize, 1)</span>
+<span class="pc bpc" id="L167" title="1 of 2 branches missed.">                                .containsAll(lastPlacedCard.getRawCard().getOutputs().stream()</span>
+<span class="fc" id="L168">                                        .map(o -&gt; (rot + o) % 4).collect(Collectors.toSet()))) {</span>
+<span class="fc" id="L169">                    throw new InvalidCardException(</span>
+<span class="fc" id="L170">                            player.getUsername() + &quot;has not placed enough cards in &quot; + match.getName() + &quot; match&quot;);</span>
+                }
+<span class="fc" id="L172">            } else {</span>
+<span class="fc" id="L173">                throw new InvalidCardException(</span>
+<span class="fc" id="L174">                        player.getUsername() + &quot; placed more cards than allowed in &quot; + match.getName() + &quot; match&quot;);</span>
+            }
+        } else {
+<span class="fc" id="L177">            throw new AccessDeniedException(</span>
+<span class="fc" id="L178">                    player.getUsername() + &quot;does not own these cards in &quot; + match.getName() + &quot; match&quot;);</span>
+        }
+<span class="fc" id="L180">        return isValidTurn;</span>
+    }
+
+    private Boolean calculateValidTurnWithThisCard(Card card, List&lt;Card&gt; allCardsPlaced, Card lastPlacedCard,
+            Integer boardSize, Integer desp, Boolean isValidTurn, User player) {
+<span class="fc" id="L185">        Set&lt;Integer&gt; impossiblePositions = new HashSet&lt;&gt;();</span>
+<span class="fc bfc" id="L186" title="All 2 branches covered.">        if (desp == 1) {</span>
+<span class="fc" id="L187">            impossiblePositions = getImpossiblePositions(allCardsPlaced, lastPlacedCard, boardSize, desp);</span>
+        } else {
+<span class="fc" id="L189">            List&lt;Card&gt; allCardsPlacedOfSameColor = allCardsPlaced.stream()</span>
+<span class="fc bfc" id="L190" title="All 2 branches covered.">                    .filter(e -&gt; !e.getPlayer().getId().equals(player.getId())</span>
+<span class="fc bfc" id="L191" title="All 2 branches covered.">                            &amp;&amp; e.getColor().equals(lastPlacedCard.getColor()))</span>
+<span class="fc" id="L192">                    .collect(Collectors.toList());</span>
+<span class="fc" id="L193">            impossiblePositions = getImpossiblePositionsCooperative(allCardsPlaced, allCardsPlacedOfSameColor,</span>
+                    lastPlacedCard, boardSize);
+        }
+<span class="fc bfc" id="L196" title="All 2 branches covered.">        if (impossiblePositions.size() == 4)</span>
+<span class="fc" id="L197">            return isValidTurn;</span>
+<span class="fc" id="L198">        Integer realInput = (2 + card.getRotation()) % 4;</span>
+<span class="fc" id="L199">        List&lt;Integer&gt; outputsLastPlacedCard = lastPlacedCard.getRawCard().getOutputs();</span>
+<span class="fc bfc" id="L200" title="All 2 branches covered.">        for (Integer output : outputsLastPlacedCard) {</span>
+<span class="fc" id="L201">            Integer realOutput = (lastPlacedCard.getRotation() + output) % 4;</span>
+<span class="fc bfc" id="L202" title="All 2 branches covered.">            Boolean harmonize = Math.abs(realOutput - realInput) == 2;</span>
+<span class="fc bfc" id="L203" title="All 4 branches covered.">            if (harmonize &amp;&amp; !impossiblePositions.contains(realOutput)) {</span>
+<span class="fc bfc" id="L204" title="All 4 branches covered.">                switch (realOutput) {</span>
+                    case 0:
+<span class="pc bpc" id="L206" title="1 of 2 branches missed.">                        isValidTurn = card.getX() == lastPlacedCard.getX()</span>
+<span class="pc bpc" id="L207" title="1 of 2 branches missed.">                                &amp;&amp; card.getY() == inBoard(lastPlacedCard.getY() - desp, boardSize);</span>
+<span class="fc" id="L208">                        break;</span>
+                    case 1:
+<span class="fc bfc" id="L210" title="All 2 branches covered.">                        isValidTurn = card.getX() == inBoard(lastPlacedCard.getX() + desp, boardSize)</span>
+<span class="fc bfc" id="L211" title="All 2 branches covered.">                                &amp;&amp; card.getY() == lastPlacedCard.getY();</span>
+<span class="fc" id="L212">                        break;</span>
+                    case 2:
+<span class="fc bfc" id="L214" title="All 2 branches covered.">                        isValidTurn = card.getX() == lastPlacedCard.getX()</span>
+<span class="fc bfc" id="L215" title="All 2 branches covered.">                                &amp;&amp; card.getY() == inBoard(lastPlacedCard.getY() + desp, boardSize);</span>
+<span class="fc" id="L216">                        break;</span>
+                    default:
+<span class="fc bfc" id="L218" title="All 2 branches covered.">                        isValidTurn = card.getX() == inBoard(lastPlacedCard.getX() - desp, boardSize)</span>
+<span class="fc bfc" id="L219" title="All 2 branches covered.">                                &amp;&amp; card.getY() == lastPlacedCard.getY();</span>
+                        break;
+                }
+            }
+<span class="fc bfc" id="L223" title="All 2 branches covered.">            if (isValidTurn) {</span>
+<span class="fc" id="L224">                break;</span>
+            }
+<span class="fc" id="L226">        }</span>
+<span class="fc" id="L227">        return isValidTurn;</span>
+    }
+
+    private Integer inBoard(Integer coor, Integer boardSize) {
+<span class="fc bfc" id="L231" title="All 2 branches covered.">        if (coor &gt;= boardSize) {</span>
+<span class="fc" id="L232">            coor -= boardSize;</span>
+<span class="fc bfc" id="L233" title="All 2 branches covered.">        } else if (coor &lt; 0) {</span>
+<span class="fc" id="L234">            coor += boardSize;</span>
+        }
+<span class="fc" id="L236">        return coor;</span>
+    }
+
+    @Transactional(rollbackFor = InvalidCardException.class)
+    public Card findExistingCard(Card card) {
+<span class="fc" id="L241">        Card result = null;</span>
+<span class="fc" id="L242">        Card savedCard = cardRepository.findById(card.getId()).orElse(null);</span>
+<span class="fc bfc" id="L243" title="All 2 branches covered.">        if (savedCard != null) {</span>
+<span class="fc" id="L244">            result = savedCard;</span>
+<span class="fc" id="L245">            result.setX(card.getX());</span>
+<span class="fc" id="L246">            result.setY(card.getY());</span>
+<span class="fc" id="L247">            result.setRotation(card.getRotation());</span>
+<span class="fc" id="L248">            result.setPlacedDate(card.getPlacedDate());</span>
+        } else {
+<span class="fc" id="L250">            throw new InvalidCardException(&quot;The card does not exist&quot;);</span>
+        }
+<span class="fc" id="L252">        return result;</span>
+    }
+
+    public Set&lt;Integer&gt; getImpossiblePositions(List&lt;Card&gt; allCardsPlaced, Card lastPlacedCard, Integer boardSize,
+            Integer desp) {
+<span class="fc" id="L257">        Set&lt;Integer&gt; impossiblePositions = new HashSet&lt;&gt;();</span>
+<span class="fc" id="L258">        Integer posX = lastPlacedCard.getX();</span>
+<span class="fc" id="L259">        Integer posY = lastPlacedCard.getY();</span>
+<span class="fc bfc" id="L260" title="All 2 branches covered.">        for (Card placed : allCardsPlaced) {</span>
+<span class="fc bfc" id="L261" title="All 4 branches covered.">            if (placed.getX() == posX &amp;&amp; placed.getY() == inBoard(posY - desp, boardSize)) {</span>
+<span class="fc" id="L262">                impossiblePositions.add(0);</span>
+<span class="fc bfc" id="L263" title="All 4 branches covered.">            } else if (placed.getX() == inBoard(posX + desp, boardSize) &amp;&amp; placed.getY() == posY) {</span>
+<span class="fc" id="L264">                impossiblePositions.add(1);</span>
+<span class="fc bfc" id="L265" title="All 4 branches covered.">            } else if (placed.getX() == posX &amp;&amp; placed.getY() == inBoard(posY + desp, boardSize)) {</span>
+<span class="fc" id="L266">                impossiblePositions.add(2);</span>
+<span class="fc bfc" id="L267" title="All 4 branches covered.">            } else if (placed.getX() == inBoard(posX - desp, boardSize) &amp;&amp; placed.getY() == posY) {</span>
+<span class="fc" id="L268">                impossiblePositions.add(3);</span>
+            }
+<span class="fc" id="L270">        }</span>
+<span class="fc" id="L271">        return impossiblePositions;</span>
+    }
+
+    public Set&lt;Integer&gt; getImpossiblePositionsCooperative(List&lt;Card&gt; allCardsPlaced,
+            List&lt;Card&gt; allCardsPlacedOfSameColor, Card lastPlacedCard, Integer boardSize) {
+<span class="fc" id="L276">        Set&lt;Integer&gt; possiblePositions = getImpossiblePositions(allCardsPlacedOfSameColor, lastPlacedCard, boardSize,</span>
+<span class="fc" id="L277">                1);</span>
+<span class="fc" id="L278">        Set&lt;Integer&gt; impossiblePositions = getImpossiblePositions(allCardsPlaced, lastPlacedCard, boardSize, 2);</span>
+<span class="fc" id="L279">        possiblePositions.removeAll(impossiblePositions);</span>
+<span class="fc" id="L280">        Set&lt;Integer&gt; res = new HashSet&lt;&gt;(List.of(0, 1, 2, 3));</span>
+<span class="fc" id="L281">        res.removeAll(possiblePositions);</span>
+<span class="fc" id="L282">        return res;</span>
+    }
+
+    @Transactional
+    public void initialCards(Match match, List&lt;User&gt; players) {
+<span class="fc" id="L287">        Integer numPlayers = players.size();</span>
+<span class="fc" id="L288">        RawCard initial = rawCardRepository.findById(9).get();</span>
+<span class="fc" id="L289">        cardRepository</span>
+<span class="fc" id="L290">                .saveAll(builder.getBuilder().withMatch(match).withRawCard(initial).buildBoard(numPlayers, players));</span>
+<span class="fc" id="L291">    }</span>
+
+    @Transactional(rollbackFor = InvalidStateException.class)
+    public void changeFirstCards(Match match, User player) {
+<span class="fc" id="L295">        List&lt;Card&gt; cards = cardRepository.findAllCardsNotPlacedOfPlayer(match.getId(), player.getId());</span>
+<span class="fc" id="L296">        State state = stateService.getTurnOfPlayer(match, player);</span>
+<span class="fc bfc" id="L297" title="All 4 branches covered.">        if (state.getHasReloadedHand().equals(false) &amp;&amp; match.getRound() == 1) {</span>
+<span class="fc" id="L298">            cardRepository.deleteAll(cards);</span>
+<span class="fc" id="L299">            state.setHasReloadedHand(true);</span>
+<span class="fc" id="L300">            stateService.saveState(state);</span>
+<span class="fc" id="L301">            chargeHand(match, player);</span>
+        } else {
+<span class="fc" id="L303">            throw new InvalidStateException(player.getUsername()</span>
+<span class="fc" id="L304">                    + &quot; can only change your first cards once in the first round of &quot; + match.getName() + &quot; match&quot;);</span>
+        }
+
+<span class="fc" id="L307">    }</span>
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.8.202204050719</span></div></body></html>

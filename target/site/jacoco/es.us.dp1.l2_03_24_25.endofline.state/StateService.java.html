@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>StateService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">End Of Line</a> &gt; <a href="index.source.html" class="el_package">es.us.dp1.l2_03_24_25.endofline.state</a> &gt; <span class="el_source">StateService.java</span></div><h1>StateService.java</h1><pre class="source lang-java linenums">package es.us.dp1.l2_03_24_25.endofline.state;
+
+import java.time.LocalDateTime;
+import java.util.Optional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import es.us.dp1.l2_03_24_25.endofline.card.CardRepository;
+import es.us.dp1.l2_03_24_25.endofline.exceptions.ResourceNotFoundException;
+import es.us.dp1.l2_03_24_25.endofline.match.Match;
+import es.us.dp1.l2_03_24_25.endofline.user.User;
+
+@Service
+public class StateService {
+
+    StateRepository stateRepository;
+
+    CardRepository cardRepository;
+
+    @Autowired
+<span class="fc" id="L23">    public StateService(StateRepository stateRepository, CardRepository cardRepository) {</span>
+<span class="fc" id="L24">        this.stateRepository = stateRepository;</span>
+<span class="fc" id="L25">        this.cardRepository = cardRepository;</span>
+<span class="fc" id="L26">    }</span>
+
+    @Transactional
+    public void saveState(State state) {
+<span class="fc" id="L30">        stateRepository.save(state);</span>
+<span class="fc" id="L31">    }</span>
+
+    @Transactional(rollbackFor = ResourceNotFoundException.class)
+    public void startTurnOfPlayer(Match match, User player) {
+<span class="fc" id="L35">        Optional&lt;State&gt; opState = stateRepository.findByMatchIdAndPlayerId(match.getId(), player.getId());</span>
+<span class="fc bfc" id="L36" title="All 2 branches covered.">        if (opState.isPresent()) {</span>
+<span class="fc" id="L37">            State state = opState.get();</span>
+<span class="fc" id="L38">            state.setStartTime(LocalDateTime.now());</span>
+<span class="fc" id="L39">            stateRepository.save(state);</span>
+<span class="fc" id="L40">        } else {</span>
+<span class="fc" id="L41">            throw new ResourceNotFoundException(&quot;No such state&quot;);</span>
+        }
+<span class="fc" id="L43">    }</span>
+
+    @Transactional
+    public void saveServiceOfPlayerInMatch(User player, Match matchToStart) {
+<span class="fc" id="L47">        State s = new State(3, null, player, matchToStart, null);</span>
+<span class="fc" id="L48">        stateRepository.save(s);</span>
+<span class="fc" id="L49">    }</span>
+
+    @Transactional(readOnly = true, rollbackFor = ResourceNotFoundException.class)
+    public State getTurnOfPlayer(Match match, User player) {
+<span class="fc" id="L53">        return stateRepository.findByMatchIdAndPlayerId(match.getId(), player.getId()).orElseThrow( () -&gt;</span>
+<span class="fc" id="L54">            new ResourceNotFoundException(&quot;The player &quot; + player.getUsername() + &quot; is not in the match &quot; + match.getName()));</span>
+    }
+
+    @Transactional
+    public Integer validateSelectedEnergy(State state, Integer maxNumberOfCardsToPlace) {
+<span class="fc" id="L59">        EnergyType energyType = state.getEnergyType();</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">        if (energyType != null) {</span>
+<span class="pc bpc" id="L61" title="1 of 3 branches missed.">            switch (energyType) {</span>
+                case ACCELERATION:
+<span class="fc" id="L63">                    maxNumberOfCardsToPlace += 1;</span>
+<span class="fc" id="L64">                    break;</span>
+                case BRAKE:
+<span class="fc" id="L66">                    maxNumberOfCardsToPlace -= 1;</span>
+<span class="fc" id="L67">                    break;</span>
+                default:
+                    break;
+            }
+        }
+<span class="fc" id="L72">        return maxNumberOfCardsToPlace;</span>
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.8.202204050719</span></div></body></html>
