@@ -264,6 +264,10 @@ public class MatchServiceTests {
         assertTrue(this.matchService.findMatchesOfUser(j30,"created",pageable).stream().map(m -> m.getId()).toList().contains(mFinished.getId()));
         assertTrue(this.matchService.findMatchesOfUser(j30,"played",pageable).stream().map(m -> m.getId()).toList().contains(mFinished.getId()));
         assertTrue(this.matchService.findMatchesOfUser(j1,"started",pageable).stream().map(m -> m.getId()).toList().contains(mStarted.getId()));
+        assertTrue(this.matchService.findMatchesOfUser(j3,"started",pageable).stream().map(m -> m.getId()).toList().isEmpty());
+        assertTrue(this.matchService.findMatchesOfUser(j1,"all",pageable).stream().map(m -> m.getId()).toList().contains(mStarted.getId()));
+        assertTrue(this.matchService.findMatchesOfUser(j1,"ghriek",pageable).stream().map(m -> m.getId()).toList().isEmpty());
+
     }
 
     @Test
@@ -274,6 +278,22 @@ public class MatchServiceTests {
         CreateMatch m2C = new CreateMatch();
         m2C.setMaxPlayers(8);m2C.setMode(MatchMode.BATTLEROYALE);
         m2C.setName("Hola");
+        m2C.setMatchGuests(List.of());
+        this.matchService.initializeMatch(m2C, j6);
+		assertNotEquals(0, m2.getId().longValue());
+		assertNotNull(m2.getId());
+
+        m2C = new CreateMatch();
+        m2C.setMaxPlayers(8);m2C.setMode(MatchMode.COOPERATIVE);
+        m2C.setName("Ye");
+        m2C.setMatchGuests(List.of());
+        this.matchService.initializeMatch(m2C, j6);
+		assertNotEquals(0, m2.getId().longValue());
+		assertNotNull(m2.getId());
+
+        m2C = new CreateMatch();
+        m2C.setMaxPlayers(2);m2C.setMode(MatchMode.BATTLEROYALE);
+        m2C.setName("No");
         m2C.setMatchGuests(List.of());
         this.matchService.initializeMatch(m2C, j6);
 		assertNotEquals(0, m2.getId().longValue());
@@ -324,7 +344,35 @@ public class MatchServiceTests {
         matchService.finishMatch(mStarted,winners);
         assertTrue(mStarted.getWinners().size()==2);
         assertTrue(mStarted.getWinners().contains(winner));
+        assertTrue(mStarted.getWinners().contains(mStarted.getPlayers().get(1)));
         assertTrue(mStarted.getEndDate()!=null);
+    }
+
+    @Test
+	@Transactional
+	void shouldFinishMatchInCooperativeWithOneWinner() {
+        User winner = mStarted.getPlayers().get(0);
+        List<User> losers = new ArrayList<>(mStarted.getPlayers()); losers.remove(winner);
+        mStarted.setLosers(losers);
+        losers.add(mStarted.getPlayers().get(1));
+        mStarted.setMode(MatchMode.COOPERATIVE);
+        List<User> winners = new ArrayList<>(); winners.add(winner);
+        matchService.finishMatch(mStarted,winners);
+        assertTrue(mStarted.getWinners().size()==1);
+        assertTrue(mStarted.getWinners().contains(winner));
+        assertTrue(mStarted.getEndDate()!=null);
+    }
+
+
+
+    @Test
+	@Transactional
+	void shouldFinishMatchInCooperativeWithNoWinners() {
+        matchService.finishMatch(m2,List.of());
+        m2.setMode(MatchMode.COOPERATIVE);
+        assertTrue(m2.getWinners().isEmpty());
+        assertTrue(m2.getEndDate()!=null);
+
     }
 
 
@@ -339,7 +387,7 @@ public class MatchServiceTests {
 
     @Test
 	@Transactional
-	void markLoserFromMatch() {
+	void shouldMarkLoserFromMatch() {
         User loser = mStarted.getMatchOrder().get(0);
         matchService.markLoserFromMatch(mStarted, loser, false);
         assertTrue(mStarted.getLosers().size()==1);
@@ -354,7 +402,16 @@ public class MatchServiceTests {
 
     @Test
 	@Transactional
-	void markLoserFromMatchExited() {
+	void shouldNotMarkLoserFromMatch() {
+        User loser = mStarted.getMatchOrder().get(0);
+        mStarted.getMatchOrder().remove(loser);
+        matchService.markLoserFromMatch(mStarted, loser, false);
+        assertTrue(mStarted.getLosers().size()==0);
+	}
+
+    @Test
+	@Transactional
+	void shouldMarkLoserFromMatchExited() {
         User loser = mStarted.getMatchOrder().get(0);
         matchService.markLoserFromMatch(mStarted, loser, true);
         assertTrue(mStarted.getLosers().size()==1);
@@ -441,6 +498,8 @@ public class MatchServiceTests {
         mStarted.getLosers().add(loser1);
         assertFalse(matchService.checkFinishMatch(mStarted, mStarted.getMatchOrder()));
         mStarted.getLosers().add(loser2);
+        assertTrue(matchService.checkFinishMatch(mStarted, mStarted.getMatchOrder()));
+        mStarted.setMode(MatchMode.COOPERATIVE);
         assertTrue(matchService.checkFinishMatch(mStarted, mStarted.getMatchOrder()));
 	}
 

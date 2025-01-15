@@ -201,18 +201,22 @@ public class MatchService {
     @Transactional
     public Boolean checkFinishMatch(Match match, List<User> players) {
         players.removeAll(match.getLosers());
-        Boolean matchIsEnded=false;
-        if (match.getMode().equals(MatchMode.BATTLEROYALE) && players.size() < 2) {
-                finishMatch(match, players);
-                matchIsEnded=true;
-        } else {
-            Integer teamsPlaying = players.stream().map(e -> teamOfPlayer(match, e)).distinct().toList().size();
-            if (teamsPlaying < 2) {
-                finishMatch(match, players);
-                matchIsEnded=true;
-            }
+        Integer colorsPlaying = players.stream().map(e -> colorOfPlayer(match, e)).distinct().toList().size();
+        Boolean matchIsEnded=colorsPlaying<2;
+        if (matchIsEnded) {
+            finishMatch(match, players);
         }
         return matchIsEnded;
+    }
+
+    private String colorOfPlayer(Match match, User player) {
+        String color;
+        if (match.getMode().equals(MatchMode.BATTLEROYALE)) {
+            color="J"+(match.getPlayers().indexOf(player));
+        } else {
+            color=teamOfPlayer(match, player);
+        }
+        return color;
     }
 
     private String teamOfPlayer(Match match, User player) {

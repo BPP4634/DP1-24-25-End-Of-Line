@@ -11,11 +11,11 @@ Este juego es una competición entre jugadores constante, cada uno estará inten
 ![](https://i.imgur.com/0PWHblu.png)
 
 ### Diagrama de Dominio/Diseño
-![](https://i.imgur.com/IxxJ7mb.png)
+![](https://i.imgur.com/P8100wA.png)
 
 ### Diagrama de Capas (incluyendo Controladores, Servicios y Repositorios)
 
-![](https://i.imgur.com/dVWB1jo.png)
+![](https://i.imgur.com/jbGhnHn.png)
 
 
 ## Descomposición del mockups del tablero de juego en componentes
