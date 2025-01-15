@@ -7,7 +7,7 @@ import { useNavigate } from 'react-router-dom'
 import retrieveUserIsPlaying from "../util/navigateToRightPlace"
 import useEnhancedInterval from '../util/useEnhancedInterval.js'
 import Select from "react-select"
-import { getAllFriendsOfMinePageable, createMatch } from "../util/auxiliaryAPICalls.js";
+import { getAllFriendsOfMine, createMatch } from "../util/auxiliaryAPICalls.js";
 import getErrorModal from "../util/getErrorModal.js"
 
 export default function CreateMatch() {
@@ -17,13 +17,11 @@ export default function CreateMatch() {
     const [selectedFriends, setSelectedFriends] = useState([]);
     const createMatchFormRef = React.createRef();
     const navigate = useNavigate();
-    const [page, ] = useState(0);
-    const [pageSize,] = useState(30);
     const [friends, setFriends] = useState([])
     
     useEnhancedInterval(() => { 
         if(!isErrorVisible){
-            getAllFriendsOfMinePageable(page, pageSize)
+            getAllFriendsOfMine()
             .then((fs) => setFriends(fs.content)) 
             .catch((errMsg) => { setMessage(errMsg); setIsErrorVisible(true)})
         }

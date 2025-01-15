@@ -7,7 +7,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.validation.ObjectError;
 import org.springframework.web.bind.annotation.ResponseStatus;
 
+import lombok.extern.slf4j.Slf4j;
+
 @ResponseStatus(value = HttpStatus.BAD_REQUEST)
+@Slf4j
 public class BadRequestException extends RuntimeException {
     public BadRequestException(Collection<ObjectError> errors) {       
         super(errors.stream()
@@ -17,5 +20,6 @@ public class BadRequestException extends RuntimeException {
 
     public BadRequestException(String message) {
         super(message);
+        log.error(message);
     }
 }

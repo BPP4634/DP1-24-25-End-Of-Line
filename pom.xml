@@ -40,6 +40,9 @@
 			<id>JJMC</id>
 			<name>Jose Javier Moran Corbacho</name>
 			<email>josmorcor3@alum.us.es</email>
+			<properties>
+				<picUrl>/pfps/JJMCPFP.jpg</picUrl>
+			</properties>
 		</developer>
 		<developer>
 			<id>FFN</id>
